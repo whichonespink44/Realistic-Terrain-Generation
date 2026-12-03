@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:ocean_basins",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:deep_frozen_ocean",
+          "family": "O",
+          "priority": 40,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": -0.45
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:deep_cold_ocean",
+          "family": "O",
+          "priority": 30,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": -0.15
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:deep_ocean",
+          "family": "O",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:deep_lukewarm_ocean",
+          "family": "O",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": 0.55
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:warm_ocean",
+          "family": "O",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "RTG example: native-configured",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": [
+      107,
+      1
+    ]
+  }
+}

@@ -1,0 +1,219 @@
+package com.whichonespink.rtg.surface;
+
+import com.whichonespink.rtg.surface.water.WaterSurfaces;
+
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
+
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
+import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+
+/**
+ * Stores per-biome ground mixes, base top and filler overrides, water treatments and stepped-snow choices.
+ * It's the configured-feature payload read by SurfaceRuntime and is also embedded in authoring settings.
+ *
+ * <p>Mix lists retain their authored order, with at most 32 rules per biome. An absent mix or base override
+ * leaves the existing surface available. Missing snow choices use the snowy-plains and snowy-slopes defaults.
+ * Collections are copied on construction, and edits return a new book. Rule IDs also contribute to mix noise
+ * seeds, so changing an ID changes the pattern even when its controls stay the same.
+ */
+public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
+                          Map<String, Boolean> steppedSnow) implements FeatureConfiguration {
+
+    public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class), b -> new Dynamic<>(JsonOps.INSTANCE, RecipeBook.GSON.toJsonTree(b)));
+
+    public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base) {
+
+        this(biomes, water, base, null);
+    }
+
+    public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water) {
+
+        this(biomes, water, Map.of());
+    }
+
+    public SurfaceBook(Map<String, List<Rule>> biomes) {
+
+        this(biomes, WaterSurfaces.disabled());
+    }
+
+    public SurfaceBook {
+
+        steppedSnow = steppedSnow == null ? Map.of() : Map.copyOf(steppedSnow);
+        for (String k : steppedSnow.keySet()) {
+            net.minecraft.resources.Identifier.parse(k);
+        }
+
+        base = base == null ? Map.of() : Map.copyOf(base);
+        for (String k : base.keySet()) {
+            net.minecraft.resources.Identifier.parse(k);
+        }
+
+        water = water == null ? WaterSurfaces.disabled() : water;
+        var copy = new TreeMap<String, List<Rule>>();
+        if (biomes != null) {
+            biomes.forEach((k, v) -> {
+                net.minecraft.resources.Identifier.parse(k);
+                if (v.size() > 32) {
+                    throw new IllegalArgumentException("Too many surface rules");
+                }
+
+                copy.put(k, List.copyOf(v));
+            });
+        }
+
+        biomes = Map.copyOf(copy);
+    }
+
+    public static SurfaceBook empty() {
+
+        return new SurfaceBook(Map.of());
+    }
+
+    public List<Rule> rules(String biome) {
+
+        return biomes.getOrDefault(biome, List.of());
+    }
+
+    public SurfaceBook with(String biome, List<Rule> rules) {
+
+        var m = new TreeMap<>(biomes);
+        m.put(biome, rules);
+        return new SurfaceBook(m, water, base, steppedSnow);
+    }
+
+    public SurfaceBook water(WaterSurfaces v) {
+
+        return new SurfaceBook(biomes, v, base, steppedSnow);
+    }
+
+    public Base base(String biome) {
+
+        return base.getOrDefault(biome, Base.inherit());
+    }
+
+    public SurfaceBook base(String biome, Base value) {
+
+        var m = new TreeMap<>(base);
+        if (value.equals(Base.inherit())) {
+            m.remove(biome);
+        }
+        else {
+            m.put(biome, value);
+        }
+
+        return new SurfaceBook(biomes, water, m, steppedSnow);
+    }
+
+    public boolean steppedSnow(String biome) {
+
+        return steppedSnow.getOrDefault(biome, biome.equals("minecraft:snowy_plains") || biome.equals("minecraft:snowy_slopes"));
+    }
+
+    public SurfaceBook steppedSnow(String biome, boolean enabled) {
+
+        var m = new TreeMap<>(steppedSnow);
+        m.put(biome, enabled);
+        return new SurfaceBook(biomes, water, base, m);
+    }
+
+    public record Base(String top, String filler, int depth) {
+
+        public Base {
+
+            top = top == null ? "" : top;
+            filler = filler == null ? "" : filler;
+            if (!top.isEmpty()) {
+                net.minecraft.resources.Identifier.parse(top);
+            }
+
+            if (!filler.isEmpty()) {
+                net.minecraft.resources.Identifier.parse(filler);
+            }
+
+            if (depth < -1 || depth > 16) {
+                throw new IllegalArgumentException("Invalid filler depth");
+            }
+        }
+
+        public static Base inherit() {
+
+            return new Base("", "", -1);
+        }
+
+        public Base top(String v) {
+
+            return new Base(v, filler, depth);
+        }
+
+        public Base filler(String v) {
+
+            return new Base(top, v, v.isEmpty() ? -1 : depth);
+        }
+
+        public Base depth(int v) {
+
+            return new Base(top, filler, v);
+        }
+    }
+
+    public enum Selection {BELOW, ABOVE, OUTSIDE}
+
+    public record Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
+                       double detailStrength, double low, double high, Selection selection) {
+
+        public Rule {
+
+            if (id == null || id.isBlank() || selection == null) {
+                throw new IllegalArgumentException("Invalid surface rule");
+            }
+
+            net.minecraft.resources.Identifier.parse(block);
+            ground = ground == null ? List.of() : List.copyOf(ground);
+            for (String g : ground) {
+                net.minecraft.resources.Identifier.parse(g);
+            }
+
+            if (ground.size() > 32 || !Double.isFinite(scale) || scale < 4 || scale > 256 || !Double.isFinite(detailScale) || detailScale < 2 || detailScale > 64 || !Double.isFinite(detailStrength) || detailStrength < 0 || detailStrength > 1 || !Double.isFinite(low) || !Double.isFinite(high) || low < -1 || high > 1 || low > high) {
+                throw new IllegalArgumentException("Invalid surface noise");
+            }
+        }
+
+        public static Rule forest() {
+
+            return new Rule(UUID.randomUUID().toString(), true, "minecraft:podzol", List.of("minecraft:grass_block", "minecraft:dirt"), 12, 8, 0, -.4, .6, Selection.OUTSIDE);
+        }
+
+        public Rule enabled(boolean v) {
+
+            return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection);
+        }
+
+        public Rule block(String v) {
+
+            return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection);
+        }
+
+        public Rule ground(List<String> v) {
+
+            return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection);
+        }
+
+        public Rule selection(Selection v) {
+
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v);
+        }
+
+        public Rule with(int optionIndex, double value) {
+
+            return new Rule(id, enabled, block, ground, optionIndex == 0 ? value : scale, optionIndex == 1 ? value : detailScale, optionIndex == 2 ? value : detailStrength, optionIndex == 3 ? value : Math.min(low, optionIndex == 4 ? value : high), optionIndex == 4 ? value : Math.max(high, optionIndex == 3 ? value : low), selection);
+        }
+    }
+}

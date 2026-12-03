@@ -1,0 +1,14 @@
+plugins { id 'java-library' }
+version = '1.0.0-alpha.1'
+group = 'com.whichonespink.rtg.addons'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+evaluationDependsOn(':common')
+def rtg = project(':common')
+sourceSets {
+    main { compileClasspath += rtg.sourceSets.main.output + rtg.sourceSets.main.compileClasspath }
+    client { compileClasspath += sourceSets.main.output + rtg.sourceSets.client.output + rtg.sourceSets.client.compileClasspath }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.compilerArgs.add('-proc:none') }
+tasks.named('check') { dependsOn 'compileClientJava' }
+
+tasks.named('check') { dependsOn ':common:verifyDeeperOceans' }

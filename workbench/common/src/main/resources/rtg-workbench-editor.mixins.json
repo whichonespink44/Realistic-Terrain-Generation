@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.workbench.ui.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "WorkbenchDebugOverlayMixin",
+    "TreeSpriteAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

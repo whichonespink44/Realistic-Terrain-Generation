@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:mangrove_swamp",
+          "family": "W",
+          "priority": 1,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:swamp",
+          "family": "W",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:initial_wetland",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

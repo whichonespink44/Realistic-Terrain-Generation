@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "rtg:opensimplex2s",
+    "scale": 160.0,
+    "octaves": 2,
+    "salt": 353601279750
+  }
+}

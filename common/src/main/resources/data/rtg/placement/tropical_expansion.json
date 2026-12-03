@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "rtg:tropical/rugged_expansion",
+  "when": [
+    {
+      "signal": "temperature",
+      "operator": "gt",
+      "value": 0.22
+    },
+    {
+      "signal": "humidity",
+      "operator": "gt",
+      "value": 0.08
+    },
+    {
+      "signal": "local_temperature",
+      "operator": "gt",
+      "value": 0.18
+    },
+    {
+      "signal": "local_humidity",
+      "operator": "gt",
+      "value": 0.02
+    },
+    {
+      "signal": "slope",
+      "operator": "le",
+      "value": 0.85
+    }
+  ]
+}

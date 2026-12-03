@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:rock_piles",
+      "edits": [
+        {
+          "action": "add",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "/biomes/minecraft:forest/brushes/@rtg_example:rock_pile",
+          "value": {
+            "id": "rtg_example:rock_pile",
+            "name": "Example rock piles",
+            "type": "rtg_example:rock_pile",
+            "enabled": true,
+            "distribution": {
+              "attempts": 1.0,
+              "patchScale": 64.0,
+              "patchStrength": 0.0
+            },
+            "settings": {
+              "height": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

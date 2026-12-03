@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:glowing_grotto",
+      "family": "V",
+      "weight": 2,
+      "when": [
+        {
+          "signal": "humidity",
+          "operator": "ge",
+          "value": 0.45
+        }
+      ],
+      "habitats": [
+        "rtg:cave_lush"
+      ],
+      "memberships": []
+    }
+  ]
+}

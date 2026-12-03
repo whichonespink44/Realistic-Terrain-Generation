@@ -1,0 +1,21 @@
+{
+  "id": "rtg:river_site",
+  "version": 1,
+  "when": [
+    {
+      "operator": "gt",
+      "signal": "river_influence",
+      "value": 0.7
+    },
+    {
+      "operator": "lt",
+      "signal": "local_height",
+      "value": 59
+    },
+    {
+      "operator": "gt",
+      "signal": "continentalness",
+      "value": -0.02
+    }
+  ]
+}

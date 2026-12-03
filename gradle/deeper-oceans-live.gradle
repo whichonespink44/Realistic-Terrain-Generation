@@ -1,0 +1,108 @@
+import java.time.Duration
+
+// Optional lifecycle fixtures never reuse an authoring world or open a client.
+def loader = project.name
+def invocation = UUID.randomUUID().toString()
+def fixture = rootProject.file("build/run/deeper-oceans-${loader}/${invocation}")
+if (loader == 'neoforge') {
+    tasks.named('compileGameTestJava', JavaCompile) {
+        source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/depth/OceanDepthServerChecks.java')
+    }
+}
+def stages = [
+    [id: 'old', world: 'old', addon: false, ocean: 27, shelf: 49, saved: false],
+    [id: 'installOld', world: 'old', addon: true, ocean: 27, shelf: 49, saved: false],
+    [id: 'create', world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+    [id: 'reopen', world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+    [id: 'remove', world: 'new', addon: false, ocean: 27, shelf: 49, saved: true],
+    [id: 'reinstall', world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+    [id: 'pack', world: 'new', addon: true, ocean: 10, shelf: 40, saved: true],
+    [id: 'vanilla', world: 'vanilla', addon: true, ocean: 27, shelf: 49, saved: false]
+]
+def previous = null
+stages.each { stage ->
+    def runName = 'depth' + stage.id.capitalize()
+    def completion = new File(fixture, stage.id + '.complete')
+    def properties = [
+        'rtg.test.depthStage': stage.id, 'rtg.test.depthInstalled': stage.addon.toString(),
+        'rtg.test.depthOcean': stage.ocean.toString(), 'rtg.test.depthShelf': stage.shelf.toString(),
+        'rtg.test.depthSaved': stage.saved.toString(), 'rtg.test.depthVanilla': (stage.id == 'vanilla').toString(),
+        'rtg.test.depthCompletion': completion.absolutePath
+    ]
+    if (loader == 'neoforge') {
+        neoForge.runs.create(runName) {
+            server()
+            sourceSet = sourceSets.gameTest
+            loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_neoforge_test]
+            gameDirectory = fixture
+            programArgument '--nogui'
+            properties.each { key, value -> systemProperty key, value }
+            disableIdeRun()
+        }
+    } else {
+        loom.runs.create(runName) {
+            server()
+            sourceSet.set('gameTest')
+            runDir fixture.absolutePath
+            programArg '--nogui'
+            properties.each { key, value -> property key, value }
+            ideConfigGenerated false
+        }
+    }
+    def before = previous
+    def prepare = tasks.register('prepare' + runName.capitalize()) {
+        dependsOn ":examples:deeper-oceans:${loader}:jar"
+        if (before != null) dependsOn before
+        doLast {
+            def accepted = rootProject.file('tmp/multiloader/neoforge-server/eula.txt')
+            if (providers.gradleProperty('acceptMinecraftEula').orNull != 'true' &&
+                !(accepted.isFile() && accepted.text.contains('eula=true'))) {
+                throw new GradleException('Accept the Minecraft EULA with -PacceptMinecraftEula=true before live checks.')
+            }
+            fixture.mkdirs()
+            new File(fixture, 'eula.txt').text = 'eula=true\n'
+            def pack = stage.id == 'pack' ? ',file/deeper-oceans' : ''
+            def preset = stage.id == 'vanilla' ? 'minecraft:normal' : 'rtg:rtg'
+            def initial = loader == 'neoforge' ? 'vanilla,mod/rtg,rtg:approved_baseline' : 'vanilla,rtg,rtg:approved_baseline'
+            new File(fixture, 'server.properties').text = """level-type=${preset}
+level-name=${stage.world}
+level-seed=8675309
+initial-enabled-packs=${initial}${pack}
+server-ip=127.0.0.1
+server-port=0
+online-mode=false
+view-distance=2
+simulation-distance=2
+max-tick-time=120000
+"""
+            def mods = new File(fixture, 'mods')
+            mods.mkdirs()
+            delete fileTree(mods).matching { include 'RTG-Deeper-Oceans-*.jar' }
+            if (stage.addon) {
+                copy { from project(":examples:deeper-oceans:${loader}").tasks.named('jar'); into mods }
+            }
+            def config = new File(fixture, 'config/rtg-deeper-oceans.json')
+            config.parentFile.mkdirs()
+            config.text = stage.id == 'create' ? '{"schemaVersion":1,"oceanDepth":5,"shelfDepth":3}' :
+                '{"schemaVersion":1,"oceanDepth":17,"shelfDepth":9}'
+            if (stage.id == 'pack') {
+                copy { from rootProject.file('examples/deeper-oceans/pack'); into new File(fixture, 'new/datapacks/deeper-oceans') }
+            }
+        }
+    }
+    def run = tasks.named('run' + runName.capitalize()) {
+        dependsOn prepare
+        timeout = Duration.ofMinutes(5)
+        doLast {
+            if (!completion.isFile() || completion.text != stage.id) {
+                throw new GradleException("Depth stage ${stage.id} didn't complete: ${fixture}")
+            }
+        }
+    }
+    previous = run
+}
+tasks.register('testDepthLifecycle') {
+    group = 'Tests'
+    description = 'Runs isolated dedicated-server creation, reopen, removal, reinstall and pack checks.'
+    dependsOn previous
+}

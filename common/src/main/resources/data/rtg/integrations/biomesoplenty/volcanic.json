@@ -1,0 +1,14 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:volcano",
+      "family": "M",
+      "weight": 0.48,
+      "when": [],
+      "habitats": [
+        "rtg:volcanic_provinces"
+      ],
+      "memberships": []
+    }
+  ]
+}

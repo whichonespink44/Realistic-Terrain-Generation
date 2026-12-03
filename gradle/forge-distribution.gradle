@@ -1,0 +1,86 @@
+// Keep the installable artifact independent of development launch arguments.
+def mixins = project.distributionMixinConfigs
+configurations { embeddedLibraries { canBeConsumed = false; transitive = false } }
+dependencies { embeddedLibraries 'de.marhali:json5-java:3.0.0' }
+
+def metadata = tasks.register('generateEmbeddedMetadata') {
+    def output = layout.buildDirectory.file('generated/embedded/META-INF/jarjar/metadata.json')
+    outputs.file output
+    doLast {
+        def target = output.get().asFile
+        target.parentFile.mkdirs()
+        target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: [[
+            identifier: [group: 'de.marhali', artifact: 'json5-java'],
+            version: [range: '[3.0.0,4.0.0)', artifactVersion: '3.0.0'],
+            path: 'META-INF/jarjar/json5-java-3.0.0.jar', isObfuscated: false
+        ]]]))
+    }
+}
+tasks.named('jar') {
+    archiveFileName = "${rootProject.archives_base_name}-${rootProject.minecraft_version}-${project.version}-forge.jar"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.attributes('MixinConfigs': mixins.join(','))
+    from(configurations.embeddedLibraries) { into 'META-INF/jarjar' }
+    from(metadata.map { layout.buildDirectory.dir('generated/embedded').get() })
+}
+tasks.named('sourcesJar') {
+    archiveFileName = "${rootProject.archives_base_name}-${rootProject.minecraft_version}-${project.version}-forge-sources.jar"
+    from sharedSources()
+}
+['jar', 'sourcesJar'].each { name ->
+    tasks.named(name) {
+        from rootProject.files('LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'LICENSE-OPENSIMPLEX2.txt', 'LICENSE-JSON5.txt')
+    }
+}
+tasks.register('verifyDistribution') {
+    dependsOn 'jar', 'sourcesJar'
+    doLast {
+        def artifact = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.jar.JarFile(artifact).withCloseable { zip ->
+            def names = zip.entries().toList().collect { it.name }
+            def required = mixins + ['META-INF/mods.toml', 'META-INF/accesstransformer.cfg',
+                'META-INF/jarjar/metadata.json', 'META-INF/jarjar/json5-java-3.0.0.jar',
+                'com/whichonespink/rtg/forge/ForgeRtg.class', 'LICENSE.txt', 'THIRD_PARTY_NOTICES.md',
+                'LICENSE-OPENSIMPLEX2.txt', 'LICENSE-JSON5.txt']
+            if (!names.containsAll(required) || names.any {
+                it.startsWith('private/') || it.contains('/test/') || it.contains('/rtgtest/') ||
+                    it.contains('/workbench/') || it.contains('/deeperoceans/')
+            }) throw new GradleException('Unexpected Forge distribution contents: ' + artifact)
+            if (zip.manifest.mainAttributes.getValue('MixinConfigs') != mixins.join(',')) {
+                throw new GradleException('Missing Forge mixin manifest')
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyDistribution' }
+
+def sharedSources() {
+    def sources = project(':common').sourceSets
+    return files(sources.main.allSource, sources.client.allSource)
+}
+
+// Exercise the installable artifacts without loose RTG classes or a loose JSON5 dependency.
+if (providers.gradleProperty('forgePackagedChecks').isPresent()) {
+    if (!providers.gradleProperty('forgeSmoke').isPresent()) {
+        throw new GradleException('forgePackagedChecks requires forgeSmoke')
+    }
+    tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+        dependsOn 'verifyDistribution'
+        doFirst {
+            def outputs = sourceSets.main.output.files
+            classpath = classpath.filter { file ->
+                !outputs.contains(file) && !file.name.startsWith('json5-java-') && !file.name.startsWith('pinklib-forge-') && !file.name.matches('PinkLib-.*-forge\\.jar')
+            }
+            def side = name == 'runClient' ? 'client' : 'server'
+            def instance = providers.gradleProperty('forgeBopChecks').isPresent() ? "bop-${side}" : side
+            if (side == 'client' && providers.gradleProperty('forgeDepthClient').isPresent()) instance = 'depth-client'
+            copy {
+                from tasks.named('jar')
+                from(configurations.pinklibDistribution) {
+                    rename { "PinkLib-${rootProject.minecraft_version}-${rootProject.pinklib_version.toString().split('-mc')[0]}-forge.jar" }
+                }
+                into layout.buildDirectory.dir("run/packaged-${instance}/mods")
+            }
+        }
+    }
+}

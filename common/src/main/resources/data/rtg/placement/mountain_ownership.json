@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "rtg:mountain_ownership",
+  "face": {
+    "minimumHeight": 100,
+    "highMeadowHeight": 150,
+    "highMeadowSlope": 0.55,
+    "meadowSlope": 0.6,
+    "woodlandSlope": 0.65,
+    "highMeadowRelief": 40,
+    "softRelief": 48,
+    "ordinarySlope": 0.45,
+    "ordinaryRelief": 32,
+    "rockyInteriorHeight": 175,
+    "marginalSlope": 0.35,
+    "marginalRelief": 28
+  },
+  "support": {
+    "height": 155,
+    "strongCore": 0.35,
+    "strongFootprint": 0.55,
+    "minimumMountain": 0.12,
+    "softMountain": 0.2,
+    "softCore": 0.15,
+    "softFootprint": 0.3,
+    "exceptionCore": 0.2,
+    "exceptionFootprint": 0.35
+  },
+  "upper": {
+    "height": 145,
+    "slope": 0.55,
+    "nearbyCrestSlope": 0.65,
+    "nearbyCrestRelief": 40,
+    "nearbyCrestCore": 0.3,
+    "nearbyCrestFootprint": 0.4
+  },
+  "connection": {
+    "nearbyDrop": 6,
+    "extendedDrop": 12,
+    "extendedRise": 32,
+    "nearbyCrestRise": 6
+  },
+  "enclosure": {
+    "minimumSummits": 3,
+    "sideOffset": 32
+  }
+}

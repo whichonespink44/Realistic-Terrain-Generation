@@ -1,0 +1,8 @@
+{
+  "type": "rtg:opensimplex2s",
+  "scale": 64,
+  "octaves": 1,
+  "detail_decay": 0.25,
+  "warp": 0.12,
+  "salt": 21463889770529863
+}

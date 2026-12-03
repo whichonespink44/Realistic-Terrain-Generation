@@ -1,0 +1,72 @@
+// The example addon is built separately and never installed into authoring profiles.
+['assemble', 'check', 'build', 'clean'].each { name ->
+    tasks.named(name) {
+        dependsOn ":examples:deeper-oceans:common:${name}", ":examples:deeper-oceans:fabric:${name}",
+            ":examples:deeper-oceans:neoforge:${name}", ":examples:deeper-oceans:forge:${name}"
+    }
+}
+tasks.register('deeperOceansPack', Zip) {
+    group = 'build'
+    description = 'Packages the loader-independent Deeper Oceans example data pack.'
+    from 'examples/deeper-oceans/pack'
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    archiveFileName = 'RTG-Deeper-Oceans-26.2-1.0.0-alpha.1-datapack.zip'
+    reproducibleFileOrder = true
+    preserveFileTimestamps = false
+}
+tasks.named('assemble') { dependsOn 'deeperOceansPack' }
+tasks.register('test-deeper-oceans') {
+    group = 'Tests'
+    description = 'Checks depth settings, world opt-in, persistence and pack precedence without launching a client.'
+    dependsOn ':common:verifyDeeperOceans',
+        ':examples:deeper-oceans:forge:build', ':examples:deeper-oceans:fabric:build', ':examples:deeper-oceans:neoforge:build', 'deeperOceansPack'
+}
+tasks.named('check') { dependsOn 'test-deeper-oceans' }
+
+['fabric', 'neoforge'].each { loader ->
+    tasks.register("test-deeper-oceans-${loader}-server") {
+        group = 'Tests'
+        description = "Runs the optional Deeper Oceans lifecycle checks on ${loader}."
+        dependsOn ":${loader}:testDepthLifecycle"
+    }
+}
+
+tasks.register('verifyDeeperOceansArtifacts') {
+    dependsOn 'deeperOceansPack', ':examples:deeper-oceans:fabric:jar', ':examples:deeper-oceans:neoforge:jar',
+        ':fabric:jar', ':neoforge:jar'
+    doLast {
+        ['fabric', 'neoforge'].each { loader ->
+            def addon = project(":examples:deeper-oceans:${loader}").tasks.named('jar').get().archiveFile.get().asFile
+            def runtime = project(":${loader}").tasks.named('jar').get().archiveFile.get().asFile
+            new java.util.zip.ZipFile(addon).withCloseable { zip ->
+                def names = zip.entries().toList().collect { it.name }
+                if (!names.contains('com/whichonespink/rtg/deeperoceans/OceanDepthDefinitions.class') ||
+                    !names.contains('com/whichonespink/rtg/deeperoceans/client/OceanDepthScreen.class')) {
+                    throw new GradleException('Missing addon code: ' + addon)
+                }
+                if (names.any { it.contains('/rtgtest/') || it.contains('Test.class') || it.startsWith('private/') ||
+                    (it.endsWith('.class') && !it.startsWith('com/whichonespink/rtg/deeperoceans/')) }) {
+                    throw new GradleException('Unexpected content in addon: ' + addon)
+                }
+                def metadata = loader == 'fabric' ? 'fabric.mod.json' : 'META-INF/neoforge.mods.toml'
+                def entry = zip.getEntry(metadata)
+                if (entry == null || zip.getInputStream(entry).text.contains('${version}')) {
+                    throw new GradleException('Missing or unexpanded addon metadata: ' + addon)
+                }
+            }
+            new java.util.zip.ZipFile(runtime).withCloseable { zip ->
+                if (zip.entries().toList().any { it.name.startsWith('com/whichonespink/rtg/deeperoceans/') ||
+                    it.name.startsWith('com/whichonespink/rtgtest/depth/') }) {
+                    throw new GradleException('Addon or fixture code leaked into RTG: ' + runtime)
+                }
+            }
+        }
+        new java.util.zip.ZipFile(tasks.named('deeperOceansPack').get().archiveFile.get().asFile).withCloseable { zip ->
+            if (zip.getEntry('pack.mcmeta') == null ||
+                zip.getEntry('data/rtg_deeper_oceans/rtg/definitions/depth.json') == null) {
+                throw new GradleException('Invalid data-pack ZIP root')
+            }
+        }
+    }
+}
+tasks.named('test-deeper-oceans') { dependsOn 'verifyDeeperOceansArtifacts' }

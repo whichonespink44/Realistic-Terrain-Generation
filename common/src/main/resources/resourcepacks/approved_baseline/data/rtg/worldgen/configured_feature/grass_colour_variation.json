@@ -1,0 +1,14 @@
+{
+  "type": "rtg:grass_colour_variation",
+  "config": {
+    "biomes": {
+      "minecraft:birch_forest": {
+        "enabled": false,
+        "colour": "#C3561B",
+        "strength": 0.5,
+        "scale": 20.33,
+        "balance": 0.4
+      }
+    }
+  }
+}

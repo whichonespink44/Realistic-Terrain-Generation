@@ -1,0 +1,239 @@
+{
+  "freezing": [
+    {
+      "frozen": "minecraft:frozen_river",
+      "mild": "minecraft:river",
+      "sources": [
+        "minecraft:river",
+        "minecraft:frozen_river"
+      ]
+    },
+    {
+      "frozen": "minecraft:snowy_beach",
+      "mild": "minecraft:beach",
+      "sources": [
+        "minecraft:beach",
+        "minecraft:snowy_beach"
+      ]
+    }
+  ],
+  "groups": {
+    "badlands_variants": [
+      "minecraft:badlands",
+      "minecraft:wooded_badlands",
+      "minecraft:eroded_badlands"
+    ],
+    "catalogue": [
+      "minecraft:plains",
+      "minecraft:sunflower_plains",
+      "minecraft:snowy_plains",
+      "minecraft:ice_spikes",
+      "minecraft:desert",
+      "minecraft:savanna",
+      "minecraft:savanna_plateau",
+      "minecraft:windswept_savanna",
+      "minecraft:forest",
+      "minecraft:flower_forest",
+      "minecraft:birch_forest",
+      "minecraft:old_growth_birch_forest",
+      "minecraft:dark_forest",
+      "minecraft:pale_garden",
+      "minecraft:taiga",
+      "minecraft:old_growth_pine_taiga",
+      "minecraft:old_growth_spruce_taiga",
+      "minecraft:snowy_taiga",
+      "minecraft:jungle",
+      "minecraft:sparse_jungle",
+      "minecraft:bamboo_jungle",
+      "minecraft:windswept_hills",
+      "minecraft:windswept_gravelly_hills",
+      "minecraft:windswept_forest",
+      "minecraft:meadow",
+      "minecraft:cherry_grove",
+      "minecraft:grove",
+      "minecraft:snowy_slopes",
+      "minecraft:jagged_peaks",
+      "minecraft:frozen_peaks",
+      "minecraft:stony_peaks",
+      "minecraft:badlands",
+      "minecraft:wooded_badlands",
+      "minecraft:eroded_badlands",
+      "minecraft:swamp",
+      "minecraft:mangrove_swamp",
+      "minecraft:river",
+      "minecraft:frozen_river",
+      "minecraft:beach",
+      "minecraft:snowy_beach",
+      "minecraft:stony_shore",
+      "minecraft:mushroom_fields",
+      "minecraft:warm_ocean",
+      "minecraft:lukewarm_ocean",
+      "minecraft:deep_lukewarm_ocean",
+      "minecraft:ocean",
+      "minecraft:deep_ocean",
+      "minecraft:cold_ocean",
+      "minecraft:deep_cold_ocean",
+      "minecraft:frozen_ocean",
+      "minecraft:deep_frozen_ocean",
+      "minecraft:lush_caves",
+      "minecraft:dripstone_caves",
+      "minecraft:sulfur_caves",
+      "minecraft:deep_dark"
+    ],
+    "cold_river_hosts": [
+      "minecraft:river",
+      "minecraft:frozen_river"
+    ],
+    "cold_sources": [
+      "minecraft:snowy_plains",
+      "minecraft:ice_spikes",
+      "minecraft:river",
+      "minecraft:frozen_river",
+      "minecraft:beach",
+      "minecraft:snowy_beach"
+    ],
+    "hot_dry_sources": [
+      "minecraft:desert",
+      "minecraft:badlands",
+      "minecraft:wooded_badlands",
+      "minecraft:eroded_badlands",
+      "minecraft:savanna",
+      "minecraft:savanna_plateau",
+      "minecraft:windswept_savanna"
+    ],
+    "mountain_faces": [
+      "minecraft:windswept_hills",
+      "minecraft:windswept_forest",
+      "minecraft:windswept_gravelly_hills",
+      "minecraft:windswept_savanna",
+      "minecraft:snowy_slopes",
+      "minecraft:grove"
+    ],
+    "mountain_owners": [
+      "minecraft:stony_peaks",
+      "minecraft:frozen_peaks",
+      "minecraft:jagged_peaks"
+    ],
+    "rocky_interiors": [
+      "minecraft:windswept_hills",
+      "minecraft:windswept_forest",
+      "minecraft:windswept_gravelly_hills"
+    ],
+    "snowy_hosts": [
+      "minecraft:snowy_plains",
+      "minecraft:ice_spikes",
+      "minecraft:snowy_taiga",
+      "minecraft:grove",
+      "minecraft:snowy_slopes",
+      "minecraft:frozen_peaks",
+      "minecraft:jagged_peaks"
+    ],
+    "soft_mountain_faces": [
+      "minecraft:meadow",
+      "minecraft:plains",
+      "minecraft:sunflower_plains",
+      "minecraft:forest",
+      "minecraft:flower_forest",
+      "minecraft:birch_forest",
+      "minecraft:old_growth_birch_forest",
+      "minecraft:taiga",
+      "minecraft:old_growth_pine_taiga",
+      "minecraft:old_growth_spruce_taiga"
+    ],
+    "tropical_expansion_sources": [
+      "minecraft:windswept_hills",
+      "minecraft:windswept_forest",
+      "minecraft:windswept_gravelly_hills",
+      "minecraft:windswept_savanna",
+      "minecraft:savanna_plateau"
+    ],
+    "tropical_sources": [
+      "minecraft:jungle",
+      "minecraft:sparse_jungle",
+      "minecraft:bamboo_jungle"
+    ],
+    "underground_variants": [],
+    "upland_sources": [
+      "minecraft:meadow",
+      "minecraft:cherry_grove",
+      "minecraft:grove",
+      "minecraft:snowy_slopes",
+      "minecraft:stony_peaks",
+      "minecraft:jagged_peaks",
+      "minecraft:frozen_peaks",
+      "minecraft:windswept_hills",
+      "minecraft:windswept_forest",
+      "minecraft:windswept_gravelly_hills",
+      "minecraft:windswept_savanna"
+    ],
+    "wetland_expansion_sources": [
+      "minecraft:plains",
+      "minecraft:sunflower_plains",
+      "minecraft:forest",
+      "minecraft:flower_forest",
+      "minecraft:birch_forest",
+      "minecraft:old_growth_birch_forest",
+      "minecraft:dark_forest",
+      "minecraft:pale_garden",
+      "minecraft:jungle",
+      "minecraft:sparse_jungle",
+      "minecraft:bamboo_jungle"
+    ],
+    "wetland_sources": [
+      "minecraft:swamp",
+      "minecraft:mangrove_swamp"
+    ],
+    "woodland_sources": [
+      "minecraft:plains",
+      "minecraft:sunflower_plains",
+      "minecraft:forest",
+      "minecraft:flower_forest",
+      "minecraft:birch_forest",
+      "minecraft:old_growth_birch_forest",
+      "minecraft:dark_forest",
+      "minecraft:pale_garden",
+      "minecraft:taiga",
+      "minecraft:old_growth_pine_taiga",
+      "minecraft:old_growth_spruce_taiga",
+      "minecraft:snowy_taiga",
+      "minecraft:snowy_plains",
+      "minecraft:ice_spikes"
+    ]
+  },
+  "outputs": {
+    "cold_enclave_fallback": {
+      "biome": "minecraft:snowy_plains",
+      "family": "L"
+    },
+    "cold_steep_lowland": {
+      "biome": "minecraft:snowy_taiga",
+      "family": "U"
+    },
+    "connected_interior_fallback": {
+      "biome": "minecraft:meadow",
+      "family": "U"
+    },
+    "enclosed_rocky_interior": {
+      "biome": "minecraft:stony_peaks",
+      "family": "M"
+    },
+    "tropical_interior_fallback": {
+      "biome": "minecraft:jungle",
+      "family": "U"
+    },
+    "warm_rejected_peak": {
+      "biome": "minecraft:windswept_savanna",
+      "family": "H"
+    }
+  },
+  "roles": {
+    "connected_interior": "minecraft:cherry_grove",
+    "ice_enclave": "minecraft:ice_spikes",
+    "open_shoulder": "minecraft:meadow",
+    "rocky_shore": "minecraft:stony_shore",
+    "slope_limited_dry": "minecraft:desert",
+    "supported_tropical": "minecraft:bamboo_jungle",
+    "temperate_mountain_owner": "minecraft:stony_peaks"
+  },
+  "version": 1
+}

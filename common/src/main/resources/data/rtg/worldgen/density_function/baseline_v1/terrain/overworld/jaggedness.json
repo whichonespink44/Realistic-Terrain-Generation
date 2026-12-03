@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:mul",
+  "argument1": 0.12,
+  "argument2": "rtg:baseline_v1/terrain/complete/mountains"
+}

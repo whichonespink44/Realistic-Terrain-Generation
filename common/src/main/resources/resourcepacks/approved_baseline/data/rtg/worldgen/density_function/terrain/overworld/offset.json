@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:mul",
+  "argument1": 0.0078125,
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": "rtg:terrain/complete/height",
+    "argument2": -128.0
+  }
+}

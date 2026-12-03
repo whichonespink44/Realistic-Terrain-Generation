@@ -1,0 +1,12 @@
+{
+  "rtg_deeper_oceans.title": "Deeper Oceans",
+  "rtg_deeper_oceans.reset": "Reset to addon defaults",
+  "rtg_deeper_oceans.scope": "Applies only to this new RTG world.",
+  "rtg_deeper_oceans.ocean": "Ocean depth: %s",
+  "rtg_deeper_oceans.shelf": "Coastal shelf depth: %s",
+  "rtg_deeper_oceans.normal": "Normal RTG depth",
+  "rtg_deeper_oceans.deeper.one": "%s block deeper",
+  "rtg_deeper_oceans.deeper.many": "%s blocks deeper",
+  "rtg_deeper_oceans.shallower.one": "%s block shallower",
+  "rtg_deeper_oceans.shallower.many": "%s blocks shallower"
+}

@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0-only"
+[[mods]]
+modId = "rtg_workbench"
+version = "${version}"
+displayName = "RTG Terrain Workbench (development)"
+description = "Development authoring tools for RTG."
+[[dependencies.rtg_workbench]]
+modId = "rtg"
+type = "required"
+versionRange = "[0.1.0-prealpha.1,)"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.rtg_workbench]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2.0.90,)"
+side = "BOTH"
+[[dependencies.rtg_workbench]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,26.3)"
+side = "BOTH"
+[[mixins]]
+config = "rtg-workbench.mixins.json"
+[[mixins]]
+config = "rtg-workbench-world.mixins.json"
+[[mixins]]
+config = "rtg-workbench-editor.mixins.json"

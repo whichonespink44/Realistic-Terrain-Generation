@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "rtg:cold_steep_lowland",
+  "when": [
+    {
+      "signal": "slope",
+      "operator": "gt",
+      "value": 0.42
+    }
+  ]
+}

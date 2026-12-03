@@ -1,0 +1,42 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:badlands",
+          "family": "P",
+          "priority": 20,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "mesa_influence",
+              "value": 0.36
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna_plateau",
+          "family": "P",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 108
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:hot_dry/steep_desert_fallback",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

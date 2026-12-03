@@ -1,0 +1,11 @@
+// Optional local BOP authoring dependencies, never bundled in the release JAR.
+if (providers.gradleProperty('bopAudit').isPresent()) {
+    def jars = ['BiomesOPlenty-fabric-26.2-26.2.0.0.28.jar',
+                'GlitchCore-fabric-26.2-26.2.0.0.0.jar',
+                'TerraBlender-fabric-26.2-26.2.0.0.2.jar'].collect { rootProject.file("tmp/bop-integration/mods/$it") }
+    jars.each { if (!it.isFile()) throw new GradleException("Missing BOP authoring dependency: $it") }
+    dependencies { runtimeOnly files(jars) }
+    loom.runs.named('client') { runDir rootProject.file('run-bop').absolutePath }
+    loom.runs.named('server') { runDir rootProject.file('run-bop-server').absolutePath }
+    loom.runs.named('gameTest') { runDir rootProject.file('build/run/bopAudit').absolutePath }
+}

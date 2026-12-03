@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_deeper_oceans:depth",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:terrain",
+          "definition": "rtg:settings",
+          "path": "/coast",
+          "value": {
+            "oceanFloor": 10,
+            "shelfHeight": 40
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "rtg:lake_site",
+  "version": 1,
+  "when": [
+    {
+      "operator": "gt",
+      "signal": "lake_influence",
+      "value": 0.1
+    },
+    {
+      "operator": "lt",
+      "signal": "local_height",
+      "value": 63
+    },
+    {
+      "operator": "gt",
+      "signal": "continentalness",
+      "value": 0.04
+    },
+    {
+      "any_of": [
+        {
+          "operator": "le",
+          "signal": "wetland_influence",
+          "value": 0.3
+        },
+        {
+          "operator": "lt",
+          "signal": "local_height",
+          "value": 59
+        }
+      ]
+    }
+  ]
+}

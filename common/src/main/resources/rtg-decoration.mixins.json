@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.decoration.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "DecorationGeneratorMixin",
+    "DecorationPlacedMixin",
+    "DecorationConfiguredMixin"
+  ]
+}

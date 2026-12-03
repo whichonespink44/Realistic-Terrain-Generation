@@ -1,0 +1,69 @@
+package com.whichonespink.rtg.workbench.nursery;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import com.whichonespink.rtg.decoration.feature.tree.TreeType;
+import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
+
+public final class TreePresetLibraryTest {
+
+    public static void run() throws Exception {
+
+        Path parent = Path.of("build", "tree-preset-tests");
+        Files.createDirectories(parent);
+        Path directory = Files.createTempDirectory(parent, "library-");
+        var library = new TreePresetLibrary(directory);
+        var settings = TreeBrushSettings.Variant.defaults(TreeType.QUERCUS_ROBUR)
+            .minHeight(15).maxHeight(22).trunkShare(.6).weight(17)
+            .materials("minecraft:birch_log", "minecraft:oak_leaves");
+        var saved = library.create("Tall oak", settings, 123456L);
+        var loaded = library.entries().getFirst().preset();
+        require(saved.equals(loaded), "Complete settings/seed round trip");
+        require(loaded.variant().weight() == 50, "Preset must not store brush weight");
+        var recipe = new TreeBrushSettings(4, List.of(loaded.variant().weight(17)));
+        var updated = library.update(saved, "Renamed oak", saved.variant().leaves(false), 77L);
+        require(updated.id().equals(saved.id()), "Rename/update must retain stable ID");
+        require(recipe.variants().getFirst().leaves() && recipe.variants().getFirst().weight() == 17,
+            "Library update changed copied recipe");
+        try {
+            library.update(saved, "Stale edit", settings, 1L);
+            throw new AssertionError("Stale update accepted");
+        }
+        catch (IOException expected) {
+            require(library.entries().getFirst().preset().equals(updated), "Stale update damaged entry");
+        }
+
+        library.delete(updated);
+        require(library.entries().isEmpty() && recipe.variants().getFirst().leaves(),
+            "Delete changed copied recipe");
+        var missing = library.create("Missing mod", settings.materials("missing_mod:wood", null), 9L);
+        require(library.entries().getFirst().error() != null, "Missing material silently accepted");
+        library.delete(missing);
+        Files.writeString(directory.resolve("broken.json"), "{ broken");
+        require(library.entries().getFirst().preset() == null, "Malformed file accepted");
+        require(Files.readString(directory.resolve("broken.json")).equals("{ broken"), "Malformed file rewritten");
+        var valid = library.create("Still works", settings, Long.MIN_VALUE);
+        require(library.entries().size() == 2, "Malformed file hid healthy preset");
+        var key = new TreeThumbnailCache.Key(settings, 1L);
+        require(!key.equals(new TreeThumbnailCache.Key(settings.leaves(false), 1L)), "Settings ignored by cache");
+        require(!key.equals(new TreeThumbnailCache.Key(settings, 2L)), "Seed ignored by cache");
+        require(key.equals(new TreeThumbnailCache.Key(settings.weight(80), 1L)), "Weight fragmented preview cache");
+        library.delete(valid);
+        Files.delete(directory.resolve("broken.json"));
+        Files.delete(directory);
+    }
+
+    private static void require(boolean condition, String message) {
+
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    private TreePresetLibraryTest() {
+
+    }
+}

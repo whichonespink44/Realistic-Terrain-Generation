@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "id": "rtg:initial_land_routing",
+  "root": {
+    "when": [
+      {
+        "signal": "arid_regions_enabled",
+        "operator": "gt",
+        "value": 0.5
+      },
+      {
+        "signal": "arid_province",
+        "operator": "gt",
+        "value": 0.8
+      }
+    ],
+    "then": {
+      "when": [
+        {
+          "signal": "mesa_influence",
+          "operator": "lt",
+          "value": 0.25
+        },
+        {
+          "signal": "local_height",
+          "operator": "lt",
+          "value": 120
+        }
+      ],
+      "then": {
+        "biome": "minecraft:desert",
+        "family": "D",
+        "reason": "Broad arid low country; local dunes do not split the biome"
+      },
+      "otherwise": {
+        "when": [
+          {
+            "signal": "erosion",
+            "operator": "lt",
+            "value": -0.45
+          }
+        ],
+        "then": {
+          "biome": "minecraft:eroded_badlands",
+          "family": "P",
+          "reason": "Shared arid mesa country"
+        },
+        "otherwise": {
+          "when": [
+            {
+              "signal": "humidity",
+              "operator": "gt",
+              "value": -0.12
+            }
+          ],
+          "then": {
+            "biome": "minecraft:wooded_badlands",
+            "family": "P",
+            "reason": "Shared arid mesa country"
+          },
+          "otherwise": {
+            "biome": "minecraft:badlands",
+            "family": "P",
+            "reason": "Shared arid mesa country"
+          }
+        }
+      }
+    },
+    "otherwise": {
+      "when": [
+        {
+          "signal": "mountain_influence",
+          "operator": "gt",
+          "value": 0.6
+        },
+        {
+          "signal": "local_height",
+          "operator": "gt",
+          "value": 150
+        }
+      ],
+      "then": {
+        "when": [
+          {
+            "signal": "cold_region_membership",
+            "operator": "gt",
+            "value": 0.5
+          }
+        ],
+        "then": {
+          "when": [
+            {
+              "signal": "weirdness",
+              "operator": "gt",
+              "value": 0.1
+            }
+          ],
+          "then": {
+            "biome": "minecraft:frozen_peaks",
+            "family": "M",
+            "reason": "Cold high mountain core"
+          },
+          "otherwise": {
+            "biome": "minecraft:jagged_peaks",
+            "family": "M",
+            "reason": "Cold high mountain core"
+          }
+        },
+        "otherwise": {
+          "biome": "minecraft:stony_peaks",
+          "family": "M",
+          "reason": "Snow-free high mountain core"
+        }
+      },
+      "otherwise": {
+        "when": [
+          {
+            "signal": "plateau_influence",
+            "operator": "gt",
+            "value": 0.45
+          },
+          {
+            "signal": "local_height",
+            "operator": "gt",
+            "value": 108
+          }
+        ],
+        "then": {
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "gt",
+              "value": 0.4
+            },
+            {
+              "signal": "humidity",
+              "operator": "lt",
+              "value": -0.15
+            }
+          ],
+          "then": {
+            "when": [
+              {
+                "signal": "weirdness",
+                "operator": "lt",
+                "value": -0.25
+              }
+            ],
+            "then": {
+              "biome": "minecraft:eroded_badlands",
+              "family": "P",
+              "reason": "Arid mesa province"
+            },
+            "otherwise": {
+              "when": [
+                {
+                  "signal": "weirdness",
+                  "operator": "gt",
+                  "value": 0.25
+                }
+              ],
+              "then": {
+                "biome": "minecraft:wooded_badlands",
+                "family": "P",
+                "reason": "Arid mesa province"
+              },
+              "otherwise": {
+                "biome": "minecraft:badlands",
+                "family": "P",
+                "reason": "Arid mesa province"
+              }
+            }
+          },
+          "otherwise": {
+            "biome": "minecraft:savanna_plateau",
+            "family": "P",
+            "reason": "Warm plateau"
+          }
+        },
+        "otherwise": {
+          "when": [
+            {
+              "signal": "rugged_influence",
+              "operator": "gt",
+              "value": 0.6
+            },
+            {
+              "signal": "local_height",
+              "operator": "gt",
+              "value": 100
+            }
+          ],
+          "then": {
+            "when": [
+              {
+                "signal": "cold_region_membership",
+                "operator": "gt",
+                "value": 0.5
+              }
+            ],
+            "then": {
+              "when": [
+                {
+                  "signal": "humidity",
+                  "operator": "gt",
+                  "value": 0.2
+                }
+              ],
+              "then": {
+                "biome": "minecraft:grove",
+                "family": "H",
+                "reason": "Cold rugged hillside"
+              },
+              "otherwise": {
+                "biome": "minecraft:snowy_slopes",
+                "family": "H",
+                "reason": "Cold rugged hillside"
+              }
+            },
+            "otherwise": {
+              "when": [
+                {
+                  "signal": "temperature",
+                  "operator": "gt",
+                  "value": 0.25
+                }
+              ],
+              "then": {
+                "biome": "minecraft:windswept_savanna",
+                "family": "H",
+                "reason": "Warm rugged hills"
+              },
+              "otherwise": {
+                "when": [
+                  {
+                    "signal": "humidity",
+                    "operator": "gt",
+                    "value": 0.2
+                  }
+                ],
+                "then": {
+                  "biome": "minecraft:windswept_forest",
+                  "family": "H",
+                  "reason": "Exposed rugged hills"
+                },
+                "otherwise": {
+                  "when": [
+                    {
+                      "signal": "weirdness",
+                      "operator": "lt",
+                      "value": -0.2
+                    }
+                  ],
+                  "then": {
+                    "biome": "minecraft:windswept_gravelly_hills",
+                    "family": "H",
+                    "reason": "Exposed rugged hills"
+                  },
+                  "otherwise": {
+                    "biome": "minecraft:windswept_hills",
+                    "family": "H",
+                    "reason": "Exposed rugged hills"
+                  }
+                }
+              }
+            }
+          },
+          "otherwise": {
+            "when": [
+              {
+                "signal": "local_height",
+                "operator": "gt",
+                "value": 120
+              },
+              {
+                "signal": "erosion",
+                "operator": "lt",
+                "value": -0.08
+              },
+              {
+                "any_of": [
+                  {
+                    "signal": "cold_region_membership",
+                    "operator": "gt",
+                    "value": 0.5
+                  },
+                  {
+                    "signal": "temperature",
+                    "operator": "lt",
+                    "value": 0.2
+                  }
+                ]
+              }
+            ],
+            "then": {
+              "when": [
+                {
+                  "signal": "cold_region_membership",
+                  "operator": "gt",
+                  "value": 0.5
+                }
+              ],
+              "then": {
+                "when": [
+                  {
+                    "signal": "humidity",
+                    "operator": "gt",
+                    "value": 0.2
+                  }
+                ],
+                "then": {
+                  "biome": "minecraft:grove",
+                  "family": "M",
+                  "reason": "Cold mountain flank"
+                },
+                "otherwise": {
+                  "biome": "minecraft:snowy_slopes",
+                  "family": "M",
+                  "reason": "Cold mountain flank"
+                }
+              },
+              "otherwise": {
+                "when": [
+                  {
+                    "signal": "weirdness",
+                    "operator": "gt",
+                    "value": 0.2
+                  }
+                ],
+                "then": {
+                  "biome": "minecraft:cherry_grove",
+                  "family": "U",
+                  "reason": "Open elevated shoulder"
+                },
+                "otherwise": {
+                  "biome": "minecraft:meadow",
+                  "family": "U",
+                  "reason": "Open elevated shoulder"
+                }
+              }
+            },
+            "otherwise": {
+              "when": [
+                {
+                  "signal": "temperature",
+                  "operator": "lt",
+                  "value": -0.45
+                }
+              ],
+              "then": {
+                "when": [
+                  {
+                    "signal": "lowland_influence",
+                    "operator": "gt",
+                    "value": 0.6
+                  },
+                  {
+                    "signal": "local_height",
+                    "operator": "lt",
+                    "value": 112
+                  }
+                ],
+                "then": {
+                  "when": [
+                    {
+                      "signal": "weirdness",
+                      "operator": "gt",
+                      "value": 0.38
+                    }
+                  ],
+                  "then": {
+                    "biome": "minecraft:ice_spikes",
+                    "family": "L",
+                    "reason": "Cold open country"
+                  },
+                  "otherwise": {
+                    "biome": "minecraft:snowy_plains",
+                    "family": "L",
+                    "reason": "Cold open country"
+                  }
+                },
+                "otherwise": {
+                  "biome": "minecraft:snowy_taiga",
+                  "family": "U",
+                  "reason": "Cold wooded uplands; open snow biomes require lowlands"
+                }
+              },
+              "otherwise": {
+                "when": [
+                  {
+                    "signal": "temperature",
+                    "operator": "lt",
+                    "value": -0.15
+                  }
+                ],
+                "then": {
+                  "when": [
+                    {
+                      "signal": "lowland_influence",
+                      "operator": "gt",
+                      "value": 0.6
+                    },
+                    {
+                      "signal": "local_height",
+                      "operator": "lt",
+                      "value": 112
+                    },
+                    {
+                      "signal": "humidity",
+                      "operator": "lt",
+                      "value": -0.15
+                    }
+                  ],
+                  "then": {
+                    "biome": "minecraft:plains",
+                    "family": "L",
+                    "reason": "Cool open lowlands"
+                  },
+                  "otherwise": {
+                    "when": [
+                      {
+                        "signal": "humidity",
+                        "operator": "gt",
+                        "value": 0.35
+                      }
+                    ],
+                    "then": {
+                      "when": [
+                        {
+                          "signal": "weirdness",
+                          "operator": "gt",
+                          "value": 0
+                        }
+                      ],
+                      "then": {
+                        "biome": "minecraft:old_growth_spruce_taiga",
+                        "family": "U",
+                        "reason": "Cool mature forest"
+                      },
+                      "otherwise": {
+                        "biome": "minecraft:old_growth_pine_taiga",
+                        "family": "U",
+                        "reason": "Cool mature forest"
+                      }
+                    },
+                    "otherwise": {
+                      "biome": "minecraft:taiga",
+                      "family": "U",
+                      "reason": "Cool wooded country"
+                    }
+                  }
+                },
+                "otherwise": {
+                  "when": [
+                    {
+                      "signal": "temperature",
+                      "operator": "gt",
+                      "value": 0.4
+                    },
+                    {
+                      "signal": "humidity",
+                      "operator": "lt",
+                      "value": -0.15
+                    }
+                  ],
+                  "then": {
+                    "when": [
+                      {
+                        "signal": "lowland_influence",
+                        "operator": "gt",
+                        "value": 0.6
+                      },
+                      {
+                        "signal": "local_height",
+                        "operator": "lt",
+                        "value": 112
+                      }
+                    ],
+                    "then": {
+                      "biome": "minecraft:desert",
+                      "family": "D",
+                      "reason": "Hot dry lowlands"
+                    },
+                    "otherwise": {
+                      "when": [
+                        {
+                          "signal": "weirdness",
+                          "operator": "lt",
+                          "value": -0.25
+                        }
+                      ],
+                      "then": {
+                        "biome": "minecraft:eroded_badlands",
+                        "family": "P",
+                        "reason": "Dry elevated margin"
+                      },
+                      "otherwise": {
+                        "when": [
+                          {
+                            "signal": "weirdness",
+                            "operator": "gt",
+                            "value": 0.25
+                          }
+                        ],
+                        "then": {
+                          "biome": "minecraft:wooded_badlands",
+                          "family": "P",
+                          "reason": "Dry elevated margin"
+                        },
+                        "otherwise": {
+                          "biome": "minecraft:badlands",
+                          "family": "P",
+                          "reason": "Dry elevated margin"
+                        }
+                      }
+                    }
+                  },
+                  "otherwise": {
+                    "when": [
+                      {
+                        "signal": "temperature",
+                        "operator": "gt",
+                        "value": 0.2
+                      }
+                    ],
+                    "then": {
+                      "when": [
+                        {
+                          "signal": "humidity",
+                          "operator": "lt",
+                          "value": 0.05
+                        }
+                      ],
+                      "then": {
+                        "when": [
+                          {
+                            "signal": "lowland_influence",
+                            "operator": "gt",
+                            "value": 0.6
+                          },
+                          {
+                            "signal": "local_height",
+                            "operator": "lt",
+                            "value": 112
+                          }
+                        ],
+                        "then": {
+                          "biome": "minecraft:savanna",
+                          "family": "L",
+                          "reason": "Warm open lowlands"
+                        },
+                        "otherwise": {
+                          "biome": "minecraft:savanna_plateau",
+                          "family": "P",
+                          "reason": "Warm elevated country"
+                        }
+                      },
+                      "otherwise": {
+                        "when": [
+                          {
+                            "signal": "humidity",
+                            "operator": "lt",
+                            "value": 0.22
+                          }
+                        ],
+                        "then": {
+                          "biome": "minecraft:sparse_jungle",
+                          "family": "U",
+                          "reason": "Warm jungle margin"
+                        },
+                        "otherwise": {
+                          "when": [
+                            {
+                              "signal": "weirdness",
+                              "operator": "gt",
+                              "value": 0.25
+                            }
+                          ],
+                          "then": {
+                            "biome": "minecraft:bamboo_jungle",
+                            "family": "U",
+                            "reason": "Warm moist forest"
+                          },
+                          "otherwise": {
+                            "biome": "minecraft:jungle",
+                            "family": "U",
+                            "reason": "Warm moist forest"
+                          }
+                        }
+                      }
+                    },
+                    "otherwise": {
+                      "when": [
+                        {
+                          "signal": "lowland_influence",
+                          "operator": "gt",
+                          "value": 0.6
+                        },
+                        {
+                          "signal": "local_height",
+                          "operator": "lt",
+                          "value": 112
+                        },
+                        {
+                          "signal": "humidity",
+                          "operator": "lt",
+                          "value": 0.18
+                        }
+                      ],
+                      "then": {
+                        "when": [
+                          {
+                            "signal": "weirdness",
+                            "operator": "gt",
+                            "value": 0.3
+                          }
+                        ],
+                        "then": {
+                          "biome": "minecraft:sunflower_plains",
+                          "family": "L",
+                          "reason": "Temperate gentle lowlands"
+                        },
+                        "otherwise": {
+                          "biome": "minecraft:plains",
+                          "family": "L",
+                          "reason": "Temperate gentle lowlands"
+                        }
+                      },
+                      "otherwise": {
+                        "when": [
+                          {
+                            "signal": "humidity",
+                            "operator": "gt",
+                            "value": 0.3
+                          }
+                        ],
+                        "then": {
+                          "when": [
+                            {
+                              "signal": "weirdness",
+                              "operator": "gt",
+                              "value": 0.3
+                            }
+                          ],
+                          "then": {
+                            "biome": "minecraft:pale_garden",
+                            "family": "U",
+                            "reason": "Moist temperate forest"
+                          },
+                          "otherwise": {
+                            "biome": "minecraft:dark_forest",
+                            "family": "U",
+                            "reason": "Moist temperate forest"
+                          }
+                        },
+                        "otherwise": {
+                          "when": [
+                            {
+                              "signal": "humidity",
+                              "operator": "gt",
+                              "value": 0.08
+                            }
+                          ],
+                          "then": {
+                            "when": [
+                              {
+                                "signal": "weirdness",
+                                "operator": "lt",
+                                "value": -0.25
+                              }
+                            ],
+                            "then": {
+                              "biome": "minecraft:old_growth_birch_forest",
+                              "family": "U",
+                              "reason": "Temperate birch country"
+                            },
+                            "otherwise": {
+                              "biome": "minecraft:birch_forest",
+                              "family": "U",
+                              "reason": "Temperate birch country"
+                            }
+                          },
+                          "otherwise": {
+                            "when": [
+                              {
+                                "signal": "weirdness",
+                                "operator": "gt",
+                                "value": 0.3
+                              }
+                            ],
+                            "then": {
+                              "biome": "minecraft:flower_forest",
+                              "family": "U",
+                              "reason": "Temperate forest"
+                            },
+                            "otherwise": {
+                              "biome": "minecraft:forest",
+                              "family": "U",
+                              "reason": "Temperate forest"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

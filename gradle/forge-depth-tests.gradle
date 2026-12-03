@@ -1,0 +1,68 @@
+// Each invocation chooses one stage in an explicitly named disposable lifecycle fixture.
+def stageId = providers.gradleProperty('forgeDepthStage')
+if (stageId.isPresent()) {
+    def stages = [
+        old: [world: 'old', addon: false, ocean: 27, shelf: 49, saved: false],
+        installOld: [world: 'old', addon: true, ocean: 27, shelf: 49, saved: false],
+        create: [world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+        reopen: [world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+        remove: [world: 'new', addon: false, ocean: 27, shelf: 49, saved: true],
+        reinstall: [world: 'new', addon: true, ocean: 22, shelf: 46, saved: true],
+        pack: [world: 'new', addon: true, ocean: 10, shelf: 40, saved: true],
+        vanilla: [world: 'vanilla', addon: true, ocean: 27, shelf: 49, saved: false]
+    ]
+    def id = stageId.get()
+    def stage = stages[id]
+    def fixtureId = providers.gradleProperty('forgeDepthFixture').orNull
+    if (stage == null || fixtureId == null || !(fixtureId ==~ /[A-Za-z0-9_-]+/)) {
+        throw new GradleException('Supply a valid forgeDepthStage and a simple forgeDepthFixture identifier.')
+    }
+    def fixture = layout.buildDirectory.dir("run/depth/${fixtureId}").get().asFile
+    def completion = new File(fixture, "${id}.complete")
+    minecraft.runs.named('server') {
+        workingDir = fixture
+        systemProperty 'rtg.test.depthStage', id
+        systemProperty 'rtg.test.depthInstalled', stage.addon.toString()
+        systemProperty 'rtg.test.depthOcean', stage.ocean.toString()
+        systemProperty 'rtg.test.depthShelf', stage.shelf.toString()
+        systemProperty 'rtg.test.depthSaved', stage.saved.toString()
+        systemProperty 'rtg.test.depthVanilla', (id == 'vanilla').toString()
+        systemProperty 'rtg.test.depthCompletion', completion.absolutePath
+    }
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        dependsOn ':examples:deeper-oceans:forge:jar'
+        doFirst {
+            fixture.mkdirs()
+            delete completion
+            new File(fixture, 'eula.txt').text = 'eula=true\n'
+            def preset = id == 'vanilla' ? 'minecraft:normal' : 'rtg:rtg'
+            def pack = id == 'pack' ? ',file/deeper-oceans' : ''
+            new File(fixture, 'server.properties').text = """level-type=${preset}
+level-name=${stage.world}
+level-seed=8675309
+initial-enabled-packs=vanilla,mod:rtg,rtg:approved_baseline${pack}
+server-ip=127.0.0.1
+server-port=0
+online-mode=false
+view-distance=2
+simulation-distance=2
+max-tick-time=120000
+"""
+            def mods = new File(fixture, 'mods')
+            mods.mkdirs()
+            def jar = project(':examples:deeper-oceans:forge').tasks.named('jar').get().archiveFile.get().asFile
+            delete new File(mods, jar.name)
+            if (stage.addon) copy { from jar; into mods }
+            def config = new File(fixture, 'config/rtg-deeper-oceans.json')
+            config.parentFile.mkdirs()
+            config.text = id == 'create' ? '{"schemaVersion":1,"oceanDepth":5,"shelfDepth":3}' :
+                '{"schemaVersion":1,"oceanDepth":17,"shelfDepth":9}'
+            if (id == 'pack') {
+                copy { from rootProject.file('examples/deeper-oceans/pack'); into new File(fixture, 'new/datapacks/deeper-oceans') }
+            }
+        }
+        doLast {
+            if (!completion.isFile() || completion.text != id) throw new GradleException("Depth stage ${id} did not complete")
+        }
+    }
+}

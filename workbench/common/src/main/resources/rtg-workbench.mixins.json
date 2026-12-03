@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "plugin": "com.whichonespink.rtg.workbench.diagnostics.PerformanceDiagnosticsPlugin",
+  "package": "com.whichonespink.rtg.workbench.diagnostics.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FrameDiagnosticsMixin",
+    "ChunkArrivalDiagnosticsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "WorkbenchJfrMixin",
+    "SurfaceCacheDiagnosticsMixin",
+    "DensityCacheDiagnosticsMixin",
+    "ChunkQueueDiagnosticsMixin",
+    "TerrainReadDiagnosticsMixin"
+  ]
+}

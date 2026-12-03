@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "rtg:initial_wetland_site",
+  "when": [
+    {
+      "signal": "wetland_influence",
+      "operator": "gt",
+      "value": 0.6
+    },
+    {
+      "signal": "local_height",
+      "operator": "lt",
+      "value": 67
+    }
+  ]
+}

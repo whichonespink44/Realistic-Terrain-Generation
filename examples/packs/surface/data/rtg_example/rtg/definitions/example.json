@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:sand",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/badlandsSlopes",
+          "value": {
+            "minecraft:badlands": 1.0
+          }
+        }
+      ]
+    }
+  ]
+}

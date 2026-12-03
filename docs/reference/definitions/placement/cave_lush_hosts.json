@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:lush_caves",
+          "family": "V",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cave_lush",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

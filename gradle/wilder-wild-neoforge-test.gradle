@@ -1,0 +1,62 @@
+if (providers.gradleProperty('wilderWildNeoForgeCheck').isPresent()) {
+    def jars = ['WilderWild-4.3.3-mc26.2-neoforge.jar', 'FrozenLib-3.0.3-mc26.2-neoforge.jar']
+        .collect { rootProject.file("tmp/biome-audit/$it") }
+    if (providers.gradleProperty('wilderWildExtraJars').isPresent()) {
+        jars.addAll(providers.gradleProperty('wilderWildExtraJars').get().split(';').collect { rootProject.file(it) })
+    }
+    for (def jar : jars) {
+        if (!jar.isFile()) throw new GradleException("Missing Wilder Wild check dependency: $jar")
+    }
+    sourceSets {
+        wilderWild {
+            java.setSrcDirs([rootProject.file('tests/neoforge/src/wilderWild/java')])
+            resources.setSrcDirs([rootProject.file('tests/neoforge/src/wilderWild/resources')])
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+        }
+    }
+    configurations.wilderWildImplementation.extendsFrom configurations.implementation
+    configurations.wilderWildRuntimeOnly.extendsFrom configurations.runtimeOnly
+    tasks.named('compileWilderWildJava', JavaCompile) {
+        source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/wilder/WilderWildChecks.java')
+    }
+    def fixture = rootProject.file('build/run/wilderWildNeoForgeChecks/' + UUID.randomUUID().toString())
+    neoForge {
+        addModdingDependenciesTo sourceSets.wilderWild
+        mods { rtg_wilder_checks { sourceSet sourceSets.wilderWild } }
+        runs {
+            wilderWildCheck {
+                server()
+                sourceSet = sourceSets.wilderWild
+                loadedMods = [mods.rtg, mods.rtg_wilder_checks]
+                gameDirectory = fixture
+                programArgument '--nogui'
+                if (providers.gradleProperty('wilderWildDisableCaves').isPresent()) {
+                    systemProperty 'rtg.wilderDisableCaves', 'true'
+                    systemProperty 'rtg.wilderSkipChunks', 'true'
+                }
+                if (providers.gradleProperty('wilderWildExtraJars').isPresent() && !providers.gradleProperty('wilderWildExtraJars').get().contains('BiomesOPlenty')) systemProperty 'rtg.wilderSkipChunks', 'true'
+                disableIdeRun()
+            }
+        }
+    }
+    tasks.named('runWilderWildCheck') {
+        timeout = Duration.ofMinutes(8)
+        doFirst {
+            fixture.mkdirs()
+            copy { from jars; into new File(fixture, 'mods') }
+            if (providers.gradleProperty('wilderWildDisableCaves').isPresent()) {
+                def config = new File(fixture, 'config/wilderwild')
+                config.mkdirs()
+                new File(config, 'worldgen.json5').text = groovy.json.JsonOutput.toJson(
+                    [biomeGeneration: [generateFrozenCaves: false, generateMagmaticCaves: false, generateMesogleaCaves: false]])
+            }
+            new File(fixture, 'eula.txt').text = 'eula=true\n'
+            new File(fixture, 'server.properties').text = 'level-type=rtg:rtg\nlevel-seed=4229393607241102979\nonline-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=0\n'
+        }
+        doLast {
+            if (!new File(fixture, 'wilder-completed.txt').isFile()) throw new GradleException('Wilder checks did not complete: ' + fixture)
+            logger.lifecycle('Wilder check report: ' + fixture)
+        }
+    }
+}

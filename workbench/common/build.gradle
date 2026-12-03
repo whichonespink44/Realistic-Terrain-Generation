@@ -1,0 +1,38 @@
+plugins { id 'java-library' }
+
+base { archivesName = 'rtg-workbench-common' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+evaluationDependsOn(':common')
+def rtg = project(':common')
+
+// Reuse RTG's loader-neutral Minecraft access and PinkLib dependencies.
+sourceSets {
+    main {
+        compileClasspath += rtg.sourceSets.main.output + rtg.sourceSets.main.compileClasspath
+    }
+    client {
+        compileClasspath += sourceSets.main.output + rtg.sourceSets.client.output + rtg.sourceSets.client.compileClasspath
+    }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+tasks.named('jar') { from sourceSets.client.output }
+tasks.named('check') { dependsOn 'compileClientJava', 'checkSourceBoundaries' }
+tasks.register('checkSourceBoundaries') {
+    inputs.files(sourceSets.main.allJava, sourceSets.client.allJava)
+    dependsOn rtg.tasks.named('checkSourceBoundaries')
+    doLast {
+        sourceSets.main.allJava.each { source ->
+            if (source.text =~ /(?m)^import (net\.minecraft\.client\.|org\.lwjgl\.|com\.mojang\.blaze3d\.)/) {
+                throw new GradleException("Client dependency in Workbench main: ${source}")
+            }
+        }
+        (sourceSets.main.allJava + sourceSets.client.allJava).each { source ->
+            if (source.text =~ /(?:net\.fabricmc\.|net\.neoforged\.|workbench\.fabric\.)/) {
+                throw new GradleException("Loader dependency in common Workbench: ${source}")
+            }
+        }
+    }
+}

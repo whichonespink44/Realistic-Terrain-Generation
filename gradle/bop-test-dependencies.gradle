@@ -1,0 +1,65 @@
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
+// These dependencies belong only to the optional BOP test runs.
+def releases = [
+    'BiomesOPlenty-neoforge': [version: '26.2-26.2.0.0.28',
+        sha256: '22c2e104c381e8e3857fd5a375f474a741c465aebd623d99ec23c8ca0ee341b3'],
+    'GlitchCore-neoforge': [version: '26.2-26.2.0.0.0',
+        sha256: 'af85d090c4a1796815888ed2a68e6b8ca583fe296910debe7b17fa6343944cb3'],
+    'TerraBlender-neoforge': [version: '26.2-26.2.0.0.2',
+        sha256: 'b862ff5bd541c9d23d54025100ceef822db7c9d6bfe4e03a25aa4294191af92b']
+]
+def localDirectory = providers.gradleProperty('bopTestJarsDir')
+def bop = configurations.create('bopTestDependencies') {
+    canBeConsumed = false
+    canBeResolved = true
+}
+repositories.maven {
+    name = 'glitchfiendTests'
+    url = 'https://maven.minecraftforge.net/'
+    content { includeGroup 'com.github.glitchfiend' }
+}
+if (localDirectory.isPresent()) {
+    dependencies.add(bop.name, files(provider {
+        rootProject.fileTree(localDirectory.get()) { include '*.jar' }.files
+    }))
+} else {
+    releases.each { artifact, release ->
+        dependencies.add(bop.name, "com.github.glitchfiend:${artifact}:${release.version}") {
+            transitive = false
+        }
+    }
+}
+
+tasks.register('validateBopTestDependencies') {
+    description = 'Validates the exact BOP test releases before starting Minecraft.'
+    doLast {
+        def files = bop.resolve()
+        def expected = releases.collectEntries { artifact, release ->
+            [("${artifact}-${release.version}.jar".toString()): release]
+        }
+        if (files.collect { it.name }.toSet() != expected.keySet() || files.size() != expected.size()) {
+            throw new GradleException('BOP tests require exactly these JARs: ' + expected.keySet().join(', '))
+        }
+        files.each { jar ->
+            def release = expected[jar.name]
+            def digest = MessageDigest.getInstance('SHA-256')
+            jar.withInputStream { input ->
+                byte[] buffer = new byte[65536]
+                int count
+                while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count)
+            }
+            def hash = digest.digest().encodeHex().toString()
+            if (hash != release.sha256) {
+                throw new GradleException("BOP test checksum mismatch: ${jar.name}. Use the pinned release JAR.")
+            }
+            new ZipFile(jar).withCloseable { zip ->
+                if (zip.getEntry('META-INF/neoforge.mods.toml') == null) {
+                    throw new GradleException("Missing NeoForge metadata: ${jar.name}")
+                }
+            }
+            logger.lifecycle("BOP test dependency: ${jar.name} SHA-256 ${hash}")
+        }
+    }
+}

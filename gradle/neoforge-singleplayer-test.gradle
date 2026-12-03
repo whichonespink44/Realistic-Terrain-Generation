@@ -1,0 +1,74 @@
+import java.time.Duration
+
+tasks.register('verifySingleplayerFixtures', JavaExec) {
+    dependsOn 'gameTestClasses'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    classpath = sourceSets.gameTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.neoforge.test.ScreenshotMetadataTest'
+    def output = layout.buildDirectory.dir('singleplayer-fixture-checks').get().asFile
+    args output.absolutePath
+    doFirst { output.mkdirs() }
+}
+
+def registerSingleplayerTest = { String runName, String fixtureName, String reportName, boolean bop ->
+
+    def invocation = UUID.randomUUID().toString()
+    def fixture = rootProject.layout.buildDirectory.dir("run/${fixtureName}/${invocation}").get().asFile
+    def report = layout.buildDirectory.file("reports/${reportName}/index.html").get().asFile
+    def xml = layout.buildDirectory.file("test-results/${reportName}/TEST-singleplayer.xml").get().asFile
+    def completion = new File(fixture, 'completed.txt')
+
+    neoForge.runs.create(runName) {
+        systemProperty 'rtg.test.requireBop', bop.toString()
+        client()
+        sourceSet = sourceSets.gameTest
+        loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_neoforge_test]
+        gameDirectory = fixture
+        systemProperty 'rtg.test.singleplayer', 'true'
+        systemProperty 'rtg.test.clientParity', 'true'
+        systemProperty 'rtg.test.isolatedSingleplayer', 'true'
+        systemProperty 'rtg.test.invocation', invocation
+        systemProperty 'rtg.test.completion', completion.absolutePath
+        systemProperty 'rtg.test.report', report.absolutePath
+        systemProperty 'rtg.test.xml', xml.absolutePath
+        disableIdeRun()
+    }
+
+    def prepare = tasks.register("prepare${runName.capitalize()}") {
+        if (bop) dependsOn tasks.named('validateBopTestDependencies')
+        doLast {
+            fixture.mkdirs()
+            if (bop) {
+
+                // Keep loading warnings in the log without blocking this unattended fixture.
+                new File(fixture, 'config').mkdirs()
+                new File(fixture, 'config/neoforge-client.toml').text = 'showLoadWarnings = false\n'
+                copy {
+                    from configurations.bopTestDependencies
+                    into new File(fixture, 'mods')
+                }
+            }
+            new File(fixture, 'options.txt').text = '''onboardAccessibility:false
+pauseOnLostFocus:false
+renderDistance:2
+simulationDistance:5
+maxFps:60
+lang:en_us
+'''
+        }
+    }
+
+    tasks.named("run${runName.capitalize()}", JavaExec) {
+        dependsOn prepare, 'verifySingleplayerFixtures'
+        timeout = Duration.ofMinutes(5)
+        doLast {
+            if (!completion.isFile() || completion.getText('UTF-8') != invocation) {
+                throw new GradleException('Single-player checks or shutdown did not complete. See ' + fixture)
+            }
+        }
+    }
+
+}
+
+registerSingleplayerTest('isolatedSingleplayerTest', 'neoforge-singleplayer-tests', 'singleplayer-test', false)
+registerSingleplayerTest('isolatedBopSingleplayerTest', 'neoforge-bop-singleplayer-tests', 'bop-singleplayer-test', true)

@@ -1,0 +1,31 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
+// Approved exports are an atomic authoring decision, not automatically refreshed drafts.
+tasks.register('verifyApprovedDefaults') {
+    group = 'verification'
+    description = 'Checks that approved settings and their exported runtime resources remain together.'
+    inputs.file(rootProject.file('gradle/approved-defaults.json'))
+    inputs.dir(rootProject.file('common/src/main/resources/data/rtg'))
+    doLast {
+        def parser = new JsonSlurper()
+        def manifest = parser.parse(rootProject.file('gradle/approved-defaults.json'))
+        manifest.files.each { name, expected ->
+            def resource = rootProject.file(name)
+            if (!resource.isFile()) throw new GradleException("Missing approved resource: $name")
+            def bytes = resource.getText('UTF-8').replace('\r\n', '\n').getBytes('UTF-8')
+            def actual = MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+            if (actual != expected) {
+                throw new GradleException("Approved resource drifted: $name. See README.md, Building.")
+            }
+        }
+        def snapshot = parser.parse(rootProject.file('common/src/main/resources/data/rtg/baseline_v1/approved_settings.json'))
+        def configs = [decoration_recipe: snapshot.decorations, surface_rules: snapshot.surface.ground,
+                       grass_colour_variation: snapshot.colours.grassVariation]
+        configs.each { name, expected ->
+            def feature = parser.parse(rootProject.file("common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/${name}.json"))
+            if (feature.config != expected) throw new GradleException("Approved snapshot disagrees with $name")
+        }
+    }
+}
+tasks.named('processResources') { dependsOn 'verifyApprovedDefaults' }

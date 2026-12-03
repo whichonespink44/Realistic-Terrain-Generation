@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.workbench.world.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "WorldOpenFlowsMixin",
+    "SelectWorldScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

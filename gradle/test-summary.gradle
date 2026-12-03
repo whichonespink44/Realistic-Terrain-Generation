@@ -1,0 +1,303 @@
+import groovy.json.JsonOutput
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.JavaExec
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFailureResult
+import org.gradle.tooling.events.task.TaskFinishEvent
+import org.gradle.tooling.events.task.TaskSkippedResult
+import org.gradle.tooling.events.task.TaskSuccessResult
+
+import javax.inject.Inject
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.time.Instant
+
+// Observes task outcomes without adding dependencies or changing failure handling.
+abstract class TestSummaryService implements BuildService<TestSummaryService.Parameters>,
+        OperationCompletionListener, AutoCloseable {
+    interface Parameters extends BuildServiceParameters {
+        DirectoryProperty getRoot()
+        Property<String> getRunId()
+        Property<String> getStarted()
+        ListProperty<String> getRequested()
+        ListProperty<String> getPlanned()
+        MapProperty<String, String> getLabels()
+        MapProperty<String, String> getKinds()
+        MapProperty<String, String> getReports()
+        Property<Boolean> getEnabled()
+    }
+
+    private final Map<String, Map> outcomes = new LinkedHashMap<>()
+    private final List<String> reportingErrors = []
+    private boolean initialised
+
+    synchronized void initialise() {
+        if (!parameters.enabled.get() || initialised) return
+        initialised = true
+        saveSnapshot(false)
+    }
+
+    @Override
+    synchronized void onFinish(FinishEvent event) {
+        if (!parameters.enabled.get() || !(event instanceof TaskFinishEvent)) return
+        initialise()
+        def result = event.result
+        String status = 'PASSED'
+        String detail = ''
+        if (result instanceof TaskFailureResult) {
+            status = 'FAILED'
+            detail = result.failures.collect { it.description ?: it.message ?: 'Task failed' }.join('\n')
+        } else if (result instanceof TaskSkippedResult) {
+            status = result.skipMessage == 'NO-SOURCE' ? 'NO SOURCE' : 'SKIPPED'
+            detail = result.skipMessage ?: ''
+        } else if (result instanceof TaskSuccessResult) {
+            if (result.fromCache) status = 'FROM CACHE'
+            else if (result.upToDate) status = 'UP-TO-DATE'
+        } else {
+            status = 'UNKNOWN'
+        }
+        String path = event.descriptor.taskPath
+        def outcome = [status: status, seconds: (result.endTime - result.startTime) / 1000.0, detail: detail]
+        try {
+            if (status in ['PASSED', 'FAILED']) {
+                String report = parameters.reports.get().get(path)
+                if (report != null) {
+                    File source = new File(parameters.root.get().asFile, report)
+                    String marker = "<meta name='rtg-test-run' content='${parameters.runId.get()}'>"
+                    if (source.isFile() && source.getText('UTF-8').contains(marker)) {
+                        String name = path.substring(1).replace(':', '-') + '.html'
+                        File copy = new File(runDirectory(), 'details/' + name)
+                        copy.parentFile.mkdirs()
+                        Files.copy(source.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                        outcome.report = 'details/' + name
+                    }
+                }
+            }
+        } catch (IOException | RuntimeException exception) {
+            reportingError(exception)
+        }
+        outcomes.put(path, outcome)
+        saveSnapshot(false)
+    }
+
+    @Override
+    synchronized void close() {
+        if (!parameters.enabled.get()) return
+        initialise()
+        Map snapshot = saveSnapshot(true)
+        if (snapshot == null) {
+            println '\nTest summary: REPORT ERROR'
+        } else {
+            println "\nTest summary: ${snapshot.status}"
+            for (def row : snapshot.rows) {
+                println "  ${row.status.padRight(13)} ${row.label} [${row.kind}]"
+            }
+            println "Report: ${new File(parameters.root.get().asFile, 'build/reports/tests/index.html')}"
+        }
+        boolean taskFailed = false
+        for (Map outcome : outcomes.values()) {
+            if (outcome.status == 'FAILED') taskFailed = true
+        }
+        if (!reportingErrors.isEmpty() && !taskFailed) {
+            throw new GradleException('Test summary could not be completed: ' + reportingErrors.join('; '))
+        }
+    }
+
+    private void reportingError(Exception exception) {
+        String message = exception.toString()
+        if (!reportingErrors.contains(message)) reportingErrors.add(message)
+        System.err.println('Test summary reporting error: ' + message)
+    }
+
+    private Map saveSnapshot(boolean finished) {
+        try {
+            return writeSnapshot(finished)
+        } catch (IOException | RuntimeException exception) {
+            reportingError(exception)
+            return null
+        }
+    }
+
+    private File runDirectory() {
+        return new File(parameters.root.get().asFile, 'build/reports/tests/runs/' + parameters.runId.get())
+    }
+
+    private Map writeSnapshot(boolean finished) {
+        Set<String> planned = new LinkedHashSet<>(parameters.planned.get())
+        List<Map> rows = []
+        for (def entry : parameters.labels.get().entrySet()) {
+            Map outcome = outcomes.get(entry.key)
+            String missing = planned.contains(entry.key) ? (finished ? 'NOT REACHED' : 'PENDING') : 'NOT SELECTED'
+            rows.add([task: entry.key, label: entry.value, kind: parameters.kinds.get()[entry.key],
+                status: outcome?.status ?: missing, seconds: outcome?.seconds, detail: outcome?.detail ?: '',
+                report: outcome?.report])
+        }
+        List<Map> failures = []
+        for (def entry : outcomes.entrySet()) {
+            if (entry.value.status == 'FAILED') failures.add([task: entry.key, detail: entry.value.detail])
+        }
+        boolean observedAll = true
+        for (String path : planned) {
+            if (!outcomes.containsKey(path)) observedAll = false
+        }
+        String state = 'INCOMPLETE'
+        if (!reportingErrors.isEmpty()) state = 'REPORT ERROR'
+        else if (finished && !failures.isEmpty()) state = 'FAILED'
+        else if (finished && observedAll && rows.every { it.status != 'UNKNOWN' }) state = 'COMPLETE'
+        Map snapshot = [runId: parameters.runId.get(), started: parameters.started.get(), status: state,
+            requested: parameters.requested.get(), rows: rows, failures: failures, reportingErrors: reportingErrors]
+        File directory = runDirectory()
+        directory.mkdirs()
+        new File(directory, 'summary.json').setText(JsonOutput.prettyPrint(JsonOutput.toJson(snapshot)) + '\n', 'UTF-8')
+        new File(directory, 'index.html').setText(html(snapshot, ''), 'UTF-8')
+        new File(directory.parentFile.parentFile, 'index.html').setText(
+            html(snapshot, 'runs/' + parameters.runId.get() + '/'), 'UTF-8')
+        return snapshot
+    }
+
+    private static String html(Map snapshot, String prefix) {
+        StringBuilder page = new StringBuilder("<!doctype html><html lang='en'><meta charset='utf-8'><title>RTG test summary</title>")
+        page.append('<style>body{font:16px sans-serif;margin:2rem}table{border-collapse:collapse}td,th{padding:.5rem;border:1px solid #bbb;text-align:left}pre{white-space:pre-wrap}</style>')
+        page.append('<h1>RTG test summary</h1><p>').append(escape(snapshot.status))
+            .append(' | ').append(escape(snapshot.started)).append('</p><p>Run: ').append(escape(snapshot.runId))
+            .append('</p><p>Requested tasks: ').append(escape(snapshot.requested.join(' '))).append('</p>')
+            .append('<p>COMPLETE means the selected task execution was observed. It does not mean every suite ran. Compilation is not live test execution.</p>')
+            .append('<table><tr><th>Suite or check</th><th>Scope</th><th>Result</th><th>Seconds</th><th>Details</th></tr>')
+        for (def row : snapshot.rows) {
+            page.append('<tr><td>').append(escape(row.label)).append('<br><code>').append(escape(row.task))
+                .append('</code></td><td>').append(escape(row.kind)).append('</td><td>').append(escape(row.status))
+                .append('</td><td>').append(row.seconds == null ? '' : String.format(Locale.ROOT, '%.3f', row.seconds))
+                .append('</td><td>')
+            if (row.report) page.append("<a href='").append(escape(prefix + row.report)).append("'>Report for this run</a>")
+            if (row.detail) page.append('<pre>').append(escape(row.detail)).append('</pre>')
+            page.append('</td></tr>')
+        }
+        page.append('</table>')
+        if (!snapshot.reportingErrors.isEmpty()) {
+            page.append('<h2>Reporting errors</h2><pre>').append(escape(snapshot.reportingErrors.join('\n'))).append('</pre>')
+        }
+        if (!snapshot.failures.isEmpty()) {
+            page.append('<h2>Failed tasks, including prerequisites</h2>')
+            for (def failure : snapshot.failures) {
+                page.append('<h3>').append(escape(failure.task)).append('</h3><pre>')
+                    .append(escape(failure.detail)).append('</pre>')
+            }
+        }
+        return page.append('</html>\n').toString()
+    }
+
+    private static String escape(Object value) {
+        return String.valueOf(value).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            .replace('"', '&quot;').replace("'", '&#39;')
+    }
+}
+
+class TestSummaryPlugin implements Plugin<Project> {
+    private final BuildEventsListenerRegistry events
+
+    @Inject
+    TestSummaryPlugin(BuildEventsListenerRegistry events) { this.events = events }
+
+    void apply(Project project) {
+        String runId = UUID.randomUUID().toString()
+        Map<String, String> labels = [
+            ':test-translations': 'Translation resources',
+            ':fabric:verifyConfigFoundation': 'Configuration and definitions',
+            ':common:verifyDeeperOceans': 'Deeper Oceans settings and lifecycle',
+            ':fabric:verifyStandaloneReporting': 'Standalone reporting',
+            ':fabric:runGameTest': project.providers.gradleProperty('biolithTestJars').isPresent() ? 'Biolith compatibility GameTests' : 'Fabric server GameTests',
+            ':fabric:runClientGameTest': 'Fabric client scenario',
+            ':workbench:fabric:verifyWorkbenchClimate': 'Workbench climate and editors',
+            ':workbench:fabric:verifyWorkbenchLifecycle': 'Workbench lifecycle',
+            ':workbench:fabric:verifyPerformanceDiagnosticsOn': 'Workbench diagnostics enabled',
+            ':workbench:fabric:verifyPerformanceDiagnosticsOff': 'Workbench diagnostics disabled',
+            ':neoforge:verifySingleplayerFixtures': 'Single-player screenshot metadata checks',
+            ':neoforge:compileGameTestJava': 'NeoForge test compilation',
+            ':workbench:neoforge:compileGameTestJava': 'Workbench NeoForge test compilation',
+            ':neoforge:runIsolatedBopServerTest': 'NeoForge BOP server checks',
+            ':neoforge:runIsolatedBopSingleplayerTest': 'NeoForge BOP single-player checks',
+            ':neoforge:runClimateClientTest': 'NeoForge climate synchronisation checks',
+            ':neoforge:runIsolatedServerTest': 'NeoForge isolated server checks',
+            ':neoforge:runPairedClientTest': 'NeoForge multiplayer client checks',
+            ':neoforge:runIsolatedSingleplayerTest': 'NeoForge single-player checks',
+            ':workbench:neoforge:runIsolatedServerTest': 'Workbench NeoForge isolated server checks',
+            ':workbench:neoforge:runIsolatedClientTest': 'Workbench NeoForge isolated client checks',
+            ':workbench:neoforge:runIsolatedInWorldTest': 'Workbench NeoForge isolated in-world checks',
+            ':workbench:neoforge:runIsolatedBopInWorldTest': 'Workbench NeoForge BOP in-world checks',
+            ':verifySourceOwnership': 'Source ownership',
+            ':common:checkSourceBoundaries': 'RTG source boundaries',
+            ':workbench:common:checkSourceBoundaries': 'Workbench source boundaries',
+            ':fabric:verifyApprovedDefaults': 'Approved resources',
+            ':fabric:verifyModMenuIntegration': 'Mod Menu integration',
+            ':fabric:verifyPinkLibDependency': 'Fabric PinkLib dependency',
+            ':neoforge:verifyRuntimeArtifact': 'NeoForge runtime artifact'
+        ]
+        for (String loader : ['fabric', 'neoforge']) {
+            for (String stage : ['Old', 'InstallOld', 'Create', 'Reopen', 'Remove', 'Reinstall', 'Pack', 'Vanilla']) {
+                labels[":${loader}:runDepth${stage}"] = "Deeper Oceans ${loader} ${stage}"
+            }
+        }
+        labels[':verifyDeeperOceansArtifacts'] = 'Deeper Oceans artifact boundaries'
+        Map<String, String> kinds = [:]
+        for (String path : labels.keySet()) {
+            if (path.endsWith('compileGameTestJava')) kinds[path] = 'Compilation only'
+            else if (path.contains(':run')) kinds[path] = 'Live execution'
+            else kinds[path] = 'Verification'
+        }
+        Map<String, String> reports = [
+            ':workbench:neoforge:runIsolatedClientTest': 'workbench/neoforge/build/reports/client-test/index.html',
+            ':workbench:neoforge:runIsolatedInWorldTest': 'workbench/neoforge/build/reports/inworld-test/index.html',
+            ':workbench:neoforge:runIsolatedBopInWorldTest': 'workbench/neoforge/build/reports/bop-inworld-test/index.html',
+            ':workbench:neoforge:runIsolatedServerTest': 'workbench/neoforge/build/reports/server-test/index.html',
+            ':fabric:verifyConfigFoundation': 'fabric/build/reports/config-foundation/index.html',
+            ':common:verifyDeeperOceans': 'common/build/depth-checks/index.html',
+            ':neoforge:runIsolatedBopServerTest': 'neoforge/build/reports/bop-server-test/index.html',
+            ':neoforge:runIsolatedBopSingleplayerTest': 'neoforge/build/reports/bop-singleplayer-test/index.html',
+            ':neoforge:runClimateClientTest': 'neoforge/build/reports/climate-test/index.html',
+            ':neoforge:runIsolatedServerTest': 'neoforge/build/reports/server-test/index.html',
+            ':neoforge:runPairedClientTest': 'neoforge/build/reports/client-test/index.html',
+            ':neoforge:runIsolatedSingleplayerTest': 'neoforge/build/reports/singleplayer-test/index.html'
+        ]
+        for (String name : ['verifyWorkbenchClimate', 'verifyWorkbenchLifecycle',
+                'verifyPerformanceDiagnosticsOn', 'verifyPerformanceDiagnosticsOff']) {
+            reports[':workbench:fabric:' + name] = "workbench/fabric/build/reports/${name}/index.html"
+        }
+        def service = project.gradle.sharedServices.registerIfAbsent('rtgTestSummary', TestSummaryService) {
+            parameters.root.set(project.layout.projectDirectory)
+            parameters.runId.set(runId)
+            parameters.started.set(Instant.now().toString())
+            parameters.requested.set(project.gradle.startParameter.taskNames)
+            parameters.planned.set([])
+            parameters.labels.set(labels)
+            parameters.kinds.set(kinds)
+            parameters.reports.set(reports)
+            parameters.enabled.set(false)
+        }
+        events.onTaskCompletion(service)
+        project.gradle.taskGraph.whenReady { graph ->
+            if (project.gradle.startParameter.dryRun) return
+            List<String> planned = graph.allTasks.collect { it.path }
+            if (!planned.any { labels.containsKey(it) }) return
+            service.get().parameters.planned.set(planned)
+            service.get().parameters.enabled.set(true)
+            for (def task : graph.allTasks) {
+                if (reports.containsKey(task.path) && task instanceof JavaExec) {
+                    task.systemProperty('rtg.tests.runId', runId)
+                }
+            }
+            service.get().initialise()
+        }
+    }
+}
+
+apply plugin: TestSummaryPlugin

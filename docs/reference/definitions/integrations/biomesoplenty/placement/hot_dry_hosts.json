@@ -1,0 +1,419 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:dryland",
+          "family": "D",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 145
+            },
+            {
+              "operator": "lt",
+              "signal": "mesa_influence",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:lush_desert",
+          "family": "D",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.2
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.24
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.28
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 125
+            },
+            {
+              "operator": "lt",
+              "signal": "mesa_influence",
+              "value": 0.4
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:wasteland",
+          "family": "D",
+          "weight": 0.15,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 155
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:wasteland_steppe",
+          "family": "P",
+          "weight": 0.25,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 95
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 165
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:desert",
+          "family": "D",
+          "priority": 30,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "mesa_influence",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 125
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:eroded_badlands",
+          "family": "P",
+          "priority": 20,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "erosion",
+              "value": -0.43
+            },
+            {
+              "operator": "gt",
+              "signal": "mesa_influence",
+              "value": 0.75
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:wooded_badlands",
+          "family": "P",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.24
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 105
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:badlands",
+          "family": "P",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:hot_dry/arid",
+      "priority": 10,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "temperature",
+          "value": 0.3
+        },
+        {
+          "operator": "lt",
+          "signal": "humidity",
+          "value": -0.12
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:scrubland",
+          "family": "L",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.5
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.45
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 165
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dryland",
+          "family": "D",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 145
+            },
+            {
+              "operator": "lt",
+              "signal": "mesa_influence",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:lush_desert",
+          "family": "D",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.2
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.24
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.28
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 125
+            },
+            {
+              "operator": "lt",
+              "signal": "mesa_influence",
+              "value": 0.4
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:lush_savanna",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 150
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:windswept_savanna",
+          "family": "H",
+          "priority": 20,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 110
+            },
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "slope",
+                  "value": 0.38
+                },
+                {
+                  "all_of": [
+                    {
+                      "operator": "lt",
+                      "signal": "erosion",
+                      "value": -0.12
+                    },
+                    {
+                      "operator": "gt",
+                      "signal": "slope",
+                      "value": 0.18
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna_plateau",
+          "family": "P",
+          "priority": 10,
+          "when": [
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "plateau_influence",
+                  "value": 0.25
+                },
+                {
+                  "operator": "lt",
+                  "signal": "erosion",
+                  "value": 0.18
+                }
+              ]
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 108
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:hot_dry/savanna",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

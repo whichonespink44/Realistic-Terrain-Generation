@@ -1,0 +1,85 @@
+import groovy.json.JsonSlurper
+
+// Language resources are shared by all loaders; Workbench is maintained separately.
+def languageRoots = [
+    file('common/src/main/resources/assets/rtg/lang'),
+    file('examples/deeper-oceans/common/src/main/resources/assets/rtg_deeper_oceans/lang')
+]
+
+def readLanguage = { File source ->
+    String text = source.getText('UTF-8')
+    def parsed = new JsonSlurper().parseText(text)
+    if (!(parsed instanceof Map) || parsed.any { key, value -> !(value instanceof String) }) {
+        throw new GradleException("${source}: expected a flat object of translated strings")
+    }
+    def keys = []
+    def matcher = text =~ /("(?:\\.|[^"\\])*")\s*:/
+    while (matcher.find()) {
+        keys.add(new JsonSlurper().parseText(matcher.group(1)))
+    }
+    if (keys.size() != keys.toSet().size()) {
+        throw new GradleException("${source}: duplicate translation key")
+    }
+    parsed
+}
+
+def arguments = { String text ->
+    def result = [] as Set
+    int next = 1
+    def matcher = text =~ /%(?:(\d+)\$)?(s|%)/
+    while (matcher.find()) {
+        if (matcher.group(2) != '%') {
+            result.add(matcher.group(1) == null ? next++ : Integer.parseInt(matcher.group(1)))
+        }
+    }
+    if ((text.replaceAll(/%(?:(\d+)\$)?(s|%)/, '') =~ /%/).find()) {
+        throw new GradleException("Unsupported translation placeholder: ${text}")
+    }
+    result
+}
+
+def translatedSources = files(
+    fileTree('common/src') { include '**/*.java' },
+    fileTree('examples/deeper-oceans/common/src') { include '**/*.java' }
+)
+
+tasks.register('test-translations') {
+    group = 'Tests'
+    description = 'Checks language JSON, duplicate keys and translated placeholder compatibility.'
+    inputs.files(languageRoots.collect { fileTree(it) { include '*.json' } })
+    inputs.files(translatedSources)
+    doLast {
+        def allEnglish = [:]
+        languageRoots.each { directory ->
+            def english = readLanguage(new File(directory, 'en_us.json'))
+            allEnglish.putAll(english)
+            english.each { key, value -> arguments(value) }
+            fileTree(directory).matching { include '*.json'; exclude 'en_us.json' }.each { source ->
+                def translated = readLanguage(source)
+                translated.each { key, value ->
+                    if (!english.containsKey(key)) {
+                        throw new GradleException("${source}: unknown key ${key}")
+                    }
+                    if (arguments(value) != arguments(english[key])) {
+                        throw new GradleException("${source}: incompatible placeholders for ${key}")
+                    }
+                }
+                def missing = english.keySet() - translated.keySet()
+                if (!missing.empty) {
+                    logger.lifecycle("${source.name}: ${missing.size()} entries fall back to English: ${missing.join(', ')}")
+                }
+            }
+            logger.lifecycle("${directory}: validated ${english.size()} English entries")
+        }
+        translatedSources.each { source ->
+            def calls = source.getText('UTF-8') =~ /Component\.translatable\("((?:rtg\.|rtg_deeper_oceans\.)[^"\n]+)"\s*[,)]/
+            while (calls.find()) {
+                if (!allEnglish.containsKey(calls.group(1))) {
+                    throw new GradleException("${source}: missing English key ${calls.group(1)}")
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') { dependsOn 'test-translations' }

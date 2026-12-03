@@ -1,0 +1,59 @@
+plugins { id 'java-library' }
+base { archivesName = 'rtg-workbench-forge' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+evaluationDependsOn(':forge')
+evaluationDependsOn(':workbench:common')
+def rtg = project(':forge')
+def shared = project(':workbench:common').sourceSets
+sourceSets.main.compileClasspath += rtg.sourceSets.main.output + rtg.sourceSets.main.compileClasspath
+tasks.named('compileJava', JavaCompile) {
+    source shared.main.java, shared.client.java
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+tasks.named('processResources') {
+    from shared.main.resources
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+    filesMatching('**/*.mixins.json') {
+        filter { line -> line.replace('"compatibilityLevel": "JAVA_25"', '"minVersion": "0.8.7", "compatibilityLevel": "JAVA_21"') }
+    }
+}
+sourceSets {
+    smoke {
+        java.setSrcDirs([rootProject.file('tests/workbench/forge/src/smoke/java')])
+        resources.setSrcDirs([rootProject.file('tests/workbench/forge/src/smoke/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+tasks.named('compileSmokeJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/CheckReport.java')
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+tasks.register('smokeJar', Jar) {
+    from sourceSets.smoke.output
+    archiveClassifier = 'tests'
+}
+tasks.named('check') { dependsOn 'smokeClasses' }
+
+tasks.named('sourcesJar') { from shared.main.allSource, shared.client.allSource }
+tasks.register('verifyWorkbenchArtifact') {
+    dependsOn 'jar'
+    doLast {
+        def artifact = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+            def names = zip.entries().toList().collect { it.name }
+            if (!names.contains('com/whichonespink/rtg/workbench/WorkbenchClient.class') ||
+                !names.contains('rtg-workbench-forge.mixins.json') || names.any {
+                    it.startsWith('private/') || it.contains('/test/') ||
+                        (it.endsWith('.class') && !it.startsWith('com/whichonespink/rtg/workbench/'))
+                }) throw new GradleException('Unexpected Workbench Forge artifact contents: ' + artifact)
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyWorkbenchArtifact' }
+
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': 'rtg-workbench.mixins.json,rtg-workbench-world.mixins.json,rtg-workbench-editor.mixins.json,rtg-workbench-forge.mixins.json')
+}

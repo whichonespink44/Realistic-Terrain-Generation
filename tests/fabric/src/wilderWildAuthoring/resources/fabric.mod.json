@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "rtg_wilder_authoring",
+  "version": "1.0.0",
+  "name": "RTG Wilder Wild Authoring Fixture",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.whichonespink.rtg.authoring.WilderWildAuthoring"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.2",
+    "rtg": "*",
+    "wilderwild": "*",
+    "frozenlib": "*"
+  }
+}

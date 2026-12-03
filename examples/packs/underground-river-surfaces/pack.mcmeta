@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "RTG example: underground river wall and ceiling materials",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": [
+      107,
+      1
+    ]
+  }
+}

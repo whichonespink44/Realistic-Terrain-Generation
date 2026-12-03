@@ -1,0 +1,46 @@
+plugins { id 'java-library' }
+version = '1.0.0-alpha.1'
+group = 'com.whichonespink.rtg.addons'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+evaluationDependsOn(':forge')
+evaluationDependsOn(':examples:deeper-oceans:common')
+def rtg = project(':forge')
+def shared = project(':examples:deeper-oceans:common').sourceSets
+sourceSets.main.compileClasspath += rtg.sourceSets.main.output + rtg.sourceSets.main.compileClasspath
+tasks.named('compileJava', JavaCompile) {
+    source shared.main.java, shared.client.java
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+tasks.named('jar') { archiveFileName = "RTG-Deeper-Oceans-26.2-${project.version}-forge.jar" }
+tasks.named('sourcesJar') {
+    from shared.main.allSource, shared.client.allSource
+    archiveFileName = "RTG-Deeper-Oceans-26.2-${project.version}-forge-sources.jar"
+}
+tasks.named('processResources') {
+    from shared.main.resources
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+tasks.register('verifyAddonArtifact') {
+    dependsOn 'jar'
+    doLast {
+        def artifact = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+            def names = zip.entries().toList().collect { it.name }
+            def required = ['META-INF/mods.toml', 'pack.mcmeta',
+                'com/whichonespink/rtg/deeperoceans/OceanDepthDefinitions.class',
+                'com/whichonespink/rtg/deeperoceans/client/OceanDepthScreen.class',
+                'com/whichonespink/rtg/deeperoceans/forge/DeeperOceans.class']
+            if (!names.containsAll(required) || names.any {
+                it.startsWith('private/') || it.contains('Test.class') ||
+                    (it.endsWith('.class') && !it.startsWith('com/whichonespink/rtg/deeperoceans/'))
+            }) throw new GradleException('Unexpected Forge addon contents: ' + artifact)
+            if (zip.getInputStream(zip.getEntry('META-INF/mods.toml')).text.contains('${version}')) {
+                throw new GradleException('Unexpanded Forge addon version')
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyAddonArtifact' }

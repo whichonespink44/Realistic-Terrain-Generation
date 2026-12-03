@@ -1,0 +1,23 @@
+{
+  "azalea": {
+    "block": "minecraft:rooted_dirt",
+    "heightTolerance": 1,
+    "maximumBlocks": 5,
+    "minimumBlocks": 3,
+    "radius": 2
+  },
+  "sulfurSprings": {
+    "block": "minecraft:sulfur_spike",
+    "heightTolerance": 0,
+    "maximumBlocks": 1,
+    "minimumBlocks": 1,
+    "radius": 0
+  },
+  "trailRuins": {
+    "block": "minecraft:suspicious_gravel",
+    "heightTolerance": 0,
+    "maximumBlocks": 1,
+    "minimumBlocks": 1,
+    "radius": 0
+  }
+}

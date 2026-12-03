@@ -1,0 +1,38 @@
+{
+  "title": "Advanced performance troubleshooting (documentation only)",
+  "instructions": [
+    "Performance optimizations are enabled by default. No JVM arguments are needed to enable them.",
+    "Leave defaults unchanged unless you understand these options or a mod author asks you to troubleshoot.",
+    "Add the exact argument below to the launcher's Java/JVM arguments, not Minecraft game arguments. Restart Minecraft after every change.",
+    "Setting an argument to true DISABLES the named optimization. Remove the argument to restore the default.",
+    "Editing this comment section does not change any setting. It is refreshed by RTG on startup.",
+    "Unless explicitly stated otherwise, a switch bypasses optimized behaviour but does not remove installed mixins.",
+    "For a dedicated server, put JVM arguments before -jar, for example: java -Drtg.disableNativeNoiseReuse=true -jar server.jar nogui.",
+    "Client and dedicated-server JVM arguments are separate. Configure the process whose world generation you are investigating."
+  ],
+  "jvm_arguments": {
+    "-Drtg.disableSurfaceRuleOptimization=true": "Disables all optimized surface evaluators, routing, biome lookup and random-gradient reuse. Omits the surface optimization mixins.",
+    "-Drtg.disableSurfaceRouting=true": "Disables pruning of impossible biome surface branches. Omits routing preparation mixins. Other surface optimizations remain active.",
+    "-Drtg.disableSurfaceBiomeLookup=true": "Disables surface-scoped biome lookup reuse. Omits its lookup mixin. Other surface optimizations remain active.",
+    "-Drtg.disableSurfaceRandomReuse=true": "Disables direct positional random-gradient evaluation. Omits gradient optimization mixins.",
+    "-Drtg.disableNativeNoiseReuse=true": "Disables exact native noise reuse in terrain queries and omits its noise-call interception.",
+    "-Drtg.disableOreWorkReuse=true": "Disables ore helper/cursor reuse and prepared height-range shortcuts. Omits ore optimization mixins. Authored ore restrictions remain active.",
+    "-Drtg.disableStructureHeightCache=true": "Disables exact structure height caching and its scoped sampler reuse. Structure mixins remain installed.",
+    "-Drtg.disableStructureNoiseReuse=true": "Disables prepared structure sampler reuse while retaining exact height caching. Structure mixins remain installed.",
+    "-Drtg.disableSharedSurfaceBiomes=true": "Disables cross-worker surface-biome sharing. The bounded worker-local cache remains active.",
+    "-Drtg.disableTerrainQueryReuse=true": "Disables repeated nominal terrain-height query reuse. Native noise reuse is controlled separately.",
+    "-Drtg.disableDensityGraphMapping=true": "Disables optimized density graph preparation, wrapper caching and mapped runtime adapters as a group. The mixin remains installed.",
+    "-Drtg.disableDensityWrapperCache=true": "Keeps the native wrapper lookup map. Other density mapping optimizations remain active.",
+    "-Drtg.disableTemporaryDensityWrappers=true": "Keeps pure native expression lookups for the lifetime of each RTG noise chunk. Hash-table release remains separate. Use for memory and generation-speed comparisons.",
+    "-Drtg.disableDensityHashRelease=true": "Keeps preparation hash tables for the lifetime of each RTG noise chunk. Diagnostic fallback. Increases retained memory without changing terrain.",
+    "-Drtg.disableDensityPreparationReuse=true": "Disables sharing prepared density mapping results between operations within a sampler. The mapping mixin remains installed.",
+    "-Drtg.disableChunkDensityCache=true": "Disables chunk-local horizontal density caches and the runtime adapters gated by them (direct splines, constant chains and scratch addition).",
+    "-Drtg.disableDirectSplines=true": "Disables direct runtime spline adapters. Spline preparation reuse remains active.",
+    "-Drtg.disableConstantChains=true": "Disables flattened constant arithmetic chains while retaining other density adapters.",
+    "-Drtg.disableDensityScratchReuse=true": "Disables temporary-array reuse for native density batch additions.",
+    "-Drtg.disableRiverColumnCache=true": "Disables exact river-column reuse in RTG aquifer handling. The aquifer mixin remains installed.",
+    "-Drtg.disableDensityTableReuse=true": "Disables reuse of cleared density-mapping preparation tables. Mapping results are still computed normally.",
+    "-Drtg.disableDensityHashTableReuse=true": "Disables reuse of cleared expression-hash tables between preparations. Hash-table release remains separate.",
+    "-Drtg.disableTemporaryWrapperTableReuse=true": "Disables reuse of cleared temporary wrapper tables between preparations. Temporary lookup release remains separate."
+  }
+}

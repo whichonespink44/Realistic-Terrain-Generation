@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.terrain.mixin",
+  "plugin": "com.whichonespink.rtg.terrain.mixin.NativeNoiseOptimizationPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "NativeNoiseReuseMixin"
+  ]
+}

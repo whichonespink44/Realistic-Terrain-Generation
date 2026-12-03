@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "rtg_workbench",
+  "version": "0.1.0-dev",
+  "name": "RTG Terrain Workbench (development)",
+  "environment": "*",
+  "license": "GPL-3.0-only",
+  "entrypoints": {
+    "client": [
+      "com.whichonespink.rtg.workbench.fabric.FabricWorkbenchClient",
+      "com.whichonespink.rtg.workbench.fabric.FabricClientProfiling"
+    ],
+    "main": [
+      "com.whichonespink.rtg.workbench.fabric.FabricWorkbench",
+      "com.whichonespink.rtg.workbench.fabric.FabricShoreAudit",
+      "com.whichonespink.rtg.workbench.fabric.FabricServerProfiling"
+    ]
+  },
+  "depends": {
+    "rtg": "*",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "rtg-workbench.mixins.json",
+    "rtg-workbench-world.mixins.json",
+    "rtg-workbench-editor.mixins.json"
+  ]
+}

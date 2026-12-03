@@ -1,0 +1,73 @@
+import java.time.Duration
+
+tasks.named('compileGameTestJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/CheckReport.java')
+}
+
+def runName = 'isolatedServerTest'
+def fixtureName = 'workbench-neoforge-server-tests'
+def reportName = 'server-test'
+
+// Each invocation owns a new world. Existing development servers and authoring files aren't reused.
+def invocation = UUID.randomUUID().toString()
+def fixture = rootProject.layout.buildDirectory.dir("run/${fixtureName}/${invocation}").get().asFile
+def report = layout.buildDirectory.file("reports/${reportName}/index.html").get().asFile
+def xml = layout.buildDirectory.file("test-results/${reportName}/TEST-server.xml").get().asFile
+def completion = new File(fixture, 'completed.txt')
+
+neoForge.runs.create(runName) {
+    server()
+    sourceSet = sourceSets.gameTest
+    loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_workbench, neoForge.mods.rtg_workbench_test]
+    gameDirectory = fixture
+    programArgument '--nogui'
+    systemProperty 'rtg.test.workbenchServer', 'true'
+    systemProperty 'rtg.test.invocation', invocation
+    systemProperty 'rtg.test.completion', completion.absolutePath
+    systemProperty 'rtg.test.report', report.absolutePath
+    systemProperty 'rtg.test.xml', xml.absolutePath
+    disableIdeRun()
+}
+
+def prepare = tasks.register("prepare${runName.capitalize()}") {
+    doLast {
+        if (providers.gradleProperty('neoforgeBopAuthoring').isPresent()) {
+            throw new GradleException('Run BOP authoring separately from isolated tests.')
+        }
+        def accepted = providers.gradleProperty('acceptMinecraftEula').orNull == 'true'
+        def localEula = rootProject.file('tmp/multiloader/neoforge-server/eula.txt')
+        if (!accepted && localEula.isFile()) {
+            def properties = new Properties()
+            localEula.withInputStream { properties.load(it) }
+            accepted = properties.getProperty('eula') == 'true'
+        }
+        if (!accepted) {
+            throw new GradleException('Read https://aka.ms/MinecraftEULA and, if you agree, use -PacceptMinecraftEula=true.')
+        }
+        fixture.mkdirs()
+        new File(fixture, 'eula.txt').setText('eula=true\n', 'UTF-8')
+        new File(fixture, 'server.properties').setText('''level-type=rtg:rtg
+level-name=world
+level-seed=8675309
+initial-enabled-packs=vanilla,mod/rtg,rtg:approved_baseline
+server-ip=127.0.0.1
+server-port=0
+online-mode=false
+view-distance=2
+simulation-distance=2
+max-tick-time=60000
+''', 'UTF-8')
+        java.nio.file.Files.deleteIfExists(report.toPath())
+        java.nio.file.Files.deleteIfExists(xml.toPath())
+    }
+}
+
+tasks.named("run${runName.capitalize()}", JavaExec) {
+    dependsOn prepare
+    timeout = Duration.ofMinutes(5)
+    doLast {
+        if (!completion.isFile() || completion.getText('UTF-8') != invocation) {
+            throw new GradleException('Workbench NeoForge server exited without completing its checks and shutdown. See ' + fixture)
+        }
+    }
+}

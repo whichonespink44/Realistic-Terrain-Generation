@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:steep_priority",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:placement",
+          "definition": "rtg:woodland_hosts",
+          "path": "/groups/@rtg:woodland~1steep_hosts",
+          "value": {
+            "priority": 99
+          }
+        }
+      ]
+    }
+  ]
+}

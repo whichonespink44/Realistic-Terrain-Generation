@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_test:world_loading",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:placement",
+          "definition": "rtg:coastal_policy",
+          "path": "",
+          "value": {
+            "deepHeight": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "rtg_test:authoring",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "",
+          "value": {
+            "badlandsSlopes": {
+              "minecraft:badlands": 1.25
+            },
+            "ground": {
+              "steppedSnow": {
+                "minecraft:plains": true
+              }
+            }
+          }
+        },
+        {
+          "action": "patch",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "",
+          "value": {
+            "biomes": {
+              "minecraft:plains": {
+                "vanillaFirst": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rtg_test:markers",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:markers",
+          "definition": "rtg:settings",
+          "path": "/azalea",
+          "value": {
+            "block": "minecraft:coarse_dirt",
+            "radius": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:tropical/woodland",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:sparse_jungle",
+          "family": "U",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "humidity",
+              "operator": "lt",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:bamboo_jungle",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "species",
+              "operator": "gt",
+              "value": 0.18
+            },
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.4
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:jungle",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

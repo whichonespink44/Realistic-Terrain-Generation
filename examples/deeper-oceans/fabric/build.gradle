@@ -1,0 +1,31 @@
+plugins { id 'java-library' }
+version = '1.0.0-alpha.1'
+group = 'com.whichonespink.rtg.addons'
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':examples:deeper-oceans:common')
+def rtg = project(':fabric')
+def shared = project(':examples:deeper-oceans:common').sourceSets
+sourceSets {
+    main { compileClasspath += rtg.sourceSets.main.output + rtg.sourceSets.main.compileClasspath }
+    client { compileClasspath += sourceSets.main.output + rtg.sourceSets.client.output + rtg.sourceSets.client.compileClasspath }
+}
+['main', 'client'].each { name ->
+    tasks.named(sourceSets.named(name).get().compileJavaTaskName, JavaCompile) {
+        source(shared.named(name).get().java)
+    }
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.compilerArgs.add('-proc:none') }
+tasks.named('jar') {
+    from sourceSets.client.output
+    archiveFileName = "RTG-Deeper-Oceans-26.2-${project.version}-fabric.jar"
+}
+tasks.named('sourcesJar') { from shared.main.allSource; from shared.client.allSource }
+tasks.named('processResources') {
+    from shared.main.resources
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) { expand version: project.version }
+}
+tasks.named('check') { dependsOn 'compileClientJava' }
+
+tasks.named('sourcesJar') { archiveFileName = "RTG-Deeper-Oceans-26.2-${project.version}-fabric-sources.jar" }

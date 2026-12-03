@@ -1,0 +1,56 @@
+// Collect installable artifacts without changing each module's normal outputs.
+tasks.register('collectModJars', Sync) {
+    group = 'build'
+    description = 'Builds and collects RTG, PinkLib and Deeper Oceans JARs by loader in build/mods.'
+    into layout.buildDirectory.dir('mods')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+
+    // Gradle doesn't invalidate directory outputs when extra files appear.
+    outputs.upToDateWhen { false }
+
+    ['fabric', 'neoforge', 'forge'].each { loader ->
+        dependsOn ":${loader}:jar", ":examples:deeper-oceans:${loader}:jar"
+        into(loader) {
+            from providers.provider {
+                project(":${loader}").tasks.named('jar').get().archiveFile.get().asFile
+            }
+            from providers.provider {
+                project(":examples:deeper-oceans:${loader}").tasks.named('jar').get().archiveFile.get().asFile
+            }
+            from providers.provider {
+                if (loader == 'forge') {
+                    def artifact = project(':forge').configurations.pinklibDistribution.singleFile
+                    if (!artifact.isFile()) throw new GradleException('Missing PinkLib Forge runtime artifact: ' + artifact)
+                    new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+                        def entry = zip.getEntry('META-INF/mods.toml')
+                        def text = entry == null ? '' : zip.getInputStream(entry).getText('UTF-8')
+                        def version = java.util.regex.Pattern.quote(rootProject.pinklib_version.toString().split('-mc')[0])
+                        if (!(text =~ /modId\s*=\s*"pinklib"/) || !(text =~ /version\s*=\s*"${version}"/)) {
+                            throw new GradleException('Unexpected PinkLib Forge metadata: ' + artifact)
+                        }
+                    }
+                    return artifact
+                }
+                def artifacts = project(":${loader}").configurations.runtimeClasspath
+                    .resolvedConfiguration.resolvedArtifacts.findAll {
+                        it.moduleVersion.id.group == 'com.whichonespink.pinklib'
+                    }
+                def expectedVersion = providers.gradleProperty('pinklib_version').get()
+                if (artifacts.size() != 1 || artifacts.first().name != "pinklib-${loader}" ||
+                    artifacts.first().moduleVersion.id.version != expectedVersion ||
+                    artifacts.first().classifier != null || artifacts.first().extension != 'jar') {
+                    throw new GradleException("Unexpected PinkLib runtime artifact for ${loader}: ${artifacts}")
+                }
+
+                return artifacts.first().file
+            }, {
+                rename { filename ->
+                    def version = rootProject.pinklib_version.toString().split('-mc')[0]
+                    "PinkLib-${rootProject.minecraft_version}-${version}-${loader}.jar"
+                }
+            }
+        }
+    }
+}
+
+tasks.named('build') { dependsOn 'collectModJars' }

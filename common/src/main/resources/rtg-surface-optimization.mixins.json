@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.surface.mixin",
+  "plugin": "com.whichonespink.rtg.surface.mixin.SurfaceOptimizationPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "SurfaceSequenceAccessor",
+    "SurfaceSequencePreparationMixin",
+    "SurfaceSequenceScopeMixin",
+    "SurfaceBiomeConditionMixin",
+    "SurfaceTestAccessor",
+    "SurfaceTestPreparationMixin",
+    "SurfaceBiomeLookupMixin",
+    "SurfaceGradientAccessor",
+    "SurfaceRandomFactoryAccessor",
+    "SurfaceGradientPreparationMixin"
+  ]
+}

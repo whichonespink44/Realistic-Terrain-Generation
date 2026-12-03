@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.generation.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ResolvedNoiseSettingsMixin",
+    "RiverAquiferMixin"
+  ]
+}

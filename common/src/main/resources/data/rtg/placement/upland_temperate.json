@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:upland_temperate",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:cherry_grove",
+          "family": "U",
+          "priority": 40,
+          "when": [
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.55
+            },
+            {
+              "signal": "exposure",
+              "operator": "lt",
+              "value": 0.04
+            },
+            {
+              "signal": "species",
+              "operator": "gt",
+              "value": 0.1
+            },
+            {
+              "signal": "local_slope",
+              "operator": "lt",
+              "value": 0.45
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:meadow",
+          "family": "U",
+          "priority": 30,
+          "when": [
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.55
+            },
+            {
+              "signal": "exposure",
+              "operator": "lt",
+              "value": 0.04
+            },
+            {
+              "signal": "species",
+              "operator": "le",
+              "value": 0.1
+            },
+            {
+              "signal": "local_slope",
+              "operator": "lt",
+              "value": 0.65
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_forest",
+          "family": "H",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "humidity",
+              "operator": "gt",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_gravelly_hills",
+          "family": "H",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "exposure",
+              "operator": "gt",
+              "value": 0.35
+            },
+            {
+              "signal": "species",
+              "operator": "lt",
+              "value": -0.15
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_hills",
+          "family": "H",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

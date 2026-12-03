@@ -1,0 +1,54 @@
+{
+  "id": "rtg:upland_mountain_suitability",
+  "version": 1,
+  "when": [
+    {
+      "operator": "gt",
+      "signal": "mountain_core",
+      "value": 0.15
+    },
+    {
+      "operator": "gt",
+      "signal": "mountain_footprint",
+      "value": 0.35
+    },
+    {
+      "any_of": [
+        {
+          "operator": "gt",
+          "signal": "regional_height",
+          "value": 155
+        },
+        {
+          "all_of": [
+            {
+              "operator": "gt",
+              "signal": "local_height",
+              "value": 155
+            },
+            {
+              "operator": "gt",
+              "signal": "mountain_core",
+              "value": 0.35
+            },
+            {
+              "operator": "gt",
+              "signal": "mountain_footprint",
+              "value": 0.55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "operator": "gt",
+      "signal": "regional_relief",
+      "value": 70
+    },
+    {
+      "operator": "gt",
+      "signal": "prominence",
+      "value": 35
+    }
+  ]
+}

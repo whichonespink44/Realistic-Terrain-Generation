@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:spider_nest",
+          "family": "V",
+          "weight": 2,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "continentalness",
+              "value": 0.50
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:dripstone_caves",
+          "family": "V",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cave_dripstone",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

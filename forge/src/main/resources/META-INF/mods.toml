@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="GPL-3.0-only"
+[[mods]]
+modId="rtg"
+version="${version}"
+displayName="Realistic Terrain Generation"
+authors="WhichOnesPink"
+displayTest="IGNORE_ALL_VERSION"
+description="Realistic terrain and biome generation for Minecraft 26.2."
+[modproperties.rtg]
+rtg-placement=["com.whichonespink.rtg.compat.biomesoplenty.BopPlacementIntegration"]
+[[dependencies.rtg]]
+modId="forge"
+mandatory=true
+versionRange="[65.1.3,66)"
+side="BOTH"
+[[dependencies.rtg]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.2,26.3)"
+side="BOTH"
+[[dependencies.rtg]]
+modId="pinklib"
+mandatory=true
+versionRange="[0.3.0,)"
+side="BOTH"
+

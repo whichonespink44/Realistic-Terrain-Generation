@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="rtg_forge_smoke"
+version="1"
+displayName="RTG Forge startup checks"

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.config.creation.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "WorldCreationMixin",
+    "WorldCreationTabMixin",
+    "WorldCreationStateAccessor",
+    "WorldRecreationMixin"
+  ]
+}

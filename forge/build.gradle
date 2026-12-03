@@ -1,0 +1,338 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle'
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+evaluationDependsOn(':common')
+def shared = project(':common').sourceSets
+
+tasks.named('compileJava', JavaCompile) {
+    source shared.main.java, shared.client.java
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+
+minecraft {
+    accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'PinkLibCommon'
+                def repositoryUrl = providers.gradleProperty('pinklibRepositoryUrl').get()
+                url = uri(repositoryUrl)
+                patternLayout { artifact "releases/download/${providers.gradleProperty('pinklibReleaseTag').get()}/[artifact]-[revision](-[classifier]).[ext]" }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'com.whichonespink.pinklib' }
+    }
+}
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.forge_version}")
+    compileOnly "com.whichonespink.pinklib:pinklib-common:${rootProject.pinklib_version}"
+    compileOnly 'org.spongepowered:mixin:0.8.7'
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.5.4'
+    compileOnly 'org.ow2.asm:asm-tree:9.9.1'
+    implementation 'de.marhali:json5-java:3.0.0'
+}
+
+
+
+// ForgeGradle reads access rules during configuration, before generator tasks can run.
+tasks.register('verifyForgeAccess') {
+    dependsOn project(':common').tasks.named('generateCommonAccess')
+    inputs.file 'src/main/resources/META-INF/accesstransformer.cfg'
+    inputs.file project(':common').layout.buildDirectory.file('generated/access/rtg.cfg')
+    doLast {
+        def actual = file('src/main/resources/META-INF/accesstransformer.cfg').getText('UTF-8').replace('\r\n', '\n')
+        def expected = project(':common').layout.buildDirectory.file('generated/access/rtg.cfg')
+            .get().asFile.getText('UTF-8').replace('\r\n', '\n')
+        if (actual != expected) throw new GradleException('Forge access rules differ from the shared access rules')
+    }
+}
+tasks.named('compileJava') { dependsOn 'verifyForgeAccess' }
+tasks.named('check') { dependsOn 'verifyForgeAccess', 'compileJava', 'smokeClasses' }
+
+// Keep development classes and metadata together for Forge's module discovery.
+sourceSets.main.output.resourcesDir = sourceSets.main.java.destinationDirectory.get().asFile
+
+tasks.named('processResources') {
+    from shared.main.resources, shared.client.resources
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+def pinklibForgeJar = providers.gradleProperty('pinklibForgeJar')
+configurations {
+    pinklibDistribution {
+        canBeConsumed = false
+        transitive = false
+    }
+    runtimeOnly.extendsFrom pinklibDistribution
+}
+dependencies {
+    if (pinklibForgeJar.isPresent()) {
+        pinklibDistribution files(pinklibForgeJar)
+    } else {
+        pinklibDistribution "com.whichonespink.pinklib:pinklib-forge:${rootProject.pinklib_version}"
+    }
+}
+
+minecraft.runs {
+    configureEach {
+        workingDir = layout.buildDirectory.dir("run/${name}")
+        systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+    }
+    register('client') { workingDir = rootProject.file('run-forge') }
+    register('server') { args '--nogui' }
+}
+
+// Explicit launch arguments load the same shared mixins on both physical sides.
+def commonMixinConfigs = [
+    'rtg-forge.mixins.json',
+    'rtg-decoration.mixins.json',
+    'mixins/rtg-deposits.mixins.json',
+    'mixins/rtg-initial-snow.mixins.json',
+    'mixins/rtg-colour.mixins.json',
+    'rtg-generation.mixins.json',
+    'mixins/rtg-world-noise.mixins.json',
+    'mixins/rtg-biome-selection.mixins.json',
+    'mixins/rtg-world-definitions.mixins.json',
+    'mixins/rtg-generation-protection.mixins.json',
+    'mixins/rtg-feature-protection.mixins.json',
+    'mixins/rtg-sulfur-placement.mixins.json',
+    'mixins/rtg-azalea-roots.mixins.json',
+    'mixins/rtg-surface-preparation.mixins.json',
+    'mixins/rtg-density-preparation.mixins.json',
+    'mixins/rtg-structure-height-cache.mixins.json',
+    'mixins/rtg-surface-settings.mixins.json',
+    'mixins/rtg-screenshots.mixins.json',
+    'mixins/rtg-world-creation.mixins.json',
+    'mixins/rtg-config-ui.mixins.json',
+    'rtg-native-noise.mixins.json',
+    'rtg-surface-optimization.mixins.json',
+    'rtg-ore-optimization.mixins.json'
+]
+minecraft.runs.configureEach {
+    if (!providers.gradleProperty('forgePackagedChecks').isPresent()) {
+        commonMixinConfigs.each { config -> args '--mixin', config }
+    }
+}
+sourceSets {
+    smoke {
+        java.setSrcDirs([rootProject.file('tests/forge/src/smoke/java')])
+        resources.setSrcDirs([rootProject.file('tests/forge/src/smoke/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+if (providers.gradleProperty('forgeSmoke').isPresent() || providers.gradleProperty('forgeDepthStage').isPresent()) {
+    sourceSets.smoke.output.resourcesDir = sourceSets.smoke.java.destinationDirectory.get().asFile
+    sourceSets.main.runtimeClasspath += sourceSets.smoke.output
+    ['client', 'server'].each { side ->
+        tasks.matching { it.name == "run${side.capitalize()}" }.configureEach {
+            dependsOn 'smokeClasses'
+            timeout = java.time.Duration.ofMinutes(4)
+            doFirst {
+                if (providers.gradleProperty('forgeDepthStage').isPresent()) return
+                def instance = providers.gradleProperty('forgeBopChecks').isPresent() ? "bop-${side}" : side
+                if (side == 'client' && providers.gradleProperty('forgeDepthClient').isPresent()) instance = 'depth-client'
+                if (providers.gradleProperty('forgePackagedChecks').isPresent()) instance = 'packaged-' + instance
+                def directory = layout.buildDirectory.dir("run/${instance}").get().asFile
+                directory.mkdirs()
+                delete new File(directory, 'smoke-passed.txt')
+                if (side == 'server') {
+                    new File(directory, 'eula.txt').text = 'eula=true\n'
+                    new File(directory, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25597\nview-distance=2\nsimulation-distance=2\nlevel-type=rtg:rtg\nlevel-seed=1234\n'
+                } else {
+                    new File(directory, 'options.txt').text = 'onboardAccessibility:false\npauseOnLostFocus:false\nmaxFps:60\n'
+                }
+            }
+            doLast {
+                if (providers.gradleProperty('forgeDepthStage').isPresent()) return
+                def instance = providers.gradleProperty('forgeBopChecks').isPresent() ? "bop-${side}" : side
+                if (side == 'client' && providers.gradleProperty('forgeDepthClient').isPresent()) instance = 'depth-client'
+                if (providers.gradleProperty('forgePackagedChecks').isPresent()) instance = 'packaged-' + instance
+                if (!layout.buildDirectory.file("run/${instance}/smoke-passed.txt").get().asFile.isFile()) {
+                    throw new GradleException("RTG Forge ${side} startup checks did not complete")
+                }
+            }
+        }
+    }
+}
+
+
+// Forge's bundled Mixin names compatibility levels only through JAVA_21.
+// This changes its feature declaration, not Java compilation or the game runtime.
+tasks.named('processResources') {
+    inputs.property 'mixinCompatibility', 'JAVA_21-minVersion-0.8.7'
+    filesMatching('**/*.mixins.json') {
+        filter { line -> line.replace('"compatibilityLevel": "JAVA_25"', '"minVersion": "0.8.7", "compatibilityLevel": "JAVA_21"') }
+    }
+}
+
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    doFirst {
+        def artifact = configurations.pinklibDistribution.singleFile
+        if (!artifact.isFile()) {
+            throw new GradleException('Missing PinkLib Forge runtime artifact: ' + artifact)
+        }
+    }
+}
+
+// Reuse registry-packet colour contracts without copying their implementation.
+tasks.named('compileSmokeJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/colour/ServerBiomeColourChecks.java')
+}
+
+if (providers.gradleProperty('forgeColourChecks').isPresent()) {
+    if (!providers.gradleProperty('forgeSmoke').isPresent()) {
+        throw new GradleException('forgeColourChecks requires -PforgeSmoke')
+    }
+    minecraft.runs.named('client') {
+        systemProperty 'rtg.test.forgeColours', 'true'
+        systemProperty 'rtg.test.climateSync', 'true'
+    }
+}
+
+// Optional BOP fixtures use their own instances and never populate authoring profiles.
+if (providers.gradleProperty('forgeBopChecks').isPresent()) {
+    if (!providers.gradleProperty('forgeSmoke').isPresent() && !providers.gradleProperty('forgeWorkbenchClient').isPresent()) {
+        throw new GradleException('forgeBopChecks requires forgeSmoke or forgeWorkbenchClient')
+    }
+    apply from: rootProject.file('gradle/forge-bop-test-dependencies.gradle')
+    configurations.runtimeOnly.extendsFrom(configurations.bopTestDependencies)
+    minecraft.runs.configureEach {
+        workingDir = layout.buildDirectory.dir("run/bop-${name}")
+        systemProperty 'rtg.test.requireBop', 'true'
+    }
+    tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+        dependsOn 'validateBopTestDependencies'
+    }
+}
+
+tasks.named('compileSmokeJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/depth/OceanDepthServerChecks.java')
+}
+apply from: rootProject.file('gradle/forge-depth-tests.gradle')
+
+if (providers.gradleProperty('forgeDepthClient').isPresent()) {
+    if (!providers.gradleProperty('forgeSmoke').isPresent() || !providers.gradleProperty('forgeColourChecks').isPresent()) {
+        throw new GradleException('forgeDepthClient requires forgeSmoke and forgeColourChecks')
+    }
+    minecraft.runs.named('client') {
+        systemProperty 'rtg.test.depthClient', 'true'
+        workingDir = layout.buildDirectory.dir('run/depth-client')
+    }
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        dependsOn ':examples:deeper-oceans:forge:jar'
+        doFirst {
+            def instance = providers.gradleProperty('forgePackagedChecks').isPresent() ? 'packaged-depth-client' : 'depth-client'
+            copy {
+                from project(':examples:deeper-oceans:forge').tasks.named('jar')
+                into layout.buildDirectory.dir("run/${instance}/mods")
+            }
+        }
+    }
+}
+
+// Workbench server fixtures load packaged tools only into a fresh disposable instance.
+if (providers.gradleProperty('forgeWorkbenchServer').isPresent()) {
+    if (providers.gradleProperty('forgeSmoke').isPresent() || providers.gradleProperty('forgeDepthStage').isPresent()
+        || providers.gradleProperty('forgeBopChecks').isPresent()) {
+        throw new GradleException('Run forgeWorkbenchServer separately from other Forge fixtures.')
+    }
+    def invocation = UUID.randomUUID().toString()
+    def fixture = layout.buildDirectory.dir("run/workbench-server/${invocation}").get().asFile
+    def report = rootProject.layout.buildDirectory.dir('reports/tests/workbench-forge-server').get().asFile
+    def completion = new File(fixture, 'complete.txt')
+    minecraft.runs.named('server') {
+        workingDir = fixture
+        systemProperty 'rtg.test.workbenchServer', 'true'
+        systemProperty 'rtg.test.invocation', invocation
+        systemProperty 'rtg.test.completion', completion.absolutePath
+        systemProperty 'rtg.test.report', new File(report, 'index.html').absolutePath
+        systemProperty 'rtg.test.xml', new File(report, 'results.xml').absolutePath
+        args '--mixin', 'rtg-workbench.mixins.json'
+    }
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        dependsOn ':workbench:forge:jar', ':workbench:forge:smokeJar'
+        timeout = java.time.Duration.ofMinutes(5)
+        doFirst {
+            fixture.mkdirs()
+            new File(fixture, 'eula.txt').text = 'eula=true\n'
+            new File(fixture, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nlevel-type=rtg:rtg\nlevel-seed=1234\n'
+            copy {
+                from project(':workbench:forge').tasks.named('jar'), project(':workbench:forge').tasks.named('smokeJar')
+                into new File(fixture, 'mods')
+            }
+        }
+        doLast {
+            if (!completion.isFile() || completion.text != invocation) {
+                throw new GradleException('Workbench Forge server checks did not finish: ' + fixture)
+            }
+        }
+    }
+}
+
+if (providers.gradleProperty('forgeWorkbenchClient').isPresent()) {
+    if (providers.gradleProperty('forgeSmoke').isPresent() || providers.gradleProperty('forgeDepthClient').isPresent()
+        || providers.gradleProperty('forgeWorkbenchServer').isPresent()) {
+        throw new GradleException('Run Workbench client fixtures separately from other Forge fixtures.')
+    }
+    def inworld = providers.gradleProperty('forgeWorkbenchInWorld').isPresent()
+    def invocation = UUID.randomUUID().toString()
+    def kind = inworld ? 'workbench-inworld' : 'workbench-client'
+    if (providers.gradleProperty('forgeBopChecks').isPresent()) kind = 'bop-' + kind
+    def fixture = layout.buildDirectory.dir("run/${kind}/${invocation}").get().asFile
+    def report = rootProject.layout.buildDirectory.dir("reports/tests/forge-${kind}").get().asFile
+    def completion = new File(fixture, 'complete.txt')
+    minecraft.runs.named('client') {
+        workingDir = fixture
+        systemProperty 'rtg.test.workbenchClient', (!inworld).toString()
+        systemProperty 'rtg.test.workbenchInWorld', inworld.toString()
+        systemProperty 'rtg.workbench.inworld', inworld.toString()
+        systemProperty 'rtg.test.fixture', fixture.absolutePath
+        systemProperty 'rtg.test.invocation', invocation
+        systemProperty 'rtg.test.completion', completion.absolutePath
+        systemProperty 'rtg.test.report', new File(report, 'index.html').absolutePath
+        systemProperty 'rtg.test.xml', new File(report, 'results.xml').absolutePath
+        args '--mixin', 'rtg-workbench.mixins.json', '--mixin', 'rtg-workbench-world.mixins.json',
+            '--mixin', 'rtg-workbench-editor.mixins.json', '--mixin', 'rtg-workbench-forge.mixins.json'
+    }
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        dependsOn ':workbench:forge:jar', ':workbench:forge:smokeJar'
+        timeout = java.time.Duration.ofMinutes(inworld ? 12 : 4)
+        doFirst {
+            fixture.mkdirs()
+            new File(fixture, 'options.txt').text = 'onboardAccessibility:false\npauseOnLostFocus:false\nmaxFps:60\n'
+            copy {
+                from project(':workbench:forge').tasks.named('jar'), project(':workbench:forge').tasks.named('smokeJar')
+                into new File(fixture, 'mods')
+            }
+        }
+        doLast {
+            if (!completion.isFile() || completion.text != invocation) {
+                throw new GradleException('Workbench Forge client checks did not finish: ' + fixture)
+            }
+        }
+    }
+}
+
+ext.distributionMixinConfigs = commonMixinConfigs
+apply from: rootProject.file('gradle/forge-distribution.gradle')
+apply from: rootProject.file('gradle/forge-authoring.gradle')
+
+if (providers.gradleProperty('forgePackagedChecks').isPresent()) {
+    minecraft.runs.configureEach {
+        def instance = providers.gradleProperty('forgeBopChecks').isPresent() ? "bop-${name}" : name
+        if (name == 'client' && providers.gradleProperty('forgeDepthClient').isPresent()) instance = 'depth-client'
+        workingDir = layout.buildDirectory.dir("run/packaged-${instance}")
+    }
+}

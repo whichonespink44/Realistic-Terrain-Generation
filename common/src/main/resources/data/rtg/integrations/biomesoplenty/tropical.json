@@ -1,0 +1,87 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:rainforest",
+      "family": "U",
+      "weight": 1.2,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.15
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.18
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.55
+        }
+      ],
+      "habitats": [
+        "rtg:tropical/woodland"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:rocky_rainforest",
+      "family": "H",
+      "weight": 1.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.15
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.18
+        },
+        {
+          "signal": "slope",
+          "operator": "ge",
+          "value": 0.12
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.85
+        }
+      ],
+      "habitats": [
+        "rtg:tropical/woodland"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:fungal_jungle",
+      "family": "U",
+      "weight": 0.35,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.15
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.25
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.35
+        }
+      ],
+      "habitats": [
+        "rtg:tropical/woodland"
+      ],
+      "memberships": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+import java.time.Duration
+
+def runName = 'isolatedClientTest'
+def fixtureName = 'workbench-neoforge-client-tests'
+def reportName = 'client-test'
+
+// Each invocation owns fresh client options and config. Existing client profiles and authoring files aren't reused.
+def invocation = UUID.randomUUID().toString()
+def fixture = rootProject.layout.buildDirectory.dir("run/${fixtureName}/${invocation}").get().asFile
+def report = layout.buildDirectory.file("reports/${reportName}/index.html").get().asFile
+def xml = layout.buildDirectory.file("test-results/${reportName}/TEST-client.xml").get().asFile
+def completion = new File(fixture, 'completed.txt')
+
+neoForge.runs.create(runName) {
+    client()
+    sourceSet = sourceSets.gameTest
+    loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_workbench, neoForge.mods.rtg_workbench_test]
+    gameDirectory = fixture
+    systemProperty 'rtg.test.workbenchClient', 'true'
+    systemProperty 'rtg.test.invocation', invocation
+    systemProperty 'rtg.test.completion', completion.absolutePath
+    systemProperty 'rtg.test.report', report.absolutePath
+    systemProperty 'rtg.test.xml', xml.absolutePath
+    disableIdeRun()
+}
+
+def prepare = tasks.register("prepare${runName.capitalize()}") {
+    doLast {
+        if (providers.gradleProperty('neoforgeBopAuthoring').isPresent()) {
+            throw new GradleException('Run BOP authoring separately from isolated tests.')
+        }
+        fixture.mkdirs()
+        def diagnostics = new File(fixture, 'config/rtg/workbench/performance.properties')
+        diagnostics.parentFile.mkdirs()
+        diagnostics.setText('enabled=true\n', 'UTF-8')
+        new File(fixture, 'options.txt').setText('''onboardAccessibility:false
+pauseOnLostFocus:false
+renderDistance:2
+simulationDistance:5
+maxFps:60
+lang:en_us
+''', 'UTF-8')
+        java.nio.file.Files.deleteIfExists(report.toPath())
+        java.nio.file.Files.deleteIfExists(xml.toPath())
+    }
+}
+
+tasks.named("run${runName.capitalize()}", JavaExec) {
+    dependsOn prepare
+    timeout = Duration.ofMinutes(5)
+    doLast {
+        if (!completion.isFile() || completion.getText('UTF-8') != invocation) {
+            throw new GradleException('Workbench NeoForge client exited without completing its checks and shutdown. See ' + fixture)
+        }
+    }
+}

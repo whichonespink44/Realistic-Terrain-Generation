@@ -1,0 +1,13 @@
+{
+  "deepHeight": 43.0,
+  "freshwaterContinentalness": -0.02,
+  "freshwaterInfluence": 0.65,
+  "id": "rtg:coastal_policy",
+  "maximumContinentalness": 0.04,
+  "seaLevel": 63.0,
+  "shoreCeiling": 70.0,
+  "steepSlope": 0.6,
+  "version": 1,
+  "wetlandMarginInfluence": 0.25,
+  "wetlandWaterlineInset": 1.0
+}

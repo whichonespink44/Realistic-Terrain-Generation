@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:remove",
+      "edits": [
+        {
+          "action": "remove",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "/biomes/minecraft:forest/brushes/@rtg_example:rock_pile"
+        }
+      ]
+    }
+  ]
+}

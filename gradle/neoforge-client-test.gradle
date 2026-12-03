@@ -1,0 +1,110 @@
+import java.time.Duration
+
+tasks.named('compileGameTestJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/ClientServerCheck.java')
+}
+
+def registerClientTest = { String prefix, String fixtureName, String reportName, boolean climate ->
+
+    // ModDev supplies the launch classpaths and arguments. One owner starts and stops both JVMs.
+    def invocation = UUID.randomUUID().toString()
+    def fixture = rootProject.layout.buildDirectory.dir("run/${fixtureName}/${invocation}").get().asFile
+    def report = layout.buildDirectory.file("reports/${reportName}/index.html").get().asFile
+    def xml = layout.buildDirectory.file("test-results/${reportName}/TEST-client.xml").get().asFile
+
+    ['server', 'client'].each { side ->
+        neoForge.runs.create("${prefix}${side.capitalize()}") {
+            if (side == 'server') server()
+            else client()
+            sourceSet = sourceSets.gameTest
+            loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_neoforge_test]
+            gameDirectory = new File(fixture, side)
+            if (side == 'server') programArgument '--nogui'
+            systemProperty 'rtg.test.clientFixture', fixture.absolutePath
+            systemProperty 'rtg.test.invocation', invocation
+            systemProperty 'rtg.test.climateSync', climate.toString()
+            disableIdeRun()
+        }
+    }
+
+    ["run${prefix.capitalize()}Server", "run${prefix.capitalize()}Client"].each { name ->
+        tasks.named(name) {
+            group = null
+            enabled = false
+            description = 'Internal launch template for test-neoforge-client.'
+        }
+    }
+
+    def prepare = tasks.register("prepare${prefix.capitalize()}ClientTest") {
+        dependsOn "prepare${prefix.capitalize()}ServerRun", "prepare${prefix.capitalize()}ClientRun", 'gameTestClasses'
+        doLast {
+            def accepted = providers.gradleProperty('acceptMinecraftEula').orNull == 'true'
+            def localEula = rootProject.file('tmp/multiloader/neoforge-server/eula.txt')
+            if (!accepted && localEula.isFile()) {
+                def properties = new Properties()
+                localEula.withInputStream { properties.load(it) }
+                accepted = properties.getProperty('eula') == 'true'
+            }
+            if (!accepted) {
+                throw new GradleException('Read https://aka.ms/MinecraftEULA and, if you agree, use -PacceptMinecraftEula=true.')
+            }
+            new File(fixture, 'server').mkdirs()
+            new File(fixture, 'client').mkdirs()
+            new File(fixture, 'server/eula.txt').text = 'eula=true\n'
+            new File(fixture, 'server/server.properties').text = '''level-type=rtg:rtg
+level-name=world
+level-seed=8675309
+initial-enabled-packs=vanilla,mod/rtg,rtg:approved_baseline
+server-ip=127.0.0.1
+server-port=0
+online-mode=false
+view-distance=2
+simulation-distance=2
+max-tick-time=60000
+'''
+            new File(fixture, 'client/options.txt').text = '''onboardAccessibility:false
+pauseOnLostFocus:false
+renderDistance:2
+simulationDistance:5
+maxFps:60
+'''
+            for (String side : ['server', 'client']) {
+                def launch = tasks.named("run${prefix.capitalize()}${side.capitalize()}").get()
+                List<String> vmFiles = []
+                List<String> options = []
+                for (String argument : launch.allJvmArgs) {
+                    if (argument.startsWith('@')) vmFiles.add(argument)
+                    else options.add(argument)
+                }
+                options.add('-cp')
+                options.add((launch.classpath + launch.classpathProvider).asPath)
+                def extra = new File(fixture, side + '-jvm.txt')
+                extra.setText(options.collect { '"' + it.replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n'), 'UTF-8')
+                List<String> command = [launch.javaLauncher.get().executablePath.asFile.absolutePath,
+                    '@' + extra.absolutePath]
+                command.addAll(vmFiles)
+                command.add(launch.mainClass.get())
+                command.addAll(launch.args)
+                launch.argumentProviders.each { command.addAll(it.asArguments()) }
+                def properties = new Properties()
+                properties.setProperty('count', command.size().toString())
+                command.eachWithIndex { value, index -> properties.setProperty('arg.' + index, value) }
+                launch.environmentProperty.get().each { key, value -> properties.setProperty('env.' + key, value) }
+                new File(fixture, side + '.properties').withOutputStream { properties.store(it, null) }
+            }
+        }
+    }
+
+    tasks.register("run${prefix.capitalize()}ClientTest", JavaExec) {
+        dependsOn prepare
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+        classpath = sourceSets.gameTest.output
+        mainClass = 'com.whichonespink.rtg.test.ClientServerCheck'
+        args fixture.absolutePath, invocation, report.absolutePath, xml.absolutePath, '240', climate.toString()
+        timeout = Duration.ofMinutes(5)
+    }
+
+}
+
+registerClientTest('paired', 'neoforge-client-tests', 'client-test', false)
+registerClientTest('climate', 'neoforge-climate-tests', 'climate-test', true)

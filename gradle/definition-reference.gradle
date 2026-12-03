@@ -1,0 +1,87 @@
+// Documentation tooling has its own source set and never enters mod archives.
+sourceSets {
+    definitionReference {
+        java.setSrcDirs([rootProject.file('tools/definition-reference/src/main/java')])
+        resources.setSrcDirs([rootProject.file('tools/definition-reference/src/main/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+def generatedReference = rootProject.layout.buildDirectory.dir('reference/definitions')
+def trackedReference = rootProject.file('docs/reference/definitions')
+
+tasks.register('generateDefinitionReference', JavaExec) {
+    group = 'documentation'
+    description = 'Exports shipped RTG definitions without loading a world.'
+    dependsOn 'definitionReferenceClasses', ':fabric:verifyApprovedDefaults'
+    classpath = sourceSets.definitionReference.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.tools.DefinitionReference'
+    workingDir rootProject.layout.buildDirectory.dir('reference-run')
+    inputs.files(sourceSets.main.allSource, sourceSets.definitionReference.allSource)
+    inputs.property 'rtgVersion', project.version.toString()
+    inputs.property 'minecraftVersion', rootProject.minecraft_version
+    outputs.dir generatedReference
+    args rootProject.projectDir.absolutePath, generatedReference.get().asFile.absolutePath,
+        project.version.toString(), rootProject.minecraft_version
+    doFirst {
+        workingDir.mkdirs()
+        delete generatedReference
+    }
+}
+
+tasks.register('updateDefinitionReference', Sync) {
+    group = 'documentation'
+    description = 'Updates the tracked definition reference. Review and commit the generated diff.'
+    dependsOn 'generateDefinitionReference'
+    from generatedReference
+    into trackedReference
+}
+
+tasks.register('verifyDefinitionReference') {
+    group = 'verification'
+    description = 'Rejects missing, changed or extra tracked definition reference files.'
+    dependsOn 'generateDefinitionReference'
+    inputs.dir generatedReference
+    inputs.dir trackedReference
+    doLast {
+        def expected = fileTree(generatedReference).files.collectEntries { file ->
+            [(generatedReference.get().asFile.toPath().relativize(file.toPath()).toString()): file.getText('UTF-8').replace('\r\n', '\n')]
+        }
+        def actual = fileTree(trackedReference).files.collectEntries { file ->
+            [(trackedReference.toPath().relativize(file.toPath()).toString()): file.getText('UTF-8').replace('\r\n', '\n')]
+        }
+        if (expected != actual) {
+            throw new GradleException('Definition reference is stale. Run updateDefinitionReference and review the diff.')
+        }
+    }
+}
+
+tasks.named('verifyDefinitionReference') { mustRunAfter 'updateDefinitionReference' }
+
+tasks.named('check') { dependsOn 'verifyDefinitionReference' }
+
+sourceSets {
+    definitionReferenceTest {
+        java.setSrcDirs([rootProject.file('tests/common/src/definitionReferenceTest/java')])
+        resources.setSrcDirs([])
+        compileClasspath += sourceSets.definitionReference.output + sourceSets.definitionReference.compileClasspath
+        runtimeClasspath += sourceSets.definitionReference.output + sourceSets.definitionReference.runtimeClasspath
+    }
+}
+
+tasks.register('testDefinitionReference', JavaExec) {
+    dependsOn 'definitionReferenceTestClasses', ':fabric:verifyApprovedDefaults'
+    classpath = sourceSets.definitionReferenceTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.tools.DefinitionReferenceTest'
+    workingDir rootProject.layout.buildDirectory.dir('reference-run')
+    args rootProject.projectDir.absolutePath,
+        rootProject.layout.buildDirectory.dir('reference-test').get().asFile.absolutePath,
+        project.version.toString(), rootProject.minecraft_version
+    doFirst {
+        workingDir.mkdirs()
+        delete rootProject.layout.buildDirectory.dir('reference-test')
+    }
+}
+
+tasks.named('check') { dependsOn 'testDefinitionReference' }

@@ -1,0 +1,39 @@
+// PinkLib is a downloaded runtime mod; no sibling source checkout is required.
+def pinklibUrl = providers.gradleProperty('pinklibRepositoryUrl').get()
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'PinkLibReleases'
+                url = uri(pinklibUrl)
+                patternLayout {
+                    artifact "releases/download/${providers.gradleProperty('pinklibReleaseTag').get()}/[artifact]-[revision](-[classifier]).[ext]"
+                }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'com.whichonespink.pinklib' }
+    }
+}
+dependencies {
+    implementation "com.whichonespink.pinklib:pinklib-fabric:${providers.gradleProperty('pinklib_version').get()}"
+}
+
+// Validate both IntelliJ/Loom runtime classpaths without launching Minecraft.
+tasks.register('verifyPinkLibDependency') {
+    doLast {
+        ['runtimeClasspath', 'clientRuntimeClasspath'].each { name ->
+            def artifacts = configurations.getByName(name).resolvedConfiguration.resolvedArtifacts.findAll {
+                it.moduleVersion.id.group == 'com.whichonespink.pinklib'
+            }
+            if (artifacts.size() != 1 || artifacts.first().name != 'pinklib-fabric' ||
+                    artifacts.first().moduleVersion.id.version != providers.gradleProperty('pinklib_version').get()) {
+                throw new GradleException("Unexpected PinkLib dependency in ${name}: ${artifacts}")
+            }
+            logger.lifecycle("${name}: ${artifacts.first().file.name}")
+        }
+        if (rootProject.findProject(':pinklib') != null) {
+            throw new GradleException('Stale sibling PinkLib project remains')
+        }
+    }
+}

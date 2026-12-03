@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": {
+        "type": "minecraft:noise",
+        "noise": "rtg:terrain/escarpment",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+      },
+      "points": [
+        {"location": -1.0, "value": 0.18, "derivative": 0.0},
+        {"location": 0.25, "value": 0.18, "derivative": 0.0},
+        {"location": 0.6, "value": 0.85, "derivative": 0.0},
+        {"location": 1.0, "value": 0.85, "derivative": 0.0}
+      ]
+    }
+  }
+}

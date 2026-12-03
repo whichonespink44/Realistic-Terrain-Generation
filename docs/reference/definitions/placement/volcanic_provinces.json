@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:stony_peaks",
+          "family": "M",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:volcanic_provinces",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:rock_controls",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/mountain/values",
+          "value": {
+            "minimum_slope": 40,
+            "paint_depth": 4
+          }
+        }
+      ]
+    }
+  ]
+}

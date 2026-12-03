@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:ocean_shelves",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:frozen_ocean",
+          "family": "S",
+          "priority": 40,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": -0.45
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:cold_ocean",
+          "family": "S",
+          "priority": 30,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": -0.15
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:ocean",
+          "family": "S",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:lukewarm_ocean",
+          "family": "S",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "lt",
+              "value": 0.55
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:warm_ocean",
+          "family": "S",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

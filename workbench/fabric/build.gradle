@@ -1,0 +1,93 @@
+plugins { id 'java-library' }
+group = rootProject.maven_group + '.workbench'
+
+// Shared roots belong to the common module in the IDE.
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':workbench:common')
+def runtime = project(':fabric')
+def common = project(':workbench:common')
+def shared = common.sourceSets
+
+configurations {
+    workbenchLoaderCompile { canBeConsumed = false }
+    workbenchLoaderRuntime { canBeConsumed = false }
+}
+repositories {
+    maven {
+        url = rootProject.layout.projectDirectory.dir('.gradle/loom-cache/minecraftMaven')
+        content { includeGroup 'net.minecraft' }
+    }
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://libraries.minecraft.net/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    ivy {
+        url = uri(providers.gradleProperty('pinklibRepositoryUrl').get())
+        patternLayout { artifact "releases/download/${providers.gradleProperty('pinklibReleaseTag').get()}/[artifact]-[revision](-[classifier]).[ext]" }
+        metadataSources { artifact() }
+        content { includeGroup 'com.whichonespink.pinklib' }
+    }
+}
+dependencies {
+    workbenchLoaderCompile project(path: ':fabric', configuration: 'workbenchCompileElements')
+    workbenchLoaderRuntime project(path: ':fabric', configuration: 'workbenchRuntimeElements')
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+base { archivesName = 'rtg-workbench-fabric' }
+sourceSets {
+    main {
+        compileClasspath += configurations.workbenchLoaderCompile
+        runtimeClasspath += configurations.workbenchLoaderRuntime
+    }
+    client {
+        compileClasspath += sourceSets.main.output + configurations.workbenchLoaderCompile
+        runtimeClasspath += sourceSets.main.output + configurations.workbenchLoaderRuntime
+    }
+    workbenchTest {
+        java.setSrcDirs([rootProject.file('tests/workbench/fabric/src/workbenchTest/java')])
+        resources.setSrcDirs([rootProject.file('tests/workbench/fabric/src/workbenchTest/resources')])
+    }
+}
+['main', 'client'].each { name ->
+    def local = sourceSets.getByName(name)
+    def commonSources = shared.getByName(name)
+    tasks.named(local.compileJavaTaskName, JavaCompile) { source(commonSources.java) }
+    tasks.named(local.processResourcesTaskName, ProcessResources) { from(commonSources.resources) }
+}
+dependencies {
+    compileOnly shared.main.output
+    clientCompileOnly shared.client.output
+}
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+tasks.named('jar') { from sourceSets.client.output }
+tasks.named('check') { dependsOn common.tasks.named('check') }
+
+// Preserve existing root and authoring task names.
+tasks.register('compileWorkbenchJava') { dependsOn 'compileJava', 'compileClientJava' }
+tasks.register('workbenchClasses') { dependsOn 'classes', 'clientClasses' }
+ext.workbenchClientClasspath = configurations.workbenchLoaderCompile
+apply from: rootProject.file('gradle/climate-checks.gradle')
+
+// Shared sources are compiled into these outputs once for the Fabric runtime.
+def workbenchModule = project
+def mainSources = sourceSets.main
+def clientSources = sourceSets.client
+if (providers.gradleProperty('workbenchLaunch').isPresent()) {
+    runtime.loom.mods.create('rtg_workbench') {
+        sourceSet mainSources, workbenchModule
+        sourceSet clientSources, workbenchModule
+    }
+    runtime.sourceSets.client.runtimeClasspath += mainSources.output + clientSources.output
+    runtime.tasks.named('runClient') { dependsOn tasks.named('workbenchClasses') }
+}
+
+
+
+tasks.register('verifyDefaultsPromotion', JavaExec) {
+    group = 'verification'
+    workingDir rootProject.projectDir
+    dependsOn tasks.named('workbenchTestClasses')
+    classpath = sourceSets.workbenchTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.workbench.DefaultsPromotionTest'
+}
+tasks.named('check') { dependsOn 'verifyDefaultsPromotion' }

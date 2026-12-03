@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.decoration.feature.ore.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "OreDepositMixin"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:upland_peaks",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:frozen_peaks",
+          "family": "M",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "cold_region_membership",
+              "operator": "gt",
+              "value": 0.5
+            },
+            {
+              "signal": "species",
+              "operator": "gt",
+              "value": 0.12
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:jagged_peaks",
+          "family": "M",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "cold_region_membership",
+              "operator": "gt",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:stony_peaks",
+          "family": "M",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

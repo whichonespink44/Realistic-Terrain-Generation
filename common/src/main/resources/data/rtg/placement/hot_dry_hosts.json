@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:hot_dry/arid",
+      "priority": 10,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.3
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": -0.12
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:desert",
+          "family": "D",
+          "priority": 30,
+          "when": [
+            {
+              "signal": "mesa_influence",
+              "operator": "lt",
+              "value": 0.36
+            },
+            {
+              "signal": "regional_height",
+              "operator": "lt",
+              "value": 125
+            },
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:eroded_badlands",
+          "family": "P",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "erosion",
+              "operator": "lt",
+              "value": -0.43
+            },
+            {
+              "signal": "mesa_influence",
+              "operator": "gt",
+              "value": 0.75
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:wooded_badlands",
+          "family": "P",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "humidity",
+              "operator": "gt",
+              "value": -0.24
+            },
+            {
+              "signal": "regional_height",
+              "operator": "gt",
+              "value": 105
+            },
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:badlands",
+          "family": "P",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    },
+    {
+      "id": "rtg:hot_dry/savanna",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:windswept_savanna",
+          "family": "H",
+          "priority": 20,
+          "when": [
+            {
+              "signal": "regional_height",
+              "operator": "gt",
+              "value": 110
+            },
+            {
+              "any_of": [
+                {
+                  "signal": "slope",
+                  "operator": "gt",
+                  "value": 0.38
+                },
+                {
+                  "all_of": [
+                    {
+                      "signal": "erosion",
+                      "operator": "lt",
+                      "value": -0.12
+                    },
+                    {
+                      "signal": "slope",
+                      "operator": "gt",
+                      "value": 0.18
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna_plateau",
+          "family": "P",
+          "priority": 10,
+          "when": [
+            {
+              "any_of": [
+                {
+                  "signal": "plateau_influence",
+                  "operator": "gt",
+                  "value": 0.25
+                },
+                {
+                  "signal": "erosion",
+                  "operator": "lt",
+                  "value": 0.18
+                }
+              ]
+            },
+            {
+              "signal": "regional_height",
+              "operator": "gt",
+              "value": 108
+            },
+            {
+              "signal": "slope",
+              "operator": "lt",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:savanna",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rtg:cold_freezing",
+  "version": 1,
+  "when": [
+    {
+      "operator": "lt",
+      "signal": "temperature",
+      "value": -0.47
+    },
+    {
+      "operator": "ge",
+      "signal": "cold_support",
+      "value": 0.75
+    },
+    {
+      "operator": "lt",
+      "signal": "local_temperature",
+      "value": -0.45
+    }
+  ]
+}

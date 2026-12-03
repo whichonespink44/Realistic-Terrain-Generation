@@ -1,0 +1,41 @@
+// Persistent authoring profiles never reuse disposable fixture directories.
+if (providers.gradleProperty('forgeBopAuthoring').isPresent() && !providers.gradleProperty('forgeAuthoring').isPresent()) {
+    throw new GradleException('forgeBopAuthoring requires forgeAuthoring')
+}
+if (providers.gradleProperty('forgeAuthoring').isPresent()) {
+    if (findProject(':workbench:forge') == null) {
+        throw new GradleException('Forge authoring requires .workbench or -Pworkbench=true')
+    }
+    def incompatible = ['forgeSmoke', 'forgeDepthStage', 'forgeDepthClient', 'forgeBopChecks',
+        'forgeWorkbenchClient', 'forgeWorkbenchServer', 'forgeWorkbenchInWorld']
+    if (incompatible.any { providers.gradleProperty(it).isPresent() }) {
+        throw new GradleException('Authoring profiles cannot run with fixture flags')
+    }
+    def bop = providers.gradleProperty('forgeBopAuthoring').isPresent()
+    def directory = rootProject.file(bop ? 'run-forge-bop' : 'run-forge-workbench')
+    if (bop) {
+        apply from: rootProject.file('gradle/forge-bop-test-dependencies.gradle')
+        configurations.runtimeOnly.extendsFrom(configurations.bopTestDependencies)
+        tasks.matching { it.name == 'runClient' }.configureEach { dependsOn 'validateBopTestDependencies' }
+    }
+    minecraft.runs.named('client') { workingDir = directory }
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        dependsOn ':workbench:forge:jar'
+        doFirst {
+            directory.mkdirs()
+            def artifact = project(':workbench:forge').tasks.named('jar').get().archiveFile.get().asFile
+            def installed = new File(directory, 'mods')
+            for (def old : fileTree(installed).matching { include 'rtg-workbench-forge-*.jar' }.files) {
+                if (old.name != artifact.name) {
+                    def archive = new File(directory, '.workbench-artifacts/' + System.currentTimeMillis())
+                    archive.mkdirs()
+                    java.nio.file.Files.move(old.toPath(), new File(archive, old.name).toPath())
+                }
+            }
+            copy {
+                from project(':workbench:forge').tasks.named('jar')
+                into new File(directory, 'mods')
+            }
+        }
+    }
+}

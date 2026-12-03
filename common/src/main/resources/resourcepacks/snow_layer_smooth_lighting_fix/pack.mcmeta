@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "RTG Snow Layer Smooth Lighting Fix",
+    "min_format": [
+      88,
+      0
+    ],
+    "max_format": [
+      88,
+      0
+    ]
+  }
+}

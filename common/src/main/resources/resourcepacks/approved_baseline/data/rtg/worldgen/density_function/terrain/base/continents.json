@@ -1,0 +1,14 @@
+{
+  "max": 0.9,
+  "input": {
+    "argument1": 0.55,
+    "argument2": {
+      "argument1": 0.25,
+      "argument2": "minecraft:overworld/continents",
+      "type": "minecraft:mul"
+    },
+    "type": "minecraft:add"
+  },
+  "type": "minecraft:clamp",
+  "min": 0.2
+}

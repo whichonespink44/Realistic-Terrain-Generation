@@ -1,0 +1,332 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:grove",
+          "family": "H",
+          "priority": 30,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.45
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:snowy_slopes",
+          "family": "H",
+          "priority": 20,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.45
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_forest",
+          "family": "H",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_hills",
+          "family": "H",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:woodland/steep_hosts",
+      "priority": 100,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "slope",
+          "value": 0.7
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:ice_spikes",
+          "family": "L",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": -0.2
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:snowy_plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:snowy/open_country",
+      "priority": 90,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.45
+        },
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "operator": "lt",
+          "signal": "openness",
+          "value": 0.03
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:snowy_taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:snowy/woodland",
+      "priority": 80,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.45
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/open_country",
+      "priority": 70,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        },
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "operator": "lt",
+          "signal": "humidity",
+          "value": -0.15
+        },
+        {
+          "operator": "lt",
+          "signal": "openness",
+          "value": -0.08
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:old_growth_pine_taiga",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:old_growth_spruce_taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/mature_woodland",
+      "priority": 60,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        },
+        {
+          "operator": "gt",
+          "signal": "maturity",
+          "value": 0.22
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/woodland",
+      "priority": 50,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:dark_forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/dark_woodland",
+      "priority": 30,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "humidity",
+          "value": 0.26
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:sunflower_plains",
+          "family": "L",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/open_country",
+      "priority": 20,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "multiplier": -0.25,
+          "operator": "lt",
+          "relative_to": "humidity",
+          "signal": "openness",
+          "value": -0.04
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:old_growth_birch_forest",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:birch_forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/birch_woodland",
+      "priority": 10,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "species",
+          "value": 0.04
+        }
+      ]
+    },
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:flower_forest",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/mixed_woodland",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

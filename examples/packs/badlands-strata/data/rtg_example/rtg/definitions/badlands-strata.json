@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:badlands_strata",
+      "edits": [
+        {
+          "action": "replace",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/badlandsStrata/layers",
+          "value": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

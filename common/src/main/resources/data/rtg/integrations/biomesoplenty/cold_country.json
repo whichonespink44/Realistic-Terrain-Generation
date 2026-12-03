@@ -1,0 +1,120 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:tundra",
+      "family": "L",
+      "weight": 2.4,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.22
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.16
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.4
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/open_country",
+        "rtg:cool/open_country"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:cold_desert",
+      "family": "L",
+      "weight": 1.35,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.3
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": -0.14
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.24
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 134
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/open_country",
+        "rtg:cool/open_country"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:muskeg",
+      "family": "W",
+      "weight": 2.6,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.18
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.25
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 84
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.02
+        },
+        {
+          "any_of": [
+            {
+              "signal": "water_fraction",
+              "operator": "gt",
+              "value": 0.06
+            },
+            {
+              "all_of": [
+                {
+                  "signal": "humidity",
+                  "operator": "gt",
+                  "value": 0.15
+                },
+                {
+                  "signal": "regional_height",
+                  "operator": "lt",
+                  "value": 77
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/open_country",
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:snowy/woodland"
+      ],
+      "memberships": []
+    }
+  ]
+}

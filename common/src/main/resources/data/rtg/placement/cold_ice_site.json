@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "rtg:cold_ice_site",
+  "when": [
+    {
+      "signal": "slope",
+      "operator": "lt",
+      "value": 0.35
+    },
+    {
+      "signal": "local_height",
+      "operator": "lt",
+      "value": 125
+    },
+    {
+      "signal": "cold_region_membership",
+      "operator": "gt",
+      "value": 0.5
+    },
+    {
+      "signal": "openness",
+      "operator": "lt",
+      "value": -0.2
+    },
+    {
+      "signal": "maturity",
+      "operator": "gt",
+      "value": 0.3
+    }
+  ]
+}

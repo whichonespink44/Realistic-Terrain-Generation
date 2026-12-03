@@ -1,1 +1,53 @@
-rootProject.name = "RTG"
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'realistic-terrain-generation'
+
+include 'common', 'fabric'
+
+include 'neoforge'
+
+include 'examples:deeper-oceans:common', 'examples:deeper-oceans:fabric', 'examples:deeper-oceans:neoforge'
+
+include 'forge'
+
+include 'examples:deeper-oceans:forge'
+
+// CI can include authoring checks without changing local IDE configuration.
+def workbenchOption = providers.gradleProperty('workbench').orNull
+if (workbenchOption != null && !(workbenchOption in ['true', 'false'])) {
+    throw new GradleException('workbench must be true or false')
+}
+def workbenchEnabled = workbenchOption == null ? file('.workbench').isFile() : workbenchOption.toBoolean()
+def workbenchRequested = providers.gradleProperty('workbenchLaunch').isPresent() ||
+    providers.gradleProperty('forgeAuthoring').isPresent() ||
+    gradle.startParameter.taskNames.any { name ->
+        name.startsWith(':workbench:') || name.startsWith('workbench:') ||
+            name.tokenize(':').last().startsWith('runWorkbench')
+    }
+if (workbenchRequested && !workbenchEnabled) {
+    throw new GradleException("""Workbench is disabled for this checkout.
+To use RTG + Workbench, create an empty file named .workbench in the project root:
+${settingsDir}
+Then refresh Gradle in IntelliJ and launch the RTG + Workbench profile again.
+For a command-line launch, add -Pworkbench=true (remove -Pworkbench=false if present).
+To play without Workbench, choose an RTG (Fabric), RTG (NeoForge) or RTG (Forge) profile.
+A profile left over after removing .workbench cannot run until Workbench is enabled again.""")
+}
+if (workbenchRequested && providers.gradleProperty('runtimeOnly').isPresent()) {
+    throw new GradleException('This launch requests both Workbench and runtime-only mode. ' +
+        'Choose an RTG + Workbench profile without -PruntimeOnly, or a plain RTG profile without authoring flags.')
+}
+
+if (workbenchEnabled) {
+    include 'workbench:common', 'workbench:fabric', 'workbench:neoforge', 'workbench:forge'
+}

@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:glowing_grotto",
+          "family": "V",
+          "weight": 2,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": 0.45
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:lush_caves",
+          "family": "V",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cave_lush",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:ocean_floor_materials",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/oceanFloor/warm/sand",
+          "value": {
+            "top": "minecraft:red_sand",
+            "filler": "minecraft:red_sandstone",
+            "support": "minecraft:red_sandstone"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "elevation": 0.0,
+  "factor": 1.0,
+  "jaggedness": 1.0,
+  "hills": {
+    "strength": 0.0,
+    "scale": 1.0,
+    "height": 100.0,
+    "relief": 28.0,
+    "inlandFull": 0.2,
+    "coastSmoothing": 0.0,
+    "coastElevation": 0.0
+  },
+  "customTerrain": true,
+  "coast": {
+    "oceanFloor": 27.0,
+    "shelfHeight": 49.0,
+    "oceanAt": -0.19,
+    "landAt": 0.18
+  },
+  "profiles": true,
+  "profile": {
+    "plainsHeight": 80.0,
+    "plainsRelief": 6.0,
+    "mountainHeight": 180.0,
+    "mountainRelief": 65.0,
+    "scale": 0.65
+  },
+  "complete": true,
+  "simplex": {
+    "strength": 1.0,
+    "scale": 256.0,
+    "relief": 18.0,
+    "octaves": 3,
+    "profiles": {
+      "plateaus": {
+        "strength": 1.0,
+        "scale": 448.0,
+        "relief": 18.0,
+        "octaves": 2
+      },
+      "coasts": {
+        "strength": 1.0,
+        "scale": 320.0,
+        "relief": 4.0,
+        "octaves": 2
+      },
+      "wetlands": {
+        "strength": 1.0,
+        "scale": 160.0,
+        "relief": 2.0,
+        "octaves": 2
+      },
+      "shelves": {
+        "strength": 1.0,
+        "scale": 384.0,
+        "relief": 4.0,
+        "octaves": 3
+      },
+      "islands": {
+        "strength": 1.0,
+        "scale": 256.0,
+        "relief": 18.0,
+        "octaves": 3
+      },
+      "uplands": {
+        "strength": 1.0,
+        "scale": 384.0,
+        "relief": 38.0,
+        "octaves": 3
+      },
+      "arid": {
+        "strength": 1.0,
+        "scale": 192.0,
+        "relief": 12.0,
+        "octaves": 3
+      },
+      "oceans": {
+        "strength": 1.0,
+        "scale": 640.0,
+        "relief": 10.0,
+        "octaves": 3
+      },
+      "mountains": {
+        "strength": 1.0,
+        "scale": 768.0,
+        "relief": 85.0,
+        "octaves": 3
+      },
+      "rivers": {
+        "strength": 1.0,
+        "scale": 256.0,
+        "relief": 2.0,
+        "octaves": 2
+      },
+      "rugged": {
+        "strength": 1.0,
+        "scale": 384.0,
+        "relief": 42.0,
+        "octaves": 3
+      }
+    },
+    "aridRegions": true
+  },
+  "world": {
+    "singleBiome": false,
+    "biome": "jungle",
+    "climateBreadth": 1.0,
+    "landBias": 0.0,
+    "continentalBreadth": 1.0,
+    "riverSpread": 0.0,
+    "organisedLand": true
+  }
+}

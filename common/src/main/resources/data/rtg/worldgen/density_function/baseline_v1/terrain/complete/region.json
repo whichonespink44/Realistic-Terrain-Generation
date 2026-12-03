@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:shifted_noise",
+  "noise": "minecraft:erosion",
+  "xz_scale": 0.65,
+  "y_scale": 0,
+  "shift_x": "minecraft:shift_x",
+  "shift_y": 0,
+  "shift_z": "minecraft:shift_z"
+}

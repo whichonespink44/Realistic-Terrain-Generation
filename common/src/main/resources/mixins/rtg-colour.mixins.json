@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.biome.colour.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "BiomeColourSyncMixin"
+  ],
+  "client": [
+    "GrassColourMixin"
+  ]
+}

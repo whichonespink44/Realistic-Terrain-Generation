@@ -1,0 +1,47 @@
+{
+  "cherry": {
+    "minimumConnectedSamples": 12
+  },
+  "id": "rtg:upland_continuity",
+  "minority": {
+    "maximumCherrySlope": 0.55,
+    "maximumMeadowSlope": 0.8,
+    "minimumCentreVotes": 3,
+    "minimumPeakVotes": 5,
+    "minimumWinnerVotes": 5
+  },
+  "narrow": {
+    "core": 0.2,
+    "faceVotes": 5,
+    "footprint": 0.4,
+    "height": 155.0,
+    "peakVotes": 4,
+    "relief": 32.0,
+    "slope": 0.45
+  },
+  "participating": {
+    "core": 0.2,
+    "footprint": 0.4,
+    "height": 130.0,
+    "peakVotes": 4,
+    "relief": 48.0,
+    "slope": 0.65
+  },
+  "promotion": {
+    "core": 0.15,
+    "footprint": 0.35,
+    "height": 155.0,
+    "minimumPeakVotes": 5,
+    "ordinaryPeakVotes": 6
+  },
+  "strong": {
+    "core": 0.35,
+    "footprint": 0.55,
+    "height": 155.0
+  },
+  "version": 1,
+  "woodland": {
+    "minimumUplandSupport": 4,
+    "minimumWoodlandVotes": 5
+  }
+}

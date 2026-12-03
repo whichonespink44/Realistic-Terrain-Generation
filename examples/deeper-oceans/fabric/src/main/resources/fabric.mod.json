@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "rtg_deeper_oceans",
+  "version": "${version}",
+  "name": "RTG: Deeper Oceans",
+  "description": "Per-world ocean and coastal shelf depth controls for RTG.",
+  "authors": [
+    "WhichOnesPink"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "rtg-world-definitions": [
+      "com.whichonespink.rtg.deeperoceans.OceanDepthDefinitions"
+    ],
+    "rtg-creation-settings": [
+      "com.whichonespink.rtg.deeperoceans.client.OceanDepthSection"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "rtg": ">=8.0.0-alpha.1 <9.0.0",
+    "pinklib": ">=0.3.0"
+  }
+}

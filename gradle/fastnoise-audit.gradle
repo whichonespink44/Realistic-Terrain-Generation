@@ -1,0 +1,17 @@
+// Optional local FastNoise experiment; dependencies are never bundled in RTG.
+if (providers.gradleProperty('fastNoiseAudit').isPresent()) {
+    if (project.loader_version != '0.19.5') {
+        throw new GradleException('FastNoise test profiles require -Ploader_version=0.19.5')
+    }
+    def jars = ['zfastnoise-1.1.1+26.2.jar', 'zconfig-1.0.0+26.x.jar'].collect {
+        rootProject.file("tmp/fastnoise-test/mods/$it")
+    }
+    jars.each {
+        if (!it.isFile()) throw new GradleException("Missing FastNoise test dependency: $it")
+    }
+    dependencies { runtimeOnly files(jars) }
+    def testDirectory = providers.gradleProperty('bopAudit').isPresent() ? 'run-bop-fn' : 'run-fn'
+    loom.runs.named('client') { runDir rootProject.file(testDirectory).absolutePath }
+    loom.runs.named('server') { runDir rootProject.file(testDirectory + '-server').absolutePath }
+    loom.runs.named('gameTest') { runDir rootProject.file('build/run/fastNoiseAudit').absolutePath }
+}

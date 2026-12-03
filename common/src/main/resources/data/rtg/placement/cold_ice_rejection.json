@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "rtg:cold_ice_rejection",
+  "when": [
+    {
+      "any_of": [
+        {
+          "signal": "ice_support",
+          "operator": "lt",
+          "value": 0.55
+        },
+        {
+          "signal": "slope",
+          "operator": "gt",
+          "value": 0.35
+        },
+        {
+          "signal": "regional_height",
+          "operator": "gt",
+          "value": 125
+        },
+        {
+          "signal": "snowy_support",
+          "operator": "lt",
+          "value": 0.95
+        }
+      ]
+    }
+  ]
+}

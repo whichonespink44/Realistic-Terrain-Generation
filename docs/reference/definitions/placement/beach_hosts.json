@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:beach",
+          "family": "C",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:beach_hosts",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

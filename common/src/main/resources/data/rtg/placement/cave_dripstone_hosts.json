@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:cave_dripstone",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:dripstone_caves",
+          "family": "V",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

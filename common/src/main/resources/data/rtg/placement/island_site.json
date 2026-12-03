@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "rtg:island_site",
+  "when": [
+    {
+      "signal": "island_influence",
+      "operator": "gt",
+      "value": 0
+    },
+    {
+      "signal": "local_height",
+      "operator": "ge",
+      "value": 63
+    }
+  ]
+}

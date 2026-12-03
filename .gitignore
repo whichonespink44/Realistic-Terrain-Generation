@@ -1,35 +1,104 @@
-# Ignore everything...
+# Gradle, Loom and compiled output (also applies to future subprojects)
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
 
-/*
+# Development Minecraft instances, worlds and scratch/reference material
+/run/
+/run-server/
+/run-*/
+/tmp/
+/logs/
+/crash-reports/
+*.log
+hs_err_pid*
+replay_pid*
+*.hprof
+*.jfr
 
-# Except...
+# Local IntelliJ / Eclipse / VS Code state
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
 
-# Repo files
-!.github/
-!.gitattributes
-!.gitignore
-!.gitmodules
+# OS/editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+*.orig
+*.rej
 
-# Project files
-!src/
-!etc/
-!docs/
-!LICENSE/
-!LICENSE.*
-!README*
+# Local credentials and machine-specific overrides
+.env
+.env.*
+!.env.example
+!.env.*.example
+/local.properties
+/gradle-local.properties
 
-# Third-party libraries
-!lib/
+# Additional Gradle/Loom caches and generated native/build files
+**/.loom-cache/
+**/.fabric/
+**/.kotlin/
+.externalToolBuilders/
+*.hprof.gz
+*.heapdump
 
-!gradlew.bat
-!?*.gradle
-!*.properties
-!gradle.*
-!build.*
+# Additional development instance locations and local game state
+/runs/
+/saves/
+/screenshots/
+/mods/
+/config/
+/backups/
+/world/
+/world_nether/
+/world_the_end/
+/server.properties
+/eula.txt
+/usercache.json
+/usernamecache.json
+/ops.json
+/whitelist.json
+/banned-players.json
+/banned-ips.json
 
-# Integrations
-!codeformat/
-!.travis.yml
+# Alternate IDE/editor state
+.fleet/
+.history/
+.recommenders/
+*.code-workspace
 
-# Ignore Mac directory files
-*.DS_Store
+# Additional OS metadata
+._*
+ehthumbs.db
+[Dd]esktop.ini
+
+# Local signing credentials
+*.jks
+*.keystore
+
+# Local private material
+/private/
+
+# Local authoring opt-in and generated IDE launchers
+/.workbench
+/.run/RTG (*.run.xml
+/.run/RTG + Workbench (*.run.xml
+
+# Personal authoring snapshots; shipped defaults live under common resources
+/workbench-settings/

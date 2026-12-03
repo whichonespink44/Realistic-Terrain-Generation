@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:frozen_river",
+          "family": "R",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.35
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:river",
+          "family": "R",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:freshwater",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,3263 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:rocky_shrubland",
+          "family": "H",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "ge",
+              "signal": "slope",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:grove",
+          "family": "H",
+          "priority": 30,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.45
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:snowy_slopes",
+          "family": "H",
+          "priority": 20,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.45
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_forest",
+          "family": "H",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.2
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:windswept_hills",
+          "family": "H",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:woodland/steep_hosts",
+      "priority": 100,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "slope",
+          "value": 0.7
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:tundra",
+          "family": "L",
+          "weight": 2.4,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.22
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.16
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.4
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:cold_desert",
+          "family": "L",
+          "weight": 1.35,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.14
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.24
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 134
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:muskeg",
+          "family": "W",
+          "weight": 2.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 84
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.02
+            },
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "water_fraction",
+                  "value": 0.06
+                },
+                {
+                  "all_of": [
+                    {
+                      "operator": "gt",
+                      "signal": "humidity",
+                      "value": 0.15
+                    },
+                    {
+                      "operator": "lt",
+                      "signal": "regional_height",
+                      "value": 77
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:snowy_fir_clearing",
+          "family": "L",
+          "weight": 0.8,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:auroral_garden",
+          "family": "L",
+          "weight": 0.45,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:ice_spikes",
+          "family": "L",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": -0.2
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:snowy_plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:snowy/open_country",
+      "priority": 90,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.45
+        },
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "operator": "lt",
+          "signal": "openness",
+          "value": 0.03
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:muskeg",
+          "family": "W",
+          "weight": 2.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 84
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.02
+            },
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "water_fraction",
+                  "value": 0.06
+                },
+                {
+                  "all_of": [
+                    {
+                      "operator": "gt",
+                      "signal": "humidity",
+                      "value": 0.15
+                    },
+                    {
+                      "operator": "lt",
+                      "signal": "regional_height",
+                      "value": 77
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:snowy_coniferous_forest",
+          "family": "U",
+          "weight": 2.5,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:snowy_fir_clearing",
+          "family": "L",
+          "weight": 0.8,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:snowy_maple_woods",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.7
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.5
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:snowblossom_grove",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.7
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.45
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:auroral_garden",
+          "family": "L",
+          "weight": 0.45,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:snowy_taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:snowy/woodland",
+      "priority": 80,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.45
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:tundra",
+          "family": "L",
+          "weight": 2.4,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.22
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.16
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.4
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:cold_desert",
+          "family": "L",
+          "weight": 1.35,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": -0.14
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.24
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 134
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:forested_field",
+          "family": "L",
+          "weight": 0.9,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:orchard",
+          "family": "L",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.35
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pumpkin_patch",
+          "family": "L",
+          "weight": 0.56,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.37
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/open_country",
+      "priority": 70,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        },
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "operator": "lt",
+          "signal": "humidity",
+          "value": -0.15
+        },
+        {
+          "operator": "lt",
+          "signal": "openness",
+          "value": -0.08
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:muskeg",
+          "family": "W",
+          "weight": 2.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 84
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.02
+            },
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "water_fraction",
+                  "value": 0.06
+                },
+                {
+                  "all_of": [
+                    {
+                      "operator": "gt",
+                      "signal": "humidity",
+                      "value": 0.15
+                    },
+                    {
+                      "operator": "lt",
+                      "signal": "regional_height",
+                      "value": 77
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:seasonal_forest",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:maple_woods",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:coniferous_forest",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:fir_clearing",
+          "family": "L",
+          "weight": 0.8,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "openness",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:forested_field",
+          "family": "L",
+          "weight": 0.9,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dead_forest",
+          "family": "U",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_dead_forest",
+          "family": "U",
+          "weight": 0.5,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:hot_springs",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:old_growth_pine_taiga",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:old_growth_spruce_taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/mature_woodland",
+      "priority": 60,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        },
+        {
+          "operator": "gt",
+          "signal": "maturity",
+          "value": 0.22
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:muskeg",
+          "family": "W",
+          "weight": 2.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 84
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.02
+            },
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "water_fraction",
+                  "value": 0.06
+                },
+                {
+                  "all_of": [
+                    {
+                      "operator": "gt",
+                      "signal": "humidity",
+                      "value": 0.15
+                    },
+                    {
+                      "operator": "lt",
+                      "signal": "regional_height",
+                      "value": 77
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:seasonal_forest",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:maple_woods",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:coniferous_forest",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:fir_clearing",
+          "family": "L",
+          "weight": 0.8,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "openness",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:forested_field",
+          "family": "L",
+          "weight": 0.9,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dead_forest",
+          "family": "U",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_dead_forest",
+          "family": "U",
+          "weight": 0.5,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:hot_springs",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pumpkin_patch",
+          "family": "L",
+          "weight": 0.56,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.37
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:taiga",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:cool/woodland",
+      "priority": 50,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "temperature",
+          "value": -0.15
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:redwood_forest",
+          "family": "U",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.48
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:ominous_woods",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:mystic_grove",
+          "family": "U",
+          "weight": 0.6,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.02
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.42
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:subtropics",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.3
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.45
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:dark_forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/dark_woodland",
+      "priority": 30,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "humidity",
+          "value": 0.26
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:forested_field",
+          "family": "L",
+          "weight": 0.9,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.38
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:orchard",
+          "family": "L",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.35
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pasture",
+          "family": "L",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.24
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:prairie",
+          "family": "L",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.42
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:lavender_field",
+          "family": "L",
+          "weight": 0.6,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:shrubland",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:rocky_shrubland",
+          "family": "H",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "ge",
+              "signal": "slope",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:overgrown_greens",
+          "family": "L",
+          "weight": 0.78,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.16
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.28
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.17
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.34
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pumpkin_patch",
+          "family": "L",
+          "weight": 0.56,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.37
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:sunflower_plains",
+          "family": "L",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:plains",
+          "family": "L",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/open_country",
+      "priority": 20,
+      "when": [
+        {
+          "operator": "lt",
+          "signal": "slope",
+          "value": 0.42
+        },
+        {
+          "multiplier": -0.25,
+          "operator": "lt",
+          "relative_to": "humidity",
+          "signal": "openness",
+          "value": -0.04
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:seasonal_forest",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:maple_woods",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:woodland",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.25
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_woodland",
+          "family": "U",
+          "weight": 1.4,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.25
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:coniferous_forest",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:redwood_forest",
+          "family": "U",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.48
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:mediterranean_forest",
+          "family": "U",
+          "weight": 1.4,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:orchard",
+          "family": "L",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.35
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dead_forest",
+          "family": "U",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_dead_forest",
+          "family": "U",
+          "weight": 0.5,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:ominous_woods",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:mystic_grove",
+          "family": "U",
+          "weight": 0.6,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.02
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.42
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:hot_springs",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:subtropics",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.3
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.45
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:shrubland",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:rocky_shrubland",
+          "family": "H",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "ge",
+              "signal": "slope",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:overgrown_greens",
+          "family": "L",
+          "weight": 0.78,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.16
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.28
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.17
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.34
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pumpkin_patch",
+          "family": "L",
+          "weight": 0.56,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.37
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:old_growth_birch_forest",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:birch_forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/birch_woodland",
+      "priority": 10,
+      "when": [
+        {
+          "operator": "gt",
+          "signal": "species",
+          "value": 0.04
+        }
+      ]
+    },
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:seasonal_forest",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:maple_woods",
+          "family": "U",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:woodland",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.25
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_woodland",
+          "family": "U",
+          "weight": 1.4,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.25
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:coniferous_forest",
+          "family": "U",
+          "weight": 2.0,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:redwood_forest",
+          "family": "U",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.48
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:mediterranean_forest",
+          "family": "U",
+          "weight": 1.4,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:orchard",
+          "family": "L",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.1
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "ge",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.3
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.35
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dead_forest",
+          "family": "U",
+          "weight": 0.7,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "le",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:old_growth_dead_forest",
+          "family": "U",
+          "weight": 0.5,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:ominous_woods",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.4
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:mystic_grove",
+          "family": "U",
+          "weight": 0.6,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.02
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.42
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:hot_springs",
+          "family": "U",
+          "weight": 0.65,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.05
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.25
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:subtropics",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.3
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.18
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.45
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:field",
+          "family": "L",
+          "weight": 1.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.1
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.32
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:shrubland",
+          "family": "U",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.15
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.6
+            },
+            {
+              "operator": "lt",
+              "signal": "openness",
+              "value": 0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:rocky_shrubland",
+          "family": "H",
+          "weight": 1.0,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.2
+            },
+            {
+              "operator": "ge",
+              "signal": "slope",
+              "value": 0.12
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:moor",
+          "family": "L",
+          "weight": 1.6,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.36
+            },
+            {
+              "operator": "lt",
+              "signal": "regional_height",
+              "value": 114
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:highland",
+          "family": "H",
+          "weight": 2.2,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.23
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 88
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.85
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:crag",
+          "family": "H",
+          "weight": 1.3,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 101
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.14
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:jade_cliffs",
+          "family": "H",
+          "weight": 0.95,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.15
+            },
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.18
+            },
+            {
+              "operator": "gt",
+              "signal": "regional_height",
+              "value": 92
+            },
+            {
+              "operator": "gt",
+              "signal": "slope",
+              "value": 0.1
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:overgrown_greens",
+          "family": "L",
+          "weight": 0.78,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.16
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.28
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.17
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.34
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:pumpkin_patch",
+          "family": "L",
+          "weight": 0.56,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": -0.38
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.12
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "slope",
+              "value": 0.37
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:flower_forest",
+          "family": "U",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "maturity",
+              "value": 0.3
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:forest",
+          "family": "U",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:temperate/mixed_woodland",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,359 @@
+{
+  "biomes": {
+    "biomesoplenty:auroral_garden": {
+      "water": "#36589E"
+    },
+    "biomesoplenty:bayou": {
+      "water": "#37624A"
+    },
+    "biomesoplenty:bog": {
+      "water": "#332515"
+    },
+    "biomesoplenty:dune_beach": {
+      "water": "GLOBAL"
+    },
+    "biomesoplenty:floodplain": {
+      "water": "#256570"
+    },
+    "biomesoplenty:fungal_jungle": {
+      "water": "#207032"
+    },
+    "biomesoplenty:glowing_grotto": {
+      "water": "#016DA8"
+    },
+    "biomesoplenty:gravel_beach": {
+      "water": "GLOBAL"
+    },
+    "biomesoplenty:hot_springs": {
+      "water": "#1F6470"
+    },
+    "biomesoplenty:lavender_field": {
+      "water": "GLOBAL"
+    },
+    "biomesoplenty:lush_desert": {
+      "water": "#215475"
+    },
+    "biomesoplenty:lush_savanna": {
+      "water": "GLOBAL"
+    },
+    "biomesoplenty:mediterranean_forest": {
+      "water": "#205171"
+    },
+    "biomesoplenty:mystic_grove": {
+      "water": "NATIVE"
+    },
+    "biomesoplenty:ominous_woods": {
+      "water": "NATIVE"
+    },
+    "biomesoplenty:origin_valley": {
+      "water": "NATIVE"
+    },
+    "biomesoplenty:prairie": {
+      "water": "GLOBAL"
+    },
+    "biomesoplenty:rainforest": {
+      "water": "#1D6545"
+    },
+    "biomesoplenty:rocky_rainforest": {
+      "water": "#19583C"
+    },
+    "biomesoplenty:tropics": {
+      "water": "#28808E"
+    },
+    "biomesoplenty:volcanic_plains": {
+      "water": "#153449"
+    },
+    "biomesoplenty:volcano": {
+      "water": "#153449"
+    },
+    "biomesoplenty:wasteland": {
+      "water": "#57472A"
+    },
+    "biomesoplenty:wasteland_steppe": {
+      "water": "NATIVE"
+    },
+    "biomesoplenty:wetland": {
+      "water": "GLOBAL"
+    },
+    "minecraft:deep_dark": {
+      "water": "#075F70"
+    },
+    "minecraft:ice_spikes": {
+      "water": "#7BAEFF"
+    },
+    "minecraft:lukewarm_ocean": {
+      "water": "#073C60"
+    },
+    "minecraft:lush_caves": {
+      "water": "#284A90"
+    },
+    "minecraft:mangrove_swamp": {
+      "water": "#21453C"
+    },
+    "minecraft:river": {
+      "water": "GLOBAL"
+    },
+    "minecraft:stony_peaks": {
+      "grass": "#7F8965"
+    },
+    "minecraft:sulfur_caves": {
+      "water": "#1F7151"
+    },
+    "minecraft:swamp": {
+      "water": "#191901"
+    },
+    "minecraft:warm_ocean": {
+      "water": "#08435F"
+    },
+    "minecraft:windswept_savanna": {
+      "grass": "#B7AD58"
+    },
+    "promenade:blush_sakura_grove": {
+      "water": "GLOBAL"
+    },
+    "promenade:carnelian_treeway": {
+      "water": "GLOBAL"
+    },
+    "promenade:cotton_sakura_grove": {
+      "water": "GLOBAL"
+    },
+    "promenade:glacarian_taiga": {
+      "water": "GLOBAL"
+    },
+    "terrestria:caldera": {
+      "water": "#28665D"
+    },
+    "terrestria:canyon": {
+      "water": "GLOBAL"
+    },
+    "terrestria:cypress_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:cypress_swamp": {
+      "water": "#163F19"
+    },
+    "terrestria:dense_woodlands": {
+      "water": "GLOBAL"
+    },
+    "terrestria:dunes": {
+      "water": "GLOBAL"
+    },
+    "terrestria:hemlock_rainforest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:hemlock_treeline": {
+      "water": "GLOBAL"
+    },
+    "terrestria:japanese_maple_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:lush_desert": {
+      "water": "GLOBAL"
+    },
+    "terrestria:lush_redwood_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:outback": {
+      "water": "GLOBAL"
+    },
+    "terrestria:rainbow_rainforest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:redwood_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:sakura_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:snowy_hemlock_forest": {
+      "water": "GLOBAL"
+    },
+    "terrestria:snowy_hemlock_treeline": {
+      "water": "GLOBAL"
+    },
+    "terrestria:volcanic_island": {
+      "water": "#1D4842"
+    },
+    "terrestria:windswept_redwood_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:arid_forest": {
+      "water": "#112C3D"
+    },
+    "wilderwild:arid_savanna": {
+      "water": "#112C3D"
+    },
+    "wilderwild:birch_jungle": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:birch_taiga": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:cypress_wetlands": {
+      "water": "#2A4945"
+    },
+    "wilderwild:dark_birch_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:dark_taiga": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:dying_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:dying_mixed_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:flower_field": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:frozen_caves": {
+      "water": "#697FA6"
+    },
+    "wilderwild:magmatic_caves": {
+      "water": "#2B1D12"
+    },
+    "wilderwild:maple_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:mesoglea_caves": {
+      "water": "#6F99BF"
+    },
+    "wilderwild:mixed_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:oasis": {
+      "water": "#237071"
+    },
+    "wilderwild:old_growth_birch_taiga": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:old_growth_dark_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:parched_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:rainforest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:semi_birch_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:snowy_dying_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:snowy_dying_mixed_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:snowy_old_growth_pine_taiga": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:sparse_birch_jungle": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:sparse_forest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:temperate_rainforest": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:tundra": {
+      "water": "GLOBAL"
+    },
+    "wilderwild:warm_beach": {
+      "water": "#08435F"
+    },
+    "wilderwild:warm_river": {
+      "water": "#08435F"
+    }
+  },
+  "global": {
+    "water": "#13234A"
+  },
+  "grassVariation": {
+    "biomes": {
+      "minecraft:birch_forest": {
+        "balance": 0.4,
+        "colour": "#C3561B",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 20.33,
+        "softness": 1.0,
+        "strength": 0.5
+      },
+      "minecraft:ice_spikes": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:lukewarm_ocean": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:mangrove_swamp": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:ocean": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:river": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:swamp": {
+        "balance": 0.5,
+        "colour": "#256015",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:warm_ocean": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      }
+    }
+  },
+  "namespaces": {}
+}

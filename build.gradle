@@ -1,91 +1,206 @@
-buildscript {
-    repositories {
-        maven {
-            name = "forge"
-            url = 'https://maven.minecraftforge.net'
-        }
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+'
-    }
-}
-apply plugin: 'net.minecraftforge.gradle'
-apply from: 'build-common.gradle'
-
-sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
-
-group = 'org.teamrtg'
-archivesBaseName = "${project.name}-${project.mc_version}"
-version = (project.prerelease != '') ? "${project.mod_version}-${project.prerelease}" : "${project.mod_version}"
-
-repositories {
-    maven { url 'https://maven.minecraftforge.net' } //BiomesOPlenty
+plugins {
+    id 'base'
+    id 'net.minecraftforge.gradle' version '7.0.17' apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
 
-dependencies {
-    minecraft "net.minecraftforge:forge:${project.mc_version}-${project.forge_version}"
-    compileOnly "com.github.glitchfiend.biomesoplenty:BiomesOPlenty:${project.bop_version}:deobf"
+apply from: rootProject.file('gradle/retired-test-launchers.gradle')
+
+allprojects {
+    version = rootProject.mod_version
+    group = rootProject.maven_group
 }
 
-minecraft {
-    mappings channel: project.mapping_channel, version: project.mapping_version
-    accessTransformer = sourceSets.main.resources.files.find{it.name == 'rtg_at.cfg'}
-    runs {
-        client {
-            taskName 'RTG-Client'
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-        }
-        client_nosurfaces {
-            taskName 'RTG-ClientNoSurfaces'
-            parent runs.client
-            property 'rtg.disableSurfaces', 'true'
-        }
-        server {
-            taskName 'RTG-Server'
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
-            property 'forge.logging.console.level', 'debug'
+// Authoring participates only when explicitly enabled.
+def workbenchEnabled = findProject(':workbench:common') != null
+
+['assemble', 'check', 'build', 'clean'].each { name ->
+    tasks.named(name) {
+        dependsOn ":common:${name}", ":fabric:${name}", ":neoforge:${name}"
+        if (workbenchEnabled) {
+            dependsOn ":workbench:fabric:${name}", ":workbench:common:${name}",
+                ":workbench:neoforge:${name}", ":workbench:forge:${name}"
         }
     }
 }
 
-processResources {
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-        filter tokens: [
-            'version' : project.version as String,
-            'mcversion': project.mc_version as String
-        ], org.apache.tools.ant.filters.ReplaceTokens
+['runClient', 'runServer', 'runGameTest', 'runClientGameTest', 'compileJava', 'compileClientJava',
+ 'compileGameTestJava', 'compileConfigTestJava',
+ 'verifyApprovedDefaults', 'verifyConfigFoundation', 'verifyPinkLibDependency',
+ 'verifyModMenuIntegration', 'apiExampleJar', 'jar', 'sourcesJar', 'ideaSyncTask'].each { name ->
+    tasks.register(name) { dependsOn ":fabric:${name}" }
+}
+
+// A directory can belong to only one imported source set in IntelliJ.
+tasks.register('verifySourceOwnership') {
+    doLast {
+        def owners = [:]
+        subprojects.each { module ->
+            module.extensions.findByName('sourceSets')?.each { sourceSet ->
+                (sourceSet.java.srcDirs + sourceSet.resources.srcDirs).each { directory ->
+                    def path = directory.canonicalPath
+                    def owner = "${module.path}:${sourceSet.name}"
+                    def previous = owners.putIfAbsent(path, owner)
+                    if (previous != null && previous != owner) {
+                        throw new GradleException("Duplicate source root ${path}: ${previous} and ${owner}")
+                    }
+                }
+            }
+        }
     }
-    duplicatesStrategy = 'include'
 }
+tasks.named('check') { dependsOn 'verifySourceOwnership' }
 
-def replaced = file("${project.buildDir}/replaced")
-task replaceTokens(type: Copy) {
-    from(sourceSets.main.java) {
-        filter tokens: [
-            'MOD_VERSION' : project.version as String,
-            'API_VERSION' : project.api_version as String,
-            'FORGE_MINVER': project.forge_minver as String,
-            'MOD_DEPS'    : (project.depstring != '') ? project.depstring as String : ''
-        ], org.apache.tools.ant.filters.ReplaceTokens
+def requireWorkbench = { task, dependencies ->
+    if (workbenchEnabled) {
+        task.dependsOn dependencies
+    } else {
+        task.doFirst {
+            throw new GradleException('Enable Workbench with .workbench or -Pworkbench=true')
+        }
     }
-    into replaced
 }
 
-compileJava {
-    source = replaced
-    dependsOn 'replaceTokens'
+// Keep authoring commands discoverable when the optional modules are disabled.
+['compileWorkbenchJava', 'workbenchClasses', 'compileWorkbenchTestJava', 'verifyWorkbenchClimate'].each { name ->
+    tasks.register(name) { requireWorkbench(delegate, [":workbench:fabric:${name}"]) }
 }
 
-jar {
-    manifest.attributes([
-        'Implementation-Vendor'   : 'Team-RTG',
-        'Implementation-Title'    : project.name,
-        'Implementation-Version'  : project.version,
-        'Implementation-Timestamp': java.time.OffsetDateTime.now() as String,
-        'FMLAT'                   : 'rtg_at.cfg',
-    ])
-    finalizedBy 'reobfJar'
+// Public test entrypoints delegate to existing runners and keep their execution contracts.
+tasks.register('test-general') {
+    group = 'Tests'
+    description = 'Runs normal automated verification, including Fabric server tests, without live client scenarios.'
+    dependsOn tasks.named('check')
+}
+
+tasks.register('test-config') {
+    group = 'Tests'
+    description = 'Runs standalone configuration and definition checks.'
+    dependsOn ':fabric:verifyConfigFoundation'
+}
+
+tasks.register('test-workbench') {
+    group = 'Tests'
+    description = 'Runs all four standalone Workbench checks, including diagnostics on and off.'
+    requireWorkbench(delegate, [':workbench:fabric:verifyWorkbenchClimate', ':workbench:fabric:verifyWorkbenchLifecycle',
+        ':workbench:fabric:verifyPerformanceDiagnosticsOn', ':workbench:fabric:verifyPerformanceDiagnosticsOff'])
+}
+
+tasks.register('test-reporting') {
+    group = 'Tests'
+    description = 'Runs standalone test-reporting regression checks.'
+    dependsOn ':fabric:verifyStandaloneReporting'
+}
+
+tasks.register('test-fabric-server') {
+    group = 'Tests'
+    description = 'Runs the Fabric server GameTests.'
+    dependsOn ':fabric:runGameTest'
+}
+
+tasks.register('test-fabric-client') {
+    group = 'Tests'
+    description = 'Runs the live Fabric client scenario. Requires -PruntimeOnly, with optional -PsmokeSnowFix=true/false.'
+    dependsOn ':fabric:runClientGameTest'
+}
+
+apply from: rootProject.file('gradle/test-summary.gradle')
+
+tasks.register('test-neoforge-server') {
+    group = 'Tests'
+    description = 'Runs isolated NeoForge dedicated-server checks and shuts down automatically.'
+    dependsOn ':neoforge:runIsolatedServerTest'
+}
+
+tasks.register('test-neoforge-client') {
+    group = 'Tests'
+    description = 'Runs an isolated NeoForge multiplayer client and server, then shuts both down.'
+    dependsOn ':neoforge:runPairedClientTest'
+}
+
+tasks.register('test-neoforge-singleplayer') {
+    group = 'Tests'
+    description = 'Runs isolated NeoForge world creation, editing, preview and screenshot checks.'
+    dependsOn ':neoforge:runIsolatedSingleplayerTest'
+}
+
+tasks.register('test-neoforge-climate-sync') {
+    group = 'Tests'
+    description = 'Checks NeoForge climate synchronisation and native colour swatches on reconnect.'
+    dependsOn ':neoforge:runClimateClientTest'
+}
+
+tasks.register('test-neoforge-bop-server') {
+    group = 'Tests'
+    description = 'Checks BOP biome contributions and TerraBlender surfaces on a dedicated server.'
+    dependsOn ':neoforge:runIsolatedBopServerTest'
+}
+
+tasks.register('test-neoforge-bop-singleplayer') {
+    group = 'Tests'
+    description = 'Checks single-player creation, editing and reopening with BOP installed.'
+    dependsOn ':neoforge:runIsolatedBopSingleplayerTest'
+}
+
+tasks.register('test-workbench-neoforge-server') {
+    group = 'Tests'
+    description = 'Runs isolated Workbench NeoForge server lifecycle and pregeneration checks.'
+    requireWorkbench(delegate, [':workbench:neoforge:runIsolatedServerTest'])
+}
+
+tasks.register('test-workbench-neoforge-client') {
+    group = 'Tests'
+    description = 'Runs isolated Workbench NeoForge client registration and option recovery checks.'
+    requireWorkbench(delegate, [':workbench:neoforge:runIsolatedClientTest'])
+}
+
+tasks.register('test-workbench-neoforge-inworld') {
+    group = 'Tests'
+    description = 'Runs isolated Workbench NeoForge authoring, regeneration and nursery checks.'
+    requireWorkbench(delegate, [':workbench:neoforge:runIsolatedInWorldTest'])
+}
+
+tasks.register('test-workbench-neoforge-bop-inworld') {
+    group = 'Tests'
+    description = 'Runs isolated Workbench NeoForge authoring and nursery checks with BOP installed.'
+    requireWorkbench(delegate, [':workbench:neoforge:runIsolatedBopInWorldTest'])
+}
+
+['generateDefinitionReference', 'updateDefinitionReference', 'verifyDefinitionReference'].each { name ->
+    tasks.register(name) {
+        group = 'documentation'
+        dependsOn ":common:${name}"
+    }
+}
+
+tasks.register('test-definition-reference') {
+    group = 'Tests'
+    description = 'Checks repeatable definition exports and approved settings mapping.'
+    dependsOn ':common:testDefinitionReference'
+}
+
+apply from: rootProject.file('gradle/deeper-oceans.gradle')
+
+apply from: rootProject.file('gradle/collect-mod-jars.gradle')
+
+// Include Forge distribution and adapter validation in the root lifecycle.
+tasks.named('check') { dependsOn ':forge:check' }
+tasks.named('clean') { dependsOn ':forge:clean' }
+
+tasks.named('assemble') { dependsOn ':forge:assemble' }
+
+apply from: rootProject.file('gradle/translations.gradle')
+
+apply from: rootProject.file('gradle/development-launches.gradle')
+
+// Workbench source and development artifacts share RTG's project licence.
+subprojects { module ->
+    if (module.path.startsWith(':workbench:')) {
+        module.plugins.withId('java') {
+            module.tasks.withType(Jar).configureEach {
+                from(rootProject.file('LICENSE.txt'))
+            }
+        }
+    }
 }

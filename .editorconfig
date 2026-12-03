@@ -1,0 +1,24 @@
+root = true
+
+[*.java]
+indent_style = space
+indent_size = 4
+max_line_length = 120
+ij_wrap_on_typing = false
+ij_java_keep_blank_lines_in_code = 1
+ij_java_blank_lines_after_class_header = 1
+ij_java_blank_lines_before_method_body = 1
+ij_java_brace_style = end_of_line
+ij_java_class_brace_style = end_of_line
+ij_java_method_brace_style = end_of_line
+ij_java_else_on_new_line = true
+ij_java_catch_on_new_line = true
+ij_java_finally_on_new_line = true
+ij_java_use_single_class_imports = true
+ij_java_class_count_to_use_import_on_demand = 2147483647
+ij_java_names_count_to_use_import_on_demand = 2147483647
+ij_java_packages_to_use_import_on_demand = unset
+ij_java_imports_layout = java.**,javax.**,|,*,|,net.minecraft.**,|,net.fabricmc.**,|,com.whichonespink.**,|,$*
+ij_java_if_brace_force = always
+ij_java_for_brace_force = always
+ij_java_while_brace_force = always

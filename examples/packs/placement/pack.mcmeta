@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "RTG placement priority example",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": [
+      107,
+      1
+    ]
+  }
+}

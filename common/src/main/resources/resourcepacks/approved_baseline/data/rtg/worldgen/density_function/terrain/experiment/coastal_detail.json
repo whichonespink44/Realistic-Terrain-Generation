@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "rtg:terrain/overworld/continents",
+      "points": [
+        {
+          "location": -0.12,
+          "value": 0.0,
+          "derivative": 0
+        },
+        {
+          "location": 0.05,
+          "value": 1.0,
+          "derivative": 0
+        }
+      ]
+    }
+  }
+}

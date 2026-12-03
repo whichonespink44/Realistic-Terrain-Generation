@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "rtg:terrain/experiment/profile_signal",
+      "points": [
+        {
+          "location": 0.05,
+          "value": 0.0,
+          "derivative": 0
+        },
+        {
+          "location": 0.4,
+          "value": 1.0,
+          "derivative": 0
+        }
+      ]
+    }
+  }
+}

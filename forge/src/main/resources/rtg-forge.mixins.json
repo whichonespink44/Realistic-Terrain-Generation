@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "com.whichonespink.rtg.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "ForgeFeatureOrderMixin",
+    "ForgeBiomeClimateMixin",
+    "ForgeClimateOverridesMixin",
+    "ForgeBiomeColoursMixin",
+    "ForgePaletteWritesMixin",
+    "ForgeRegistryInfoAccessor"
+  ],
+  "client": [
+    "ForgeColourSwatchClimateMixin"
+  ]
+}

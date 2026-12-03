@@ -1,0 +1,18 @@
+sourceSets {
+    depthTest {
+        java.setSrcDirs([rootProject.file('tests/common/src/deeperOceansTest/java')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+dependencies { depthTestImplementation project(':examples:deeper-oceans:common') }
+tasks.register('verifyDeeperOceans', JavaExec) {
+    dependsOn 'depthTestClasses'
+    classpath = sourceSets.depthTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.deeperoceans.OceanDepthTest'
+    args rootProject.projectDir.absolutePath, layout.buildDirectory.dir('depth-checks').get().asFile.absolutePath
+    doFirst { delete layout.buildDirectory.dir('depth-checks') }
+}
+tasks.named('check') { dependsOn 'verifyDeeperOceans' }
+
+tasks.named('compileDepthTestJava', JavaCompile) { source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/CheckReport.java') }

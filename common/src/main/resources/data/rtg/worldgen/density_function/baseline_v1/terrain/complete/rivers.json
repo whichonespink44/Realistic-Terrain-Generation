@@ -1,0 +1,94 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": 1.0,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": -1.0,
+        "argument2": {
+          "type": "minecraft:spline",
+          "spline": {
+            "coordinate": {
+              "type": "minecraft:abs",
+              "argument": "rtg:baseline_v1/terrain/complete/river_signal"
+            },
+            "points": [
+              {
+                "location": 0.03,
+                "value": 0,
+                "derivative": 0
+              },
+              {
+                "location": 0.13,
+                "value": 1,
+                "derivative": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 1.0,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:spline",
+          "spline": {
+            "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+            "points": [
+              {
+                "location": -0.08,
+                "value": 0,
+                "derivative": 0
+              },
+              {
+                "location": 0.04,
+                "value": 1,
+                "derivative": 0
+              }
+            ]
+          }
+        },
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": 1.0,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1.0,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 1.0,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1.0,
+                "argument2": {
+                  "type": "minecraft:spline",
+                  "spline": {
+                    "coordinate": "rtg:baseline_v1/terrain/complete/region",
+                    "points": [
+                      {
+                        "location": -0.65,
+                        "value": 0,
+                        "derivative": 0
+                      },
+                      {
+                        "location": -0.3,
+                        "value": 1,
+                        "derivative": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

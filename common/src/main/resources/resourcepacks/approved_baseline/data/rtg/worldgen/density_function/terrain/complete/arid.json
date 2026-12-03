@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "rtg:terrain/complete/temperature",
+          "points": [
+            {
+              "location": 0.15,
+              "value": 0,
+              "derivative": 0
+            },
+            {
+              "location": 0.5,
+              "value": 1,
+              "derivative": 0
+            }
+          ]
+        }
+      },
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1.0,
+          "argument2": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "rtg:terrain/complete/humidity",
+              "points": [
+                {
+                  "location": -0.2,
+                  "value": 0,
+                  "derivative": 0
+                },
+                {
+                  "location": 0.15,
+                  "value": 1,
+                  "derivative": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "argument2": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "rtg:terrain/complete/region",
+        "points": [
+          {
+            "location": 0.05,
+            "value": 0,
+            "derivative": 0
+          },
+          {
+            "location": 0.4,
+            "value": 1,
+            "derivative": 0
+          }
+        ]
+      }
+    }
+  }
+}

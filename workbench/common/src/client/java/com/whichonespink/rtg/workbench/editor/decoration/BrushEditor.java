@@ -1,0 +1,166 @@
+package com.whichonespink.rtg.workbench.editor.decoration;
+
+import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.brush.PatchBrushes;
+import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
+import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
+import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulders;
+import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
+
+/**
+ * Coordinates common brush controls and delegates settings to the matching brush-family editor.
+ *
+ * <p>RecipeEditor owns the selected brush and accepts replacements in the current recipe.
+ * This coordinator manages target selection, placement-filter navigation and shared material-picker
+ * state. Family editors own their specialised controls and selections.</p>
+ *
+ * <p>An unsupported brush type is reported without replacing its saved data. Navigation resets
+ * close active family selections when the brush context changes.</p>
+ */
+final class BrushEditor {
+
+    private final RecipeEditorView view;
+    private final RecipeEditor recipeEditor;
+    private final PlacementFilterEditor placementFilterEditor;
+    private final TreeBrushEditor treeBrushEditor;
+    private final BrushMaterialPickerState materialPicker = new BrushMaterialPickerState();
+    private final PatchBrushEditor patchBrushEditor;
+    private final UnderwaterBrushEditor underwaterBrushEditor;
+    private final IcebergBrushEditor icebergBrushEditor;
+    private final SlabBoulderBrushEditor slabBoulderBrushEditor;
+    private final FallenTreeBrushEditor fallenTreeBrushEditor;
+    private final ShrubBrushEditor shrubBrushEditor;
+    private boolean showPlacementFilters;
+
+    BrushEditor(WorkbenchEditingSession session, RecipeEditorView view, RecipeEditor recipeEditor) {
+
+        this.view = view;
+        this.recipeEditor = recipeEditor;
+        placementFilterEditor = new PlacementFilterEditor(session, view, recipeEditor);
+        treeBrushEditor = new TreeBrushEditor(view, recipeEditor);
+        patchBrushEditor = new PatchBrushEditor(session, view, recipeEditor, materialPicker);
+        underwaterBrushEditor = new UnderwaterBrushEditor(view, recipeEditor, materialPicker);
+        icebergBrushEditor = new IcebergBrushEditor(view, recipeEditor, materialPicker);
+        slabBoulderBrushEditor = new SlabBoulderBrushEditor(view, recipeEditor, materialPicker);
+        fallenTreeBrushEditor = new FallenTreeBrushEditor(view, recipeEditor, materialPicker);
+        shrubBrushEditor = new ShrubBrushEditor(view, recipeEditor, this::resetTreeSelection);
+    }
+
+    private Brush brush() {
+
+        return recipeEditor.brush();
+    }
+
+    private void brush(Brush value) {
+
+        recipeEditor.brush(value);
+    }
+
+    void resetTreeSelection() {
+
+        treeBrushEditor.resetSelection();
+    }
+
+    void resetBrushNavigation() {
+
+        resetVariants();
+        closeVariantPicker();
+        icebergBrushEditor.resetSelection();
+        placementFilterEditor.resetNavigation();
+    }
+
+    void resetVariants() {
+
+        shrubBrushEditor.resetSelection();
+        resetTreeSelection();
+    }
+
+    void closeVariantPicker() {
+
+        materialPicker.addingVariant = false;
+    }
+
+    void resetGroundNavigation() {
+
+        placementFilterEditor.resetNavigation();
+    }
+
+    boolean addingVariant() {
+
+        return materialPicker.addingVariant;
+    }
+
+    String route() {
+
+        return treeBrushEditor.route() + "/" + placementFilterEditor.route()
+            + "/filters:" + showPlacementFilters + "/shrub:" + shrubBrushEditor.route()
+            + "/iceberg:" + icebergBrushEditor.route();
+    }
+
+    void build(Brush b) {
+
+        view.heading(b.name());
+        view.row("Placement target: " + b.target().label, () -> {
+            brush(brush().target(brush().target().next()));
+            view.rebuildEditor();
+        });
+        view.row(showPlacementFilters ? "Hide placement filters" : "Placement filters", () -> {
+            view.remember();
+            showPlacementFilters = !showPlacementFilters;
+            placementFilterEditor.resetNavigation();
+            view.rebuildEditor();
+        });
+        if (showPlacementFilters) {
+            placementFilterEditor.build(b);
+            return;
+        }
+
+        if (b.target() != BrushTarget.BIOME) {
+            view.note(
+                "Attempts choose painted bank positions in this biome. Lush: grass/moss/pale moss. Sandy: sand/red sand. Plants stay on target; crowns may overhang. Normal survival rules still apply.");
+        }
+
+        view.textInput("Brush name", b.name(), 80, null, v -> {
+            if (!v.isBlank()) {
+                brush(brush().rename(v));
+            }
+        });
+        if (UnderwaterBrushes.TYPES.containsKey(b.type())) {
+            underwaterBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals("rtg:icebergs")) {
+            icebergBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals(SlabBoulders.ID)) {
+            slabBoulderBrushEditor.build(b);
+            return;
+        }
+
+        if (PatchBrushes.TYPES.containsKey(b.type())) {
+            patchBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals("rtg:trees")) {
+            treeBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals("rtg:shrubs")) {
+            shrubBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals("rtg:fallen_trees")) {
+            fallenTreeBrushEditor.build(b);
+            return;
+        }
+
+        view.note("No dedicated settings editor for this brush type. Its data is preserved: " + b.type());
+    }
+
+}

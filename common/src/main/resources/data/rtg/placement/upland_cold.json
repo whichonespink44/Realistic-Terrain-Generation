@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:upland_cold",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:snowy_slopes",
+          "family": "H",
+          "priority": 10,
+          "when": [
+            {
+              "any_of": [
+                {
+                  "signal": "slope",
+                  "operator": "gt",
+                  "value": 0.55
+                },
+                {
+                  "signal": "humidity",
+                  "operator": "lt",
+                  "value": -0.05
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:grove",
+          "family": "H",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

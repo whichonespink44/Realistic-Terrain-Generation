@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "rtg:terrain/complete/region",
+      "points": [
+        {
+          "location": 0.05,
+          "value": 0,
+          "derivative": 0
+        },
+        {
+          "location": 0.4,
+          "value": 1,
+          "derivative": 0
+        }
+      ]
+    }
+  }
+}

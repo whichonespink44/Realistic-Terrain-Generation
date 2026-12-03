@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.surface.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "SurfaceContextAccessor",
+    "IcebergSurfaceScopeMixin",
+    "IcebergSurfaceMixin",
+    "SurfaceBleedMixin"
+  ]
+}

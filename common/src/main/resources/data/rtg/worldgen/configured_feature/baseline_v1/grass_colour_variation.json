@@ -1,0 +1,87 @@
+{
+  "type": "rtg:grass_colour_variation",
+  "config": {
+    "biomes": {
+      "minecraft:river": {
+        "enabled": false,
+        "colour": "#A0AD57",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:lukewarm_ocean": {
+        "enabled": false,
+        "colour": "#A0AD57",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:ocean": {
+        "enabled": false,
+        "colour": "#A0AD57",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:warm_ocean": {
+        "enabled": false,
+        "colour": "#A0AD57",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:swamp": {
+        "enabled": false,
+        "colour": "#256015",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:birch_forest": {
+        "enabled": false,
+        "colour": "#C3561B",
+        "strength": 0.5,
+        "scale": 20.33,
+        "balance": 0.4,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:mangrove_swamp": {
+        "enabled": false,
+        "colour": "#A0AD57",
+        "strength": 0.35,
+        "scale": 48.0,
+        "balance": 0.5,
+        "softness": 1.0,
+        "irregularity": 0.0,
+        "patternSeed": 0
+      },
+      "minecraft:ice_spikes": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      }
+    }
+  }
+}

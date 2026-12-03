@@ -1,0 +1,56 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:stony_shore",
+          "family": "C",
+          "priority": 20,
+          "when": [
+            {
+              "any_of": [
+                {
+                  "operator": "gt",
+                  "signal": "steep_coast",
+                  "value": 0.5
+                },
+                {
+                  "operator": "gt",
+                  "signal": "mountain_influence",
+                  "value": 0.25
+                },
+                {
+                  "operator": "lt",
+                  "signal": "erosion",
+                  "value": -0.12
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:snowy_beach",
+          "family": "C",
+          "priority": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.35
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:beach",
+          "family": "C",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:shore_variants",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

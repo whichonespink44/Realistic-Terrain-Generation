@@ -1,0 +1,57 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:wintry_origin_valley",
+      "family": "I",
+      "weight": 10,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.35
+        }
+      ],
+      "habitats": [
+        "rtg:island_hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:origin_valley",
+      "family": "I",
+      "weight": 9,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "ge",
+          "value": -0.35
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.04
+        }
+      ],
+      "habitats": [
+        "rtg:island_hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:tropics",
+      "family": "I",
+      "weight": 10,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.14
+        }
+      ],
+      "habitats": [
+        "rtg:island_hosts"
+      ],
+      "memberships": []
+    }
+  ]
+}

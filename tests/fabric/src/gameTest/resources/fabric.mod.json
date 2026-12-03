@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "rtg-test",
+  "version": "1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.whichonespink.rtg.SmokeGameTest",
+      "com.whichonespink.rtg.biome.colour.ServerBiomeColoursTest",
+      "com.whichonespink.rtg.PlatformServicesTest",
+      "com.whichonespink.rtg.generation.SurfaceWaterAquiferTest",
+      "com.whichonespink.rtg.surface.WaterlineStoneCapsTest",
+      "com.whichonespink.rtg.surface.water.UndergroundRiverBedTest",
+      "com.whichonespink.rtg.surface.water.BadlandsBankTest",
+      "com.whichonespink.rtg.surface.water.RiverTunnelSurfaceTest",
+      "com.whichonespink.rtg.decoration.helper.UndergroundRiverColumnsTest",
+      "com.whichonespink.rtg.decoration.helper.UndergroundRiverFacesTest",
+      "com.whichonespink.rtg.decoration.helper.RiverTunnelLightingTest",
+      "com.whichonespink.rtg.surface.CoastalCliffSurfaceTest",
+      "com.whichonespink.rtg.surface.rock.WindsweptCoverTest",
+      "com.whichonespink.rtg.surface.rock.RegionalRockPaletteTest",
+      "com.whichonespink.rtg.terrain.NativeNoiseCacheTest",
+      "com.whichonespink.rtg.generation.noise.HorizontalCacheTest",
+      "com.whichonespink.rtg.generation.noise.StructureCachesTest",
+      "com.whichonespink.rtg.generation.noise.ScratchAdditionDensityTest",
+      "com.whichonespink.rtg.generation.noise.ConstantChainDensityTest",
+      "com.whichonespink.rtg.generation.noise.DirectSplineDensityTest",
+      "com.whichonespink.rtg.generation.noise.DensityPreparationSizingTest",
+      "com.whichonespink.rtg.generation.noise.DensityGraphMapperTest",
+      "com.whichonespink.rtg.generation.noise.DensityMappingTablesTest",
+      "com.whichonespink.rtg.generation.noise.DensityHashTableTest",
+      "com.whichonespink.rtg.generation.noise.TemporaryWrapperTableTest",
+      "com.whichonespink.rtg.generation.noise.DensityExpressionHashesTest",
+      "com.whichonespink.rtg.generation.StructurePlacementPolicyTest",
+      "com.whichonespink.rtg.generation.CarverSurfaceProtectionTest",
+      "com.whichonespink.rtg.TerrainCompilationTest",
+      "com.whichonespink.rtg.BrushPlacementRulesTest",
+      "com.whichonespink.rtg.BrushExecutorTest",
+      "com.whichonespink.rtg.ChunkDecorationContextTest",
+      "com.whichonespink.rtg.NativeFeaturePolicyTest",
+      "com.whichonespink.rtg.RecipeRegistryTest",
+      "com.whichonespink.rtg.biome.ResolvedBiomesTest",
+      "com.whichonespink.rtg.biome.BiomeClimateOverridesTest",
+      "com.whichonespink.rtg.GenerationSeedTest",
+      "com.whichonespink.rtg.terrain.TerrainExpressionTest",
+      "com.whichonespink.rtg.terrain.LakeShorelineTest",
+      "com.whichonespink.rtg.terrain.RuggedTerrainTest",
+      "com.whichonespink.rtg.terrain.TerrainSettingsTest",
+      "com.whichonespink.rtg.terrain.CoastalCliffsTest",
+      "com.whichonespink.rtg.terrain.RiverPassageTest",
+      "com.whichonespink.rtg.terrain.UndergroundRiverSettingsTest",
+      "com.whichonespink.rtg.GenerationSettingsTest",
+      "com.whichonespink.rtg.terrain.TerrainMasksTest",
+      "com.whichonespink.rtg.CustomDecorationExecutionTest",
+      "com.whichonespink.rtg.CavePlacementGameTest",
+      "com.whichonespink.rtg.biome.placement.BiomePlacementRegressionTest",
+      "com.whichonespink.rtg.MountainCavesGameTest",
+      "com.whichonespink.rtg.biome.BiolithBridgeTest"
+    ],
+    "fabric-client-gametest": [
+      "com.whichonespink.rtg.SmokeClientTest"
+    ],
+    "rtg-decorations": [
+      "com.whichonespink.rtg.CustomDecorationTest"
+    ],
+    "main": [
+      "com.whichonespink.rtg.NativeFeatureAttachmentTest",
+      "com.whichonespink.rtg.PlatformServicesTest"
+    ]
+  }
+}

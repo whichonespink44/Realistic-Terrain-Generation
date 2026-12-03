@@ -1,0 +1,223 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+version = project.mod_version
+group = project.maven_group
+base { archivesName = "${project.archives_base_name}-${project.minecraft_version}" }
+
+// Keep Minecraft, RTG and loader versions distinct in distribution filenames.
+tasks.matching { it.name in ['jar', 'sourcesJar', 'remapJar', 'remapSourcesJar'] }.configureEach {
+    archiveFileName = archiveClassifier.map { classifier ->
+        def suffix = classifier.isEmpty() ? '' : "-${classifier}"
+        return "${project.archives_base_name}-${project.minecraft_version}-${project.version}-fabric${suffix}.jar"
+    }
+}
+
+// Test sources live in the central test tree while this module still owns their execution.
+sourceSets.configureEach {
+    if (!(name in ['main', 'client'])) {
+        java.setSrcDirs([rootProject.file("tests/fabric/src/${name}/java")])
+        resources.setSrcDirs([rootProject.file("tests/fabric/src/${name}/resources")])
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/rtg-generation.accesswidener")
+    splitEnvironmentSourceSets()
+    mods { rtg { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+    runs {
+        client { runDir rootProject.file(providers.gradleProperty('workbenchLaunch').isPresent() ? 'run-fabric-workbench' : 'run-fabric').absolutePath }
+        server { runDir rootProject.file(providers.gradleProperty('runtimeOnly').isPresent() ? 'run-runtime-server' : 'run-server').absolutePath }
+    }
+}
+// Common owns the IDE roots. Loader tasks still compile and package its source directly.
+evaluationDependsOn(':common')
+def shared = project(':common').sourceSets
+['main', 'client'].each { name ->
+    def local = sourceSets.getByName(name)
+    def common = shared.getByName(name)
+    tasks.named(local.compileJavaTaskName, JavaCompile) { source(common.java) }
+    tasks.named(local.processResourcesTaskName, ProcessResources) { from(common.resources) }
+}
+dependencies {
+    compileOnly shared.main.output
+    clientCompileOnly shared.client.output
+}
+
+// Shared Gradle launchers in .run own the IDE menu. CLI runs remain available.
+loom.runs.configureEach { ideConfigGenerated false }
+
+repositories { mavenCentral() }
+dependencies {
+    implementation include("de.marhali:json5-java:3.0.0")
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version: project.version } }
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+tasks.named('sourcesJar') {
+    from shared.main.allSource
+    from shared.client.allSource
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+tasks.named('runServer') { standardInput = System.in }
+// Loom's automatic test source set is named gametest; declare ours to match the other test sets.
+sourceSets {
+    gameTest {
+        java.srcDir rootProject.file('tests/common/src/testFixtures/java')
+        compileClasspath += sourceSets.main.output + sourceSets.client.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.client.output
+    }
+}
+configurations {
+    gameTestCompileClasspath.extendsFrom configurations.compileClasspath, configurations.clientCompileClasspath
+    gameTestRuntimeClasspath.extendsFrom configurations.runtimeClasspath, configurations.clientRuntimeClasspath
+}
+loom.mods.create('rtg-test') { sourceSet sourceSets.gameTest }
+fabricApi {
+    configureTests {
+        createSourceSet = false
+        enableGameTests = true
+        enableClientGameTests = true
+        eula = false
+    }
+}
+loom.runs.named('gameTest') { sourceSet.set('gameTest') }
+loom.runs.named('clientGameTest') {
+    sourceSet.set('gameTest')
+    systemProperties.put('fabric.client.gametest.testModResourcesPath', rootProject.file('tests/fabric/src/gameTest/resources').absolutePath)
+}
+tasks.named('ideaSyncTask') {
+    doLast {
+        rootProject.fileTree('.idea/runConfigurations').matching { include '*.xml' }.each { config ->
+            config.text = config.text.replace(rootDir.absolutePath, '$PROJECT_DIR$')
+        }
+    }
+}
+
+// Test fixtures are isolated from Authoring and runtime player saves.
+def clientTestDirectory = rootProject.file('build/run/smokeClient')
+if (providers.gradleProperty('baselineOutput').isPresent()) {
+    clientTestDirectory = rootProject.file('build/run/generationBaseline/' + rootProject.file(providers.gradleProperty('baselineOutput').get()).name)
+}
+loom.runs.named('gameTest') { runDir rootProject.file('build/run/smokeServer').absolutePath }
+loom.runs.named('clientGameTest') {
+    runDir clientTestDirectory.path
+    vmArg '-Drtg.smokeSnowFix=' + providers.gradleProperty('smokeSnowFix').getOrElse('true')
+}
+tasks.named('processGameTestResources') {
+    inputs.property 'generationBaseline', providers.gradleProperty('baselineOutput').isPresent()
+    if (providers.gradleProperty('baselineOutput').isPresent()) {
+        exclude 'data/rtg_test/**'
+    }
+}
+
+if (providers.gradleProperty('baselineOutput').isPresent()) {
+    loom.runs.named('clientGameTest') {
+        vmArg '-Drtg.baseline.output=' + rootProject.file(providers.gradleProperty('baselineOutput').get()).absolutePath
+        vmArg '-Drtg.baseline.reverse=' + providers.gradleProperty('baselineReverse').getOrElse('false')
+    }
+}
+
+tasks.named('runClientGameTest') {
+    doFirst {
+        if (!providers.gradleProperty('runtimeOnly').isPresent()) {
+            throw new GradleException('Client smoke checks require -PruntimeOnly (Workbench must be absent).')
+        }
+        def enabled = providers.gradleProperty('smokeSnowFix').getOrElse('true')
+        if (!(enabled in ['true','false'])) throw new GradleException('smokeSnowFix must be true or false')
+        def config = new File(clientTestDirectory, 'config/rtg/client.json5')
+        config.parentFile.mkdirs()
+        config.text = '{"snowLayerSmoothLightingFix":' + enabled + '}\n'
+        new File(clientTestDirectory, 'config/rtg/biome-colours.json5').text = '{}\n'
+    }
+}
+// Keep component licences with both binary and source distributions.
+['jar', 'sourcesJar'].each { taskName ->
+    tasks.named(taskName) {
+        from(rootProject.files('LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'LICENSE-OPENSIMPLEX2.txt', 'LICENSE-JSON5.txt'))
+    }
+}
+apply from: rootProject.file('gradle/pinklib.gradle')
+
+apply from: rootProject.file('gradle/bop-audit.gradle')
+apply from: rootProject.file('gradle/fastnoise-audit.gradle')
+
+apply from: rootProject.file('gradle/approved-defaults.gradle')
+
+// Deeper stacks for Authoring JFR captures; runtime-only launches retain JVM defaults.
+if (providers.gradleProperty('workbenchLaunch').isPresent()) {
+    loom.runs.named('client') { vmArg '-XX:FlightRecorderOptions=stackdepth=512' }
+    loom.runs.named('server') { vmArg '-XX:FlightRecorderOptions=stackdepth=512' }
+}
+
+// Forward the comparison switch to Minecraft rather than only the Gradle daemon.
+if (providers.gradleProperty('disableNativeNoiseReuse').isPresent()) {
+    def disabled = providers.gradleProperty('disableNativeNoiseReuse').get()
+    if (!(disabled in ['true', 'false'])) {
+        throw new GradleException('disableNativeNoiseReuse must be true or false')
+    }
+    loom.runs.configureEach { vmArg '-Drtg.disableNativeNoiseReuse=' + disabled }
+}
+
+// Disable ore bookkeeping reuse without changing deposit rules or authored settings.
+if (providers.gradleProperty('disableOreWorkReuse').isPresent()) {
+    def disabled = providers.gradleProperty('disableOreWorkReuse').get()
+    if (!(disabled in ['true', 'false'])) {
+        throw new GradleException('disableOreWorkReuse must be true or false')
+    }
+    loom.runs.configureEach { vmArg '-Drtg.disableOreWorkReuse=' + disabled }
+}
+
+apply from: rootProject.file('gradle/config-checks.gradle')
+
+// Public examples compile with isolated tests, never with the shipped runtime.
+sourceSets.gameTest.java.srcDir(rootProject.file("examples/api/src/main/java"))
+
+loom.runs.named('clientGameTest') { vmArg '-Drtg.examples=' + rootProject.file('examples').absolutePath }
+// Buildable example mod, kept separate from RTG's binary and source artifacts.
+tasks.register('apiExampleJar', Jar) {
+    dependsOn tasks.named('compileGameTestJava')
+    archiveBaseName = 'rtg-api-example'
+    destinationDirectory = layout.buildDirectory.dir('examples')
+    from(sourceSets.gameTest.output.classesDirs) { include 'example/rtg/**' }
+    from(rootProject.file('examples/api/src/main/resources'))
+}
+
+if (providers.gradleProperty('apiExampleIntegration').isPresent()) {
+    dependencies { gameTestRuntimeOnly files(tasks.named('apiExampleJar')) }
+}
+
+apply from: rootProject.file('gradle/modmenu.gradle')
+
+// Transitional variants expose the existing loader classpaths through project dependencies.
+configurations {
+    workbenchCompileElements {
+        canBeConsumed = true
+        canBeResolved = false
+        extendsFrom compileClasspath, clientCompileClasspath
+    }
+    workbenchRuntimeElements {
+        canBeConsumed = true
+        canBeResolved = false
+        extendsFrom runtimeClasspath
+    }
+}
+[sourceSets.main, sourceSets.client].each { set ->
+    set.output.classesDirs.each { directory ->
+        artifacts.add('workbenchCompileElements', directory) { builtBy tasks.named(set.classesTaskName) }
+    }
+}
+sourceSets.main.output.each { directory ->
+    artifacts.add('workbenchRuntimeElements', directory) { builtBy tasks.named('classes') }
+}
+
+apply from: rootProject.file('gradle/deeper-oceans-live.gradle')
+
+apply from: rootProject.file("gradle/biolith-test.gradle")
+
+apply from: rootProject.file('gradle/promenade-authoring.gradle')
+
+apply from: rootProject.file('gradle/terrestria-authoring.gradle')
+
+apply from: rootProject.file('gradle/wilder-wild-authoring.gradle')

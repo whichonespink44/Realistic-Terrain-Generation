@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "rtg:wetland/warm_variant_support",
+  "when": [
+    {
+      "signal": "temperature",
+      "operator": "gt",
+      "value": 0.28
+    },
+    {
+      "signal": "humidity",
+      "operator": "gt",
+      "value": 0.28
+    }
+  ]
+}

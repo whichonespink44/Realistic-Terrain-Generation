@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:shifted_noise",
+    "noise": "minecraft:ridge",
+    "shift_x": 0,
+    "shift_y": 0.0,
+    "shift_z": 0,
+    "xz_scale": 0.25,
+    "y_scale": 0.0
+  }
+}

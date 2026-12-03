@@ -1,0 +1,143 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:wetland",
+      "family": "W",
+      "weight": 1.7,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.24
+        },
+        {
+          "signal": "regional_height",
+          "operator": "le",
+          "value": 66
+        },
+        {
+          "signal": "water_fraction",
+          "operator": "ge",
+          "value": 0.25
+        },
+        {
+          "signal": "wetland_influence",
+          "operator": "ge",
+          "value": 0.45
+        }
+      ],
+      "habitats": [
+        "rtg:wetland/hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:bayou",
+      "family": "W",
+      "weight": 1.5,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.12
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.24
+        },
+        {
+          "signal": "regional_height",
+          "operator": "le",
+          "value": 65
+        },
+        {
+          "signal": "water_fraction",
+          "operator": "ge",
+          "value": 0.35
+        },
+        {
+          "signal": "wetland_influence",
+          "operator": "ge",
+          "value": 0.45
+        }
+      ],
+      "habitats": [
+        "rtg:wetland/hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:bog",
+      "family": "W",
+      "weight": 1.2,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.08
+        }
+      ],
+      "habitats": [
+        "rtg:wetland/hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:marsh",
+      "family": "W",
+      "weight": 1.8,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.3
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.15
+        }
+      ],
+      "habitats": [
+        "rtg:wetland/hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:floodplain",
+      "family": "W",
+      "weight": 1.3,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.22
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.3
+        },
+        {
+          "any_of": [
+            {
+              "signal": "water_fraction",
+              "operator": "ge",
+              "value": 0.2
+            },
+            {
+              "signal": "wetland_influence",
+              "operator": "gt",
+              "value": 0.55
+            }
+          ]
+        }
+      ],
+      "habitats": [
+        "rtg:wetland/hosts"
+      ],
+      "memberships": []
+    }
+  ]
+}

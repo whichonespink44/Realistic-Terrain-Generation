@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:native_attachments",
+      "edits": [
+        {
+          "action": "add",
+          "type": "rtg:native_features",
+          "definition": "rtg:settings",
+          "path": "/attachments/@rtg_example:forest_sunflowers",
+          "value": {
+            "id": "rtg_example:forest_sunflowers",
+            "biome": "minecraft:forest",
+            "step": "vegetal_decoration",
+            "placedFeature": "minecraft:patch_sunflower"
+          }
+        },
+        {
+          "action": "patch",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "/biomes/minecraft:forest/overrides",
+          "value": {
+            "minecraft:patch_sunflower": true
+          }
+        }
+      ]
+    }
+  ]
+}

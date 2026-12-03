@@ -1,0 +1,21 @@
+{
+  "feature": "rtg_test:counted_placed",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:constant",
+        "value": {
+          "absolute": 240
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

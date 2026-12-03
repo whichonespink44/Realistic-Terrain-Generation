@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.terrain.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "OpenSimplexSeedMixin"
+  ]
+}

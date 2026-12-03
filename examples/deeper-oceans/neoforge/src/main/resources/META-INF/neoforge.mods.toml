@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="rtg_deeper_oceans"
+version="${version}"
+displayName="RTG: Deeper Oceans"
+authors="WhichOnesPink"
+description="Per-world ocean and coastal shelf depth controls for RTG."
+[modproperties.rtg_deeper_oceans]
+rtg-world-definitions=["com.whichonespink.rtg.deeperoceans.OceanDepthDefinitions"]
+rtg-creation-settings=["com.whichonespink.rtg.deeperoceans.client.OceanDepthSection"]
+[[dependencies.rtg_deeper_oceans]]
+modId="rtg"
+type="required"
+versionRange="[8.0.0-alpha.1,9.0.0)"
+side="BOTH"
+[[dependencies.rtg_deeper_oceans]]
+modId="pinklib"
+type="required"
+versionRange="[0.3.0,)"
+side="BOTH"
+[[dependencies.rtg_deeper_oceans]]
+modId="minecraft"
+type="required"
+versionRange="[26.2,26.3)"
+side="BOTH"
+
+[[dependencies.rtg_deeper_oceans]]
+modId="neoforge"
+type="required"
+versionRange="[26.2.0.90,)"
+side="BOTH"

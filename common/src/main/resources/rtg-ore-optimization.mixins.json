@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.decoration.feature.ore.mixin",
+  "plugin": "com.whichonespink.rtg.decoration.feature.ore.mixin.OreOptimizationPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "OreWorkMixin",
+    "OreSectionWorkMixin"
+  ]
+}

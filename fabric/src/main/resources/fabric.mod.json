@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "rtg",
+  "version": "${version}",
+  "name": "Realistic Terrain Generation",
+  "description": "Realistic terrain and biome generation for Fabric 26.2.",
+  "authors": [
+    "WhichOnesPink"
+  ],
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.whichonespink.rtg.fabric.FabricRtg"
+    ],
+    "client": [
+      "com.whichonespink.rtg.fabric.FabricBiomeColourClient",
+      "com.whichonespink.rtg.fabric.FabricRtgClient",
+      "com.whichonespink.rtg.fabric.FabricConfigUiClient"
+    ],
+    "rtg-placement": [
+      "com.whichonespink.rtg.compat.biomesoplenty.BopPlacementIntegration"
+    ],
+    "modmenu": [
+      "com.whichonespink.rtg.compat.modmenu.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "pinklib": ">=0.3.0"
+  },
+  "mixins": [
+    "rtg-decoration.mixins.json",
+    "mixins/rtg-deposits.mixins.json",
+    "mixins/rtg-initial-snow.mixins.json",
+    "mixins/rtg-colour.mixins.json",
+    "rtg-generation.mixins.json",
+    "mixins/rtg-world-noise.mixins.json",
+    "mixins/rtg-biome-selection.mixins.json",
+    "mixins/rtg-world-definitions.mixins.json",
+    "mixins/rtg-native-features.mixins.json",
+    "mixins/rtg-generation-protection.mixins.json",
+    "mixins/rtg-feature-protection.mixins.json",
+    "mixins/rtg-sulfur-placement.mixins.json",
+    "mixins/rtg-azalea-roots.mixins.json",
+    "mixins/rtg-surface-preparation.mixins.json",
+    "mixins/rtg-density-preparation.mixins.json",
+    "mixins/rtg-structure-height-cache.mixins.json",
+    "mixins/rtg-surface-settings.mixins.json",
+    "mixins/rtg-screenshots.mixins.json",
+    "mixins/rtg-world-creation.mixins.json",
+    "mixins/rtg-config-ui.mixins.json",
+    "rtg-native-noise.mixins.json",
+    "rtg-surface-optimization.mixins.json",
+    "rtg-ore-optimization.mixins.json"
+  ],
+  "accessWidener": "rtg-generation.accesswidener",
+  "suggests": {
+    "modmenu": ">=20.0.3"
+  }
+}

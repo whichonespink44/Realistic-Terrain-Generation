@@ -1,0 +1,58 @@
+{
+  "biome": "minecraft:pale_garden",
+  "eligible_original_biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:dark_forest",
+    "minecraft:pale_garden",
+    "minecraft:taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes"
+  ],
+  "family": "U",
+  "host": "minecraft:dark_forest",
+  "id": "rtg:woodland/pale_garden",
+  "radius": {
+    "base": 88,
+    "clamp_max": 1,
+    "clamp_min": -1,
+    "signal": "species",
+    "variation": 12
+  },
+  "site": {
+    "jitter_x": {
+      "amplitude": 24,
+      "noise": "temperature",
+      "offset_x": 8911,
+      "offset_z": -6719
+    },
+    "jitter_z": {
+      "amplitude": 24,
+      "noise": "humidity",
+      "offset_x": -11519,
+      "offset_z": 4099
+    },
+    "offset": 128,
+    "spacing": 256
+  },
+  "surroundings": {
+    "min_eligible_samples": 5,
+    "min_host_samples": 9,
+    "spacing": 112
+  },
+  "version": 1,
+  "when": [
+    {
+      "operator": "gt",
+      "signal": "maturity",
+      "value": 0
+    }
+  ]
+}

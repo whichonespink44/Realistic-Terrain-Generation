@@ -1,0 +1,20 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:spider_nest",
+      "family": "V",
+      "weight": 2,
+      "when": [
+        {
+          "signal": "continentalness",
+          "operator": "ge",
+          "value": 0.50
+        }
+      ],
+      "habitats": [
+        "rtg:cave_dripstone"
+      ],
+      "memberships": []
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+// Local optional dependencies are confined to an isolated compatibility fixture.
+if (providers.gradleProperty('biolithTestJars').isPresent()) {
+    def jars = providers.gradleProperty('biolithTestJars').get().split(';').collect { rootProject.file(it) }
+    jars.each { jar ->
+        if (!jar.isFile()) throw new GradleException("Missing Biolith test dependency: ${jar}")
+    }
+    dependencies { gameTestRuntimeOnly files(jars) }
+    loom.runs.named('gameTest') {
+        runDir rootProject.file('build/run/biolithCompatibility').absolutePath
+        vmArg '-Drtg.testBiolithRequired=true'
+    }
+    tasks.named('processGameTestResources') {
+        inputs.property 'biolithTestJars', providers.gradleProperty('biolithTestJars').get()
+        doLast {
+            def metadata = new File(destinationDir, 'fabric.mod.json')
+            def json = new groovy.json.JsonSlurper().parse(metadata)
+            json.entrypoints['fabric-gametest'] = ['com.whichonespink.rtg.biome.BiolithBridgeTest']
+            metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n'
+        }
+    }
+}
+else {
+    tasks.named('processGameTestResources') { inputs.property 'biolithTestJars', '' }
+}
+
+rootProject.tasks.register('test-biolith') {
+    group = 'Tests'
+    description = 'Checks direct Biolith replacements using local biome mod JARs supplied with biolithTestJars.'
+    if (providers.gradleProperty('biolithTestJars').isPresent()) {
+        dependsOn ':fabric:runGameTest'
+    }
+    else {
+        doLast { throw new GradleException('Supply -PbiolithTestJars with semicolon-separated paths to Promenade and/or Terrestria JARs.') }
+    }
+}

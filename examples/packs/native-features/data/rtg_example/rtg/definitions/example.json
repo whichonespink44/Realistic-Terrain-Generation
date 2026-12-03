@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:flowers",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "/biomes/minecraft:forest/overrides",
+          "value": {
+            "minecraft:flower_default": true
+          }
+        }
+      ]
+    }
+  ]
+}

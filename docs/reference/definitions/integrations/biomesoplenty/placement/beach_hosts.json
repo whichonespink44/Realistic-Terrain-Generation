@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:gravel_beach",
+          "family": "C",
+          "weight": 3,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.08
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:dune_beach",
+          "family": "C",
+          "weight": 3,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.08
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": 0.42
+            },
+            {
+              "operator": "lt",
+              "signal": "humidity",
+              "value": 0.12
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:beach",
+          "family": "C",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:beach_hosts",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

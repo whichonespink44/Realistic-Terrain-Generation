@@ -1,0 +1,76 @@
+# Workbench development
+
+Workbench is RTG's development-only authoring tool. Its source lives alongside RTG, but its classes are not included in the normal RTG JAR. There is no standalone installation workflow.
+
+## Setup and launches
+
+Use Java 25 and import the root Gradle project. Create an empty `.workbench` file in the project root, then refresh Gradle. The marker is local and ignored by Git. Removing it and refreshing removes only the generated Workbench configurations.
+
+| IntelliJ configuration | Game directory |
+| --- | --- |
+| RTG (Fabric) | run-fabric |
+| RTG (NeoForge) | run-neoforge |
+| RTG (Forge) | run-forge |
+| RTG + Workbench (Fabric) | run-fabric-workbench |
+| RTG + Workbench (NeoForge) | run-neoforge-workbench |
+| RTG + Workbench (Forge) | run-forge-workbench |
+
+A fresh checkout offers only the three plain RTG launches. The other three require the marker. Build/check includes Workbench when enabled. For automation, `-Pworkbench=true` includes its projects without creating the marker; `-Pworkbench=false` checks the RTG-only build. CLI opt-in does not add authoring IDE entries.
+
+If a stale authoring profile remains after removing the marker, refresh Gradle. Launching it while Workbench is disabled stops before Minecraft starts and explains how to enable Workbench or select a plain RTG profile. Do not combine authoring flags with `-PruntimeOnly`.
+
+Use disposable authoring worlds. Workbench's Apply & Reload operation regenerates the Overworld and is not appropriate for valuable player worlds. Launchers never move an existing world automatically. Back up and copy older authoring instances into the corresponding directory with Minecraft closed; retain originals until verified.
+
+Specialised launches remain in the Gradle authoring group: `runWorkbenchBopFabric`, `runWorkbenchBopNeoForge`, `runWorkbenchBopForge`, `runWorkbenchPromenade`, `runWorkbenchTerrestria`, and `runWorkbenchWilderWild`. These profiles use pinned optional dependencies and report missing files explicitly. Supply these files before launching:
+
+| Profile | Local dependencies |
+| --- | --- |
+| BOP Fabric | `tmp/bop-integration/mods`: BiomesOPlenty-fabric-26.2-26.2.0.0.28.jar, GlitchCore-fabric-26.2-26.2.0.0.0.jar, TerraBlender-fabric-26.2-26.2.0.0.2.jar |
+| BOP NeoForge | `tmp/multiloader/neoforge-bop/mods`: the equivalent NeoForge versions of those three JARs |
+| BOP Forge | Resolved by Gradle; `bopTestJarsDir` can supply the pinned JARs locally |
+| Promenade | `tmp/biome-audit/promenade-5.6.0.jar` |
+| Terrestria | `tmp/biome-audit/terrestria-8.1.1.jar` |
+| Wilder Wild | `tmp/biome-audit/WilderWild-4.3.3-mc26.2-fabric.jar` and `FrozenLib-3.0.3-mc26.2-fabric.jar` in the same directory |
+
+These dependency directories are ignored and are not needed by normal builds. Runtime-only integration checks remain separate.
+
+## Editing source defaults
+
+Workbench starts from the current source defaults in your checkout. Edits stay in memory while you
+navigate between editor screens.
+
+- **Apply** validates and saves edits into source resources and updates verification checksums. It keeps
+  Workbench open without reloading the world.
+- **Apply & Reload** saves the same changes, then regenerates and reopens the disposable testing world.
+  It resets every Overworld chunk; do not use an authoring world for builds you need to preserve.
+
+When saved settings differ from the world's applied settings, Workbench displays
+“Changes saved. Reload to update the world.” Apply & Reload remains available with no unsaved edits.
+
+Closing with unapplied edits offers **Apply**, **Discard** or **Cancel**. Apply saves and closes without
+reloading. Discard drops only edits made since the last Apply; it does not revert saved source defaults.
+Cancel returns to the editor with edits intact. Closing after Apply does not prompt again.
+
+There is no separate saved-draft or
+promotion workflow. Old seed-based draft files and their recovery mirrors are left untouched, but are
+not loaded automatically. Older world snapshots do not replace source defaults when opening the editor.
+If source defaults change externally during editing, Apply stops rather than overwriting them. Discard
+and reopen to load the latest source values before making the edit again.
+
+Review the Git diff after Apply, run the relevant checks and commit normally. Contributors should
+include only their intended source changes in a pull request. Experiments are ordinary uncommitted
+changes: correct them in Workbench or revert them through Git. Reopen Workbench after reverting so it
+loads the latest source values. Neither Apply nor closing the editor commits or pushes anything.
+
+Apply & Reload regenerates the testing world's data pack without rebuilding the running mod. Build RTG to
+package the updated defaults in a distributable JAR. Refresh generated definition documentation with
+`gradlew.bat updateDefinitionReference` before the final build when defaults affect that reference.
+
+The live colour overlay uses Save to return its changes to the in-memory editor. This does not write
+source defaults by itself. Apply in Workbench saves them to source; Apply & Reload also updates the world. Presets, waypoints and editor preferences remain local utilities. Save shared names intentionally
+updates tracked tree names and should also be reviewed through Git.
+
+Source writes retain validation, conflict checks, recovery copies and rollback. Recovery journals are
+stored under ignored `tmp/defaults-promotion-*` directories. If world reload fails after the source save
+succeeds, those source edits remain available for review in Git; retry the reload after resolving its
+reported error. Do not restore recovery files over newer edits blindly.

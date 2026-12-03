@@ -1,0 +1,54 @@
+// Workbench climate JSON checks run without launching a client or touching saves.
+sourceSets {
+    workbenchTest {
+        compileClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.client.output + sourceSets.client.runtimeClasspath
+        runtimeClasspath += workbenchClientClasspath
+    }
+}
+
+tasks.register('verifyWorkbenchClimate', JavaExec) {
+    workingDir rootProject.projectDir
+    dependsOn tasks.named('workbenchTestClasses')
+    classpath = sourceSets.workbenchTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.workbench.WorkbenchClimateTest'
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyWorkbenchClimate') }
+
+// Lifecycle checks write diagnostic reports only inside their isolated test directory.
+tasks.register('verifyWorkbenchLifecycle', JavaExec) {
+    def fixture = rootProject.layout.buildDirectory.dir('workbench-lifecycle-test')
+    workingDir fixture
+    doFirst { fixture.get().asFile.mkdirs() }
+    dependsOn tasks.named('workbenchTestClasses')
+    classpath = sourceSets.workbenchTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.workbench.WorkbenchLifecycleTest'
+}
+tasks.named('check') { dependsOn tasks.named('verifyWorkbenchLifecycle') }
+
+['On', 'Off'].each { state ->
+    def test = tasks.register("verifyPerformanceDiagnostics${state}", JavaExec) {
+        def fixture = rootProject.layout.buildDirectory.dir("workbench-diagnostics-${state}")
+        workingDir fixture
+        doFirst { fixture.get().asFile.mkdirs() }
+        dependsOn tasks.named('workbenchTestClasses')
+        classpath = sourceSets.workbenchTest.runtimeClasspath
+        mainClass = 'com.whichonespink.rtg.workbench.diagnostics.PerformanceDiagnosticsTest'
+        args state == 'On' ? 'true' : 'false'
+    }
+    tasks.named('check') { dependsOn test }
+}
+
+// Fabric config checks own this shared source root in the IDE.
+tasks.named('compileWorkbenchTestJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testSupport/java')
+}
+
+['verifyWorkbenchClimate', 'verifyWorkbenchLifecycle',
+ 'verifyPerformanceDiagnosticsOn', 'verifyPerformanceDiagnosticsOff'].each { taskName ->
+    tasks.named(taskName, JavaExec) {
+        systemProperty 'rtg.tests.html', layout.buildDirectory.file("reports/${taskName}/index.html").get().asFile.absolutePath
+        systemProperty 'rtg.tests.xml', layout.buildDirectory.file("test-results/${taskName}/TEST-workbench.xml").get().asFile.absolutePath
+    }
+}

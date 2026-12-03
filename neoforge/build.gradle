@@ -1,0 +1,185 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+base { archivesName = "${project.archives_base_name}-${project.minecraft_version}" }
+
+// Keep Minecraft, RTG and loader versions distinct in distribution filenames.
+tasks.matching { it.name in ['jar', 'sourcesJar', 'remapJar', 'remapSourcesJar'] }.configureEach {
+    archiveFileName = archiveClassifier.map { classifier ->
+        def suffix = classifier.isEmpty() ? '' : "-${classifier}"
+        return "${project.archives_base_name}-${project.minecraft_version}-${project.version}-neoforge${suffix}.jar"
+    }
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+evaluationDependsOn(':common')
+def shared = project(':common').sourceSets
+sourceSets {
+    client {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    clientImplementation.extendsFrom implementation
+    clientCompileOnly.extendsFrom compileOnly
+    clientRuntimeOnly.extendsFrom runtimeOnly
+}
+['main', 'client'].each { name ->
+    def local = sourceSets.getByName(name)
+    def common = shared.getByName(name)
+    tasks.named(local.compileJavaTaskName, JavaCompile) { source(common.java) }
+    tasks.named(local.processResourcesTaskName, ProcessResources) { from(common.resources) }
+}
+neoForge {
+    enable {
+        version = rootProject.neoforge_version
+        disableRecompilation = true
+    }
+    accessTransformers.from(project(':common').tasks.named('generateCommonAccess'))
+    validateAccessTransformers = true
+    addModdingDependenciesTo sourceSets.client
+    mods { rtg { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+    runs {
+        client {
+            client()
+            sourceSet = sourceSets.client
+            gameDirectory = rootProject.file('run-neoforge')
+        }
+        server {
+            server()
+            gameDirectory = rootProject.file('tmp/multiloader/neoforge-server')
+            programArgument '--nogui'
+        }
+    }
+}
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            ivy {
+                name = 'PinkLibNeoForge'
+                def repositoryUrl = providers.gradleProperty('pinklibRepositoryUrl').get()
+                url = uri(repositoryUrl)
+                patternLayout { artifact "releases/download/${providers.gradleProperty('pinklibReleaseTag').get()}/[artifact]-[revision](-[classifier]).[ext]" }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'com.whichonespink.pinklib' }
+    }
+}
+dependencies {
+    compileOnly shared.main.output
+    clientCompileOnly shared.client.output
+    implementation "com.whichonespink.pinklib:pinklib-neoforge:${rootProject.pinklib_version}"
+    implementation 'de.marhali:json5-java:3.0.0'
+    jarJar 'de.marhali:json5-java:3.0.0'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+}
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+    from(project(':common').tasks.named('generateCommonAccess')) {
+        into 'META-INF'
+        rename 'rtg.cfg', 'accesstransformer.cfg'
+    }
+}
+tasks.named('jar') { from sourceSets.client.output }
+tasks.named('sourcesJar') {
+    from sourceSets.client.allSource
+    from shared.main.allSource
+    from shared.client.allSource
+}
+['jar', 'sourcesJar'].each { name ->
+    tasks.named(name) {
+        from(rootProject.files('LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'LICENSE-OPENSIMPLEX2.txt', 'LICENSE-JSON5.txt'))
+    }
+}
+tasks.named('check') { dependsOn 'compileClientJava' }
+tasks.named('runServer') { standardInput = System.in }
+
+// Loader contract checks run in Minecraft and are excluded from player artifacts.
+sourceSets {
+    gameTest {
+        java.setSrcDirs([rootProject.file('tests/neoforge/src/gameTest/java')])
+        resources.setSrcDirs([rootProject.file('tests/neoforge/src/gameTest/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.client.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.client.output
+    }
+}
+configurations {
+    gameTestImplementation.extendsFrom implementation
+    gameTestRuntimeOnly.extendsFrom runtimeOnly
+}
+neoForge {
+    addModdingDependenciesTo sourceSets.gameTest
+    mods { rtg_neoforge_test { sourceSet sourceSets.gameTest } }
+    runs {
+        server { loadedMods = [mods.rtg] }
+        client { loadedMods = [mods.rtg] }
+    }
+}
+tasks.named('check') { dependsOn 'compileGameTestJava' }
+
+// Check the shipped archive rather than relying only on development classpaths.
+tasks.register('verifyRuntimeArtifact') {
+    dependsOn 'jar'
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def zip = new java.util.zip.ZipFile(archive)
+        try {
+            def names = zip.entries().toList().collect { it.name }
+            if (names.size() != names.toSet().size()) throw new GradleException('Duplicate NeoForge archive entries')
+            if (names.any { it.startsWith('com/whichonespink/rtg/fabric/') ||
+                it.contains('/neoforge/test/') || it.startsWith('com/whichonespink/rtg/workbench/') ||
+                it == 'fabric.mod.json' || it.startsWith('private/') }) {
+                throw new GradleException('Wrong-loader or private content in NeoForge artifact')
+            }
+            ['PlatformServices', 'ContributorDiscovery', 'BuiltinPackRegistration', 'ServerLifecycleRegistration',
+             'ColourNetworking', 'ClientColourNetworking', 'ClientHooks'].each { service ->
+                def descriptor = zip.getEntry('META-INF/services/com.whichonespink.rtg.platform.' + service)
+                if (descriptor == null) throw new GradleException("Missing service ${service}")
+                def provider = zip.getInputStream(descriptor).text.trim()
+                if (!provider.startsWith('com.whichonespink.rtg.neoforge.') ||
+                    zip.getEntry(provider.replace('.', '/') + '.class') == null) {
+                    throw new GradleException("Invalid service ${service}: ${provider}")
+                }
+            }
+            ['META-INF/accesstransformer.cfg', 'META-INF/jarjar/metadata.json',
+             'resourcepacks/approved_baseline/pack.mcmeta'].each { name ->
+                if (zip.getEntry(name) == null) throw new GradleException("Missing runtime resource ${name}")
+            }
+        } finally {
+            zip.close()
+        }
+        def artifacts = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
+        def pinklib = artifacts.findAll { it.moduleVersion.id.group == 'com.whichonespink.pinklib' }
+        if (pinklib.size() != 1 || pinklib.first().name != 'pinklib-neoforge') {
+            throw new GradleException('Expected only the published NeoForge PinkLib artifact')
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyRuntimeArtifact' }
+
+// Shared Gradle launchers in .run own the IDE menu.
+neoForge.runs.configureEach { disableIdeRun() }
+
+// The same vanilla packet contract is exercised on both loaders.
+tasks.named('compileGameTestJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/colour/ServerBiomeColourChecks.java')
+}
+
+apply from: rootProject.file('gradle/bop-test-dependencies.gradle')
+
+apply from: rootProject.file('gradle/neoforge-server-test.gradle')
+
+apply from: rootProject.file('gradle/neoforge-client-test.gradle')
+
+apply from: rootProject.file('gradle/neoforge-singleplayer-test.gradle')
+
+apply from: rootProject.file('gradle/deeper-oceans-live.gradle')
+
+apply from: rootProject.file('gradle/wilder-wild-neoforge-test.gradle')

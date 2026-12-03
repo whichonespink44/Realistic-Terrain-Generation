@@ -1,0 +1,36 @@
+// Config lifecycle checks do not need a running game or modify player profiles.
+sourceSets {
+    configTest {
+        java.setSrcDirs([rootProject.file('tests/common/src/configTest/java'),
+            rootProject.file('tests/common/src/testSupport/java')])
+        resources.setSrcDirs([rootProject.file('tests/common/src/configTest/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('verifyConfigFoundation', JavaExec) {
+    workingDir rootProject.projectDir
+    dependsOn tasks.named('configTestClasses')
+    classpath = sourceSets.configTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.config.ConfigFoundationTest'
+    systemProperty 'rtg.tests.html', layout.buildDirectory.file('reports/config-foundation/index.html').get().asFile.absolutePath
+    systemProperty 'rtg.tests.xml', layout.buildDirectory.file('test-results/config-foundation/TEST-config.xml').get().asFile.absolutePath
+    args layout.buildDirectory.dir('config-checks').get().asFile.absolutePath
+    if (providers.gradleProperty('configSyntaxFixtures').isPresent()) {
+        args rootProject.file(providers.gradleProperty('configSyntaxFixtures').get()).absolutePath
+    }
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyConfigFoundation') }
+
+// Reporter contracts run independently of Minecraft and use their own scratch directory.
+tasks.register('verifyStandaloneReporting', JavaExec) {
+    workingDir rootProject.projectDir
+    dependsOn tasks.named('configTestClasses')
+    classpath = sourceSets.configTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.test.CheckReportTest'
+    args layout.buildDirectory.dir('reporting-checks').get().asFile.absolutePath
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyStandaloneReporting') }

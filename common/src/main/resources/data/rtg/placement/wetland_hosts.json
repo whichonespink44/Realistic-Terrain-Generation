@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "rtg:wetland/hosts",
+      "priority": 0,
+      "when": [],
+      "candidates": [
+        {
+          "biome": "minecraft:mangrove_swamp",
+          "family": "W",
+          "priority": 10,
+          "when": [
+            {
+              "signal": "temperature",
+              "operator": "gt",
+              "value": 0.22
+            },
+            {
+              "signal": "humidity",
+              "operator": "gt",
+              "value": 0.24
+            },
+            {
+              "signal": "variant_support",
+              "operator": "ge",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "biome": "minecraft:swamp",
+          "family": "W",
+          "priority": 0,
+          "when": []
+        }
+      ]
+    }
+  ]
+}

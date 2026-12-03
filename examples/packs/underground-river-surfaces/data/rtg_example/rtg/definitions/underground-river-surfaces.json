@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:underground_river_surfaces",
+      "edits": [
+        {
+          "action": "patch",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/undergroundRivers/palette",
+          "value": {
+            "base": "minecraft:deepslate",
+            "firstPatch": "minecraft:tuff",
+            "secondPatch": "minecraft:calcite"
+          }
+        }
+      ]
+    }
+  ]
+}

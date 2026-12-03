@@ -1,0 +1,42 @@
+// Optional client integration; Mod Menu is neither bundled nor required at runtime.
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://maven.terraformersmc.com/releases/' }
+        }
+        filter { includeGroup 'com.terraformersmc' }
+    }
+}
+
+dependencies {
+    clientCompileOnly("com.terraformersmc:modmenu:${providers.gradleProperty('modmenu_version').get()}") {
+        transitive = false
+    }
+    if (providers.gradleProperty('withModMenu').isPresent()) {
+        clientRuntimeOnly("com.terraformersmc:modmenu:${providers.gradleProperty('modmenu_version').get()}") {
+            transitive = false
+        }
+    }
+}
+
+// Check dependency isolation without launching or modifying a player profile.
+tasks.register('verifyModMenuIntegration') {
+    doLast {
+        def compileMods = configurations.clientCompileClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+            it.moduleVersion.id.group == 'com.terraformersmc' && it.name == 'modmenu'
+        }
+        if (compileMods.size() != 1) throw new GradleException('Expected one optional Mod Menu compile artifact')
+        def runtimeMods = configurations.clientRuntimeClasspath.resolvedConfiguration.resolvedArtifacts.findAll {
+            it.moduleVersion.id.group == 'com.terraformersmc' && it.name == 'modmenu'
+        }
+        def expected = providers.gradleProperty('withModMenu').isPresent() ? 1 : 0
+        if (runtimeMods.size() != expected) throw new GradleException('Unexpected Mod Menu runtime dependency')
+        def metadata = new groovy.json.JsonSlurper().parse(rootProject.file('fabric/src/main/resources/fabric.mod.json'))
+        if (metadata.depends.containsKey('modmenu')) throw new GradleException('Mod Menu must remain optional')
+        if (metadata.entrypoints.modmenu != ['com.whichonespink.rtg.compat.modmenu.ModMenuIntegration']) {
+            throw new GradleException('Missing optional Mod Menu entrypoint')
+        }
+    }
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyModMenuIntegration') }

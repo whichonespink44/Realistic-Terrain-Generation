@@ -1,0 +1,78 @@
+// Optional mods and validation fixtures belong only to this authoring launch.
+if (providers.gradleProperty('wilderWildAuthoring').isPresent()) {
+    for (def other : ['bopAudit', 'runtimeOnly', 'promenadeAuthoring', 'terrestriaAuthoring']) {
+        if (providers.gradleProperty(other).isPresent()) {
+            throw new GradleException("Wilder Wild authoring cannot be combined with $other")
+        }
+    }
+    def jars = ['WilderWild-4.3.3-mc26.2-fabric.jar', 'FrozenLib-3.0.3-mc26.2-fabric.jar'].collect { rootProject.file("tmp/biome-audit/$it") }
+    if (providers.gradleProperty('wilderWildExtraJars').isPresent()) {
+        jars.addAll(providers.gradleProperty('wilderWildExtraJars').get().split(';').collect { rootProject.file(it) })
+    }
+    for (def jar : jars) {
+        if (!jar.isFile()) throw new GradleException("Missing Wilder Wild authoring dependency: $jar")
+    }
+    sourceSets {
+        wilderWildAuthoring {
+            java.setSrcDirs([rootProject.file('tests/fabric/src/wilderWildAuthoring/java')])
+            resources.setSrcDirs([rootProject.file('tests/fabric/src/wilderWildAuthoring/resources')])
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output + sourceSets.client.output
+        }
+    }
+    tasks.named('compileWilderWildAuthoringJava', JavaCompile) {
+        source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/wilder/WilderWildChecks.java')
+    }
+    configurations.wilderWildAuthoringCompileClasspath.extendsFrom configurations.compileClasspath
+    configurations.wilderWildAuthoringRuntimeClasspath.extendsFrom configurations.clientRuntimeClasspath
+    dependencies {
+        wilderWildAuthoringImplementation files(jars)
+        runtimeOnly files(jars)
+    }
+    sourceSets.client.runtimeClasspath += sourceSets.wilderWildAuthoring.output
+    loom.mods.create('rtg-wilder-authoring') { sourceSet sourceSets.wilderWildAuthoring }
+    if (providers.gradleProperty('wilderWildCheck').isPresent()) {
+        def fixture = rootProject.file('build/run/wilderWildChecks/' + UUID.randomUUID().toString())
+        loom.runs.named('server') {
+            runDir fixture.absolutePath
+            sourceSet.set('wilderWildAuthoring')
+            vmArg '-Drtg.wilderAuthoringCheck=true'
+            if (providers.gradleProperty('wilderWildDisableCaves').isPresent()) {
+                vmArg '-Drtg.wilderDisableCaves=true'
+                vmArg '-Drtg.wilderSkipChunks=true'
+            }
+            if (providers.gradleProperty('wilderWildExtraJars').isPresent() && !providers.gradleProperty('wilderWildExtraJars').get().contains('BiomesOPlenty')) vmArg '-Drtg.wilderSkipChunks=true'
+            if (providers.gradleProperty('wilderWildDisableOasis').isPresent()) {
+                vmArg '-Drtg.wilderExpected=26'
+                vmArg '-Drtg.wilderDisableOasis=true'
+            }
+        }
+        tasks.named('runServer') {
+            timeout = Duration.ofMinutes(8)
+            doLast {
+                if (!new File(fixture, 'wilder-completed.txt').isFile()) throw new GradleException('Wilder checks did not complete: ' + fixture)
+                logger.lifecycle('Wilder check report: ' + fixture)
+            }
+            doFirst {
+                fixture.mkdirs()
+                if (providers.gradleProperty('wilderWildDisableOasis').isPresent()) {
+                    def config = new File(fixture, 'config/wilderwild')
+                    config.mkdirs()
+                    new File(config, 'worldgen.json5').text = '{"biomeGeneration":{"generateOasis":false}}'
+                }
+                if (providers.gradleProperty('wilderWildDisableCaves').isPresent()) {
+                    def config = new File(fixture, 'config/wilderwild')
+                    config.mkdirs()
+                    def disabled = [generateFrozenCaves: false, generateMagmaticCaves: false, generateMesogleaCaves: false]
+                    if (providers.gradleProperty('wilderWildDisableOasis').isPresent()) disabled.generateOasis = false
+                    new File(config, 'worldgen.json5').text = groovy.json.JsonOutput.toJson([biomeGeneration: disabled])
+                }
+                new File(fixture, 'eula.txt').text = 'eula=true\n'
+                new File(fixture, 'server.properties').text = 'level-type=rtg:rtg\nlevel-seed=4229393607241102979\nonline-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=0\n'
+            }
+        }
+    }
+    loom.runs.named('client') {
+        runDir rootProject.file('run-wilder-wild').absolutePath
+    }
+}

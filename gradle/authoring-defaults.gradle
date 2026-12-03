@@ -1,0 +1,2 @@
+// Compatibility entrypoint; verification no longer reads private authoring state.
+apply from: rootProject.file('gradle/approved-defaults.gradle')

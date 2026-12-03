@@ -1,0 +1,140 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": 78.0,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 5.0,
+        "argument2": "rtg:terrain/complete/opensimplex_plateaus"
+      }
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 18.0,
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 1.18,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 0.64,
+              "argument2": {
+                "type": "minecraft:spline",
+                "spline": {
+                  "coordinate": "rtg:terrain/complete/opensimplex_uplands",
+                  "points": [
+                    {
+                      "location": -0.35,
+                      "value": 0,
+                      "derivative": 0
+                    },
+                    {
+                      "location": 0.35,
+                      "value": 1,
+                      "derivative": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "rtg:terrain/complete/mesa_opening",
+              "points": [
+                {
+                  "location": -0.27,
+                  "value": 0,
+                  "derivative": 0
+                },
+                {
+                  "location": -0.15,
+                  "value": 1,
+                  "derivative": 0
+                }
+              ]
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": {
+            "type": "minecraft:add",
+            "argument1": 4.3,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1.0,
+              "argument2": {
+                "type": "minecraft:add",
+                "argument1": 1.18,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": 0.64,
+                  "argument2": {
+                    "type": "minecraft:spline",
+                    "spline": {
+                      "coordinate": "rtg:terrain/complete/opensimplex_uplands",
+                      "points": [
+                        {
+                          "location": -0.35,
+                          "value": 0,
+                          "derivative": 0
+                        },
+                        {
+                          "location": 0.35,
+                          "value": 1,
+                          "derivative": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "argument2": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": {
+                "type": "minecraft:add",
+                "argument1": "rtg:terrain/complete/mesa_opening",
+                "argument2": {
+                  "type": "minecraft:add",
+                  "argument1": {
+                    "type": "minecraft:mul",
+                    "argument1": 0.55,
+                    "argument2": "rtg:terrain/overworld/ridges"
+                  },
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -0.16,
+                    "argument2": "rtg:terrain/complete/opensimplex_uplands"
+                  }
+                }
+              },
+              "points": [
+                {
+                  "location": 0.03,
+                  "value": 0,
+                  "derivative": 0
+                },
+                {
+                  "location": 0.16,
+                  "value": 1,
+                  "derivative": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:flat_cache",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:clamp",
+      "input": {
+        "type": "minecraft:mul",
+        "argument1": 4.0,
+        "argument2": "rtg:baseline_v1/terrain/base/uplift"
+      },
+      "min": 0.0,
+      "max": 1.0
+    },
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": "rtg:baseline_v1/terrain/base/slope_folds",
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 0.025,
+        "argument2": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:noise",
+            "noise": "rtg:terrain/contour_detail",
+            "xz_scale": 0.8,
+            "y_scale": 0.0
+          },
+          "min": -1.0,
+          "max": 1.0
+        }
+      }
+    }
+  }
+}

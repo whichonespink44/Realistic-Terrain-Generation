@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:clamp",
+  "input": {
+    "type": "minecraft:add",
+    "argument1": 1.0,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -4.0,
+      "argument2": "rtg:terrain/base/depth"
+    }
+  },
+  "min": 0.0,
+  "max": 1.0
+}

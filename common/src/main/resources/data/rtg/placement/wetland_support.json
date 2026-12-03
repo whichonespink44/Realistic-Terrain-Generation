@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "rtg:wetland/neighbour_support",
+  "when": [
+    {
+      "any_of": [
+        {
+          "signal": "support_count",
+          "operator": "ge",
+          "value": 5
+        },
+        {
+          "all_of": [
+            {
+              "signal": "support_count",
+              "operator": "ge",
+              "value": 4
+            },
+            {
+              "signal": "support_count",
+              "operator": "gt",
+              "value": 0,
+              "relative_to": "participant_count",
+              "multiplier": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "any_of": [
+        {
+          "signal": "tropical_support",
+          "operator": "le",
+          "value": 0,
+          "relative_to": "participant_count",
+          "multiplier": 0.5
+        },
+        {
+          "signal": "wetland_support",
+          "operator": "ge",
+          "value": 4
+        },
+        {
+          "signal": "support_count",
+          "operator": "ge",
+          "value": 7
+        },
+        {
+          "all_of": [
+            {
+              "signal": "wetland_support",
+              "operator": "ge",
+              "value": 3
+            },
+            {
+              "signal": "wetland_core_span",
+              "operator": "ge",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "any_of": [
+        {
+          "signal": "support_count",
+          "operator": "ge",
+          "value": 7
+        },
+        {
+          "all_of": [
+            {
+              "signal": "wetland_support",
+              "operator": "ge",
+              "value": 3
+            },
+            {
+              "signal": "wetland_core_span",
+              "operator": "ge",
+              "value": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

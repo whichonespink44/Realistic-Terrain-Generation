@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.config.ui.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ConfigDebugOverlayMixin",
+    "ConfigPreviewMixin",
+    "ConfigPreviewHudMixin"
+  ]
+}

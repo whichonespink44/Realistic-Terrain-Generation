@@ -1,0 +1,109 @@
+{
+  "coast": {
+    "cliffs": {
+      "maximum": 48.0,
+      "minimum": 24.0
+    },
+    "landAt": 0.18,
+    "oceanAt": -0.19,
+    "oceanFloor": 27.0,
+    "shelfHeight": 49.0
+  },
+  "complete": true,
+  "customTerrain": true,
+  "elevation": 0.0,
+  "factor": 1.0,
+  "hills": {
+    "coastElevation": 0.0,
+    "coastSmoothing": 0.0,
+    "height": 100.0,
+    "inlandFull": 0.2,
+    "relief": 28.0,
+    "scale": 1.0,
+    "strength": 0.0
+  },
+  "jaggedness": 1.0,
+  "profile": {
+    "mountainHeight": 180.0,
+    "mountainRelief": 65.0,
+    "plainsHeight": 80.0,
+    "plainsRelief": 6.0,
+    "scale": 0.65
+  },
+  "profiles": true,
+  "simplex": {
+    "aridRegions": true,
+    "octaves": 3,
+    "profiles": {
+      "arid": {
+        "octaves": 3,
+        "relief": 12.0,
+        "scale": 192.0,
+        "strength": 1.0
+      },
+      "coasts": {
+        "octaves": 2,
+        "relief": 4.0,
+        "scale": 320.0,
+        "strength": 1.0
+      },
+      "islands": {
+        "octaves": 3,
+        "relief": 18.0,
+        "scale": 256.0,
+        "strength": 1.0
+      },
+      "mountains": {
+        "octaves": 3,
+        "relief": 85.0,
+        "scale": 768.0,
+        "strength": 1.0
+      },
+      "oceans": {
+        "octaves": 3,
+        "relief": 10.0,
+        "scale": 640.0,
+        "strength": 1.0
+      },
+      "plateaus": {
+        "octaves": 2,
+        "relief": 18.0,
+        "scale": 448.0,
+        "strength": 1.0
+      },
+      "rivers": {
+        "octaves": 2,
+        "relief": 2.0,
+        "scale": 256.0,
+        "strength": 1.0
+      },
+      "rugged": {
+        "octaves": 3,
+        "relief": 42.0,
+        "scale": 384.0,
+        "strength": 1.0
+      },
+      "shelves": {
+        "octaves": 3,
+        "relief": 4.0,
+        "scale": 384.0,
+        "strength": 1.0
+      },
+      "uplands": {
+        "octaves": 3,
+        "relief": 38.0,
+        "scale": 384.0,
+        "strength": 1.0
+      },
+      "wetlands": {
+        "octaves": 2,
+        "relief": 2.0,
+        "scale": 160.0,
+        "strength": 1.0
+      }
+    },
+    "relief": 18.0,
+    "scale": 256.0,
+    "strength": 1.0
+  }
+}

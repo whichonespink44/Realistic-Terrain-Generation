@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "candidates": [
+        {
+          "biome": "minecraft:mushroom_fields",
+          "family": "I",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:offshore_islands",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

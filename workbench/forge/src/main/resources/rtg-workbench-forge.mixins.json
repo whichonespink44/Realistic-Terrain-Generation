@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "com.whichonespink.rtg.workbench.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ForgeLiveColoursMixin"],
+  "injectors": {"defaultRequire": 1}
+}

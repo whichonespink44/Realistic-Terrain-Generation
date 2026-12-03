@@ -1,0 +1,15 @@
+accessWidener v2 official
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$Condition
+
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$Context
+
+accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
+accessible method net/minecraft/world/level/biome/Biome$ClimateSettings <init> (ZFLnet/minecraft/world/level/biome/Biome$TemperatureModifier;F)V
+
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$SurfaceRule
+
+accessible class net/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd
+
+# Runtime arithmetic reconstruction delegates remapping to the native implementation.
+accessible class net/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd$Type
+accessible method net/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd <init> (Lnet/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd$Type;Lnet/minecraft/world/level/levelgen/DensityFunction;DDD)V

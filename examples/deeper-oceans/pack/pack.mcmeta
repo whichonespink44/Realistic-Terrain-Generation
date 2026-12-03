@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "RTG: Deeper Oceans - ocean and shelf depth example",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": [
+      107,
+      1
+    ]
+  }
+}

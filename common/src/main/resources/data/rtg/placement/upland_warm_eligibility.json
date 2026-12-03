@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "rtg:upland_warm_eligibility",
+  "when": [
+    {
+      "signal": "temperature",
+      "operator": "gt",
+      "value": 0.2
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="rtg_workbench_test"
+version="1"
+displayName="Workbench Forge checks"
+[[dependencies.rtg_workbench_test]]
+modId="rtg_workbench"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

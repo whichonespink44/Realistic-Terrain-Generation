@@ -1,0 +1,13 @@
+// Optional local Terrestria authoring dependency, never bundled in release JARs.
+if (providers.gradleProperty('terrestriaAuthoring').isPresent()) {
+    if (providers.gradleProperty('bopAudit').isPresent() || providers.gradleProperty('runtimeOnly').isPresent()
+            || providers.gradleProperty('promenadeAuthoring').isPresent()) {
+        throw new GradleException('Terrestria authoring must run separately from BOP, Promenade and runtime-only profiles.')
+    }
+    def jar = rootProject.file('tmp/biome-audit/terrestria-8.1.1.jar')
+    if (!jar.isFile()) {
+        throw new GradleException("Missing Terrestria authoring dependency: $jar")
+    }
+    dependencies { runtimeOnly files(jar) }
+    loom.runs.named('client') { runDir rootProject.file('run-terrestria').absolutePath }
+}

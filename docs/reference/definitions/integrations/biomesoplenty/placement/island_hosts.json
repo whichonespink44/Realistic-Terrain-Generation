@@ -1,0 +1,61 @@
+{
+  "groups": [
+    {
+      "alternatives": [
+        {
+          "biome": "biomesoplenty:wintry_origin_valley",
+          "family": "I",
+          "weight": 10,
+          "when": [
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.35
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:origin_valley",
+          "family": "I",
+          "weight": 9,
+          "when": [
+            {
+              "operator": "ge",
+              "signal": "temperature",
+              "value": -0.35
+            },
+            {
+              "operator": "lt",
+              "signal": "temperature",
+              "value": -0.04
+            }
+          ]
+        },
+        {
+          "biome": "biomesoplenty:tropics",
+          "family": "I",
+          "weight": 10,
+          "when": [
+            {
+              "operator": "gt",
+              "signal": "temperature",
+              "value": 0.14
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "biome": "minecraft:mushroom_fields",
+          "family": "I",
+          "priority": 0,
+          "when": []
+        }
+      ],
+      "id": "rtg:island_hosts",
+      "priority": 0,
+      "when": []
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,7 @@
+{
+  "type": "rtg:exact_horizontal_cache",
+  "argument": {
+    "type": "rtg:cellular_river",
+    "spacing": 1200.0
+  }
+}

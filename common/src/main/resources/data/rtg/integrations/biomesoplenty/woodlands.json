@@ -1,0 +1,603 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:seasonal_forest",
+      "family": "U",
+      "weight": 1.6,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.12
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.15
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:maple_woods",
+      "family": "U",
+      "weight": 1.6,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.12
+        },
+        {
+          "signal": "humidity",
+          "operator": "ge",
+          "value": -0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:woodland",
+      "family": "U",
+      "weight": 2.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.05
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.25
+        },
+        {
+          "signal": "maturity",
+          "operator": "le",
+          "value": 0.2
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:old_growth_woodland",
+      "family": "U",
+      "weight": 1.4,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.05
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.25
+        },
+        {
+          "signal": "maturity",
+          "operator": "gt",
+          "value": 0.2
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:coniferous_forest",
+      "family": "U",
+      "weight": 2.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:fir_clearing",
+      "family": "L",
+      "weight": 0.8,
+      "when": [
+        {
+          "signal": "openness",
+          "operator": "ge",
+          "value": -0.08
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "openness",
+          "operator": "lt",
+          "value": 0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:redwood_forest",
+      "family": "U",
+      "weight": 1.3,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "ge",
+          "value": -0.1
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.4
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.48
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland",
+        "rtg:temperate/dark_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:forested_field",
+      "family": "L",
+      "weight": 0.9,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.12
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.05
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/open_country",
+        "rtg:cool/open_country"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:snowy_coniferous_forest",
+      "family": "U",
+      "weight": 2.5,
+      "when": [
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/woodland"
+      ],
+      "memberships": [
+        "snowy_hosts"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:snowy_fir_clearing",
+      "family": "L",
+      "weight": 0.8,
+      "when": [
+        {
+          "signal": "openness",
+          "operator": "lt",
+          "value": 0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/woodland",
+        "rtg:snowy/open_country"
+      ],
+      "memberships": [
+        "snowy_hosts"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:snowy_maple_woods",
+      "family": "U",
+      "weight": 1.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": -0.7
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.5
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/woodland"
+      ],
+      "memberships": [
+        "snowy_hosts"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:mediterranean_forest",
+      "family": "U",
+      "weight": 1.4,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.12
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.08
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:orchard",
+      "family": "L",
+      "weight": 0.7,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "ge",
+          "value": -0.1
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.4
+        },
+        {
+          "signal": "humidity",
+          "operator": "ge",
+          "value": -0.15
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.3
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.35
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland",
+        "rtg:temperate/open_country",
+        "rtg:cool/open_country"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:dead_forest",
+      "family": "U",
+      "weight": 0.7,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "maturity",
+          "operator": "le",
+          "value": 0.2
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:old_growth_dead_forest",
+      "family": "U",
+      "weight": 0.5,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "maturity",
+          "operator": "gt",
+          "value": 0.2
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:ominous_woods",
+      "family": "U",
+      "weight": 0.65,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "ge",
+          "value": -0.15
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.4
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.08
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/dark_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:mystic_grove",
+      "family": "U",
+      "weight": 0.6,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.02
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": 0.12
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.42
+        }
+      ],
+      "habitats": [
+        "rtg:temperate/dark_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": [
+        "wetland_expansion_sources"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:snowblossom_grove",
+      "family": "U",
+      "weight": 0.65,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": -0.7
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.45
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/woodland"
+      ],
+      "memberships": [
+        "snowy_hosts"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:auroral_garden",
+      "family": "L",
+      "weight": 0.45,
+      "when": [
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        }
+      ],
+      "habitats": [
+        "rtg:snowy/woodland",
+        "rtg:snowy/open_country"
+      ],
+      "memberships": [
+        "snowy_hosts"
+      ]
+    },
+    {
+      "biome": "biomesoplenty:hot_springs",
+      "family": "U",
+      "weight": 0.65,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.05
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.15
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.25
+        }
+      ],
+      "habitats": [
+        "rtg:cool/woodland",
+        "rtg:cool/mature_woodland",
+        "rtg:temperate/birch_woodland",
+        "rtg:temperate/mixed_woodland"
+      ],
+      "memberships": []
+    }
+  ]
+}

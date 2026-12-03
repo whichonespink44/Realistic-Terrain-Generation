@@ -1,0 +1,13 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All-Rights-Reserved"
+[[mods]]
+modId = "rtg_workbench_test"
+version = "1"
+displayName = "Workbench acceptance checks"
+[[dependencies.rtg_workbench_test]]
+modId = "rtg_workbench"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

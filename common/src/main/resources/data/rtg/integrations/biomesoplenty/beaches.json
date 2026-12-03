@@ -1,0 +1,46 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:gravel_beach",
+      "family": "C",
+      "weight": 3,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": -0.08
+        }
+      ],
+      "habitats": [
+        "rtg:beach_hosts"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:dune_beach",
+      "family": "C",
+      "weight": 3,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "ge",
+          "value": -0.08
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.42
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.12
+        }
+      ],
+      "habitats": [
+        "rtg:beach_hosts"
+      ],
+      "memberships": []
+    }
+  ]
+}

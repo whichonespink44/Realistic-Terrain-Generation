@@ -1,0 +1,70 @@
+// Explicit launch properties keep authoring code out of normal runtime launches.
+def enabled = findProject(':workbench:common') != null
+def launches = [
+    'RTG (Fabric)': [':fabric:runClient', '-PruntimeOnly'],
+    'RTG (NeoForge)': [':neoforge:runClient', '-PruntimeOnly'],
+    'RTG (Forge)': [':forge:runClient', '-PruntimeOnly'],
+    'RTG + Workbench (Fabric)': [':fabric:runClient', '-PworkbenchLaunch'],
+    'RTG + Workbench (NeoForge)': [':workbench:neoforge:runClient', ''],
+    'RTG + Workbench (Forge)': [':forge:runClient', '-PforgeAuthoring']
+]
+def marker = rootProject.file('.workbench').isFile()
+def signature = '<!-- RTG generated development configuration -->'
+for (def entry : launches.entrySet()) {
+    def destination = rootProject.file(".run/${entry.key}.run.xml")
+    def authoring = entry.key.contains('+ Workbench')
+    if (authoring && !marker) {
+        if (destination.isFile() && destination.getText('UTF-8').contains(signature)) {
+            destination.delete()
+        }
+        continue
+    }
+    def content = """<component name="ProjectRunConfigurationManager">
+  ${signature}
+  <configuration default="false" name="${entry.key}" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="\$PROJECT_DIR\$" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="${entry.value[1]}" />
+      <option name="taskNames"><list><option value="${entry.value[0]}" /></list></option>
+    </ExternalSystemSettings>
+    <method v="2" />
+  </configuration>
+</component>
+"""
+    if (!destination.exists() || destination.getText('UTF-8').contains(signature)) {
+        destination.parentFile.mkdirs()
+        if (!destination.exists() || destination.getText('UTF-8') != content) {
+            destination.setText(content, 'UTF-8')
+        }
+    } else {
+        logger.warn("Preserving user-owned launch configuration: ${destination.name}")
+    }
+}
+
+// Separate invocations retain each compatibility profile's configuration-time dependencies.
+def specialised = [
+    'runWorkbenchBopFabric': [':fabric:runClient', '-PbopAudit', '-PworkbenchLaunch'],
+    'runWorkbenchBopNeoForge': [':workbench:neoforge:runClient', '-PneoforgeBopAuthoring'],
+    'runWorkbenchBopForge': [':forge:runClient', '-PforgeAuthoring', '-PforgeBopAuthoring'],
+    'runWorkbenchPromenade': [':fabric:runClient', '-PpromenadeAuthoring', '-PworkbenchLaunch'],
+    'runWorkbenchTerrestria': [':fabric:runClient', '-PterrestriaAuthoring', '-PworkbenchLaunch'],
+    'runWorkbenchWilderWild': [':fabric:runClient', '-PwilderWildAuthoring', '-PworkbenchLaunch']
+]
+for (def entry : specialised.entrySet()) {
+    def arguments = entry.value
+    tasks.register(entry.key, Exec) {
+        group = 'authoring'
+        description = 'Launches an isolated optional-mod authoring profile.'
+        workingDir rootProject.projectDir
+        doFirst {
+            if (!enabled) {
+                throw new GradleException('Enable Workbench with .workbench or -Pworkbench=true')
+            }
+        }
+        def windows = System.getProperty('os.name').toLowerCase(Locale.ROOT).contains('windows')
+        def wrapper = rootProject.file(windows ? 'gradlew.bat' : 'gradlew').absolutePath
+        def command = windows ? ['cmd', '/c', wrapper] : [wrapper]
+        commandLine(command + ['-Pworkbench=true', '--console=plain'] + arguments)
+    }
+}

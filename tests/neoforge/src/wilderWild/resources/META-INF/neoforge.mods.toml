@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All-Rights-Reserved"
+[[mods]]
+modId="rtg_wilder_checks"
+version="1.0"
+displayName="RTG Wilder Wild checks"

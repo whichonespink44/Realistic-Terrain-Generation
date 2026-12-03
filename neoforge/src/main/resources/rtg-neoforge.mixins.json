@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "NeoForgeFeatureOrderMixin",
+    "NeoForgeBiomeColoursMixin",
+    "NeoForgePaletteWritesMixin",
+    "NeoForgeBiomeClimateMixin",
+    "NeoForgeClimateOverridesMixin"
+  ],
+  "client": [
+    "NeoForgeColourSwatchClimateMixin"
+  ]
+}

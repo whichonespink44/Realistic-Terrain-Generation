@@ -1,0 +1,12 @@
+// Optional local Promenade authoring dependency, never bundled in release JARs.
+if (providers.gradleProperty('promenadeAuthoring').isPresent()) {
+    if (providers.gradleProperty('bopAudit').isPresent() || providers.gradleProperty('runtimeOnly').isPresent()) {
+        throw new GradleException('Promenade authoring must run separately from BOP and runtime-only profiles.')
+    }
+    def jar = rootProject.file('tmp/biome-audit/promenade-5.6.0.jar')
+    if (!jar.isFile()) {
+        throw new GradleException("Missing Promenade authoring dependency: $jar")
+    }
+    dependencies { runtimeOnly files(jar) }
+    loom.runs.named('client') { runDir rootProject.file('run-promenade').absolutePath }
+}

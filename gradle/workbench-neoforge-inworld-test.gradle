@@ -1,0 +1,82 @@
+import java.time.Duration
+
+def registerInWorldTest = { String runName, String fixtureName, String reportName, boolean bop ->
+
+    // Each invocation owns fresh client options and config. Existing client profiles and authoring files aren't reused.
+    def invocation = UUID.randomUUID().toString()
+    def fixture = rootProject.layout.buildDirectory.dir("run/${fixtureName}/${invocation}").get().asFile
+    def report = layout.buildDirectory.file("reports/${reportName}/index.html").get().asFile
+    def xml = layout.buildDirectory.file("test-results/${reportName}/TEST-inworld.xml").get().asFile
+    def completion = new File(fixture, 'completed.txt')
+
+    neoForge.runs.create(runName) {
+        systemProperty 'rtg.test.requireBop', bop.toString()
+        client()
+        sourceSet = sourceSets.gameTest
+        loadedMods = [neoForge.mods.rtg, neoForge.mods.rtg_workbench, neoForge.mods.rtg_workbench_test]
+        gameDirectory = fixture
+        systemProperty 'rtg.test.workbenchInWorld', 'true'
+        systemProperty 'rtg.workbench.inworld', 'true'
+        systemProperty 'rtg.test.fixture', fixture.absolutePath
+        systemProperty 'rtg.workbench.sourceRoot', new File(fixture, 'source').absolutePath
+        systemProperty 'rtg.test.invocation', invocation
+        systemProperty 'rtg.test.completion', completion.absolutePath
+        systemProperty 'rtg.test.report', report.absolutePath
+        systemProperty 'rtg.test.xml', xml.absolutePath
+        disableIdeRun()
+    }
+
+    def prepare = tasks.register("prepare${runName.capitalize()}") {
+        if (bop) dependsOn tasks.named('validateBopTestDependencies')
+        doLast {
+            if (providers.gradleProperty('neoforgeBopAuthoring').isPresent()) {
+                throw new GradleException('Run BOP authoring separately from isolated tests.')
+            }
+            fixture.mkdirs()
+            def sourceFixture = new File(fixture, 'source')
+            new File(sourceFixture, 'workbench/common').mkdirs()
+            new File(sourceFixture, 'settings.gradle').text = '// Disposable source fixture\n'
+            copy {
+                from rootProject.file('common/src/main/resources/data/rtg')
+                into new File(sourceFixture, 'common/src/main/resources/data/rtg')
+            }
+            copy {
+                from rootProject.file('gradle/approved-defaults.json')
+                into new File(sourceFixture, 'gradle')
+            }
+            if (bop) {
+                new File(fixture, 'config').mkdirs()
+
+                // Preserve warning logs without blocking the unattended client on its loading screen.
+                new File(fixture, 'config/neoforge-client.toml').text = 'showLoadWarnings = false\n'
+                copy {
+                    from configurations.bopTestDependencies
+                    into new File(fixture, 'mods')
+                }
+            }
+
+            new File(fixture, 'options.txt').setText('''onboardAccessibility:false
+pauseOnLostFocus:false
+renderDistance:2
+simulationDistance:5
+maxFps:60
+lang:en_us
+''', 'UTF-8')
+            java.nio.file.Files.deleteIfExists(report.toPath())
+            java.nio.file.Files.deleteIfExists(xml.toPath())
+        }
+    }
+
+    tasks.named("run${runName.capitalize()}", JavaExec) {
+        dependsOn prepare
+        timeout = Duration.ofMinutes(20)
+        doLast {
+            if (!completion.isFile() || completion.getText('UTF-8') != invocation) {
+                throw new GradleException('Workbench NeoForge in-world client exited without completing its checks and shutdown. See ' + fixture)
+            }
+        }
+    }
+}
+
+registerInWorldTest('isolatedInWorldTest', 'workbench-neoforge-inworld-tests', 'inworld-test', false)
+registerInWorldTest('isolatedBopInWorldTest', 'workbench-neoforge-bop-inworld-tests', 'bop-inworld-test', true)

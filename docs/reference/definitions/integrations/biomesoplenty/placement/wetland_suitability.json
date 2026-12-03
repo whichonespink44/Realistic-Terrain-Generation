@@ -1,0 +1,74 @@
+{
+  "id": "rtg:wetland/suitability",
+  "version": 1,
+  "when": [
+    {
+      "operator": "ge",
+      "signal": "local_height",
+      "value": 58
+    },
+    {
+      "operator": "le",
+      "signal": "local_height",
+      "value": 77
+    },
+    {
+      "operator": "ge",
+      "signal": "temperature",
+      "value": -0.15
+    },
+    {
+      "operator": "ge",
+      "signal": "humidity",
+      "value": 0.18
+    },
+    {
+      "operator": "ge",
+      "signal": "local_temperature",
+      "value": -0.2
+    },
+    {
+      "operator": "ge",
+      "signal": "local_humidity",
+      "value": 0.1
+    },
+    {
+      "operator": "le",
+      "signal": "regional_height",
+      "value": 76
+    },
+    {
+      "operator": "le",
+      "signal": "slope",
+      "value": 0.22
+    },
+    {
+      "any_of": [
+        {
+          "operator": "gt",
+          "signal": "wetland_influence",
+          "value": 0.3
+        },
+        {
+          "all_of": [
+            {
+              "operator": "ge",
+              "signal": "water_fraction",
+              "value": 0.2
+            },
+            {
+              "operator": "gt",
+              "signal": "humidity",
+              "value": 0.3
+            },
+            {
+              "operator": "gt",
+              "signal": "wetland_influence",
+              "value": 0.1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,1 +1,22 @@
-*   text=auto
+* text=auto
+*.java text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.gradle text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+
+# Private development material is excluded from source archives.
+/AGENTS.md export-ignore
+/docs export-ignore
+/docs/** export-ignore
+/tmp export-ignore
+/tmp/** export-ignore
+/src/workbench export-ignore
+/src/workbench/** export-ignore
+/src/workbenchTest export-ignore
+/src/workbenchTest/** export-ignore
+/workbench-settings export-ignore
+/workbench-settings/** export-ignore
+/.idea export-ignore
+/.idea/** export-ignore

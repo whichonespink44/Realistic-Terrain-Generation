@@ -1,0 +1,212 @@
+{
+  "biomes": [
+    {
+      "biome": "biomesoplenty:scrubland",
+      "family": "L",
+      "weight": 1.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.08
+        },
+        {
+          "signal": "temperature",
+          "operator": "lt",
+          "value": 0.5
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.45
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 165
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/savanna"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:dryland",
+      "family": "D",
+      "weight": 1.0,
+      "when": [
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": -0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 145
+        },
+        {
+          "signal": "mesa_influence",
+          "operator": "lt",
+          "value": 0.6
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/arid",
+        "rtg:hot_dry/savanna"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:lush_desert",
+      "family": "D",
+      "weight": 1.0,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.2
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.24
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": 0.1
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.28
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 125
+        },
+        {
+          "signal": "mesa_influence",
+          "operator": "lt",
+          "value": 0.4
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/arid",
+        "rtg:hot_dry/savanna"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:lush_savanna",
+      "family": "L",
+      "weight": 1.2,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.18
+        },
+        {
+          "signal": "humidity",
+          "operator": "gt",
+          "value": -0.12
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.38
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 150
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/savanna"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:wasteland",
+      "family": "D",
+      "weight": 0.15,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.3
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": -0.12
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.6
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 155
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/arid"
+      ],
+      "memberships": []
+    },
+    {
+      "biome": "biomesoplenty:wasteland_steppe",
+      "family": "P",
+      "weight": 0.25,
+      "when": [
+        {
+          "signal": "temperature",
+          "operator": "gt",
+          "value": 0.3
+        },
+        {
+          "signal": "humidity",
+          "operator": "lt",
+          "value": -0.12
+        },
+        {
+          "signal": "slope",
+          "operator": "lt",
+          "value": 0.4
+        },
+        {
+          "signal": "regional_height",
+          "operator": "gt",
+          "value": 95
+        },
+        {
+          "signal": "regional_height",
+          "operator": "lt",
+          "value": 165
+        }
+      ],
+      "habitats": [
+        "rtg:hot_dry/arid"
+      ],
+      "memberships": []
+    }
+  ]
+}

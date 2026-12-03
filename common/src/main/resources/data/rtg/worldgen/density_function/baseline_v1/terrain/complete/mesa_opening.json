@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:add",
+        "argument1": 1.0,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1.0,
+          "argument2": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "rtg:baseline_v1/terrain/complete/river_shoulder",
+              "points": [
+                {
+                  "location": 0.45,
+                  "value": 0,
+                  "derivative": 0
+                },
+                {
+                  "location": 1.25,
+                  "value": 1,
+                  "derivative": 0
+                }
+              ]
+            }
+          }
+        }
+      },
+      "argument2": "rtg:baseline_v1/terrain/complete/mesa_position"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "rtg:baseline_v1/terrain/complete/river_shoulder",
+          "points": [
+            {
+              "location": 0.45,
+              "value": 0,
+              "derivative": 0
+            },
+            {
+              "location": 1.25,
+              "value": 1,
+              "derivative": 0
+            }
+          ]
+        }
+      },
+      "argument2": {
+        "type": "minecraft:min",
+        "argument1": "rtg:baseline_v1/terrain/complete/mesa_position",
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": -0.46,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": {
+              "type": "minecraft:mul",
+              "argument1": 3.5,
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": "rtg:baseline_v1/terrain/complete/opensimplex_uplands"
+              }
+            },
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": 0.85,
+              "argument2": "rtg:baseline_v1/terrain/complete/opensimplex_plateaus"
+            }
+          }
+        }
+      }
+    }
+  }
+}

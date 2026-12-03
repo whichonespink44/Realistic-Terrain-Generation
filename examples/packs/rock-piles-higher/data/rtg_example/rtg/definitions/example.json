@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:taller",
+      "edits": [
+        {
+          "action": "replace",
+          "type": "rtg:decoration",
+          "definition": "rtg:settings",
+          "path": "/biomes/minecraft:forest/brushes/@rtg_example:rock_pile/settings/height",
+          "value": 3
+        }
+      ]
+    }
+  ]
+}

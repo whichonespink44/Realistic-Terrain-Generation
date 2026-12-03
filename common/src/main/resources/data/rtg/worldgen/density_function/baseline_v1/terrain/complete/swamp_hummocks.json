@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "rtg:opensimplex2s",
+    "scale": 32.0,
+    "octaves": 2,
+    "detail_decay": 0.3,
+    "salt": 91634222846028
+  }
+}

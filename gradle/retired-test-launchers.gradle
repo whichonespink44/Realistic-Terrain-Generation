@@ -1,0 +1,18 @@
+// Reject retired properties before they can silently select a different scenario.
+def replacements = [
+    neoforgeBopAudit: 'test-neoforge-bop-server, test-neoforge-bop-singleplayer or test-workbench-neoforge-bop-inworld',
+    neoforgeSingleplayerAudit: 'test-neoforge-singleplayer or test-neoforge-bop-singleplayer',
+    neoforgeClientParityAudit: 'test-neoforge-singleplayer or test-neoforge-bop-singleplayer',
+    neoforgeClimateAudit: 'test-neoforge-climate-sync',
+    workbenchInWorldAudit: 'test-workbench-neoforge-inworld or test-workbench-neoforge-bop-inworld',
+    workbenchAuditRun: 'test-workbench-neoforge-inworld or test-workbench-neoforge-bop-inworld (each invocation creates a fresh directory)'
+]
+def retired = []
+replacements.each { flag, replacement ->
+    if (providers.gradleProperty(flag).isPresent()) {
+        retired.add("-P${flag} has been retired. Use ${replacement}.")
+    }
+}
+if (!retired.isEmpty()) {
+    throw new GradleException(retired.join('\n'))
+}
