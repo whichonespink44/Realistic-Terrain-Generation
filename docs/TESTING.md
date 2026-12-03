@@ -6,7 +6,9 @@ launcher scripts also require Python 3.
 
 ## Standard checks
 
-`gradlew.bat build -Pworkbench=false` builds RTG and Deeper Oceans for Fabric, NeoForge and Forge.
+`gradlew.bat buildRuntime` builds RTG and Deeper Oceans for Fabric, NeoForge and Forge,
+with Workbench disabled even when `.workbench` exists. In IntelliJ, run **buildRuntime**
+under the root project's **Tasks > build** group. `build -Pworkbench=false` remains equivalent.
 It runs registered verification, including the Fabric server GameTests, configuration
 checks, approved-resource checks, definition-reference checks and archive checks.
 NeoForge test compilation alone is not execution of its live test scenarios.

@@ -25,6 +25,12 @@ def workbenchEnabled = findProject(':workbench:common') != null
     }
 }
 
+tasks.register('buildRuntime') {
+    group = 'build'
+    description = 'Builds and checks RTG and Deeper Oceans for all loaders with Workbench disabled.'
+    dependsOn tasks.named('build')
+}
+
 ['runClient', 'runServer', 'runGameTest', 'runClientGameTest', 'compileJava', 'compileClientJava',
  'compileGameTestJava', 'compileConfigTestJava',
  'verifyApprovedDefaults', 'verifyConfigFoundation', 'verifyPinkLibDependency',

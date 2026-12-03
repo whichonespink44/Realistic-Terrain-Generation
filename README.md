@@ -164,8 +164,9 @@ The source uses shared code with separate Fabric, NeoForge and Forge modules. Wo
 
 ## Building from source
 
-Use Java 25 and the included Gradle wrapper. Run `gradlew.bat build` on Windows
-or `./gradlew build` on Linux/macOS. Each loader's artifacts are written under
+Use Java 25 and the included Gradle wrapper. Run `gradlew.bat buildRuntime` on Windows
+or `./gradlew buildRuntime` on Linux/macOS. This builds with Workbench disabled, even
+when the local `.workbench` marker exists. Each loader's artifacts are written under
 `fabric/build/libs`, `neoforge/build/libs` or `forge/build/libs`. Deeper Oceans
 builds separately under `examples/deeper-oceans/<loader>/build/libs`.
 

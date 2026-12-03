@@ -27,7 +27,15 @@ def workbenchOption = providers.gradleProperty('workbench').orNull
 if (workbenchOption != null && !(workbenchOption in ['true', 'false'])) {
     throw new GradleException('workbench must be true or false')
 }
-def workbenchEnabled = workbenchOption == null ? file('.workbench').isFile() : workbenchOption.toBoolean()
+// Runtime builds exclude authoring projects before the build is configured.
+def runtimeBuildRequested = gradle.startParameter.taskNames.any { name ->
+    name == 'buildRuntime' || name == ':buildRuntime'
+}
+if (runtimeBuildRequested && workbenchOption == 'true') {
+    throw new GradleException('buildRuntime excludes Workbench. Remove -Pworkbench=true or use build instead.')
+}
+def workbenchEnabled = !runtimeBuildRequested &&
+    (workbenchOption == null ? file('.workbench').isFile() : workbenchOption.toBoolean())
 def workbenchRequested = providers.gradleProperty('workbenchLaunch').isPresent() ||
     providers.gradleProperty('forgeAuthoring').isPresent() ||
     gradle.startParameter.taskNames.any { name ->

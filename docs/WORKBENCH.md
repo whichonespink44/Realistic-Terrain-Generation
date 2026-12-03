@@ -15,7 +15,7 @@ Use Java 25 and import the root Gradle project. Create an empty `.workbench` fil
 | RTG + Workbench (NeoForge) | run-neoforge-workbench |
 | RTG + Workbench (Forge) | run-forge-workbench |
 
-A fresh checkout offers only the three plain RTG launches. The other three require the marker. Build/check includes Workbench when enabled. For automation, `-Pworkbench=true` includes its projects without creating the marker; `-Pworkbench=false` checks the RTG-only build. CLI opt-in does not add authoring IDE entries.
+A fresh checkout offers only the three plain RTG launches. The other three require the marker. Build/check includes Workbench when enabled. Use the root `buildRuntime` task to build and check the runtime artifacts with Workbench disabled, without removing the marker. For automation, `-Pworkbench=true` includes its projects without creating the marker; `-Pworkbench=false` checks the RTG-only build. CLI opt-in does not add authoring IDE entries.
 
 If a stale authoring profile remains after removing the marker, refresh Gradle. Launching it while Workbench is disabled stops before Minecraft starts and explains how to enable Workbench or select a plain RTG profile. Do not combine authoring flags with `-PruntimeOnly`.
 
