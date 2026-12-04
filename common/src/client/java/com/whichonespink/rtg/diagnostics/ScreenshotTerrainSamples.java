@@ -52,7 +52,7 @@ final class ScreenshotTerrainSamples {
         rule.addProperty("quart_block_x", ruleAt.blockX());
         rule.addProperty("quart_block_z", ruleAt.blockZ());
         rule.addProperty("temperature", climate.temperature().compute(ruleAt));
-        rule.addProperty("continentalness", climate.continentalness().compute(ruleAt));
+        rule.addProperty("continentality", climate.continentalness().compute(ruleAt));
         rule.addProperty("erosion", climate.erosion().compute(ruleAt));
         rule.addProperty("nominal_height", 128 + 128 * climate.depth().compute(ruleAt));
         point.add("biome_rule_inputs", rule);
@@ -68,10 +68,9 @@ final class ScreenshotTerrainSamples {
             point.add("dune_diagnostics", dune);
         }
 
-        if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource full && full.complete()) {
+        if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource full) {
             var input = TerrainSignals.sample(climate, ruleAt.blockX(), ruleAt.blockZ());
             var choice = full.choice(climate, ruleAt.blockX(), y, ruleAt.blockZ());
-            point.addProperty("arid_region_experiment", full.aridRegions());
             point.addProperty("arid_province_weight", TerrainMasks.aridProvince(input));
             point.addProperty("arid_mesa_weight", TerrainMasks.aridMesa(input));
             point.add("profile_weights", GSON.toJsonTree(TerrainMasks.masks(input)));
@@ -80,20 +79,20 @@ final class ScreenshotTerrainSamples {
             point.addProperty("selected_terrain_family", choice.family());
             point.addProperty("selection_reason", choice.reason());
             var vertical = new JsonObject();
-            for (int by : new int[]{-48, 0, 64, 128, 240, 300}) {
+            for (int by : new int[] { -48, 0, 64, 128, 240, 300 }) {
                 vertical.addProperty(Integer.toString(by), sampler.biome(x, by, z));
             }
 
             point.add("vertical_biomes", vertical);
         }
-        else if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource biomeSource && biomeSource.active()) {
-            var weights = ProfileSignals.weights(signals.get("continentalness"), signals.get("erosion"), tuning.coast());
+        else if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource biomeSource) {
+            var weights = ProfileSignals.weights(signals.get("continentality"), signals.get("erosion"), tuning.coast());
             point.add("profile_weights", GSON.toJsonTree(weights));
             point.addProperty("dominant_profile", weights.dominant());
         }
 
         var density = new JsonObject();
-        for (int h : new int[]{32, 64, 96, 128, 160, 192, 224, 256, 288}) {
+        for (int h : new int[] { 32, 64, 96, 128, 160, 192, 224, 256, 288 }) {
             density.addProperty(Integer.toString(h), sampler.random().router().finalDensity().compute(new DensityFunction.SinglePointContext(x, h, z)));
         }
 

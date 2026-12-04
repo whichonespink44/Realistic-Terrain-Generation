@@ -1,5 +1,9 @@
 package com.whichonespink.rtg.generation;
 
+import com.whichonespink.rtg.generation.noise.SmoothBinaryOperation;
+
+import com.whichonespink.rtg.generation.noise.SmoothUnaryOperation;
+
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -55,6 +59,8 @@ public final class GenerationRuntime {
         OpenSimplexDensity.register();
         DuneDensity.register();
         ExactHorizontalCache.register();
+        SmoothBinaryOperation.register();
+        SmoothUnaryOperation.register();
         WorldGenerationSetup.register();
         Registry.register(BuiltInRegistries.BIOME_SOURCE, Rtg.id("workbench_profiles"), RtgBiomeSource.CODEC);
     }

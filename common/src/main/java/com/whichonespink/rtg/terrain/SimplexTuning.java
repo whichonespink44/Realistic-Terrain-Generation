@@ -18,18 +18,7 @@ import java.util.TreeMap;
  * <p>The aridRegions flag selects the shared arid-region layout independently of individual shape
  * strengths. Setting every shape's strength to zero doesn't clear that flag.
  */
-public record SimplexTuning(double strength, double scale, double relief, int octaves, Map<String, Shape> profiles,
-                            boolean aridRegions) {
-
-    public SimplexTuning(double strength, double scale, double relief, int octaves, Map<String, Shape> profiles) {
-
-        this(strength, scale, relief, octaves, profiles, false);
-    }
-
-    public SimplexTuning withAridRegions(boolean enabled) {
-
-        return new SimplexTuning(strength, scale, relief, octaves, profiles, enabled);
-    }
+public record SimplexTuning(double strength, double scale, double relief, int octaves, Map<String, Shape> profiles) {
 
     /**
      * Terrain families with their editor defaults, relief limits and independent noise salts.
@@ -154,12 +143,12 @@ public record SimplexTuning(double strength, double scale, double relief, int oc
     public SimplexTuning with(Family f, Shape value) {
 
         if (f == Family.LOWLANDS) {
-            return new SimplexTuning(value.strength(), value.scale(), value.relief(), value.octaves(), profiles, aridRegions);
+            return new SimplexTuning(value.strength(), value.scale(), value.relief(), value.octaves(), profiles);
         }
 
         var copy = new TreeMap<>(profiles);
         copy.put(f.id(), value);
-        return new SimplexTuning(strength, scale, relief, octaves, copy, aridRegions);
+        return new SimplexTuning(strength, scale, relief, octaves, copy);
     }
 
     public SimplexTuning with(int index, double value) {

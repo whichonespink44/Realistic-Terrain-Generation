@@ -58,7 +58,7 @@ public final class RiverPassageTest {
 
         int size = 129;
         int checked = 0;
-        for (long seed : new long[]{4229393607241102979L, 1L, 987654321L}) {
+        for (long seed : new long[] { 4229393607241102979L, 1L, 987654321L }) {
             var network = new CellularRiverDensity(1200, 0, false).seeded(seed);
             double[][] distances = new double[size][size];
             for (int z = 0; z < size; z++) {
@@ -114,8 +114,8 @@ public final class RiverPassageTest {
         var source = new RtgBiomeSource(test.getLevel().getChunkSource().getGenerator().getBiomeSource(),
             Holder.direct(compiled.settings()), registry);
         var zoom = new BiomeManager(new SampledBiomes(source, sampler), BiomeManager.obfuscateSeed(seed));
-        int[][] mouths = {{-1403, -1609}, {-1329, -1833}, {-1327, -1843}, {-1322, -1852},
-            {-4142, -3691}, {-3899, -3674}, {277, -1242}, {180, -1987}};
+        int[][] mouths = { { -1403, -1609 }, { -1329, -1833 }, { -1327, -1843 }, { -1322, -1852 },
+            { -4142, -3691 }, { -3899, -3674 }, { 277, -1242 }, { 180, -1987 } };
         for (int[] mouth : mouths) {
             int x = mouth[0];
             int z = mouth[1];
@@ -165,8 +165,8 @@ public final class RiverPassageTest {
             "Intermediate cover gradually widens the passage");
         test.assertTrue(RiverPassageDensity.shape(.06, 1, .2, 68, 63) > 0,
             "Intermediate cover does not receive the full tunnel width");
-        for (double variation : new double[]{-1, 0, 1}) {
-            for (double mountain : new double[]{0, .1, .3, .65, 1}) {
+        for (double variation : new double[] { -1, 0, 1 }) {
+            for (double mountain : new double[] { 0, .1, .3, .65, 1 }) {
                 for (int y = 59; y <= 73; y++) {
                     test.assertTrue(RiverPassageDensity.shape(.01, 1, mountain, variation, y, 63, false) < 0,
                         "Roof and width variation preserve central navigable clearance");
@@ -211,7 +211,7 @@ public final class RiverPassageTest {
             }
         }
 
-        for (long seed : new long[]{4229393607241102979L, 1234567L, -7654321L}) {
+        for (long seed : new long[] { 4229393607241102979L, 1234567L, -7654321L }) {
             var random = RandomState.create(compiled.settings(), compiled.noises(), seed);
             var before = RandomState.create(baseline.settings(), baseline.noises(), seed);
             var routing = (RiverRouting) random.sampler().weirdness();
@@ -242,18 +242,18 @@ public final class RiverPassageTest {
                         continue;
                     }
 
-                    for (int biomeY : new int[]{60, 64, 68, 72}) {
+                    for (int biomeY : new int[] { 60, 64, 68, 72 }) {
                         test.assertTrue(RiverPassageQueries.freshwater(sampler, x, biomeY, z, 63),
                             "Covered passage includes stored biome cells around the water and headroom");
-                        test.assertTrue(placement.choose(sampler, x, biomeY, z, false).family().equals("R"),
+                        test.assertTrue(placement.choose(sampler, x, biomeY, z).family().equals("R"),
                             "Tunnel biome survives mountain and cave selection");
                     }
 
-                    for (int biomeY : new int[]{0, 52, 84, 128, 320}) {
+                    for (int biomeY : new int[] { 0, 52, 84, 128, 320 }) {
                         test.assertTrue(!RiverPassageQueries.freshwater(sampler, x, biomeY, z, 63),
                             "Tunnel ownership remains vertically bounded");
-                        test.assertTrue(placement.choose(sampler, x, biomeY, z, false).biome()
-                                .equals(placement.choose(unchanged, x, biomeY, z, false).biome()),
+                        test.assertTrue(placement.choose(sampler, x, biomeY, z).biome()
+                                .equals(placement.choose(unchanged, x, biomeY, z).biome()),
                             "Unrelated cave and mountain biomes remain unchanged");
                     }
 
@@ -287,7 +287,7 @@ public final class RiverPassageTest {
                             .withExclusions(Set.of("river", "frozen_river"), "plains"), registry);
                         test.assertTrue(excluded.getNoiseBiome(x >> 2, 16, z >> 2, sampler).unwrapKey().orElseThrow()
                             .identifier().getPath().equals("plains"), "Excluded freshwater uses configured fallback");
-                        for (int temperature : new int[]{-1, 1}) {
+                        for (int temperature : new int[] { -1, 1 }) {
                             var climate = new Climate.Sampler(DensityFunctions.constant(temperature),
                                 sampler.humidity(),
                                 sampler.continentalness(), sampler.erosion(), sampler.depth(), routing, List.of());
@@ -360,9 +360,9 @@ public final class RiverPassageTest {
 
         test.assertTrue(changedShape > 0 && changedSeed > 0,
             "3D detail changes the upper boundary and responds to the seed");
-        for (double wallsNoise : new double[]{-1, 1}) {
-            for (double mountain : new double[]{0, .1, .3, .65, 1}) {
-                for (double broad : new double[]{-1, 0, 1}) {
+        for (double wallsNoise : new double[] { -1, 1 }) {
+            for (double mountain : new double[] { 0, .1, .3, .65, 1 }) {
+                for (double broad : new double[] { -1, 0, 1 }) {
                     for (int y = 59; y <= 73; y++) {
                         test.assertTrue(
                             RiverPassageDensity.shapedDensity(.01, 1, mountain, broad, y, 63, false, wallsNoise) < 0,

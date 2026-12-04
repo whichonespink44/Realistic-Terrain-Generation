@@ -19,161 +19,72 @@ import com.whichonespink.rtg.terrain.SimplexTuning;
  * treatments. The nested ranges provide validation limits and stable diagnostic IDs for authoring controls.
  * Ocean and shelf depth adjustments are views of the stored heights rather than separate saved fields.
  */
-public record GenerationSettings(double elevation, double factor, double jaggedness, Hills hills, boolean customTerrain,
-                                 CoastSettings coast,
-                                 boolean profiles, Profiles profile, boolean complete,
+public record GenerationSettings(double elevation, double factor, CoastSettings coast, Profiles profile,
                                  RockSurfaceSettings mountain, BiomeColourSettings colours, SimplexTuning simplex,
                                  RecipeBook decorations, WorldLayoutSettings world,
                                  SurfaceSettings surface) {
 
     public static final Range ELEVATION = new Range(0, -.2, .2);
     public static final Range FACTOR = new Range(1, .5, 2);
-    public static final Range JAGGEDNESS = new Range(2, 0, 2);
 
     public GenerationSettings withElevation(double value) {
 
-        return new GenerationSettings(value, factor, jaggedness, hills, customTerrain, coast, profiles, profile,
-            complete, mountain, colours, simplex, decorations, world, surface);
+        return new GenerationSettings(value, factor, coast, profile,
+            mountain, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withFactor(double value) {
 
-        return new GenerationSettings(elevation, value, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, simplex, decorations, world, surface);
-    }
-
-    public GenerationSettings withJaggedness(double value) {
-
-        return new GenerationSettings(elevation, factor, value, hills, customTerrain, coast, profiles, profile,
-            complete, mountain, colours, simplex, decorations, world, surface);
-    }
-
-    public GenerationSettings withHills(Hills value) {
-
-        return new GenerationSettings(elevation, factor, jaggedness, value, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, simplex, decorations, world, surface);
+        return new GenerationSettings(elevation, value, coast,
+            profile, mountain, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withCoast(CoastSettings value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, value, profiles,
-            profile, complete, mountain, colours, simplex, decorations, world, surface);
+        return new GenerationSettings(elevation, factor, value,
+            profile, mountain, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withProfile(Profiles value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles, value,
-            complete, mountain, colours, simplex, decorations, world, surface);
+        return new GenerationSettings(elevation, factor, coast, value,
+            mountain, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withSurface(SurfaceSettings tuning) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, simplex, decorations, world, tuning);
+        return new GenerationSettings(elevation, factor, coast,
+            profile, mountain, colours, simplex, decorations, world, tuning);
     }
 
     public GenerationSettings withWorld(WorldLayoutSettings value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, simplex, decorations, value, surface);
+        return new GenerationSettings(elevation, factor, coast,
+            profile, mountain, colours, simplex, decorations, value, surface);
     }
 
     public GenerationSettings withDecorations(RecipeBook value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, simplex, value, world, surface);
+        return new GenerationSettings(elevation, factor, coast,
+            profile, mountain, colours, simplex, value, world, surface);
     }
 
     public GenerationSettings withSimplex(SimplexTuning value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, colours, value, decorations, world, surface);
+        return new GenerationSettings(elevation, factor, coast,
+            profile, mountain, colours, value, decorations, world, surface);
     }
 
     public GenerationSettings withColours(BiomeColourSettings value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, mountain, value, simplex, decorations, world, surface);
+        return new GenerationSettings(elevation, factor, coast,
+            profile, mountain, value, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withMountain(RockSurfaceSettings value) {
 
-        return new GenerationSettings(elevation, factor, jaggedness, hills, customTerrain, coast, profiles,
-            profile, complete, value, colours, simplex, decorations, world, surface);
-    }
-
-    public record Hills(double strength, double scale, double height, double relief, double inlandFull,
-                        double coastSmoothing, double coastElevation) {
-
-        public static final Range STRENGTH = new Range(3, 0, 1);
-        public static final Range SCALE = new Range(4, .5, 3);
-        public static final Range HEIGHT = new Range(5, 75, 140);
-        public static final Range RELIEF = new Range(6, 0, 60);
-        public static final Range INLAND_FULL = new Range(7, .05, .5);
-        public static final Range COAST_SMOOTHING = new Range(8, 0, 1);
-        public static final Range COAST_ELEVATION = new Range(9, 0, 1);
-
-        public Hills {
-
-            STRENGTH.validate(strength);
-            SCALE.validate(scale);
-            HEIGHT.validate(height);
-            RELIEF.validate(relief);
-            INLAND_FULL.validate(inlandFull);
-            COAST_SMOOTHING.validate(coastSmoothing);
-            COAST_ELEVATION.validate(coastElevation);
-        }
-
-        public Hills(double strength, double scale, double height, double relief, double inlandFull,
-                     double coastSmoothing) {
-
-            this(strength, scale, height, relief, inlandFull, coastSmoothing, 0);
-        }
-
-        public Hills(double strength, double scale, double height, double relief, double inlandFull) {
-
-            this(strength, scale, height, relief, inlandFull, 0);
-        }
-
-        public Hills withStrength(double value) {
-
-            return new Hills(value, scale, height, relief, inlandFull, coastSmoothing, coastElevation);
-        }
-
-        public Hills withScale(double value) {
-
-            return new Hills(strength, value, height, relief, inlandFull, coastSmoothing, coastElevation);
-        }
-
-        public Hills withHeight(double value) {
-
-            return new Hills(strength, scale, value, relief, inlandFull, coastSmoothing, coastElevation);
-        }
-
-        public Hills withRelief(double value) {
-
-            return new Hills(strength, scale, height, value, inlandFull, coastSmoothing, coastElevation);
-        }
-
-        public Hills withInlandFull(double value) {
-
-            return new Hills(strength, scale, height, relief, value, coastSmoothing, coastElevation);
-        }
-
-        public Hills withCoastSmoothing(double value) {
-
-            return new Hills(strength, scale, height, relief, inlandFull, value, coastElevation);
-        }
-
-        public Hills withCoastElevation(double value) {
-
-            return new Hills(strength, scale, height, relief, inlandFull, coastSmoothing, value);
-        }
-
-        public static Hills disabled() {
-
-            return new Hills(0, 1, 100, 28, .2);
-        }
+        return new GenerationSettings(elevation, factor, coast,
+            profile, value, colours, simplex, decorations, world, surface);
     }
 
     /**
@@ -356,17 +267,10 @@ public record GenerationSettings(double elevation, double factor, double jaggedn
 
     public static GenerationSettings completePreset() {
 
-        return preset(Hills.disabled(), true, true, true);
-    }
-
-    public static GenerationSettings profilesPreset() {
-
-        return preset(Hills.disabled(), true, true, false);
-    }
-
-    public static GenerationSettings customTerrainPreset() {
-
-        return preset(Hills.disabled(), true, false, false);
+        return new GenerationSettings(0, 1, CoastSettings.defaults(),
+            Profiles.defaults(), RockSurfaceSettings.defaults(),
+            BiomeColourSettings.defaults(), SimplexTuning.defaults(), RecipeBook.empty(),
+            WorldLayoutSettings.defaults(), SurfaceSettings.defaults());
     }
 
     public GenerationSettings {
@@ -397,11 +301,6 @@ public record GenerationSettings(double elevation, double factor, double jaggedn
 
         ELEVATION.validate(elevation);
         FACTOR.validate(factor);
-        JAGGEDNESS.validate(jaggedness);
-
-        if (hills == null) {
-            hills = Hills.disabled();
-        }
 
         if (coast == null) {
             coast = CoastSettings.defaults();
@@ -410,32 +309,6 @@ public record GenerationSettings(double elevation, double factor, double jaggedn
         if (profile == null) {
             profile = Profiles.defaults();
         }
-
-        if (complete && !profiles) {
-            throw new IllegalArgumentException("Complete requires profiles");
-        }
-
-        if (profiles && !customTerrain) {
-            throw new IllegalArgumentException("Profiles require custom terrain");
-        }
-    }
-
-    private static GenerationSettings preset(Hills hills, boolean customTerrain, boolean profiles, boolean complete) {
-
-        return new GenerationSettings(0, 1, 1, hills, customTerrain, CoastSettings.defaults(), profiles,
-            Profiles.defaults(), complete, RockSurfaceSettings.defaults(),
-            BiomeColourSettings.defaults(), SimplexTuning.defaults(), RecipeBook.empty(),
-            WorldLayoutSettings.defaults(), SurfaceSettings.defaults());
-    }
-
-    public static GenerationSettings defaults() {
-
-        return preset(Hills.disabled(), false, false, false);
-    }
-
-    public static GenerationSettings rollingHills() {
-
-        return preset(new Hills(1, 1, 100, 28, .2, 1, 1), false, false, false);
     }
 
     /**

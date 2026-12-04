@@ -3,6 +3,9 @@ package com.whichonespink.rtg.generation.noise;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 /**
  * Caches exact horizontal density samples for one NoiseChunk's serial computations.
  *
@@ -21,7 +24,6 @@ public final class ChunkHorizontalCache implements DensityFunction {
     private final DensityFunction argument;
     private long[] keys;
     private double[] values;
-    private boolean[] present;
 
     public ChunkHorizontalCache(DensityFunction argument) {
 
@@ -35,20 +37,19 @@ public final class ChunkHorizontalCache implements DensityFunction {
         int z = context.blockZ();
         int slot = ((x & COLUMN_MASK) << COLUMN_BITS) | (z & COLUMN_MASK);
         long key = ((long) x << 32) | (z & 0xffffffffL);
-        if (present != null && present[slot] && keys[slot] == key) {
+        if (values != null && !Double.isNaN(values[slot]) && keys[slot] == key) {
             return values[slot];
         }
 
         double value = argument.compute(context);
-        if (present == null) {
+        if (values == null) {
             keys = new long[CACHE_ENTRIES];
             values = new double[CACHE_ENTRIES];
-            present = new boolean[CACHE_ENTRIES];
+            Arrays.fill(values, Double.NaN);
         }
 
         keys[slot] = key;
         values[slot] = value;
-        present[slot] = true;
         return value;
     }
 
@@ -74,6 +75,20 @@ public final class ChunkHorizontalCache implements DensityFunction {
     public double maxValue() {
 
         return argument.maxValue();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (o == null || getClass() != o.getClass()) return false;
+        ChunkHorizontalCache that = (ChunkHorizontalCache) o;
+        return Objects.equals(argument, that.argument);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hashCode(argument);
     }
 
     @Override

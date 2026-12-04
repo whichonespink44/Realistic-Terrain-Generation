@@ -75,7 +75,7 @@ public final class WorkbenchDataPack {
         }
 
         for (var family : SimplexTuning.Family.values()) {
-            if (!terrain.complete() || terrain.simplex().shape(family).strength() == 0) {
+            if (terrain.simplex().shape(family).strength() == 0) {
                 Path stale = pack.resolve(
                     "data/rtg/worldgen/density_function/terrain/complete/opensimplex_" + family.id() + ".json");
                 validatePath(root, stale);
@@ -83,10 +83,8 @@ public final class WorkbenchDataPack {
             }
         }
 
-        if (terrain.customTerrain()) {
-            for (var entry : TerrainResources.terrainNoises().entrySet()) {
-                write(root, pack.resolve("data/rtg/worldgen/noise/" + entry.getKey() + ".json"), entry.getValue());
-            }
+        for (var entry : TerrainResources.terrainNoises().entrySet()) {
+            write(root, pack.resolve("data/rtg/worldgen/noise/" + entry.getKey() + ".json"), entry.getValue());
         }
 
         write(root, pack.resolve("data/rtg/worldgen/noise_settings/terrain.json"),
@@ -113,14 +111,14 @@ public final class WorkbenchDataPack {
         if (!Files.exists(root.resolve("rtg/generation-id"))) {
             for (String biome : BiomeClimateOverrides.TEMPERATE_UPLANDS) {
                 write(root, pack.resolve("data/minecraft/worldgen/biome/" + biome + ".json"),
-                    climateOverride(biome, terrain.complete()));
+                    climateOverride(biome));
             }
         }
 
         write(root, root.resolve("rtg-workbench/terrain.json"), new Gson().toJsonTree(terrain));
     }
 
-    private static JsonObject climateOverride(String name, boolean complete) throws IOException {
+    private static JsonObject climateOverride(String name) throws IOException {
 
         if (!BiomeClimateOverrides.TEMPERATE_UPLANDS.contains(name)) {
             throw new IllegalArgumentException("Not a climate override: " + name);
@@ -133,9 +131,7 @@ public final class WorkbenchDataPack {
             }
 
             var json = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-            if (complete) {
-                json.addProperty("temperature", BiomeClimateOverrides.TEMPERATE_TEMPERATURE);
-            }
+            json.addProperty("temperature", BiomeClimateOverrides.TEMPERATE_TEMPERATURE);
 
             return json;
         }

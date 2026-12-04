@@ -1,10 +1,8 @@
 {
   "type": "minecraft:add",
   "argument1": {
-    "type": "minecraft:flat_cache",
+    "type": "rtg:exact_horizontal_cache",
     "argument": {
-      "type": "minecraft:cache_2d",
-      "argument": {
         "type": "minecraft:add",
         "argument1": {
           "type": "minecraft:mul",
@@ -1521,7 +1519,6 @@
           }
         }
       }
-    }
   },
   "argument2": {
     "argument2": "rtg:terrain/base/contour_detail",

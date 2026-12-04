@@ -7,5 +7,5 @@
     "to_value": -1.5,
     "to_y": 320
   },
-  "argument2": "rtg:terrain/overworld/offset"
+  "argument2": "rtg:terrain/base/offset"
 }

@@ -8,6 +8,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import com.google.gson.JsonPrimitive;
+
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
 
@@ -30,6 +32,8 @@ import static com.whichonespink.rtg.terrain.TerrainExpression.constant;
 import static com.whichonespink.rtg.terrain.TerrainExpression.inv;
 import static com.whichonespink.rtg.terrain.TerrainExpression.mul;
 import static com.whichonespink.rtg.terrain.TerrainExpression.ref;
+import static com.whichonespink.rtg.terrain.TerrainExpression.sabs;
+import static com.whichonespink.rtg.terrain.TerrainExpression.smin;
 import static com.whichonespink.rtg.terrain.TerrainExpression.smooth;
 import static com.whichonespink.rtg.terrain.TerrainMasks.ARID_MESA;
 import static com.whichonespink.rtg.terrain.TerrainMasks.ARID_PROVINCE;
@@ -64,7 +68,7 @@ public final class TerrainBuilder {
     private static TerrainExpression stored(Map<String, JsonElement> map, String name, TerrainExpression expr) {
 
         var cache = new JsonObject();
-        cache.addProperty("type", "minecraft:cache_2d");
+        cache.addProperty("type", "rtg:exact_horizontal_cache");
         cache.add("argument", expr.json());
         map.put("complete/" + name, cache);
         return ref("rtg:terrain/complete/" + name);
@@ -85,7 +89,7 @@ public final class TerrainBuilder {
             noise.addProperty("detail_decay", .2);
             noise.addProperty("salt", part.equals("landmass") ? 0x525447434f4e54L : 0x525447434f4153L);
             var cache = new JsonObject();
-            cache.addProperty("type", "minecraft:cache_2d");
+            cache.addProperty("type", "rtg:exact_horizontal_cache");
             cache.add("argument", noise);
             map.put("complete/" + part, cache);
         }
@@ -93,6 +97,7 @@ public final class TerrainBuilder {
         TerrainExpression broad = add(constant(.06), mul(constant(.95), ref("rtg:terrain/complete/landmass")));
 
         // Detail fades away before reaching the established inland and deep-basin cores.
+        // Don't need sabs() because crease already hidden by smooth() bounds
         TerrainExpression edge = inv(smooth(.08, .38, abs(broad)));
 
         // Authored land/ocean balance: balanced alongside inland river suppression towards 70% dry land.
@@ -100,9 +105,9 @@ public final class TerrainBuilder {
         TerrainExpression combined = add(constant(ORGANISED_LAND_GAIN),
             add(broad, mul(mul(constant(.085), edge), ref("rtg:terrain/complete/coast_detail"))));
         var cache = new JsonObject();
-        cache.addProperty("type", "minecraft:flat_cache");
+        cache.addProperty("type", "rtg:exact_horizontal_cache");
         cache.add("argument", combined.json());
-        map.put("overworld/continents", cache);
+        map.put("base/continents", cache);
     }
 
     public static void install(Map<String, JsonElement> map, GenerationSettings tuning) throws java.io.IOException {
@@ -113,28 +118,27 @@ public final class TerrainBuilder {
             installContinents(map, tuning.world().continentalBreadth());
         }
         else if (tuning.world().continentalBreadth() != 1) {
-            var continents = map.get("overworld/continents").deepCopy().getAsJsonObject();
+            var continents = map.get("base/continents").deepCopy().getAsJsonObject();
             var noise = continents.getAsJsonObject("argument");
             noise.addProperty("xz_scale", noise.get("xz_scale").getAsDouble() / tuning.world().continentalBreadth());
-            map.put("overworld/continents", continents);
+            map.put("base/continents", continents);
         }
 
         // Offset the shared field, not its frequency. Both router sampling and terrain
         // expressions resolve this resource, so shore geometry and biome eligibility agree.
         if (tuning.world().landBias() != 0) {
-            var continents = map.get("overworld/continents").deepCopy().getAsJsonObject();
+            var continents = map.get("base/continents").deepCopy().getAsJsonObject();
             var shifted = new JsonObject();
             shifted.addProperty("type", "minecraft:add");
             shifted.add("argument1", continents.get("argument"));
             shifted.addProperty("argument2", tuning.world().landBias());
             continents.add("argument", shifted);
-            map.put("overworld/continents", continents);
+            map.put("base/continents", continents);
         }
 
         var router = TerrainResources.read("noise-settings").getAsJsonObject("noise_router");
         map.put("complete/temperature", router.get("temperature").deepCopy());
         map.put("complete/humidity", router.get("vegetation").deepCopy());
-        map.put("complete/region", map.get("experiment/profile_signal").deepCopy());
 
         // Broaden shared biome/terrain eligibility fields only. Keep profile shapes, coast
         // and river signals untouched. Native small-scale coordinate warp is retained.
@@ -146,16 +150,19 @@ public final class TerrainBuilder {
             }
         }
 
-        if (tuning.simplex().aridRegions()) {
-            map.put("complete/arid_region", map.get("complete/region").deepCopy());
-        }
-
         // Preserve the base upland response, not the overwritten three-profile offset.
-        map.put("complete/upland_offset", TerrainResources.read("base/offset"));
+
+        {
+            var upland = TerrainResources.read("base/offset");
+            upland = TerrainResources.deepStringReplace(upland, Map.of(
+                "rtg:terrain/base/erosion", new JsonPrimitive("rtg:terrain/complete/region")
+            )).getAsJsonObject();
+            map.put("complete/upland_offset", upland);
+        }
         double riverBreadth = tuning.world().riverBreadth();
 
         // Compact equivalent: shared per-worker primitive cache, not per-graph tables.
-        for (boolean shoulder : new boolean[]{false, true}) {
+        for (boolean shoulder : new boolean[] { false, true }) {
             var field = new JsonObject();
             field.addProperty("type", "rtg:valley_river");
             field.addProperty("spacing", Math.clamp(1200 * riverBreadth, 128, 8192));
@@ -170,7 +177,7 @@ public final class TerrainBuilder {
             variation.addProperty("octaves", 1);
             variation.addProperty("salt", 0x52495650415353L);
             var cachedVariation = new JsonObject();
-            cachedVariation.addProperty("type", "minecraft:cache_2d");
+            cachedVariation.addProperty("type", "rtg:exact_horizontal_cache");
             cachedVariation.add("argument", variation);
             map.put("complete/river_passage_variation", cachedVariation);
             var passage = new JsonObject();
@@ -187,7 +194,7 @@ public final class TerrainBuilder {
         }
 
         // Local shape controls footprint. Separate broad eligibility controls abundance.
-        for (boolean region : new boolean[]{false, true}) {
+        for (boolean region : new boolean[] { false, true }) {
             var noise = new JsonObject();
             noise.addProperty("type", "rtg:opensimplex2s");
             noise.addProperty("scale", region ? 1500 : 420);
@@ -258,25 +265,24 @@ public final class TerrainBuilder {
             add(constant(p.mountainHeight() - 20), mul(constant(p.mountainRelief()), ridge)),
             constant(p.mountainHeight() - 20), true), mountainApproach);
         TerrainExpression aridRegion = constant(0);
-        if (tuning.simplex().aridRegions()) {
-            aridRegion = stored(map, "arid_province", ARID_PROVINCE);
-            TerrainExpression mesa = stored(map, "arid_mesa", ARID_MESA);
-            var duneShape = tuning.simplex().shape(ARID);
-            var mesaShape = tuning.simplex().shape(PLATEAUS);
-            var dune = new JsonObject();
-            dune.addProperty("type", "rtg:dunes");
-            dune.addProperty("scale", duneShape.scale());
-            dune.addProperty("octaves", duneShape.octaves());
-            map.put("complete/dunes", dune);
-            TerrainExpression dunes = add(constant(com.whichonespink.rtg.terrain.noise.DuneDensity.BASE_HEIGHT),
-                mul(constant(com.whichonespink.rtg.terrain.noise.DuneDensity.heightMultiplier(duneShape.relief())),
-                    ref("rtg:terrain/complete/dunes")));
-            TerrainExpression mesas = mesaTerrain(map, tuning, mesaShape.relief());
 
-            // Region ownership and its internal desert/mesa split are shared with biome selection.
-            // Override generic mountains in arid interiors. Preserve downstream coasts and rivers.
-            inland = blend(inland, blend(dunes, mesas, mesa), aridRegion);
-        }
+        aridRegion = stored(map, "arid_province", ARID_PROVINCE);
+        TerrainExpression mesa = stored(map, "arid_mesa", ARID_MESA);
+        var duneShape = tuning.simplex().shape(ARID);
+        var mesaShape = tuning.simplex().shape(PLATEAUS);
+        var dune = new JsonObject();
+        dune.addProperty("type", "rtg:dunes");
+        dune.addProperty("scale", duneShape.scale());
+        dune.addProperty("octaves", duneShape.octaves());
+        map.put("complete/dunes", dune);
+        TerrainExpression dunes = add(constant(com.whichonespink.rtg.terrain.noise.DuneDensity.BASE_HEIGHT),
+            mul(constant(com.whichonespink.rtg.terrain.noise.DuneDensity.heightMultiplier(duneShape.relief())),
+                ref("rtg:terrain/complete/dunes")));
+        TerrainExpression mesas = mesaTerrain(map, tuning, mesaShape.relief());
+
+        // Region ownership and its internal desert/mesa split are shared with biome selection.
+        // Override generic mountains in arid interiors. Preserve downstream coasts and rivers.
+        inland = blend(inland, blend(dunes, mesas, mesa), aridRegion);
 
         inland = blend(inland,
             simplexShape(map, tuning, WETLANDS, add(constant(61), mul(constant(2), W)), constant(61), false),
@@ -307,10 +313,8 @@ public final class TerrainBuilder {
         }
 
         // Diagnostic snapshots of the exact expressions. These aren't extra runtime evaluations.
-        if (tuning.simplex().aridRegions()) {
-            map.put("complete/pre_valley_height", inland.json());
-            map.put("complete/valley_lowering_weight", mul(bankStrength, valley).json());
-        }
+        map.put("complete/pre_valley_height", inland.json());
+        map.put("complete/valley_lowering_weight", mul(bankStrength, valley).json());
 
         TerrainExpression openRiver = masks.get("rivers");
         if (RiverPassageDensity.enabled() && tuning.world().undergroundRivers().enabled()) {
@@ -358,7 +362,7 @@ public final class TerrainBuilder {
             hummocks.addProperty("detail_decay", .3);
             hummocks.addProperty("salt", 0x5357414d504cL);
             var cached = new JsonObject();
-            cached.addProperty("type", "minecraft:cache_2d");
+            cached.addProperty("type", "rtg:exact_horizontal_cache");
             cached.add("argument", hummocks);
             map.put("complete/swamp_hummocks", cached);
 
@@ -383,63 +387,9 @@ public final class TerrainBuilder {
             simplexShape(map, tuning, ISLANDS, add(constant(78), mul(constant(12), ridge)), constant(78), true),
             masks.get("islands"));
         TerrainExpression height = stored(map, "height", add(surface, constant(tuning.elevation() * 128)));
-        map.put("overworld/offset", mul(constant(1.0 / 128), add(height, constant(-128))).json());
-        map.put("overworld/factor", constant(6 * tuning.factor()).json());
-        map.put("overworld/jaggedness", mul(constant(.12 * tuning.jaggedness()), mountain).json());
+        map.put("base/offset", mul(constant(1.0 / 128), add(height, constant(-128))).json());
+        map.put("base/factor", constant(6.0 * tuning.factor()).json());
 
-        // Very little fine density detail in water/lowlands. More on rugged land. All transitions continuous.
-        TerrainExpression detail = mul(land,
-            add(constant(.12), add(mul(constant(.25), rugged), mul(constant(.35), mountain))));
-        TerrainExpression softBanks = binaryOperation("max", lake,
-            binaryOperation("max", masks.get("rivers"), mul(constant(.8), valley)));
-        detail = blend(detail, constant(.025), binaryOperation("max", masks.get("wetlands"), softBanks));
-        TerrainExpression roughness = add(constant(.025), detail);
-        if (tuning.simplex().aridRegions()) {
-            roughness = blend(roughness, constant(.025), aridRegion);
-        }
-
-        double lowStrength = tuning.simplex().shape(LOWLANDS).strength();
-        double uplandStrength = tuning.simplex().shape(UPLANDS).strength();
-        if (lowStrength > 0 || uplandStrength > 0) {
-
-            // Isolate fine density detail only where the enabled gentle profiles contribute.
-            // The same continuous exclusions preserve rugged, mountain and other profile cores.
-            TerrainExpression gentle = mul(land, blend(constant(uplandStrength), constant(lowStrength), lowApproach));
-            for (TerrainExpression excluded : List.of(rugged, masks.get("plateaus"), masks.get("arid"),
-                mountainApproach, masks.get("wetlands"), masks.get("rivers"), masks.get("islands"))) {
-                gentle = mul(gentle, inv(excluded));
-            }
-
-            map.put("complete/roughness_before_smoothing", roughness.json());
-            TerrainExpression suppression = stored(map, "gentle_detail_suppression", gentle);
-            roughness = mul(roughness, inv(suppression));
-        }
-
-        map.put("base/roughness", roughness.json());
-
-        // Memoize horizontal height and roughness when OpenSimplex shaping is enabled.
-        // These two expressions are X/Z-only. Never move this wrapper around final density or caves.
-        if (tuning.simplex().enabledCount() > 0 || tuning.simplex().aridRegions()) {
-            for (String name : List.of("complete/height", "base/roughness")) {
-                var cache = new JsonObject();
-                cache.addProperty("type", "rtg:exact_horizontal_cache");
-                cache.add("argument", map.get(name));
-                map.put(name, cache);
-            }
-        }
-
-        // Remove air-side asymmetry around the surface BEFORE native 8-block interpolation.
-        // Positive (solid) density is unchanged. Far above terrain, fade back to the old
-        // air response between 32 and 64 blocks above nominal height. Caves stay intact.
-        var slope = map.get("base/sloped_cheese").deepCopy().getAsJsonObject();
-        var product = slope.getAsJsonObject("argument1");
-        var quarter = product.getAsJsonObject("argument2");
-        map.put("complete/original_slope_response", quarter.deepCopy());
-        map.put("complete/linear_slope_response", quarter.get("argument").deepCopy());
-        product.add("argument2", blend(ref("rtg:terrain/complete/original_slope_response"),
-            ref("rtg:terrain/complete/linear_slope_response"),
-            smooth(-.5, -.25, ref("rtg:terrain/base/depth"))).json());
-        map.put("base/sloped_cheese", slope);
         for (String name : List.of("base/caves/entrances", "base/caves/noodle")) {
             var protectedDensity = new JsonObject();
             protectedDensity.addProperty("type", "minecraft:add");
@@ -477,7 +427,7 @@ public final class TerrainBuilder {
             }
 
             var cache = new JsonObject();
-            cache.addProperty("type", "minecraft:cache_2d");
+            cache.addProperty("type", "rtg:exact_horizontal_cache");
             cache.add("argument", noise);
             map.put(name, cache);
         }
@@ -519,7 +469,7 @@ public final class TerrainBuilder {
                 summit.addProperty("detail_decay", .25);
                 summit.addProperty("salt", 0x53554d4d4954L);
                 var cached = new JsonObject();
-                cached.addProperty("type", "minecraft:cache_2d");
+                cached.addProperty("type", "rtg:exact_horizontal_cache");
                 cached.add("argument", summit);
                 map.put(summitName, cached);
                 TerrainExpression prominence = smooth(-.45, .45, ref("rtg:terrain/" + summitName));
@@ -562,15 +512,15 @@ public final class TerrainBuilder {
         TerrainExpression upland = add(plateau, constant(.16));
         TerrainExpression setback = add(constant(-.58), add(mul(constant(.30), plateau), mul(constant(.16), W)));
         TerrainExpression corridor = add(mul(constant(1.05), ref("rtg:terrain/complete/river_shoulder")), setback);
-        TerrainExpression cut = binaryOperation("min", upland, corridor);
+        TerrainExpression cut = smin(upland, corridor, .25);
         TerrainExpression position = stored(map, "mesa_position", blend(cut, upland, MOUNTAIN));
 
         // Low saddles can drain along a cross-cutting wash. Fade it out at the main river.
         TerrainExpression flank = simplexNoise(map, tuning, UPLANDS);
-        TerrainExpression wash = add(constant(-.46), add(mul(constant(3.5), abs(flank)), mul(constant(.85), plateau)));
-        TerrainExpression dry = smooth(.45, 1.25, ref("rtg:terrain/complete/river_shoulder"));
+        TerrainExpression wash = add(constant(-.46), add(mul(constant(3.5), sabs(flank, 0.085)), mul(constant(.85), plateau)));
+        TerrainExpression dry = smooth(.25, 1.25, ref("rtg:terrain/complete/river_shoulder"));
         TerrainExpression opening = stored(map, "mesa_opening",
-            blend(position, binaryOperation("min", position, wash), dry));
+            blend(position, smin(position, wash, 0.25), dry));
 
         // Retain a substantial bench on both flanks while varying its width and rise.
         TerrainExpression shelfRoom = smooth(-.35, .35, flank);

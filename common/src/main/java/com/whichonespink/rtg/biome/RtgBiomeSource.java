@@ -260,7 +260,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
 
     private BiomeChoice baseChoice(Climate.Sampler sampler, int x, int y, int z) {
 
-        var choice = placement.choose(sampler, x, y, z, aridRegions());
+        var choice = placement.choose(sampler, x, y, z);
         if (!definitions.excluded(choice.biome())) {
             return choice;
         }
@@ -268,7 +268,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         if (choice.family().equals("V")) {
 
             // Reuse the column's cached terrain signals. No vertical scan or chunk access.
-            choice = placement.choose(sampler, x, 320, z, aridRegions());
+            choice = placement.choose(sampler, x, 320, z);
             if (!definitions.excluded(choice.biome())) {
                 return choice;
             }
@@ -317,8 +317,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
 
         // Registry holders can be unbound while world presets decode. Defer all value reads.
         boolean rtg = GenerationIdentity.rtg(settings);
-        if (rtg || (settings.isBound() && active(
-            settings.value())) || (source instanceof RtgBiomeSource p && p.forcedBiome != null)) {
+        if (rtg || settings.isBound() || (source instanceof RtgBiomeSource p && p.forcedBiome != null)) {
             var result = new RtgBiomeSource(unwrapped, settings);
             if (source instanceof RtgBiomeSource p) {
                 result.forcedBiome = p.forcedBiome;
@@ -334,55 +333,6 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         }
 
         return unwrapped;
-    }
-
-    public static boolean active(NoiseGeneratorSettings settings) {
-
-        return BiomeSelectionMode.from(settings).active();
-    }
-
-    public static boolean complete(NoiseGeneratorSettings settings) {
-
-        return BiomeSelectionMode.from(settings).complete();
-    }
-
-    /**
-     * Selection mode paired with the settings object it describes. A different settings identity
-     * requires a fresh mode lookup.
-     */
-    private record Modes(NoiseGeneratorSettings settings, BiomeSelectionMode selection) {
-
-    }
-
-    private volatile Modes modes;
-
-    private BiomeSelectionMode modes() {
-
-        var value = settings.value();
-        var found = modes;
-        if (found != null && found.settings() == value) {
-            return found.selection();
-        }
-
-        // Lazy: registry holders may still be unbound during preset decoding.
-        var refreshed = new Modes(value, BiomeSelectionMode.from(value));
-        modes = refreshed;
-        return refreshed.selection();
-    }
-
-    public boolean aridRegions() {
-
-        return modes().arid();
-    }
-
-    public boolean complete() {
-
-        return modes().complete();
-    }
-
-    public boolean active() {
-
-        return modes().active();
     }
 
     private final com.whichonespink.rtg.surface.biome.SurfaceBiomeCache surfaceBiomes = new com.whichonespink.rtg.surface.biome.SurfaceBiomeCache();
@@ -440,7 +390,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
     @Override
     public boolean connectedShore(int x, int z, Climate.Sampler sampler) {
 
-        return complete() && placement.connectedShore(sampler, x, z);
+        return placement.connectedShore(sampler, x, z);
     }
 
     @Override
@@ -452,10 +402,6 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
 
     @Override
     public double lakeShoreStrength(int x, int z, Climate.Sampler sampler) {
-
-        if (!complete()) {
-            return 0;
-        }
 
         var s = TerrainSignals.sample(sampler, x, z);
         return ProfileSignals.smooth(.04, .4, TerrainMasks.lakeStrength(s))
@@ -479,17 +425,14 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
 
         int qx = QuartPos.fromBlock(x), qz = QuartPos.fromBlock(z), bx = QuartPos.toBlock(qx), bz = QuartPos.toBlock(
             qz);
-        if (complete()) {
-            // Do not retain a pre-startup base biome after Biolith initializes its world state.
-            if (BiolithBiomes.available() && !BiolithBiomes.ready()) {
-                return BiomeIds.canonical(choice(sampler, bx, 128, bz).biome());
-            }
 
-            return surfaceBiomes.get(sampler, settings.value(), qx, qz,
-                () -> BiomeIds.canonical(choice(sampler, bx, 128, bz).biome()));
+        // Do not retain a pre-startup base biome after Biolith initializes its world state.
+        if (BiolithBiomes.available() && !BiolithBiomes.ready()) {
+            return BiomeIds.canonical(choice(sampler, bx, 128, bz).biome());
         }
 
-        return fallback.getNoiseBiome(qx, 32, qz, sampler).unwrapKey().orElseThrow().identifier().toString();
+        return surfaceBiomes.get(sampler, settings.value(), qx, qz,
+            () -> BiomeIds.canonical(choice(sampler, bx, 128, bz).biome()));
     }
 
     /**
@@ -500,8 +443,8 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         int bx = (x >> 2) << 2, bz = (z >> 2) << 2, by = (y >> 2) << 2;
         var trace = new PlacementTrace(bx, bz);
         var pipeline = new BiomePlacement(definitions, trace);
-        trace.add("initial_choice", "choice", pipeline.chooseOriginal(sampler, bx, by, bz, aridRegions()));
-        var result = pipeline.choose(sampler, bx, by, bz, aridRegions());
+        trace.add("initial_choice", "choice", pipeline.chooseOriginal(sampler, bx, by, bz));
+        var result = pipeline.choose(sampler, bx, by, bz);
         var report = trace.finish(result);
         if (BiolithBiomes.ready()) {
             report.addProperty("biolith_biome", choice(sampler, bx, by, bz).biome());
@@ -558,21 +501,13 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             return forced;
         }
 
-        if (!active()) {
-            return fallback.getNoiseBiome(x, y, z, sampler);
+        int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
+        var choice = choice(sampler, bx, QuartPos.toBlock(y), bz);
+        var biome = completeBiomes().biomes().get(choice.biome());
+        if (biome == null) {
+            throw new IllegalStateException("Unbound RTG placement output " + choice.biome());
         }
 
-        if (complete()) {
-            int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
-            var choice = choice(sampler, bx, QuartPos.toBlock(y), bz);
-            var biome = completeBiomes().biomes().get(choice.biome());
-            if (biome == null) {
-                throw new IllegalStateException("Unbound RTG placement output " + choice.biome());
-            }
-
-            return biome;
-        }
-
-        return profiles.choose(fallback, x, y, z, sampler);
+        return biome;
     }
 }

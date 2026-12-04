@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:cache_2d",
+  "type": "rtg:exact_horizontal_cache",
   "argument": {
     "type": "rtg:opensimplex2s",
     "scale": 500.0,

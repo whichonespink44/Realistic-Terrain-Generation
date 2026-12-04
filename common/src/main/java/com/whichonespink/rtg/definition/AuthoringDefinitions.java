@@ -206,12 +206,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
             var graph = graph(normalized);
 
-            // Complete worlds resolve restart-only generation switches instead of relying on exported defaults.
-            if (!creationChanged && graph.equals(graph(documents))
-                && !tuning.complete()) {
-                return new Resolved(tuning, null);
-            }
-
             if (!graph.equals(compiledGraph)) {
                 var prepared = TerrainCompilation.compile(registries, tuning, protectCaveEntrances);
                 compilation = prepared;

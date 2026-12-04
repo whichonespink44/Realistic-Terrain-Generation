@@ -26,7 +26,6 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 
-import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.generation.noise.DensityGraphMapper;
 import com.whichonespink.rtg.generation.noise.DensityPreparationSizing;
 import com.whichonespink.rtg.generation.noise.DensityWrapperCache;
@@ -116,7 +115,7 @@ public abstract class DensityGraphMappingMixin {
                                    @Share("rtg$preparation") LocalRef<DensityGraphMapper> preparation) {
 
         // Internal diagnostic switch for exact baseline comparisons, not a saved world setting.
-        rtg$mapGraph = RtgBiomeSource.active(settings) && !Boolean.getBoolean("rtg.disableDensityGraphMapping");
+        rtg$mapGraph = !Boolean.getBoolean("rtg.disableDensityGraphMapping");
         rtg$chunkColumns = !Boolean.getBoolean("rtg.disableChunkDensityCache");
         if (!rtg$mapGraph) {
             return original.call(router, visitor);

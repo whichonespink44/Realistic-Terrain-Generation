@@ -27,7 +27,7 @@ final class BiomePlacementQueries {
     @FunctionalInterface
     interface BankSelection {
 
-        BiomeChoice choose(Climate.Sampler sampler, int x, int y, int z, boolean arid);
+        BiomeChoice choose(Climate.Sampler sampler, int x, int y, int z);
     }
 
     private static final int POINT_CACHE_LIMIT = 8192;
@@ -170,7 +170,7 @@ final class BiomePlacementQueries {
     boolean inlandChannel(Climate.Sampler sampler, int x, int z) {
 
         Point centre = point(sampler, x, z);
-        if (centre.signals().c() <= initial.COAST.freshwaterContinentalness) {
+        if (centre.signals().c() <= initial.COAST.freshwaterContinentality) {
             return false;
         }
 
@@ -263,14 +263,13 @@ final class BiomePlacementQueries {
     }
 
     // Height comes from this sampler. Arid mode and bank selection stay fixed for its cached decisions.
-    boolean openBank(Climate.Sampler sampler, int x, int z, double height, boolean arid,
-                     BankSelection selection) {
+    boolean openBank(Climate.Sampler sampler, int x, int z, double height, BankSelection selection) {
 
         long key = ((long) x << 32) ^ (z & 0xffffffffL);
         var decisions = cache(sampler).openBanks;
         Boolean open = decisions.get(key);
         if (open == null) {
-            open = facesOpenBank(sampler, x, z, height, arid, selection);
+            open = facesOpenBank(sampler, x, z, height, selection);
             if (decisions.size() >= DECISION_CACHE_LIMIT) {
                 decisions.clear();
             }
@@ -281,8 +280,7 @@ final class BiomePlacementQueries {
         return open;
     }
 
-    private boolean facesOpenBank(Climate.Sampler sampler, int x, int z, double height, boolean arid,
-                                  BankSelection selection) {
+    private boolean facesOpenBank(Climate.Sampler sampler, int x, int z, double height, BankSelection selection) {
 
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -308,7 +306,7 @@ final class BiomePlacementQueries {
                     continue;
                 }
 
-                var bank = selection.choose(sampler, farX, 320, farZ, arid);
+                var bank = selection.choose(sampler, farX, 320, farZ);
                 if (bank.biome().equals("plains")) {
                     return true;
                 }

@@ -4,11 +4,6 @@
   "root": {
     "when": [
       {
-        "signal": "arid_regions_enabled",
-        "operator": "gt",
-        "value": 0.5
-      },
-      {
         "signal": "arid_province",
         "operator": "gt",
         "value": 0.8

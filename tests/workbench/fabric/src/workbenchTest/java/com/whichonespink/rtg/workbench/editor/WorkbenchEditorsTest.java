@@ -61,7 +61,8 @@ public final class WorkbenchEditorsTest {
             @Override
             public GenerationSettings applied() {
 
-                return GenerationSettings.defaults();
+                // Setting this the same for now
+                return GenerationSettings.completePreset();
             }
         });
         return session;
@@ -78,7 +79,7 @@ public final class WorkbenchEditorsTest {
         view.numbers.get("Climate / region breadth").change.accept(2.75);
         check(session.draft().equals(before.withWorld(before.world().withClimateBreadth(2.75))), "Climate edit");
         before = session.draft();
-        view.numbers.get("Continentalness spread").change.accept(10);
+        view.numbers.get("Continentality spread").change.accept(10);
         check(session.draft().equals(before.withWorld(before.world().withContinentalBreadth(2))), "Spread conversion");
         before = session.draft();
         view.numbers.get("Landward adjustment").change.accept(3);
@@ -105,7 +106,7 @@ public final class WorkbenchEditorsTest {
                 && session.draft().world().biome().equals("forest"),
             "Selecting a biome updates settings and closes picker");
         check(view.rebuilds > 0, "Editor requests screen rebuilds");
-        check(session.applied().equals(GenerationSettings.defaults()), "World edits leave applied settings unchanged");
+        check(session.applied().equals(GenerationSettings.completePreset()), "World edits leave applied settings unchanged");
     }
 
     private static void terrain() {
@@ -114,43 +115,41 @@ public final class WorkbenchEditorsTest {
         View view = new View();
         TerrainEditor editor = new TerrainEditor(session, view);
         editor.build();
-        int count = WorkbenchTerrainControls.controlCount(session.draft());
-        check(view.numbers.size() == count + (session.draft().complete() ? 2 : 0), "Terrain control count");
-        for (int position = 0; position < count; position++) {
-            int index = WorkbenchTerrainControls.controlIndex(session.draft(), position);
-            NumberControl control = view.numbers.get(WorkbenchTerrainControls.label(index));
-            check(control.min == WorkbenchTerrainControls.minimum(index)
-                && control.max == WorkbenchTerrainControls.maximum(index), "Terrain slider bounds");
+        var controlDefs = WorkbenchTerrainControls.forSettings(session.draft());
+        check(view.numbers.size() == controlDefs.length, "Terrain control count");
+        for (int position = 0; position < controlDefs.length; position++) {
+            var controlDef = controlDefs[position];
+            NumberControl control = view.numbers.get(controlDef.label);
+            check(control.min == controlDef.minimum()
+                && control.max == controlDef.maximum(), "Terrain slider bounds");
             GenerationSettings before = session.draft();
             control.change.accept(control.max);
-            check(session.draft().equals(WorkbenchTerrainControls.edit(before, index, control.max)),
+            check(session.draft().equals(controlDef.edit(before, control.max)),
                 "Terrain callback");
             before = session.draft();
             control.reset.run();
-            check(session.draft().equals(WorkbenchTerrainControls.edit(before, index,
-                WorkbenchTerrainControls.value(GenerationSettings.defaults(), index))), "Terrain reset");
+            check(session.draft().equals(controlDef.edit(before,
+                controlDef.value(GenerationSettings.completePreset()))), "Terrain reset");
         }
 
-        if (session.draft().complete()) {
-            var before = session.draft();
-            var minimum = view.numbers.get("Minimum cliff height");
-            var maximum = view.numbers.get("Maximum cliff height");
-            check(minimum.min == 0 && maximum.max == 64, "Cliff authoring bounds");
-            minimum.change.accept(56);
-            var expected = before.withCoast(before.coast().withCliffs(new GenerationSettings.CliffHeights(56, 56)));
-            check(session.draft().equals(expected), "Minimum raises maximum without changing other settings");
-            maximum.change.accept(60);
-            check(session.draft().coast().cliffs().equals(new GenerationSettings.CliffHeights(56, 60)),
-                "Maximum edits preserve minimum");
-            maximum.change.accept(5);
-            check(session.draft().coast().cliffs().equals(new GenerationSettings.CliffHeights(5, 5)),
-                "Maximum lowers minimum to keep a valid range");
-            minimum.reset.run();
-            maximum.reset.run();
-            check(session.draft().equals(
-                    before.withCoast(before.coast().withCliffs(GenerationSettings.CliffHeights.defaults()))),
-                "Cliff reset preserves unrelated authoring settings");
-        }
+        var before = session.draft();
+        var minimum = view.numbers.get("Minimum cliff height");
+        var maximum = view.numbers.get("Maximum cliff height");
+        check(minimum.min == 0 && maximum.max == 64, "Cliff authoring bounds");
+        minimum.change.accept(56);
+        var expected = before.withCoast(before.coast().withCliffs(new GenerationSettings.CliffHeights(56, 56)));
+        check(session.draft().equals(expected), "Minimum raises maximum without changing other settings");
+        maximum.change.accept(60);
+        check(session.draft().coast().cliffs().equals(new GenerationSettings.CliffHeights(56, 60)),
+            "Maximum edits preserve minimum");
+        maximum.change.accept(5);
+        check(session.draft().coast().cliffs().equals(new GenerationSettings.CliffHeights(5, 5)),
+            "Maximum lowers minimum to keep a valid range");
+        minimum.reset.run();
+        maximum.reset.run();
+        check(session.draft().equals(
+                before.withCoast(before.coast().withCliffs(GenerationSettings.CliffHeights.defaults()))),
+            "Cliff reset preserves unrelated authoring settings");
 
         check(!view.rows.containsKey("Cliff palettes"), "Terrain leaves palettes to surface defaults");
         var beforeSurfaceToggle = session.draft();
@@ -301,7 +300,7 @@ public final class WorkbenchEditorsTest {
             view.clear();
             editor.buildSimplex();
             check(view.numbers.size() == 4, "Profile controls");
-            String[] names = {"Blend", "Scale", "Relief", "Octaves"};
+            String[] names = { "Blend", "Scale", "Relief", "Octaves" };
             for (int i = 0; i < names.length; i++) {
                 NumberControl control = view.numbers.get(names[i]);
                 GenerationSettings before = session.draft();
@@ -487,7 +486,7 @@ public final class WorkbenchEditorsTest {
         view.rows.get("Inherit entire base surface").run();
         check(session.draft().surface().ground().base(key).equals(SurfaceBook.Base.inherit()),
             "Base inheritance restores the entire base surface");
-        check(session.applied().equals(GenerationSettings.defaults()),
+        check(session.applied().equals(GenerationSettings.completePreset()),
             "Surface edits leave applied settings unchanged");
         check(session.draft().withSurface(original.surface()).equals(original),
             "Surface edits preserve terrain, colours, recipes and world authoring settings");

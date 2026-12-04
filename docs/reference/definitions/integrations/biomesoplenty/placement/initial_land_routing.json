@@ -700,11 +700,6 @@
     "when": [
       {
         "operator": "gt",
-        "signal": "arid_regions_enabled",
-        "value": 0.5
-      },
-      {
-        "operator": "gt",
         "signal": "arid_province",
         "value": 0.8
       }

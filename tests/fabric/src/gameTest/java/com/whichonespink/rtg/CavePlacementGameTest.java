@@ -31,14 +31,14 @@ public final class CavePlacementGameTest {
         return id.equals("biomesoplenty");
     }
 
-    private record Context(double humidity, double continentalness, long regionKey) implements PlacementContext {
+    private record Context(double humidity, double continentality, long regionKey) implements PlacementContext {
 
         @Override
         public double value(Signal signal) {
 
             return switch (signal) {
                 case HUMIDITY -> humidity;
-                case CONTINENTALNESS -> continentalness;
+                case CONTINENTALITY -> continentality;
                 default -> throw new IllegalArgumentException("Unexpected cave signal: " + signal);
             };
         }

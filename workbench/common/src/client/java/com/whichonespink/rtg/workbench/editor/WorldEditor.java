@@ -99,22 +99,22 @@ final class WorldEditor {
             view.rebuildEditor();
         });
         view.note(
-            "One authored comparison: broad land/ocean regions with smaller coastal detail. Keeps other settings; for this pass use climate breadth 1 and geography adjustments 0. Apply & Reopen, then regenerate the map. OFF restores the previous continentalness recipe.");
-        view.heading("Continentalness scale experiment");
-        view.number("Continentalness spread", session.draft().world().continentalAdjustment(), -20, 20,
+            "One authored comparison: broad land/ocean regions with smaller coastal detail. Keeps other settings; for this pass use climate breadth 1 and geography adjustments 0. Apply & Reopen, then regenerate the map. OFF restores the previous continentality recipe.");
+        view.heading("continentality scale experiment");
+        view.number("continentality spread", session.draft().world().continentalAdjustment(), -20, 20,
             "0 = original. Negative = smaller land/ocean regions; positive = broader regions. -20 = 0.25x, +20 = 4x. Does not deliberately change land/water balance. Climate and river scales stay independent.",
             v -> session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(WorldLayoutSettings.breadth(v)))),
             v -> String.format(Locale.ROOT, "%+.2f (%.2fx)", v, WorldLayoutSettings.breadth(v)),
             () -> session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(1))));
-        view.row("Load continentalness +10 (2x)", () -> {
+        view.row("Load continentality +10 (2x)", () -> {
             session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(2)));
             view.rebuildEditor();
         });
-        view.note("Applied continentalness breadth: " + String.format(Locale.ROOT, "%.2fx",
+        view.note("Applied continentality breadth: " + String.format(Locale.ROOT, "%.2fx",
             session.applied().world().continentalBreadth()) + ". Landward bias is preserved; set it to zero for a scale-only comparison.");
         view.heading("Land / ocean balance experiment");
         view.number("Landward adjustment", session.draft().world().landAdjustment(), -20, 20,
-            "0 = original. Negative favours oceans; positive favours land. Each step offsets continentalness by 0.03. Extremes may be mostly ocean or land. Does not change noise frequency.",
+            "0 = original. Negative favours oceans; positive favours land. Each step offsets continentality by 0.03. Extremes may be mostly ocean or land. Does not change noise frequency.",
             v -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(v * .03))),
             v -> String.format(Locale.ROOT, "%+.2f", v),
             () -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(0))));

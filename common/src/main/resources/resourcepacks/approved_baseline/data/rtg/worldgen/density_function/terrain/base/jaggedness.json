@@ -25,10 +25,8 @@
           }
         },
         "argument2": {
-          "type": "minecraft:flat_cache",
+          "type": "rtg:exact_horizontal_cache",
           "argument": {
-            "type": "minecraft:cache_2d",
-            "argument": {
               "type": "minecraft:add",
               "argument1": 0.0,
               "argument2": {
@@ -325,7 +323,6 @@
                 }
               }
             }
-          }
         }
       },
       "argument2": {

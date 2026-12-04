@@ -2,6 +2,7 @@ package com.whichonespink.rtg.generation.noise;
 
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.RandomAccess;
 
 import com.google.common.collect.ImmutableList;
@@ -199,6 +200,20 @@ public final class DirectSplineDensity implements DensityFunction {
     public double maxValue() {
 
         return spline.maxValue();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (o == null || getClass() != o.getClass()) return false;
+        DirectSplineDensity that = (DirectSplineDensity) o;
+        return Objects.equals(spline, that.spline);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hashCode(spline);
     }
 
     @Override

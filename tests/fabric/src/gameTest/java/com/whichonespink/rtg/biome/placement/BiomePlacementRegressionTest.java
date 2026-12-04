@@ -66,30 +66,29 @@ public final class BiomePlacementRegressionTest {
         var second = RiverNetworkBaseline.restore(
             RandomState.create(compiled.settings(), compiled.noises(), -7654321L).sampler(), -7654321L);
         var placement = new BiomePlacement();
-        for (var sampler : new Climate.Sampler[]{first, second, first}) {
-            for (boolean arid : new boolean[]{false, true}) {
-                for (int x = -1024; x <= 1024; x += 256) {
-                    for (int z = -1024; z <= 1024; z += 256) {
-                        for (int y : new int[]{-32, 64, 128, 320}) {
-                            var original = placement.chooseOriginal(sampler, x, y, z, arid);
-                            var selected = placement.choose(sampler, x, y, z, arid);
-                            update(choices, signature(original));
-                            update(choices, signature(selected));
-                            test.assertTrue(selected.equals(placement.choose(sampler, x, y, z, arid)),
-                                "Warm placement returns the same biome, family and reason");
-                        }
+        for (var sampler : new Climate.Sampler[] { first, second, first }) {
+
+            for (int x = -1024; x <= 1024; x += 256) {
+                for (int z = -1024; z <= 1024; z += 256) {
+                    for (int y : new int[] { -32, 64, 128, 320 }) {
+                        var original = placement.chooseOriginal(sampler, x, y, z);
+                        var selected = placement.choose(sampler, x, y, z);
+                        update(choices, signature(original));
+                        update(choices, signature(selected));
+                        test.assertTrue(selected.equals(placement.choose(sampler, x, y, z)),
+                            "Warm placement returns the same biome, family and reason");
                     }
                 }
+            }
 
-                for (int x : new int[]{-512, 0, 512}) {
-                    String report = trace(sampler, x, 128, -x, arid);
-                    update(traces, report);
-                    test.assertTrue(report.equals(trace(sampler, x, 128, -x, arid)),
-                        "Fresh diagnostic pipelines replay identical events");
-                    var fresh = new BiomePlacement();
-                    test.assertTrue(placement.choose(sampler, x, 128, -x, arid)
-                        .equals(fresh.choose(sampler, x, 128, -x, arid)), "Sampler changes retain fresh results");
-                }
+            for (int x : new int[] { -512, 0, 512 }) {
+                String report = trace(sampler, x, 128, -x);
+                update(traces, report);
+                test.assertTrue(report.equals(trace(sampler, x, 128, -x)),
+                    "Fresh diagnostic pipelines replay identical events");
+                var fresh = new BiomePlacement();
+                test.assertTrue(placement.choose(sampler, x, 128, -x)
+                    .equals(fresh.choose(sampler, x, 128, -x)), "Sampler changes retain fresh results");
             }
         }
 
@@ -146,14 +145,14 @@ public final class BiomePlacementRegressionTest {
 
         var selection = new InitialBiomeSelection();
         var shore = new TerrainSignals(.5, 0, 0, 0, .5, .5, 0);
-        for (double height : new double[]{63, 65, 69}) {
+        for (double height : new double[] { 63, 65, 69 }) {
             var ordinary = selection.choose(shore, height, 320);
             var probe = selection.classifySurfaceForProbe(shore, height);
             test.assertTrue(!ordinary.family().equals("C"), "Default selection does not assume a connected coast");
             test.assertTrue(probe.family().equals("C"), "Probe selection retains potential shore terrain");
-            test.assertTrue(ordinary.equals(selection.choose(shore, height, 320, false, false, false, true, false)),
+            test.assertTrue(ordinary.equals(selection.choose(shore, height, 320, false, false, true, false)),
                 "Default selection retains all original flags");
-            test.assertTrue(probe.equals(selection.choose(shore, height, 320, false, true, false, true, false)),
+            test.assertTrue(probe.equals(selection.choose(shore, height, 320, true, false, true, false)),
                 "Probe selection retains all original flags");
         }
 
@@ -170,12 +169,12 @@ public final class BiomePlacementRegressionTest {
         return "Choice[biome=" + choice.biome() + ", family=" + choice.family() + ", reason=" + choice.reason() + "]";
     }
 
-    private static String trace(Climate.Sampler sampler, int x, int y, int z, boolean arid) {
+    private static String trace(Climate.Sampler sampler, int x, int y, int z) {
 
         var trace = new PlacementTrace(x, z);
         var placement = new BiomePlacement(PlacementDefinitions.baseline(), trace);
-        trace.add("initial_choice", "choice", placement.chooseOriginal(sampler, x, y, z, arid));
-        return trace.finish(placement.choose(sampler, x, y, z, arid)).toString();
+        trace.add("initial_choice", "choice", placement.chooseOriginal(sampler, x, y, z));
+        return trace.finish(placement.choose(sampler, x, y, z)).toString();
     }
 
     private static Climate.Sampler constantSampler(double depth) {
@@ -204,13 +203,13 @@ public final class BiomePlacementRegressionTest {
         Object cache = ((ThreadLocal<?>) field(queries, "local")).get();
         test.assertTrue(((Map<?, ?>) field(cache, "points")).size() == 8192, "Point cache remains bounded");
         for (int x = 0; x < 8193; x++) {
-            placement.chooseOriginal(sampler, x, 320, 0, false);
+            placement.chooseOriginal(sampler, x, 320, 0);
         }
 
         test.assertTrue(((Map<?, ?>) field(cache, "shores")).size() == 1, "Shore cache clears at capacity");
 
         // Seed the remaining decision caches to check their shared sampler reset even on dry land.
-        for (String name : new String[]{"openBanks", "wetlandPockets", "inlandChannels"}) {
+        for (String name : new String[] { "openBanks", "wetlandPockets", "inlandChannels" }) {
             @SuppressWarnings("unchecked")
             var decisions = (Map<Long, Boolean>) field(cache, name);
             decisions.put(0L, Boolean.TRUE);
@@ -218,7 +217,7 @@ public final class BiomePlacementRegressionTest {
 
         var otherSampler = constantSampler(-.5);
         point.invoke(queries, otherSampler, 0, 0);
-        for (String name : new String[]{"shores", "openBanks", "wetlandPockets", "inlandChannels"}) {
+        for (String name : new String[] { "shores", "openBanks", "wetlandPockets", "inlandChannels" }) {
             test.assertTrue(((Map<?, ?>) field(cache, name)).isEmpty(), "Sampler change clears " + name);
         }
 

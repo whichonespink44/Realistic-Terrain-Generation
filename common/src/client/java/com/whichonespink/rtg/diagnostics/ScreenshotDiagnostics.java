@@ -23,7 +23,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 
 import com.whichonespink.rtg.Rtg;
-import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
@@ -172,10 +171,7 @@ public final class ScreenshotDiagnostics {
             data.addProperty("sea_level", noise.getSeaLevel());
             data.addProperty("noise_settings",
                 noise.generatorSettings().unwrapKey().map(k -> k.identifier().toString()).orElse("inline"));
-            data.addProperty("experiment_version",
-                generator.getBiomeSource() instanceof RtgBiomeSource mode && mode.complete() ? "complete-4" : "terrain-profiles-1");
-            data.addProperty("profile_selection_active",
-                generator.getBiomeSource() instanceof RtgBiomeSource biomeSource && biomeSource.active());
+            data.addProperty("experiment_version", "complete-4");
             GenerationSettings applied;
             try {
                 applied = WorldSettingsSnapshot.applied(server);
@@ -185,30 +181,24 @@ public final class ScreenshotDiagnostics {
                 throw new CompletionException(exception);
             }
 
-            if (applied.complete() && applied.simplex().enabledCount() > 0) {
+            if (applied.simplex().enabledCount() > 0) {
                 data.addProperty("experiment_version", "opensimplex2s-profiles-9-shallow-bowls-cache1");
             }
 
-            if (applied.complete() && applied.simplex().aridRegions()) {
-                data.addProperty("experiment_version", "arid-dunes-10-post-shelf-restored");
-            }
-
             data.addProperty("climate_region_breadth", applied.world().climateBreadth());
-            data.addProperty("continentalness_land_bias", applied.world().landBias());
-            data.addProperty("continentalness_breadth", applied.world().continentalBreadth());
+            data.addProperty("continentality_land_bias", applied.world().landBias());
+            data.addProperty("continentality_breadth", applied.world().continentalBreadth());
             data.addProperty("organised_landmasses", applied.world().organisedLand());
             data.addProperty("ocean_basin_depth_adjustment", applied.oceanDepthAdjustment());
             data.addProperty("ocean_shelf_depth_adjustment", applied.shelfDepthAdjustment());
             data.addProperty("landward_adjustment", applied.world().landAdjustment());
-            data.addProperty("continentalness_adjustment", applied.world().continentalAdjustment());
+            data.addProperty("continentality_adjustment", applied.world().continentalAdjustment());
             data.addProperty("river_spread_adjustment", applied.world().riverSpread());
-            if (applied.complete() && applied.world().climateBreadth() != 1) {
+            if (applied.world().climateBreadth() != 1) {
                 data.addProperty("experiment_version", "climate-breadth-1");
             }
 
-            if (applied.complete()) {
-                data.addProperty("river_experiment", "independent-lakes-shores-2");
-            }
+            data.addProperty("river_experiment", "independent-lakes-shores-2");
 
             var position = BlockPos.containing(x, y, z);
             var loaded = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
@@ -243,8 +233,8 @@ public final class ScreenshotDiagnostics {
                     ScreenshotTerrainSamples.point(sample, (int) Math.floor(x), (int) Math.floor(z), "camera_column",
                         tuning));
                 if (full) {
-                    for (int distance : new int[]{64, 128, 256, 512}) {
-                        for (int side : new int[]{-1, 0, 1}) {
+                    for (int distance : new int[] { 64, 128, 256, 512 }) {
+                        for (int side : new int[] { -1, 0, 1 }) {
                             double a = Math.toRadians(yaw), lateral = side * distance * .35;
                             int px = (int) Math.floor(
                                 x - Math.sin(a) * distance + Math.cos(a) * lateral), pz = (int) Math.floor(

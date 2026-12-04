@@ -15,11 +15,11 @@ import com.whichonespink.rtg.terrain.TerrainSignals;
  * weighted alternatives. BiomePlacement checks eligibility before calling apply. Cave depth qualification
  * belongs to the earlier selection stage, so this class neither checks roof blocks nor creates cave geometry.
  *
- * <p>Selection uses supplied humidity and continentalness, plus a region key derived from the column's climate
+ * <p>Selection uses supplied humidity and continentality, plus a region key derived from the column's climate
  * and seeded woodland field. It performs no terrain sampling itself and keeps the original geographic family
  * when replacing the biome.
  *
- * <p>Each thread reuses one context. Humidity and continentalness refresh on every call, while the region key
+ * <p>Each thread reuses one context. Humidity and continentality refresh on every call, while the region key
  * refreshes only when sampler identity or horizontal block coordinates change. Supplied climate signals must
  * therefore remain consistent within a column. The mutable context is for synchronous selection.
  */
@@ -66,7 +66,7 @@ public final class CavePlacement {
         private int z;
         private long region;
         private double humidity;
-        private double continentalness;
+        private double continentality;
 
         void set(Climate.Sampler nextSampler, int blockX, int blockZ, TerrainSignals signals) {
 
@@ -84,7 +84,7 @@ public final class CavePlacement {
             }
 
             humidity = signals.h();
-            continentalness = signals.c();
+            continentality = signals.c();
         }
 
         @Override
@@ -98,7 +98,7 @@ public final class CavePlacement {
 
             return switch (signal) {
                 case HUMIDITY -> humidity;
-                case CONTINENTALNESS -> continentalness;
+                case CONTINENTALITY -> continentality;
                 default -> throw new IllegalArgumentException("Unavailable cave signal: " + signal);
             };
         }

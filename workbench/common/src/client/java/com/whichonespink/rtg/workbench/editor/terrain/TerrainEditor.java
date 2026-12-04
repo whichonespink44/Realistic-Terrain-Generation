@@ -74,14 +74,13 @@ public final class TerrainEditor {
         view.row("Open 3D terrain preview", view::openTerrainPreview);
         view.row("OpenSimplex2S profile settings", () -> view.select(WorkbenchSection.SIMPLEX));
         view.note("Terrain profiles share the controls below. OpenSimplex has independent relief controls when enabled.");
-        for (int i = 0; i < WorkbenchTerrainControls.controlCount(session.draft()); i++) {
-            int index = WorkbenchTerrainControls.controlIndex(session.draft(), i);
-            view.number(WorkbenchTerrainControls.label(index), WorkbenchTerrainControls.value(session.draft(), index),
-                WorkbenchTerrainControls.minimum(index), WorkbenchTerrainControls.maximum(index),
-                WorkbenchTerrainControls.help(index), v -> session.edit(WorkbenchTerrainControls.edit(session.draft(), index, v)),
+        var controlDefs = WorkbenchTerrainControls.forSettings(session.draft());
+        for (int i = 0; i < controlDefs.length; i++) {
+            var controlDef = controlDefs[i];
+            view.number(controlDef.label, controlDef.value(session.draft()), controlDef.minimum(), controlDef.maximum(),
+                controlDef.helpMessage, v -> controlDef.edit(session.draft(), v),
                 v -> String.format(Locale.ROOT, "%.2f", v),
-                () -> session.edit(WorkbenchTerrainControls.edit(session.draft(), index,
-                    WorkbenchTerrainControls.value(GenerationSettings.defaults(), index))));
+                () -> session.edit(controlDef.edit(session.draft(), controlDef.value(GenerationSettings.completePreset()))));
         }
 
         view.row("Underground rivers", this::openUnderground);
@@ -89,10 +88,6 @@ public final class TerrainEditor {
     }
 
     private void buildCliffs() {
-
-        if (!session.draft().complete()) {
-            return;
-        }
 
         var cliffs = session.draft().coast().cliffs();
         view.heading("Coastal cliffs");
@@ -146,24 +141,16 @@ public final class TerrainEditor {
     public void buildSimplex() {
 
         view.heading("OpenSimplex2S terrain shapes");
-        if (!session.draft().complete()) {
-            view.note("Inactive: select the Complete terrain preset in Tools first.");
-        }
 
         if (simplexFamily == null) {
-            view.row("Arid region experiment: " + (session.draft().simplex().aridRegions() ? "ON" : "OFF"), () -> {
-                session.edit(session.draft().withSimplex(session.draft().simplex().withAridRegions(!session.draft().simplex().aridRegions())));
-                view.rebuildEditor();
-            });
-            view.note("Arid experiment: coordinated low desert dunes and higher mesas. OFF restores previous geography.");
             view.note(
                 "Independent shapes for all twelve surface families. Climate, placement masks and caves retain their existing noise.");
             view.row("Load recommended settings (all 12 profiles)", () -> {
-                session.edit(session.draft().withSimplex(SimplexTuning.recommended().withAridRegions(session.draft().simplex().aridRegions())));
+                session.edit(session.draft().withSimplex(SimplexTuning.recommended()));
                 view.rebuildEditor();
             });
             view.row("Use baseline for all profiles", () -> {
-                session.edit(session.draft().withSimplex(session.draft().simplex().disabled().withAridRegions(false)));
+                session.edit(session.draft().withSimplex(session.draft().simplex().disabled()));
                 view.rebuildEditor();
             });
             view.row("Open 3D terrain preview", view::openTerrainPreview);
@@ -188,17 +175,7 @@ public final class TerrainEditor {
             view.rebuildEditor();
         });
         view.heading(family.label);
-        if (session.draft().simplex().aridRegions() && family == SimplexTuning.Family.ARID) {
-            view.note("Restored first-pass sandy hills. Scale controls broad ridge spacing; Relief scales height variation above Y76. Rivers/coasts blend afterward.");
-        }
-        else {
-            view.note(family.help);
-        }
-
-        if (session.draft().simplex().aridRegions() && (family == SimplexTuning.Family.ARID || family == SimplexTuning.Family.PLATEAUS)) {
-            view.note(
-                "Arid experiment overrides Blend: Scale/Relief shape dunes or mesas; disable the experiment to restore baseline blending.");
-        }
+        view.note(family.help);
 
         view.row(shape.strength() > 0 ? "Use baseline for this profile" : "Enable OpenSimplex for this profile", () -> {
             session.edit(session.draft().withSimplex(session.draft().simplex().with(family,
@@ -209,17 +186,18 @@ public final class TerrainEditor {
             session.edit(session.draft().withSimplex(session.draft().simplex().with(family, family.recommended())));
             view.rebuildEditor();
         });
-        String[] names = {"Blend", "Scale", "Relief", "Octaves"};
-        String[] help = {"0 uses the original recipe; 1 uses OpenSimplex. Intermediate values blend the shapes.", "Horizontal noise scale in blocks; larger values stretch shapes. Not an exact feature diameter.", "Height variation of the profile before regional blending and density detail. See the profile description for its centre and limits.", "Additional noise layers add finer detail, each with doubled frequency and halved amplitude."};
-        if (session.draft().simplex().aridRegions() && family == SimplexTuning.Family.ARID) {
-            help[2] = "12 restores first-pass relief; 0 removes variation above base Y76. Later region/river/coast blending still applies.";
-            help[3] = "Additional fine noise layers use decreasing amplitudes; the main smooth ridge and broad noise remain present.";
-        }
+        String[] names = { "Blend", "Scale", "Relief", "Octaves" };
+        String[] help = {
+            "0 uses the original recipe; 1 uses OpenSimplex. Intermediate values blend the shapes.",
+            "Horizontal noise scale in blocks; larger values stretch shapes. Not an exact feature diameter.",
+            "12 restores first-pass relief; 0 removes variation above base Y76. Later region/river/coast blending still applies.",
+            "Additional fine noise layers use decreasing amplitudes; the main smooth ridge and broad noise remain present."
+        };
 
-        double[] mins = {0, 16, 0, 1}, maxs = {1, 4096, family.maxRelief, 6};
+        double[] mins = { 0, 16, 0, 1 }, maxes = { 1, 4096, family.maxRelief, 6 };
         for (int i = 0; i < 4; i++) {
             int index = i;
-            view.number(names[i], shape.value(i), mins[i], maxs[i], help[i],
+            view.number(names[i], shape.value(i), mins[i], maxes[i], help[i],
                 v -> session.edit(
                     session.draft().withSimplex(session.draft().simplex().with(family, session.draft().simplex().shape(family).with(index, v)))),
                 v -> index == 3 ? Integer.toString((int) Math.round(v)) : String.format(Locale.ROOT, "%.2f", v),

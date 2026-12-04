@@ -13,7 +13,7 @@
       "value": 63
     },
     {
-      "signal": "continentalness",
+      "signal": "continentality",
       "operator": "gt",
       "value": 0.04
     },

@@ -4,7 +4,7 @@
   "land": {
     "type": "minecraft:spline",
     "spline": {
-      "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+      "coordinate": "rtg:baseline_v1/terrain/base/continents",
       "points": [
         {
           "location": -0.08,
