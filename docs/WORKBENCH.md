@@ -74,3 +74,35 @@ Source writes retain validation, conflict checks, recovery copies and rollback. 
 stored under ignored `tmp/defaults-promotion-*` directories. If world reload fails after the source save
 succeeds, those source edits remain available for review in Git; retry the reload after resolving its
 reported error. Do not restore recovery files over newer edits blindly.
+
+## Regenerating exports after source-level changes
+
+For changes to terrain templates or Java builders, run from the checkout root with Minecraft closed:
+
+```powershell
+.\gradlew.bat regenerateDefaults
+```
+
+This works with Workbench enabled or disabled. It compiles the generator/tool and rebuilds all resources emitted by the Workbench exporter from
+`common/src/main/resources/data/rtg/baseline_v1/approved_settings.json` and the current source templates
+under `common/src/main/resources/terrain-baseline`. It reconstructs `gradle/approved-defaults.json`
+from the complete export, even if the old manifest is missing, empty, invalid or stale. Ordinary
+builds still verify the manifest; they do not regenerate it automatically.
+
+A full regeneration can change checked-in exports even without a settings change when they differ
+from the current builders. Review those differences as terrain changes, not just checksum maintenance.
+
+Use the settings snapshot, terrain templates and Java builders as inputs. Direct edits to generated
+outputs are replaced by this command. Equivalent JSON retains its existing formatting. Unrelated and
+unreferenced resources are not deleted, and the frozen templates are not rewritten. Recovery copies
+and a file journal are saved under `tmp/defaults-regeneration-*` before source replacements.
+
+This is separate from normal authoring: Apply remains incremental, and Apply & Reload still regenerates
+the disposable testing world. Regeneration does not change the settings snapshot, worlds, presets,
+waypoints or unsaved in-memory edits. Close Minecraft first so those edits can be applied or discarded
+and the next launch uses the rebuilt resources. To see the result in an existing disposable world,
+relaunch and use Apply & Reload (which resets every Overworld chunk).
+
+Review the Git diff, then run `.\gradlew.bat verifyApprovedDefaults`.
+When affected, update the definition reference with `.\gradlew.bat updateDefinitionReference` as usual.
+The command does not commit, push, launch Minecraft or change a running game's classpath.

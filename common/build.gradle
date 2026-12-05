@@ -131,3 +131,44 @@ tasks.named('check') { dependsOn 'checkSourceBoundaries' }
 apply from: rootProject.file('gradle/definition-reference.gradle')
 
 apply from: rootProject.file('gradle/deeper-oceans-checks.gradle')
+
+// Standalone authoring tools never enter mod archives or depend on a valid export manifest.
+sourceSets {
+    defaultsTool {
+        java.setSrcDirs([rootProject.file('tools/defaults-regeneration/src/main/java')])
+        resources.setSrcDirs([rootProject.file('tools/defaults-regeneration/src/main/resources')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    defaultsToolTest {
+        java.setSrcDirs([rootProject.file('tools/defaults-regeneration/src/test/java')])
+        resources.setSrcDirs([])
+        compileClasspath += sourceSets.defaultsTool.output + sourceSets.defaultsTool.compileClasspath
+        runtimeClasspath += sourceSets.defaultsTool.output + sourceSets.defaultsTool.runtimeClasspath
+    }
+}
+
+// Compile the shared exporter into the tool only, without loading a Workbench client or loader.
+tasks.named('compileDefaultsToolJava', JavaCompile) {
+    source rootProject.file('workbench/common/src/main/java/com/whichonespink/rtg/workbench/world/WorkbenchDataPack.java')
+}
+
+tasks.register('regenerateDefaults', JavaExec) {
+    group = 'authoring'
+    description = 'Rebuilds generated source resources and their manifest from source settings and templates.'
+    dependsOn 'defaultsToolClasses'
+    workingDir rootProject.projectDir
+    classpath = files(rootProject.file('common/src/main/resources')) + sourceSets.defaultsTool.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.tools.RegenerateDefaults'
+    args rootProject.projectDir.absolutePath
+}
+
+tasks.register('verifyDefaultsRegeneration', JavaExec) {
+    group = 'verification'
+    dependsOn 'defaultsToolTestClasses'
+    workingDir rootProject.projectDir
+    classpath = sourceSets.defaultsToolTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.tools.RegenerateDefaultsTest'
+}
+
+tasks.named('check') { dependsOn 'verifyDefaultsRegeneration' }

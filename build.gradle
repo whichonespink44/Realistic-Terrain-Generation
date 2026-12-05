@@ -73,6 +73,12 @@ def requireWorkbench = { task, dependencies ->
     tasks.register(name) { requireWorkbench(delegate, [":workbench:fabric:${name}"]) }
 }
 
+tasks.register('regenerateDefaults') {
+    group = 'authoring'
+    description = 'Rebuilds source exports and checksums; backs up replaced files without touching worlds.'
+    dependsOn ':common:regenerateDefaults'
+}
+
 // Public test entrypoints delegate to existing runners and keep their execution contracts.
 tasks.register('test-general') {
     group = 'Tests'
