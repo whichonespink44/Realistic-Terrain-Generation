@@ -1,6 +1,6 @@
 # Definition reference
 
-Generated from RTG 8.0.0-alpha.2 for Minecraft 26.2. Don't edit these files by hand.
+Generated from RTG 8.0.0-alpha.3 for Minecraft 26.2. Don't edit these files by hand.
 
 These are shipped definition values, not an installable data pack or a resolved world export. World settings, user configuration, third-party contributors and data pack edits aren't applied. Optional-mod entries already present in the approved settings are retained.
 
