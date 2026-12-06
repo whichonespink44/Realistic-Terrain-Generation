@@ -34,6 +34,10 @@ Specialised launches remain in the Gradle authoring group: `runWorkbenchBopFabri
 
 These dependency directories are ignored and are not needed by normal builds. Runtime-only integration checks remain separate.
 
+## Opening the panel
+
+Launch an **RTG + Workbench** profile and enter a disposable singleplayer RTG world. While in the Overworld, press **F7** or run **`/rtgworkbench`** to open the authoring panel.
+
 ## Editing source defaults
 
 Workbench starts from the current source defaults in your checkout. Edits stay in memory while you
