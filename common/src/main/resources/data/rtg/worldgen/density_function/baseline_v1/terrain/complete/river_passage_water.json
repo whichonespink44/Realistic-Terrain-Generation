@@ -1,0 +1,26 @@
+{
+  "type": "rtg:river_passage",
+  "river": "rtg:baseline_v1/terrain/complete/river_signal",
+  "land": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+      "points": [
+        {
+          "location": -0.08,
+          "value": 0,
+          "derivative": 0
+        },
+        {
+          "location": 0.04,
+          "value": 1,
+          "derivative": 0
+        }
+      ]
+    }
+  },
+  "mountain": "rtg:baseline_v1/terrain/complete/mountains",
+  "variation": "rtg:baseline_v1/terrain/complete/river_passage_variation",
+  "sea_level": 63,
+  "water_only": true
+}

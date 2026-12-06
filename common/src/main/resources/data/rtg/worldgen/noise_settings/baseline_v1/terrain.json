@@ -33,57 +33,9 @@
       "min_inclusive": 63,
       "max_exclusive": 1000000,
       "when_in_range": {
-        "type": "minecraft:squeeze",
-        "argument": {
-          "type": "minecraft:interpolated",
-          "argument": {
-            "type": "minecraft:mul",
-            "argument1": 0.64,
-            "argument2": {
-              "type": "minecraft:blend_density",
-              "argument": {
-                "type": "minecraft:add",
-                "argument1": 0.1171875,
-                "argument2": {
-                  "type": "minecraft:mul",
-                  "argument1": {
-                    "type": "minecraft:y_clamped_gradient",
-                    "from_value": 0.0,
-                    "from_y": -64,
-                    "to_value": 1.0,
-                    "to_y": -40
-                  },
-                  "argument2": {
-                    "type": "minecraft:add",
-                    "argument1": -0.1171875,
-                    "argument2": {
-                      "type": "minecraft:add",
-                      "argument1": -0.078125,
-                      "argument2": {
-                        "type": "minecraft:mul",
-                        "argument1": {
-                          "type": "minecraft:y_clamped_gradient",
-                          "from_value": 1.0,
-                          "from_y": 288,
-                          "to_value": 0.0,
-                          "to_y": 312
-                        },
-                        "argument2": {
-                          "type": "minecraft:add",
-                          "argument1": 0.078125,
-                          "argument2": {
-                            "type": "minecraft:cache_once",
-                            "argument": "rtg:baseline_v1/terrain/base/sloped_cheese"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        "type": "minecraft:min",
+        "argument1": "rtg:baseline_v1/terrain/complete/caves/protected",
+        "argument2": "rtg:baseline_v1/terrain/complete/river_passage"
       },
       "when_out_of_range": {
         "type": "minecraft:min",
@@ -231,7 +183,11 @@
             }
           }
         },
-        "argument2": "rtg:baseline_v1/terrain/base/caves/noodle"
+        "argument2": {
+          "type": "minecraft:min",
+          "argument1": "rtg:baseline_v1/terrain/base/caves/noodle",
+          "argument2": "rtg:baseline_v1/terrain/complete/river_passage"
+        }
       }
     },
     "fluid_level_floodedness": {
@@ -374,7 +330,9 @@
       "original": "rtg:baseline_v1/terrain/overworld/ridges",
       "river": "rtg:baseline_v1/terrain/complete/river_signal",
       "lake": "rtg:baseline_v1/terrain/complete/lake_noise",
-      "marsh": "rtg:baseline_v1/terrain/complete/swamp_influence"
+      "marsh": "rtg:baseline_v1/terrain/complete/swamp_influence",
+      "passage": "rtg:baseline_v1/terrain/complete/river_passage",
+      "passage_water": "rtg:baseline_v1/terrain/complete/river_passage_water"
     },
     "temperature": "rtg:baseline_v1/terrain/complete/temperature",
     "vegetation": "rtg:baseline_v1/terrain/complete/humidity",

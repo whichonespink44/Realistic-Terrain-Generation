@@ -41,45 +41,28 @@
                           "type": "minecraft:mul",
                           "argument1": 0.8,
                           "argument2": {
-                            "type": "minecraft:add",
+                            "type": "minecraft:mul",
                             "argument1": {
-                              "type": "minecraft:mul",
+                              "type": "minecraft:add",
                               "argument1": {
-                                "type": "minecraft:add",
+                                "type": "minecraft:mul",
+                                "argument1": {
+                                  "type": "minecraft:add",
+                                  "argument1": 1.0,
+                                  "argument2": {
+                                    "type": "minecraft:mul",
+                                    "argument1": -1.0,
+                                    "argument2": 1.0
+                                  }
+                                },
+                                "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                              },
+                              "argument2": {
+                                "type": "minecraft:mul",
                                 "argument1": 1.0,
                                 "argument2": {
-                                  "type": "minecraft:mul",
-                                  "argument1": -1.0,
-                                  "argument2": 1.0
-                                }
-                              },
-                              "argument2": "rtg:baseline_v1/terrain/complete/valleys"
-                            },
-                            "argument2": {
-                              "type": "minecraft:mul",
-                              "argument1": 1.0,
-                              "argument2": {
-                                "type": "minecraft:add",
-                                "argument1": {
-                                  "type": "minecraft:mul",
+                                  "type": "minecraft:add",
                                   "argument1": {
-                                    "type": "minecraft:add",
-                                    "argument1": 1.0,
-                                    "argument2": {
-                                      "type": "minecraft:mul",
-                                      "argument1": -1.0,
-                                      "argument2": {
-                                        "type": "minecraft:mul",
-                                        "argument1": 0.25,
-                                        "argument2": {
-                                          "type": "minecraft:max",
-                                          "argument1": "rtg:baseline_v1/terrain/complete/rugged",
-                                          "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "argument2": {
                                     "type": "minecraft:mul",
                                     "argument1": {
                                       "type": "minecraft:add",
@@ -88,139 +71,159 @@
                                         "type": "minecraft:mul",
                                         "argument1": -1.0,
                                         "argument2": {
-                                          "type": "minecraft:spline",
-                                          "spline": {
-                                            "coordinate": {
-                                              "type": "minecraft:abs",
-                                              "argument": {
-                                                "type": "minecraft:add",
-                                                "argument1": {
-                                                  "type": "minecraft:mul",
-                                                  "argument1": {
-                                                    "type": "minecraft:add",
-                                                    "argument1": 1.0,
-                                                    "argument2": {
-                                                      "type": "minecraft:mul",
-                                                      "argument1": -1.0,
-                                                      "argument2": {
-                                                        "type": "minecraft:spline",
-                                                        "spline": {
-                                                          "coordinate": {
-                                                            "type": "minecraft:abs",
-                                                            "argument": "rtg:baseline_v1/terrain/complete/river_signal"
-                                                          },
-                                                          "points": [
-                                                            {
-                                                              "location": 0.13,
-                                                              "value": 0,
-                                                              "derivative": 0
-                                                            },
-                                                            {
-                                                              "location": 0.35,
-                                                              "value": 1,
-                                                              "derivative": 0
-                                                            }
-                                                          ]
-                                                        }
-                                                      }
-                                                    }
-                                                  },
-                                                  "argument2": "rtg:baseline_v1/terrain/complete/river_signal"
-                                                },
-                                                "argument2": {
-                                                  "type": "minecraft:mul",
-                                                  "argument1": {
-                                                    "type": "minecraft:spline",
-                                                    "spline": {
-                                                      "coordinate": {
-                                                        "type": "minecraft:abs",
-                                                        "argument": "rtg:baseline_v1/terrain/complete/river_signal"
-                                                      },
-                                                      "points": [
-                                                        {
-                                                          "location": 0.13,
-                                                          "value": 0,
-                                                          "derivative": 0
-                                                        },
-                                                        {
-                                                          "location": 0.35,
-                                                          "value": 1,
-                                                          "derivative": 0
-                                                        }
-                                                      ]
-                                                    }
-                                                  },
-                                                  "argument2": "rtg:baseline_v1/terrain/complete/river_shoulder"
-                                                }
-                                              }
-                                            },
-                                            "points": [
-                                              {
-                                                "location": 0.08,
-                                                "value": 0,
-                                                "derivative": 0
-                                              },
-                                              {
-                                                "location": 0.65,
-                                                "value": 1,
-                                                "derivative": 0
-                                              }
-                                            ]
+                                          "type": "minecraft:mul",
+                                          "argument1": 0.25,
+                                          "argument2": {
+                                            "type": "minecraft:max",
+                                            "argument1": "rtg:baseline_v1/terrain/complete/rugged",
+                                            "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
                                           }
                                         }
                                       }
                                     },
                                     "argument2": {
                                       "type": "minecraft:mul",
-                                      "argument1": 1.0,
+                                      "argument1": {
+                                        "type": "minecraft:add",
+                                        "argument1": 1.0,
+                                        "argument2": {
+                                          "type": "minecraft:mul",
+                                          "argument1": -1.0,
+                                          "argument2": {
+                                            "type": "minecraft:spline",
+                                            "spline": {
+                                              "coordinate": {
+                                                "type": "minecraft:abs",
+                                                "argument": {
+                                                  "type": "minecraft:add",
+                                                  "argument1": {
+                                                    "type": "minecraft:mul",
+                                                    "argument1": {
+                                                      "type": "minecraft:add",
+                                                      "argument1": 1.0,
+                                                      "argument2": {
+                                                        "type": "minecraft:mul",
+                                                        "argument1": -1.0,
+                                                        "argument2": {
+                                                          "type": "minecraft:spline",
+                                                          "spline": {
+                                                            "coordinate": {
+                                                              "type": "minecraft:abs",
+                                                              "argument": "rtg:baseline_v1/terrain/complete/river_signal"
+                                                            },
+                                                            "points": [
+                                                              {
+                                                                "location": 0.13,
+                                                                "value": 0,
+                                                                "derivative": 0
+                                                              },
+                                                              {
+                                                                "location": 0.35,
+                                                                "value": 1,
+                                                                "derivative": 0
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "argument2": "rtg:baseline_v1/terrain/complete/river_signal"
+                                                  },
+                                                  "argument2": {
+                                                    "type": "minecraft:mul",
+                                                    "argument1": {
+                                                      "type": "minecraft:spline",
+                                                      "spline": {
+                                                        "coordinate": {
+                                                          "type": "minecraft:abs",
+                                                          "argument": "rtg:baseline_v1/terrain/complete/river_signal"
+                                                        },
+                                                        "points": [
+                                                          {
+                                                            "location": 0.13,
+                                                            "value": 0,
+                                                            "derivative": 0
+                                                          },
+                                                          {
+                                                            "location": 0.35,
+                                                            "value": 1,
+                                                            "derivative": 0
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "argument2": "rtg:baseline_v1/terrain/complete/river_shoulder"
+                                                  }
+                                                }
+                                              },
+                                              "points": [
+                                                {
+                                                  "location": 0.08,
+                                                  "value": 0,
+                                                  "derivative": 0
+                                                },
+                                                {
+                                                  "location": 0.65,
+                                                  "value": 1,
+                                                  "derivative": 0
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      },
                                       "argument2": {
                                         "type": "minecraft:mul",
-                                        "argument1": {
-                                          "type": "minecraft:spline",
-                                          "spline": {
-                                            "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
-                                            "points": [
-                                              {
-                                                "location": -0.08,
-                                                "value": 0,
-                                                "derivative": 0
-                                              },
-                                              {
-                                                "location": 0.04,
-                                                "value": 1,
-                                                "derivative": 0
-                                              }
-                                            ]
-                                          }
-                                        },
+                                        "argument1": 1.0,
                                         "argument2": {
-                                          "type": "minecraft:add",
-                                          "argument1": 1.0,
+                                          "type": "minecraft:mul",
+                                          "argument1": {
+                                            "type": "minecraft:spline",
+                                            "spline": {
+                                              "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+                                              "points": [
+                                                {
+                                                  "location": -0.08,
+                                                  "value": 0,
+                                                  "derivative": 0
+                                                },
+                                                {
+                                                  "location": 0.04,
+                                                  "value": 1,
+                                                  "derivative": 0
+                                                }
+                                              ]
+                                            }
+                                          },
                                           "argument2": {
-                                            "type": "minecraft:mul",
-                                            "argument1": -1.0,
+                                            "type": "minecraft:add",
+                                            "argument1": 1.0,
                                             "argument2": {
-                                              "type": "minecraft:add",
-                                              "argument1": 1.0,
+                                              "type": "minecraft:mul",
+                                              "argument1": -1.0,
                                               "argument2": {
-                                                "type": "minecraft:mul",
-                                                "argument1": -1.0,
+                                                "type": "minecraft:add",
+                                                "argument1": 1.0,
                                                 "argument2": {
-                                                  "type": "minecraft:spline",
-                                                  "spline": {
-                                                    "coordinate": "rtg:baseline_v1/terrain/complete/region",
-                                                    "points": [
-                                                      {
-                                                        "location": -0.65,
-                                                        "value": 0,
-                                                        "derivative": 0
-                                                      },
-                                                      {
-                                                        "location": -0.3,
-                                                        "value": 1,
-                                                        "derivative": 0
-                                                      }
-                                                    ]
+                                                  "type": "minecraft:mul",
+                                                  "argument1": -1.0,
+                                                  "argument2": {
+                                                    "type": "minecraft:spline",
+                                                    "spline": {
+                                                      "coordinate": "rtg:baseline_v1/terrain/complete/region",
+                                                      "points": [
+                                                        {
+                                                          "location": -0.65,
+                                                          "value": 0,
+                                                          "derivative": 0
+                                                        },
+                                                        {
+                                                          "location": -0.3,
+                                                          "value": 1,
+                                                          "derivative": 0
+                                                        }
+                                                      ]
+                                                    }
                                                   }
                                                 }
                                               }
@@ -229,20 +232,46 @@
                                         }
                                       }
                                     }
-                                  }
-                                },
-                                "argument2": {
-                                  "type": "minecraft:mul",
-                                  "argument1": {
-                                    "type": "minecraft:mul",
-                                    "argument1": 0.25,
-                                    "argument2": {
-                                      "type": "minecraft:max",
-                                      "argument1": "rtg:baseline_v1/terrain/complete/rugged",
-                                      "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
-                                    }
                                   },
-                                  "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                                  "argument2": {
+                                    "type": "minecraft:mul",
+                                    "argument1": {
+                                      "type": "minecraft:mul",
+                                      "argument1": 0.25,
+                                      "argument2": {
+                                        "type": "minecraft:max",
+                                        "argument1": "rtg:baseline_v1/terrain/complete/rugged",
+                                        "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
+                                      }
+                                    },
+                                    "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                                  }
+                                }
+                              }
+                            },
+                            "argument2": {
+                              "type": "minecraft:add",
+                              "argument1": 1.0,
+                              "argument2": {
+                                "type": "minecraft:mul",
+                                "argument1": -1.0,
+                                "argument2": {
+                                  "type": "minecraft:spline",
+                                  "spline": {
+                                    "coordinate": "rtg:baseline_v1/terrain/complete/mountains",
+                                    "points": [
+                                      {
+                                        "location": 0.05,
+                                        "value": 0,
+                                        "derivative": 0
+                                      },
+                                      {
+                                        "location": 0.35,
+                                        "value": 1,
+                                        "derivative": 0
+                                      }
+                                    ]
+                                  }
                                 }
                               }
                             }
@@ -307,45 +336,28 @@
                       "type": "minecraft:mul",
                       "argument1": 0.8,
                       "argument2": {
-                        "type": "minecraft:add",
+                        "type": "minecraft:mul",
                         "argument1": {
-                          "type": "minecraft:mul",
+                          "type": "minecraft:add",
                           "argument1": {
-                            "type": "minecraft:add",
+                            "type": "minecraft:mul",
+                            "argument1": {
+                              "type": "minecraft:add",
+                              "argument1": 1.0,
+                              "argument2": {
+                                "type": "minecraft:mul",
+                                "argument1": -1.0,
+                                "argument2": 1.0
+                              }
+                            },
+                            "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                          },
+                          "argument2": {
+                            "type": "minecraft:mul",
                             "argument1": 1.0,
                             "argument2": {
-                              "type": "minecraft:mul",
-                              "argument1": -1.0,
-                              "argument2": 1.0
-                            }
-                          },
-                          "argument2": "rtg:baseline_v1/terrain/complete/valleys"
-                        },
-                        "argument2": {
-                          "type": "minecraft:mul",
-                          "argument1": 1.0,
-                          "argument2": {
-                            "type": "minecraft:add",
-                            "argument1": {
-                              "type": "minecraft:mul",
+                              "type": "minecraft:add",
                               "argument1": {
-                                "type": "minecraft:add",
-                                "argument1": 1.0,
-                                "argument2": {
-                                  "type": "minecraft:mul",
-                                  "argument1": -1.0,
-                                  "argument2": {
-                                    "type": "minecraft:mul",
-                                    "argument1": 0.25,
-                                    "argument2": {
-                                      "type": "minecraft:max",
-                                      "argument1": "rtg:baseline_v1/terrain/complete/rugged",
-                                      "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
-                                    }
-                                  }
-                                }
-                              },
-                              "argument2": {
                                 "type": "minecraft:mul",
                                 "argument1": {
                                   "type": "minecraft:add",
@@ -354,139 +366,159 @@
                                     "type": "minecraft:mul",
                                     "argument1": -1.0,
                                     "argument2": {
-                                      "type": "minecraft:spline",
-                                      "spline": {
-                                        "coordinate": {
-                                          "type": "minecraft:abs",
-                                          "argument": {
-                                            "type": "minecraft:add",
-                                            "argument1": {
-                                              "type": "minecraft:mul",
-                                              "argument1": {
-                                                "type": "minecraft:add",
-                                                "argument1": 1.0,
-                                                "argument2": {
-                                                  "type": "minecraft:mul",
-                                                  "argument1": -1.0,
-                                                  "argument2": {
-                                                    "type": "minecraft:spline",
-                                                    "spline": {
-                                                      "coordinate": {
-                                                        "type": "minecraft:abs",
-                                                        "argument": "rtg:baseline_v1/terrain/complete/river_signal"
-                                                      },
-                                                      "points": [
-                                                        {
-                                                          "location": 0.13,
-                                                          "value": 0,
-                                                          "derivative": 0
-                                                        },
-                                                        {
-                                                          "location": 0.35,
-                                                          "value": 1,
-                                                          "derivative": 0
-                                                        }
-                                                      ]
-                                                    }
-                                                  }
-                                                }
-                                              },
-                                              "argument2": "rtg:baseline_v1/terrain/complete/river_signal"
-                                            },
-                                            "argument2": {
-                                              "type": "minecraft:mul",
-                                              "argument1": {
-                                                "type": "minecraft:spline",
-                                                "spline": {
-                                                  "coordinate": {
-                                                    "type": "minecraft:abs",
-                                                    "argument": "rtg:baseline_v1/terrain/complete/river_signal"
-                                                  },
-                                                  "points": [
-                                                    {
-                                                      "location": 0.13,
-                                                      "value": 0,
-                                                      "derivative": 0
-                                                    },
-                                                    {
-                                                      "location": 0.35,
-                                                      "value": 1,
-                                                      "derivative": 0
-                                                    }
-                                                  ]
-                                                }
-                                              },
-                                              "argument2": "rtg:baseline_v1/terrain/complete/river_shoulder"
-                                            }
-                                          }
-                                        },
-                                        "points": [
-                                          {
-                                            "location": 0.08,
-                                            "value": 0,
-                                            "derivative": 0
-                                          },
-                                          {
-                                            "location": 0.65,
-                                            "value": 1,
-                                            "derivative": 0
-                                          }
-                                        ]
+                                      "type": "minecraft:mul",
+                                      "argument1": 0.25,
+                                      "argument2": {
+                                        "type": "minecraft:max",
+                                        "argument1": "rtg:baseline_v1/terrain/complete/rugged",
+                                        "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
                                       }
                                     }
                                   }
                                 },
                                 "argument2": {
                                   "type": "minecraft:mul",
-                                  "argument1": 1.0,
+                                  "argument1": {
+                                    "type": "minecraft:add",
+                                    "argument1": 1.0,
+                                    "argument2": {
+                                      "type": "minecraft:mul",
+                                      "argument1": -1.0,
+                                      "argument2": {
+                                        "type": "minecraft:spline",
+                                        "spline": {
+                                          "coordinate": {
+                                            "type": "minecraft:abs",
+                                            "argument": {
+                                              "type": "minecraft:add",
+                                              "argument1": {
+                                                "type": "minecraft:mul",
+                                                "argument1": {
+                                                  "type": "minecraft:add",
+                                                  "argument1": 1.0,
+                                                  "argument2": {
+                                                    "type": "minecraft:mul",
+                                                    "argument1": -1.0,
+                                                    "argument2": {
+                                                      "type": "minecraft:spline",
+                                                      "spline": {
+                                                        "coordinate": {
+                                                          "type": "minecraft:abs",
+                                                          "argument": "rtg:baseline_v1/terrain/complete/river_signal"
+                                                        },
+                                                        "points": [
+                                                          {
+                                                            "location": 0.13,
+                                                            "value": 0,
+                                                            "derivative": 0
+                                                          },
+                                                          {
+                                                            "location": 0.35,
+                                                            "value": 1,
+                                                            "derivative": 0
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                },
+                                                "argument2": "rtg:baseline_v1/terrain/complete/river_signal"
+                                              },
+                                              "argument2": {
+                                                "type": "minecraft:mul",
+                                                "argument1": {
+                                                  "type": "minecraft:spline",
+                                                  "spline": {
+                                                    "coordinate": {
+                                                      "type": "minecraft:abs",
+                                                      "argument": "rtg:baseline_v1/terrain/complete/river_signal"
+                                                    },
+                                                    "points": [
+                                                      {
+                                                        "location": 0.13,
+                                                        "value": 0,
+                                                        "derivative": 0
+                                                      },
+                                                      {
+                                                        "location": 0.35,
+                                                        "value": 1,
+                                                        "derivative": 0
+                                                      }
+                                                    ]
+                                                  }
+                                                },
+                                                "argument2": "rtg:baseline_v1/terrain/complete/river_shoulder"
+                                              }
+                                            }
+                                          },
+                                          "points": [
+                                            {
+                                              "location": 0.08,
+                                              "value": 0,
+                                              "derivative": 0
+                                            },
+                                            {
+                                              "location": 0.65,
+                                              "value": 1,
+                                              "derivative": 0
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  },
                                   "argument2": {
                                     "type": "minecraft:mul",
-                                    "argument1": {
-                                      "type": "minecraft:spline",
-                                      "spline": {
-                                        "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
-                                        "points": [
-                                          {
-                                            "location": -0.08,
-                                            "value": 0,
-                                            "derivative": 0
-                                          },
-                                          {
-                                            "location": 0.04,
-                                            "value": 1,
-                                            "derivative": 0
-                                          }
-                                        ]
-                                      }
-                                    },
+                                    "argument1": 1.0,
                                     "argument2": {
-                                      "type": "minecraft:add",
-                                      "argument1": 1.0,
+                                      "type": "minecraft:mul",
+                                      "argument1": {
+                                        "type": "minecraft:spline",
+                                        "spline": {
+                                          "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+                                          "points": [
+                                            {
+                                              "location": -0.08,
+                                              "value": 0,
+                                              "derivative": 0
+                                            },
+                                            {
+                                              "location": 0.04,
+                                              "value": 1,
+                                              "derivative": 0
+                                            }
+                                          ]
+                                        }
+                                      },
                                       "argument2": {
-                                        "type": "minecraft:mul",
-                                        "argument1": -1.0,
+                                        "type": "minecraft:add",
+                                        "argument1": 1.0,
                                         "argument2": {
-                                          "type": "minecraft:add",
-                                          "argument1": 1.0,
+                                          "type": "minecraft:mul",
+                                          "argument1": -1.0,
                                           "argument2": {
-                                            "type": "minecraft:mul",
-                                            "argument1": -1.0,
+                                            "type": "minecraft:add",
+                                            "argument1": 1.0,
                                             "argument2": {
-                                              "type": "minecraft:spline",
-                                              "spline": {
-                                                "coordinate": "rtg:baseline_v1/terrain/complete/region",
-                                                "points": [
-                                                  {
-                                                    "location": -0.65,
-                                                    "value": 0,
-                                                    "derivative": 0
-                                                  },
-                                                  {
-                                                    "location": -0.3,
-                                                    "value": 1,
-                                                    "derivative": 0
-                                                  }
-                                                ]
+                                              "type": "minecraft:mul",
+                                              "argument1": -1.0,
+                                              "argument2": {
+                                                "type": "minecraft:spline",
+                                                "spline": {
+                                                  "coordinate": "rtg:baseline_v1/terrain/complete/region",
+                                                  "points": [
+                                                    {
+                                                      "location": -0.65,
+                                                      "value": 0,
+                                                      "derivative": 0
+                                                    },
+                                                    {
+                                                      "location": -0.3,
+                                                      "value": 1,
+                                                      "derivative": 0
+                                                    }
+                                                  ]
+                                                }
                                               }
                                             }
                                           }
@@ -495,20 +527,46 @@
                                     }
                                   }
                                 }
-                              }
-                            },
-                            "argument2": {
-                              "type": "minecraft:mul",
-                              "argument1": {
-                                "type": "minecraft:mul",
-                                "argument1": 0.25,
-                                "argument2": {
-                                  "type": "minecraft:max",
-                                  "argument1": "rtg:baseline_v1/terrain/complete/rugged",
-                                  "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
-                                }
                               },
-                              "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                              "argument2": {
+                                "type": "minecraft:mul",
+                                "argument1": {
+                                  "type": "minecraft:mul",
+                                  "argument1": 0.25,
+                                  "argument2": {
+                                    "type": "minecraft:max",
+                                    "argument1": "rtg:baseline_v1/terrain/complete/rugged",
+                                    "argument2": "rtg:baseline_v1/terrain/complete/plateaus"
+                                  }
+                                },
+                                "argument2": "rtg:baseline_v1/terrain/complete/valleys"
+                              }
+                            }
+                          }
+                        },
+                        "argument2": {
+                          "type": "minecraft:add",
+                          "argument1": 1.0,
+                          "argument2": {
+                            "type": "minecraft:mul",
+                            "argument1": -1.0,
+                            "argument2": {
+                              "type": "minecraft:spline",
+                              "spline": {
+                                "coordinate": "rtg:baseline_v1/terrain/complete/mountains",
+                                "points": [
+                                  {
+                                    "location": 0.05,
+                                    "value": 0,
+                                    "derivative": 0
+                                  },
+                                  {
+                                    "location": 0.35,
+                                    "value": 1,
+                                    "derivative": 0
+                                  }
+                                ]
+                              }
                             }
                           }
                         }

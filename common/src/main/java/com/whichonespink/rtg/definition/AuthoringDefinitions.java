@@ -22,7 +22,6 @@ import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.terrain.MountainCaves;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
 /**
@@ -207,9 +206,9 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
             var graph = graph(normalized);
 
-            // The frozen baseline predates mountain chambers. Complete worlds need the runtime graph.
+            // Complete worlds resolve restart-only generation switches instead of relying on exported defaults.
             if (!creationChanged && graph.equals(graph(documents))
-                && !(tuning.complete() && MountainCaves.enabled())) {
+                && !tuning.complete()) {
                 return new Resolved(tuning, null);
             }
 

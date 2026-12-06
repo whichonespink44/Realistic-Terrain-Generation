@@ -41,6 +41,12 @@ public final class RegenerateDefaultsTest {
         }
 
         Files.createDirectories(fixture.resolve("gradle"));
+        Files.copy(project.resolve(MANIFEST), fixture.resolve(MANIFEST));
+        Map<String, byte[]> checkout = capture(fixture);
+        run(fixture, true);
+        same(checkout, capture(fixture), "Fresh source checkout regenerates without changes");
+        verifyManifest(fixture);
+
         Files.writeString(fixture.resolve(MANIFEST), "not valid JSON");
         Files.writeString(fixture.resolve(NOISE_SETTINGS), "{ \"directOutputEdit\": true }");
         byte[] snapshot = Files.readAllBytes(fixture.resolve(SNAPSHOT));

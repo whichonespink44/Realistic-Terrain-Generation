@@ -106,3 +106,8 @@ relaunch and use Apply & Reload (which resets every Overworld chunk).
 Review the Git diff, then run `.\gradlew.bat verifyApprovedDefaults`.
 When affected, update the definition reference with `.\gradlew.bat updateDefinitionReference` as usual.
 The command does not commit, push, launch Minecraft or change a running game's classpath.
+
+The `:common:verifyDefaultsRegeneration` check also rebuilds an untouched copy of the source resources
+and requires the first run to leave every resource and manifest byte unchanged. This catches stale
+checked-in exports that checksum verification alone cannot detect. After changing generation builders,
+regenerate and review their outputs together before committing.
