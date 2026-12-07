@@ -34,7 +34,18 @@ public final class DensityGraphMapper implements DensityFunction.Visitor, AutoCl
     private final boolean scratchAddition;
     private IdentityHashMap<CubicSpline<DensityFunctions.Spline.Coordinate>,
         CubicSpline<DensityFunctions.Spline.Coordinate>> mappedSplines;
+    private static final Class<?> COMPILED = compiledDensity();
     private final DirectSplineDensity.Preparation splinePreparation;
+
+    private static Class<?> compiledDensity() {
+
+        try {
+            return Class.forName("com.ishland.c2me.opts.dfc.common.gen.jvm.CompiledDensityFunction");
+        }
+        catch (ClassNotFoundException exception) {
+            return null;
+        }
+    }
 
     public DensityGraphMapper(DensityFunction.Visitor delegate, boolean chunkColumns, boolean preparedOutputs) {
 
@@ -132,6 +143,37 @@ public final class DensityGraphMapper implements DensityFunction.Visitor, AutoCl
         var found = mapped.get(source);
         if (found != null) {
             return found;
+        }
+
+        // C2ME compiles the router, then calls RTG's own nodes one sample at a time. Terrain chunks
+        // sample the original graph instead, so the per-chunk caches and spline shortcuts still run.
+        // Structure columns keep the compiled function: rebuilding the graph for every column stalls spawn.
+        if (COMPILED != null && COMPILED.isInstance(source)) {
+            if (StructureHeightCache.current() != null) {
+                var result = delegate.apply(source);
+                mapped.put(source, result);
+                if (preparedOutputs) {
+                    mapped.putIfAbsent(result, result);
+                }
+
+                return result;
+            }
+
+            mapped.put(source, source);
+            DensityFunction original = RiverRouting.compiledOriginal(source);
+            if (original == null || original == source || COMPILED.isInstance(original)) {
+                DensityFunction result = source.mapChildren(delegate);
+                mapped.put(source, result);
+                if (preparedOutputs) {
+                    mapped.putIfAbsent(result, result);
+                }
+
+                return result;
+            }
+
+            DensityFunction result = apply(original);
+            mapped.put(source, result);
+            return result;
         }
 
         // Match native post-order traversal, but check source identity before descending.

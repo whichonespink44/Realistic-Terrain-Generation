@@ -89,10 +89,8 @@ final class TropicalTerrainQueries {
             slope += Math.abs(height(sampler, x + offset[0], z + offset[1]) - centre) / 128;
         }
 
-        if (!(sampler.weirdness() instanceof RiverRouting routing) || routing.woodlands() == null) {
-            throw new IllegalStateException("Missing seeded tropical selection field");
-        }
-
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Missing seeded tropical selection field");
         double species = routing.woodlands().species().compute(
             new DensityFunction.SinglePointContext(x + 81371, 128, z - 61987));
         var result = new Context(temperature / 5, humidity / 5, slope / 4, species);

@@ -70,7 +70,8 @@ public final class UndergroundRiverFaces {
 
         if (frame.riverFaces == null) {
             var sampler = world.getLevel().getChunkSource().randomState().sampler();
-            if (sampler.weirdness() instanceof RiverRouting routing) {
+            var routing = RiverRouting.find(sampler.weirdness());
+            if (routing != null) {
                 var detected = detect(world, frame.origin, routing.passage());
                 frame.riverFaces = detected.faces();
                 frame.riverFooting = detected.footing();

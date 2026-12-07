@@ -35,7 +35,7 @@ if (stageId.isPresent()) {
             fixture.mkdirs()
             delete completion
             new File(fixture, 'eula.txt').text = 'eula=true\n'
-            def preset = id == 'vanilla' ? 'minecraft:normal' : 'rtg:rtg'
+            def preset = id == 'vanilla' ? 'minecraft:large_biomes' : 'rtg:rtg'
             def pack = id == 'pack' ? ',file/deeper-oceans' : ''
             new File(fixture, 'server.properties').text = """level-type=${preset}
 level-name=${stage.world}

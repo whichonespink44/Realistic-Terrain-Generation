@@ -2,7 +2,7 @@
 
 Realistic Terrain Generation (RTG) gives Minecraft's Overworld more varied landscapes, from winding rivers and forested hills to stepped badlands and mountain ranges. Terrain, biome placement, ground surfaces and decorations work together to give each landscape its own character.
 
-RTG uses existing biomes and blocks. It doesn't add new blocks, items or mobs, and its world preset retains vanilla Nether and End generation.
+RTG uses existing biomes and blocks. It doesn't add new blocks, items or mobs, and Default worlds keep vanilla Nether and End generation.
 
 ## Choose your version
 
@@ -12,7 +12,7 @@ Playing an older Minecraft version? See [Legacy RTG](#legacy-rtg) for **1.7.10, 
 
 ## Alpha status
 
-The current development version is **8.0.0-alpha.2**. Terrain, biome placement, surfaces, decorations and configuration are implemented, but the landscapes and their settings are still being refined.
+The current development version is **8.0.1**. Terrain, biome placement, surfaces, decorations and configuration are implemented, but the landscapes and their settings are still being refined.
 
 World generation may change between alpha builds. Use new worlds for testing and keep backups of worlds you want to keep. Updating RTG doesn't regenerate existing chunks, so generation changes can produce visible boundaries where new terrain meets old terrain.
 
@@ -31,9 +31,9 @@ PinkLib is a separate required download on all three loaders. Fabric API is requ
 The current JAR names are:
 
 ```text
-RTG-26.2-8.0.0-alpha.2-fabric.jar
-RTG-26.2-8.0.0-alpha.2-neoforge.jar
-RTG-26.2-8.0.0-alpha.2-forge.jar
+RTG-26.2-8.0.1-fabric.jar
+RTG-26.2-8.0.1-neoforge.jar
+RTG-26.2-8.0.1-forge.jar
 ```
 
 Modern Forge builds target Minecraft 26.2. The older Forge releases are listed under Legacy RTG.
@@ -44,19 +44,17 @@ Modern Forge builds target Minecraft 26.2. The older Forge releases are listed u
 2. Put the matching RTG and PinkLib JARs in your instance's `mods` folder.
 3. On Fabric, also install Fabric API.
 4. Launch Minecraft and create a new world.
-5. Select **RTG** in the World Type selector. Use **World Settings** to adjust the available world-creation settings before creating it.
+5. Leave the world type on **Default**. Use **World Settings** to adjust the available world-creation settings before creating it.
 
-RTG includes its terrain, biome and decoration settings. No authoring tools or additional world-generation packs are needed to use the supplied world preset.
+RTG replaces the Default world's Overworld. Large Biomes, Amplified, Superflat and Single Biome stay vanilla. Nether and End generation stay vanilla on every world type.
 
-Installing RTG doesn't automatically convert existing worlds. Select the RTG world type when creating the world you want to use.
+RTG includes its terrain, biome and decoration settings. No authoring tools or additional world-generation packs are needed.
+
+Installing RTG doesn't automatically convert existing worlds. New Default worlds use RTG. Worlds already created with another world type keep their original generator.
 
 ## Dedicated servers
 
-Install the matching loader, RTG, PinkLib and, on Fabric, Fabric API on the server. Before generating a new world, set this in `server.properties`:
-
-```properties
-level-type=rtg:rtg
-```
+Install the matching loader, RTG, PinkLib and, on Fabric, Fabric API on the server. A new world uses the Default world type, so `server.properties` can leave `level-type` unset. Older server configs that set `level-type=rtg:rtg` still select RTG.
 
 Start the server once to create RTG's config files. To adjust its generation defaults before creating your intended world, stop the server, edit `config/rtg/worldgen.json5`, and start with a new world directory. Settings saved when a world is created aren't replaced simply by changing the defaults later.
 
@@ -226,7 +224,7 @@ BOP needs **BiomeTweaker or Geographicraft** with this original snapshot. Requir
 
 ### Legacy documentation and history
 
-The [original Minecraft Forum thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/2524489-realistic-terrain-generation-rtg-realistic-biomes) contains version-specific installation notes. For these legacy releases, dedicated servers use `level-type=RTG`, rather than modern RTG's `level-type=rtg:rtg`.
+The [original Minecraft Forum thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/2524489-realistic-terrain-generation-rtg-realistic-biomes) contains version-specific installation notes. For these legacy releases, dedicated servers use `level-type=RTG`. Modern RTG applies to the Default world type, and `level-type=rtg:rtg` remains accepted.
 
 The [historical RTG wiki](https://github.com/Team-RTG/Realistic-Terrain-Generation/wiki) includes configuration and biome-support information. Some pages describe older builds, so check their version context against your release notes.
 

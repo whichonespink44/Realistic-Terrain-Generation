@@ -103,12 +103,8 @@ final class WoodlandTerrainQueries {
         }
 
         // Independent woodland fields vary hosts without shifting the climate zones.
-        if (!(sampler.weirdness() instanceof RiverRouting routing)
-            || routing.woodlands() == null) {
-            throw new IllegalStateException("Woodland fields must be seeded with the climate sampler");
-        }
-
-        var fields = routing.woodlands();
+        var fields = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Woodland fields must be seeded with the climate sampler").woodlands();
         double openness = noise(fields.openness(), x + 17011, z - 9317);
         double species = noise(fields.species(), x - 23003, z + 15101);
         double maturity = noise(fields.maturity(), x + 37019, z + 27011);
@@ -147,7 +143,8 @@ final class WoodlandTerrainQueries {
             return result;
         }
 
-        var fields = ((RiverRouting) sampler.weirdness()).woodlands();
+        var fields = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Woodland fields must be seeded with the climate sampler").woodlands();
         long region = RegionalChoice.key(fields.species().seed(), x, z,
             result.species, result.maturity);
         return new Context(result.temperature, result.humidity, result.openness, result.species, result.maturity,
