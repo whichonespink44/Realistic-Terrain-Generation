@@ -145,20 +145,8 @@ public final class DensityGraphMapper implements DensityFunction.Visitor, AutoCl
             return found;
         }
 
-        // C2ME compiles the router, then calls RTG's own nodes one sample at a time. Terrain chunks
-        // sample the original graph instead, so the per-chunk caches and spline shortcuts still run.
-        // Structure columns keep the compiled function: rebuilding the graph for every column stalls spawn.
+        // Prepare the original graph for both terrain chunks and structure-height columns.
         if (COMPILED != null && COMPILED.isInstance(source)) {
-            if (StructureHeightCache.current() != null) {
-                var result = delegate.apply(source);
-                mapped.put(source, result);
-                if (preparedOutputs) {
-                    mapped.putIfAbsent(result, result);
-                }
-
-                return result;
-            }
-
             mapped.put(source, source);
             DensityFunction original = RiverRouting.compiledOriginal(source);
             if (original == null || original == source || COMPILED.isInstance(original)) {

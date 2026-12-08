@@ -62,7 +62,7 @@ stages.each { stage ->
             fixture.mkdirs()
             new File(fixture, 'eula.txt').text = 'eula=true\n'
             def pack = stage.id == 'pack' ? ',file/deeper-oceans' : ''
-            def preset = stage.id == 'vanilla' ? 'minecraft:large_biomes' : 'rtg:rtg'
+            def preset = stage.id == 'vanilla' ? 'minecraft:normal' : 'rtg:rtg'
             def initial = loader == 'neoforge' ? 'vanilla,mod/rtg,rtg:approved_baseline' : 'vanilla,rtg,rtg:approved_baseline'
             new File(fixture, 'server.properties').text = """level-type=${preset}
 level-name=${stage.world}

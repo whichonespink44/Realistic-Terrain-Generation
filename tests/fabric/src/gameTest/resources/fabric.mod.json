@@ -28,6 +28,7 @@
       "com.whichonespink.rtg.generation.noise.DirectSplineDensityTest",
       "com.whichonespink.rtg.generation.noise.DensityPreparationSizingTest",
       "com.whichonespink.rtg.generation.noise.DensityGraphMapperTest",
+      "com.whichonespink.rtg.generation.noise.RiverRoutingTest",
       "com.whichonespink.rtg.generation.noise.DensityMappingTablesTest",
       "com.whichonespink.rtg.generation.noise.DensityHashTableTest",
       "com.whichonespink.rtg.generation.noise.TemporaryWrapperTableTest",

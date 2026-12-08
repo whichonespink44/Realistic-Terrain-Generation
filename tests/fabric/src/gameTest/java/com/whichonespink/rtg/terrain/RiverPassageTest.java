@@ -214,8 +214,8 @@ public final class RiverPassageTest {
         for (long seed : new long[]{4229393607241102979L, 1234567L, -7654321L}) {
             var random = RandomState.create(compiled.settings(), compiled.noises(), seed);
             var before = RandomState.create(baseline.settings(), baseline.noises(), seed);
-            var routing = (RiverRouting) random.sampler().weirdness();
-            var oldRouting = (RiverRouting) before.sampler().weirdness();
+            var routing = RiverRouting.requireSeeded(random.sampler().weirdness(), "Missing river routing");
+            var oldRouting = RiverRouting.requireSeeded(before.sampler().weirdness(), "Missing baseline river routing");
             var generator = new NoiseBasedChunkGenerator(
                 test.getLevel().getChunkSource().getGenerator().getBiomeSource(),
                 Holder.direct(compiled.settings()));
@@ -390,7 +390,7 @@ public final class RiverPassageTest {
     private static void checkOpenBanks(GameTestHelper test, RandomState random, RandomState before,
                                        NoiseBasedChunkGenerator generator, NoiseBasedChunkGenerator oldGenerator) {
 
-        var routing = (RiverRouting) random.sampler().weirdness();
+        var routing = RiverRouting.requireSeeded(random.sampler().weirdness(), "Missing river routing");
         int checked = 0;
         int solidBlocks = 0;
         for (int z = -4096; z <= 4096 && checked < 16; z += 32) {
@@ -424,7 +424,7 @@ public final class RiverPassageTest {
 
     private static void checkApproaches(GameTestHelper test, RandomState random, NoiseBasedChunkGenerator generator) {
 
-        var routing = (RiverRouting) random.sampler().weirdness();
+        var routing = RiverRouting.requireSeeded(random.sampler().weirdness(), "Missing river routing");
         boolean[] checked = new boolean[4];
         int count = 0;
         for (int z = -4096; z <= 4096 && count < checked.length; z += 16) {

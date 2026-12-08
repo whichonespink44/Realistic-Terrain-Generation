@@ -102,11 +102,9 @@ public final class SmokeClientTest implements FabricClientGameTest {
         var marker = new BlockPos(8, 250, 8);
         try (var world = context.worldBuilder().adjustSettings(s -> {
             s.setSeed("1234567");
-            require(s.getNormalPresetList().stream().noneMatch(
-                p -> p.preset().unwrapKey().orElseThrow().identifier().equals(Rtg.id("rtg"))),
-                "RTG does not add a separate world type");
             s.setWorldType(s.getNormalPresetList().stream().filter(
-                p -> p.preset().is(WorldPresets.NORMAL)).findFirst().orElseThrow());
+                p -> p.preset().unwrapKey().orElseThrow().identifier().equals(
+                    Rtg.id("rtg"))).findFirst().orElseThrow());
             ((RtgBiomeSource) s.getSettings().selectedDimensions().overworld().getBiomeSource()).creation(creation);
             ((RtgBiomeSource) s.getSettings().selectedDimensions().overworld().getBiomeSource()).addonCreation(addons);
         }).create()) {
@@ -177,18 +175,18 @@ public final class SmokeClientTest implements FabricClientGameTest {
         try (var vanilla = context.worldBuilder().adjustSettings(s -> {
             s.setSeed("1234567");
             s.setWorldType(s.getNormalPresetList().stream().filter(
-                p -> p.preset().is(WorldPresets.LARGE_BIOMES)).findFirst().orElseThrow());
+                p -> p.preset().is(WorldPresets.NORMAL)).findFirst().orElseThrow());
         }).create()) {
             vanilla.getServer().runOnServer(server -> {
                 var w = server.overworld();
                 var gen = w.getChunkSource().getGenerator();
                 require(gen instanceof NoiseBasedChunkGenerator noiseGenerator && noiseGenerator.generatorSettings().is(
-                    NoiseGeneratorSettings.LARGE_BIOMES), "Large Biomes retains vanilla generator settings");
+                    NoiseGeneratorSettings.OVERWORLD), "Default retains native generator settings");
                 require(
                     !GenerationIdentity.bundled(gen) && !GenerationIdentity.rtg(gen),
-                    "RTG generation stays off the Large Biomes world type");
+                    "RTG generation is inactive in Default world");
                 require(w.getChunk(0, 0).getHeight(Heightmap.Types.OCEAN_FLOOR, 8, 8) > w.getMinY(),
-                    "Large Biomes generates terrain with RTG installed");
+                    "Default generates terrain with RTG installed");
             });
             context.runOnClient(SmokeClientTest::checkVanillaPalette);
         }

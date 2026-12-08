@@ -161,12 +161,11 @@ public final class NeoForgeSingleplayerTest {
         var selected = state.getWorldType();
         NeoForgeRuntimeTest.check(state.getSettings().selectedDimensions().overworld()
             .getBiomeSource() instanceof RtgBiomeSource, "fresh creation selects RTG");
-        NeoForgeRuntimeTest.check(selected.preset().is(WorldPresets.NORMAL), "fresh creation stays on Default");
         for (var preset : state.getNormalPresetList()) {
-            if (preset.preset().is(WorldPresets.LARGE_BIOMES)) {
+            if (preset.preset().is(WorldPresets.NORMAL)) {
                 state.setWorldType(preset);
                 NeoForgeRuntimeTest.check(!(state.getSettings().selectedDimensions().overworld()
-                    .getBiomeSource() instanceof RtgBiomeSource), "Large Biomes remains vanilla");
+                    .getBiomeSource() instanceof RtgBiomeSource), "vanilla preset remains selectable");
             }
         }
 

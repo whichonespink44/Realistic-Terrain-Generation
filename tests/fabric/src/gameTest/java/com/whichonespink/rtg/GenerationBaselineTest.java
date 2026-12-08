@@ -20,7 +20,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -99,13 +98,13 @@ public final class GenerationBaselineTest {
 
         settings.setSeed(Long.toString(seed));
         for (var preset : settings.getNormalPresetList()) {
-            if (preset.preset().is(WorldPresets.NORMAL)) {
+            if (preset.preset().unwrapKey().orElseThrow().identifier().equals(Rtg.id("rtg"))) {
                 settings.setWorldType(preset);
                 return;
             }
         }
 
-        throw new AssertionError("Default world type missing");
+        throw new AssertionError("RTG preset missing");
     }
 
     private void capture(MinecraftServer server) {
