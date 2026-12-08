@@ -594,601 +594,980 @@
       "vanillaFirst": false
     },
     "minecraft:birch_forest": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 24.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/00-trees",
-          "name": "Mixed Birch Trees",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "BETULA_PENDULA",
-                "leaves": true,
-                "maxHeight": 32,
-                "minHeight": 22,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.32,
-                "weight": 40
-              },
-              {
-                "generator": "BETULA_NIGRA",
-                "leaves": true,
-                "maxHeight": 20,
-                "minHeight": 12,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.32,
-                "weight": 20
-              },
-              {
-                "generator": "BETULA_PAPYRIFERA",
-                "leaves": true,
-                "maxHeight": 28,
-                "minHeight": 14,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.3,
-                "weight": 10
-              },
-              {
-                "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
-                "leaves": true,
-                "maxHeight": 32,
-                "minHeight": 24,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 75
-              },
-              {
-                "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
-                "leaves": true,
-                "maxHeight": 30,
-                "minHeight": 24,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 6.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 2048,
-              "minY": -2048
-            },
-            "patchScale": 300.3,
-            "patchStrength": 0.5,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "2e8e2984-a13c-4fe4-9604-c1ebbf6fe487",
-          "name": "Medium Stripped Birch Trees",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "BETULA_NIGRA",
-                "leaves": true,
-                "maxHeight": 15,
-                "minHeight": 12,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.35,
-                "weight": 50,
-                "woodBlock": "minecraft:stripped_birch_log"
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 10.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 325.32,
-            "patchStrength": 0.5,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "f080a3c2-b9e9-44c4-accc-ae877dcf4278",
-          "name": "Mixed Slender Stripped Birch Trees",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
-                "leaves": true,
-                "maxHeight": 28,
-                "minHeight": 20,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 75,
-                "woodBlock": "minecraft:stripped_birch_log"
-              },
-              {
-                "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
-                "leaves": true,
-                "maxHeight": 30,
-                "minHeight": 24,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 100,
-                "woodBlock": "minecraft:stripped_birch_log"
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 1.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/01-shrubs",
-          "name": "Shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:oak_leaves",
-                "weight": 100,
-                "wood": "minecraft:oak_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.35,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 200.71,
-            "patchStrength": 0.5,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/02-fallen_trees",
-          "name": "Fallen Trees",
-          "settings": {
-            "maxLength": 8,
-            "minLength": 4,
-            "variants": [
-              {
-                "block": "minecraft:birch_log",
-                "weight": 80
-              }
-            ]
-          },
-          "type": "rtg:fallen_trees"
-        },
-        {
-          "distribution": {
-            "attempts": 1.1,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/03-flowers",
-          "name": "Flowers",
-          "settings": {
-            "boulderChance": 10,
-            "burial": 0,
-            "maxHeight": 2,
-            "maxSize": 1,
-            "maxWidth": 3,
-            "minHeight": 2,
-            "minSize": 1,
-            "minWidth": 3,
-            "options": {
-              "absorb": false,
-              "attachment": "",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 1,
-              "minDepth": 1,
-              "searchHeight": 12,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:azure_bluet",
-                "weight": 50
-              },
-              {
-                "block": "minecraft:oxeye_daisy",
-                "weight": 50
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:flowers"
-        },
-        {
-          "distribution": {
-            "attempts": 5.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/04-ground_cover",
-          "name": "Ground Cover",
-          "settings": {
-            "boulderChance": 10,
-            "burial": 0,
-            "maxHeight": 2,
-            "maxSize": 1,
-            "maxWidth": 3,
-            "minHeight": 2,
-            "minSize": 1,
-            "minWidth": 3,
-            "options": {
-              "absorb": false,
-              "attachment": "",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 1,
-              "minDepth": 1,
-              "searchHeight": 12,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 24,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:short_grass",
-                "weight": 75
-              },
-              {
-                "block": "minecraft:fern",
-                "weight": 20
-              },
-              {
-                "block": "minecraft:tall_grass",
-                "weight": 5
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        },
-        {
-          "distribution": {
-            "attempts": 1.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/birch_forest/05-leaf_litter",
-          "name": "Leaf Litter",
-          "settings": {
-            "burial": 0,
-            "maxSize": 3,
-            "minSize": 1,
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:leaf_litter",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:leaf_litter"
-        },
-        {
-          "distribution": {
-            "attempts": 4.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "4249aec2-772c-41bc-b8b6-f0fcf0726d88",
-          "name": "Tall birch",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "BETULA_PENDULA",
-                "leaves": true,
-                "maxHeight": 24,
-                "minHeight": 16,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.32,
-                "weight": 40
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 24.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "433df979-b50d-4e1d-9c0e-3336441411c2",
-          "name": "Medium birch",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "BETULA_NIGRA",
-                "leaves": true,
-                "maxHeight": 20,
-                "minHeight": 12,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.32,
-                "weight": 20
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 24.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "c07ed829-fb39-4dd1-8423-26f93066da97",
-          "name": "Paper birch",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "BETULA_PAPYRIFERA",
-                "leaves": true,
-                "maxHeight": 28,
-                "minHeight": 14,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.3,
-                "weight": 10
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 24.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "189b7f10-35c0-43c3-96e7-28e9ac00ce5d",
-          "name": "Slender leaning birch",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
-                "leaves": true,
-                "maxHeight": 32,
-                "minHeight": 24,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 75
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 24.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": false,
-          "id": "97f84c6a-9d04-4aa8-895c-e2d50890b1d4",
-          "name": "Slender spire leafier",
-          "settings": {
-            "spacing": 4,
-            "variants": [
-              {
-                "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
-                "leaves": true,
-                "maxHeight": 30,
-                "minHeight": 24,
-                "palette": "minecraft:birch",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.78,
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        }
-      ],
       "depositLimits": {},
-      "overrides": {
-        "minecraft:wildflowers_birch_forest": true
-      },
+      "overrides": {},
       "suppressAll": false,
       "suppressVanilla": true,
-      "vanillaFirst": false
+      "vanillaFirst": false,
+      "variants": [
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 24.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/00-trees",
+              "name": "Slender Birch Canopy",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "BETULA_PENDULA",
+                    "leaves": true,
+                    "maxHeight": 32,
+                    "minHeight": 22,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.32,
+                    "weight": 40
+                  },
+                  {
+                    "generator": "BETULA_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 20,
+                    "minHeight": 12,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.32,
+                    "weight": 20
+                  },
+                  {
+                    "generator": "BETULA_PAPYRIFERA",
+                    "leaves": true,
+                    "maxHeight": 28,
+                    "minHeight": 14,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.3,
+                    "weight": 10
+                  },
+                  {
+                    "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 32,
+                    "minHeight": 24,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 75
+                  },
+                  {
+                    "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 30,
+                    "minHeight": 24,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 6.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 300.3,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "2e8e2984-a13c-4fe4-9604-c1ebbf6fe487",
+              "name": "Medium Stripped Birch Trees",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "BETULA_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 15,
+                    "minHeight": 12,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.35,
+                    "weight": 50,
+                    "woodBlock": "minecraft:stripped_birch_log"
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 10.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 325.32,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "f080a3c2-b9e9-44c4-accc-ae877dcf4278",
+              "name": "Mixed Slender Stripped Birch Trees",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 28,
+                    "minHeight": 20,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 75,
+                    "woodBlock": "minecraft:stripped_birch_log"
+                  },
+                  {
+                    "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 30,
+                    "minHeight": 24,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 100,
+                    "woodBlock": "minecraft:stripped_birch_log"
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/01-shrubs",
+              "name": "Low Woodland Scrub",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 200.71,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/02-fallen_trees",
+              "name": "Fallen Birch Timber",
+              "settings": {
+                "maxLength": 8,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:birch_log",
+                    "weight": 80
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.1,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/03-flowers",
+              "name": "White Woodland Flowers",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:azure_bluet",
+                    "weight": 50
+                  },
+                  {
+                    "block": "minecraft:oxeye_daisy",
+                    "weight": 50
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            },
+            {
+              "distribution": {
+                "attempts": 5.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/04-ground_cover",
+              "name": "Woodland Grasses and Ferns",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 20
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 5
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/birch_forest/05-leaf_litter",
+              "name": "Scattered Woodland Leaves",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            },
+            {
+              "distribution": {
+                "attempts": 4.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "4249aec2-772c-41bc-b8b6-f0fcf0726d88",
+              "name": "Tall birch",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "BETULA_PENDULA",
+                    "leaves": true,
+                    "maxHeight": 24,
+                    "minHeight": 16,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.32,
+                    "weight": 40
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 24.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "433df979-b50d-4e1d-9c0e-3336441411c2",
+              "name": "Medium birch",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "BETULA_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 20,
+                    "minHeight": 12,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.32,
+                    "weight": 20
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 24.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "c07ed829-fb39-4dd1-8423-26f93066da97",
+              "name": "Paper birch",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "BETULA_PAPYRIFERA",
+                    "leaves": true,
+                    "maxHeight": 28,
+                    "minHeight": 14,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.3,
+                    "weight": 10
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 24.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "189b7f10-35c0-43c3-96e7-28e9ac00ce5d",
+              "name": "Slender leaning birch",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "SLENDER_BIRCH_LEANING_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 32,
+                    "minHeight": 24,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 75
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 24.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": false,
+              "id": "97f84c6a-9d04-4aa8-895c-e2d50890b1d4",
+              "name": "Slender spire leafier",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "SLENDER_BIRCH_SPIRE_LEAFIER",
+                    "leaves": true,
+                    "maxHeight": 30,
+                    "minHeight": 24,
+                    "palette": "minecraft:birch",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.78,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            }
+          ],
+          "id": "rtg:default",
+          "name": "Silver Spires",
+          "weight": 50.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 9.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 120,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/mixed_birch_crowns",
+              "name": "Mixed Birch Crowns",
+              "settings": {
+                "spacing": 5,
+                "variants": [
+                  {
+                    "generator": "BETULA_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 18,
+                    "minHeight": 12,
+                    "palette": "minecraft:birch",
+                    "trunkShare": 0.34,
+                    "weight": 45
+                  },
+                  {
+                    "generator": "BETULA_PAPYRIFERA",
+                    "leaves": true,
+                    "maxHeight": 21,
+                    "minHeight": 14,
+                    "palette": "minecraft:birch",
+                    "trunkShare": 0.34,
+                    "weight": 35
+                  },
+                  {
+                    "generator": "BETULA_PENDULA",
+                    "leaves": true,
+                    "maxHeight": 23,
+                    "minHeight": 16,
+                    "palette": "minecraft:birch",
+                    "trunkShare": 0.34,
+                    "weight": 20
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.12,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 96.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/fallen_birch_timber",
+              "name": "Fallen Birch Timber",
+              "settings": {
+                "maxLength": 7,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:birch_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/low_mossy_stones",
+              "name": "Low Mossy Stones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:andesite_slab",
+                    "weight": 20
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 56.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/soft_moss_carpets",
+              "name": "Soft Moss Carpets",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 16,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:moss_carpet",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:carpets"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "58ec76e1-9b34-42db-9c7d-cac841763f49",
+              "name": "Shrubs",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 50,
+                    "wood": "minecraft:oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:birch_leaves",
+                    "weight": 50,
+                    "wood": "minecraft:birch_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 2.8,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 48.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/woodland_fern_patches",
+              "name": "Woodland Fern Patches",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 14,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 90
+                  },
+                  {
+                    "block": "minecraft:large_fern",
+                    "weight": 10
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.25,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/low_woodland_grasses",
+              "name": "Low Woodland Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "birch_forest/mossy_birchwood/scattered_woodland_leaves",
+              "name": "Scattered Woodland Leaves",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 4,
+                "maxSize": 3,
+                "maxWidth": 7,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 12,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            },
+            {
+              "distribution": {
+                "attempts": 8.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "16bdc935-1fb5-48a2-8f09-872d3b28bc3b",
+              "name": "Ground Cover",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 1,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 32,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:wildflowers",
+                    "weight": 50
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            }
+          ],
+          "id": "rtg:mossy_birchwood",
+          "name": "Mossy Birchwood",
+          "weight": 50.0
+        }
+      ]
     },
     "minecraft:cherry_grove": {
       "brushes": [

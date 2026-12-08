@@ -1228,7 +1228,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
         int w = width - legendX - 12;
         line(g, BiomeMapData.name(regionBiome), legendX, top + 52, w, 0xFFFFFFFF);
-        line(g, "Applied recipes / solid: pure / hatched: mixed", legendX, top + 65, w, 0xFFCBD5C6);
+        line(g, "Applied recipes / blended colours show mixtures", legendX, top + 65, w, 0xFFCBD5C6);
         line(g, "Prediction only; other biomes are muted.", legendX, top + 78, w, 0xFFCBD5C6);
         int first = regionPage * regionRows();
         for (int i = first; i < Math.min(first + regionRows(), regionOverlay.variants().size()); i++) {
@@ -1257,7 +1257,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
                 int c = shownKey.slice.colour(map, x, z, view);
                 if (sidebar == Sidebar.REGIONS && regionOverlay != null) {
                     if (regionOverlay.matches(map.biome(x, z))) {
-                        c = regionOverlay.colour(map.x(x), map.z(z), x, z);
+                        c = regionOverlay.colour(map.x(x), map.z(z));
                     }
                     else {
                         c = 0xFF292D2A;
@@ -1432,7 +1432,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
             }
 
             if (sidebar == Sidebar.REGIONS && regionOverlay != null) {
-                line3 = "Applied settings only; hatched = mixed. Existing chunks may differ.";
+                line3 = "Applied settings only; colours blend in mixed areas. Existing chunks may differ.";
                 if (inside(mx, my) && !dragged) {
                     int px = (mx - left) * map.size() / mapSize;
                     int pz = (my - top) * map.size() / mapSize;

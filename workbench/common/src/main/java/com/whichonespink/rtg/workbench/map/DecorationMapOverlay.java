@@ -64,7 +64,7 @@ public final class DecorationMapOverlay {
         return regions.sample(x, z);
     }
 
-    public int colour(int x, int z, int pixelX, int pixelZ) {
+    public int colour(int x, int z) {
 
         var sample = sample(x, z);
         double red = 0, green = 0, blue = 0;
@@ -73,12 +73,6 @@ public final class DecorationMapOverlay {
             red += ((colour >> 16) & 255) * entry.getValue();
             green += ((colour >> 8) & 255) * entry.getValue();
             blue += (colour & 255) * entry.getValue();
-        }
-
-        if (sample.weights().size() > 1 && Math.floorMod(pixelX + pixelZ, 6) < 2) {
-            red *= .45;
-            green *= .45;
-            blue *= .45;
         }
 
         return 0xFF000000 | ((int) red << 16) | ((int) green << 8) | (int) blue;

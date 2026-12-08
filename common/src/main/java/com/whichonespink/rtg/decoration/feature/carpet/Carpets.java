@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.Random;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.MossyCarpetBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -88,10 +90,20 @@ public final class Carpets {
                 return null;
             }
 
-            // Search beneath vegetation, unless its block was explicitly selected as support.
+            // Plants such as wildflowers are not solid carpet supports.
+            if (state.getBlock() instanceof VegetationBlock) {
+                return null;
+            }
+
+            // Search beneath leaves and logs unless explicitly selected as support.
             boolean selected = filter.ground().stream().anyMatch(id -> PlacementFilter.matches(state, id));
             if (!selected && (state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canBeReplaced())) {
                 continue;
+            }
+
+            // A full top face keeps carpets from floating above lower slabs and other partial blocks.
+            if (!state.isFaceSturdy(world, neighborPosition, Direction.UP)) {
+                return null;
             }
 
             return neighborPosition.above();

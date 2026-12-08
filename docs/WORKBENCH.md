@@ -136,7 +136,7 @@ transitions or sharing the authored defaults. These weights are saved recipe dat
 Apply alone does not replace decorations in existing chunks.
 
 In the **Biome Map > Variants** tab, choose the biome to inspect. Solid colours indicate pure areas;
-hatched areas indicate mixtures. Hover for region identity and local variant proportions. The legend
+blended colours indicate mixtures. Hover for region identity and local variant proportions. The legend
 pages through larger variant sets. This is a prediction from applied settings, not a scan of existing
 vegetation, and unapplied recipe edits are not shown. Existing chunks can differ.
 

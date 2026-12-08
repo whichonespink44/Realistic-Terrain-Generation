@@ -11,8 +11,8 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
@@ -24,7 +24,9 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -43,8 +45,10 @@ import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
 import com.whichonespink.rtg.decoration.brush.helper.PlacementSupport;
 import com.whichonespink.rtg.decoration.brush.settings.BrushDistribution;
+import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.PlacementFilter;
 import com.whichonespink.rtg.decoration.brush.settings.WeightedBlock;
+import com.whichonespink.rtg.decoration.feature.carpet.Carpets;
 import com.whichonespink.rtg.decoration.feature.fallentree.FallenTreeSettings;
 import com.whichonespink.rtg.decoration.feature.fallentree.FallenTrees;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
@@ -293,6 +297,47 @@ public final class SmokeGameTest {
                 && !FallenTrees.acceptsMaterial(Blocks.WATER.defaultBlockState())
                 && !FallenTrees.acceptsMaterial(Blocks.CHEST.defaultBlockState()),
             "Unsafe static-decoration materials remain excluded");
+        test.succeed();
+    }
+
+    @GameTest
+    public void carpetSupports(GameTestHelper test) {
+
+        var world = test.getLevel();
+        var position = platform(test, 170).offset(8, 0, 8);
+        var region = region(world, position);
+        String biome = world.getBiome(position).unwrapKey().orElseThrow().identifier().toString();
+        var brush = Carpets.create().withSettings(new PatchSettings(0, 1, 1, 1, 0, false,
+            List.of(new WeightedBlock("minecraft:moss_carpet", 100))));
+        for (var plant : List.of(Blocks.WILDFLOWERS, Blocks.PINK_PETALS, Blocks.POPPY, Blocks.SHORT_GRASS)) {
+            world.setBlock(position.above(), plant.defaultBlockState(), 18);
+            world.setBlock(position.above(2), Blocks.AIR.defaultBlockState(), 18);
+            boolean placed = Carpets.place(region, position.above(), biome, brush, new Random(1));
+            test.assertTrue(!placed, "Carpets must reject plant supports: " + plant);
+            test.assertTrue(world.getBlockState(position.above()).is(plant)
+                && world.getBlockState(position.above(2)).isAir(), "Existing plants remain uncovered");
+        }
+
+        for (var support : List.of(Blocks.GRASS_BLOCK, Blocks.MOSSY_COBBLESTONE)) {
+            world.setBlock(position, support.defaultBlockState(), 18);
+            world.setBlock(position.above(), Blocks.AIR.defaultBlockState(), 18);
+            test.assertTrue(Carpets.place(region, position.above(), biome, brush, new Random(1)),
+                "Carpets still accept solid ground and rocks");
+            test.assertTrue(world.getBlockState(position.above()).is(Blocks.MOSS_CARPET),
+                "Moss rests directly on its solid support");
+        }
+
+        for (var type : SlabType.values()) {
+            world.setBlock(position, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState()
+                .setValue(SlabBlock.TYPE, type), 18);
+            world.setBlock(position.above(), Blocks.AIR.defaultBlockState(), 18);
+            boolean expected = type != SlabType.BOTTOM;
+            boolean placed = Carpets.place(region, position.above(), biome, brush, new Random(1));
+            test.assertTrue(placed == expected, "Carpet support follows the slab top face: " + type);
+            test.assertTrue(world.getBlockState(position.above()).is(Blocks.MOSS_CARPET) == expected,
+                "Moss must not float above a lower slab");
+        }
+
         test.succeed();
     }
 

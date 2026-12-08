@@ -45,10 +45,23 @@ public final class DecorationMapOverlayTest {
                 check(sample.equals(overlay.sample(x, z)), "Overlay uses generation weights and settings");
                 if (sample.weights().size() > 1) {
                     mixed++;
-                    check(overlay.colour(x, z, 0, 0) != overlay.colour(x, z, 3, 0), "Mixed samples are hatched");
+                    int colour = overlay.colour(x, z);
+                    for (int shift : new int[]{0, 8, 16}) {
+                        int minimum = 255, maximum = 0;
+                        for (String id : sample.weights().keySet()) {
+                            int channel = (overlay.colour(id) >> shift) & 255;
+                            minimum = Math.min(minimum, channel);
+                            maximum = Math.max(maximum, channel);
+                        }
+
+                        int channel = (colour >> shift) & 255;
+                        check(channel >= minimum - 1 && channel <= maximum,
+                            "Mixed colours remain between their contributing colours without dark stripes");
+                    }
                 }
                 else {
-                    check(overlay.colour(x, z, 0, 0) == overlay.colour(x, z, 3, 0), "Pure samples are solid");
+                    check(overlay.colour(x, z) == overlay.colour(sample.weights().keySet().iterator().next()),
+                        "Pure samples use their legend colour");
                 }
             }
         }
