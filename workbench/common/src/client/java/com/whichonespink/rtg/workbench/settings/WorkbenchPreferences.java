@@ -24,11 +24,11 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
 public final class WorkbenchPreferences {
 
     public record State(String selectedBiome, String selectedSection, int colourTab,
-                        Map<String, Integer> waypointPages) {
+                        Map<String, Integer> waypointPages, Map<String, String> recipeVariants) {
 
     }
 
-    private static final JsonDocumentFile<State> FILE = new JsonDocumentFile<>(State.class, 8192);
+    private static final JsonDocumentFile<State> FILE = new JsonDocumentFile<>(State.class, 65536);
 
     private static Path path() {
 
@@ -40,11 +40,25 @@ public final class WorkbenchPreferences {
         String biome = "forest";
         int colourTab = 0;
         var pages = new LinkedHashMap<String, Integer>();
+        var variants = new LinkedHashMap<String, String>();
         String section = WorkbenchSection.MOUNTAINS.name();
         try {
             if (Files.exists(path())) {
                 State saved = FILE.read(path());
                 colourTab = Math.clamp(saved.colourTab(), 0, 3);
+                if (saved.recipeVariants() != null) {
+                    for (var entry : saved.recipeVariants().entrySet()) {
+                        if (variants.size() == 128) {
+                            break;
+                        }
+
+                        if (entry.getKey().matches("[a-z0-9_.-]+:[a-z0-9_/.-]+")
+                            && entry.getValue() != null && entry.getValue().length() <= 256) {
+                            variants.put(entry.getKey(), entry.getValue());
+                        }
+                    }
+                }
+
                 if (saved.waypointPages() != null) {
                     for (var entry : saved.waypointPages().entrySet()) {
                         if (pages.size() == 32) {
@@ -78,14 +92,15 @@ public final class WorkbenchPreferences {
             Rtg.LOGGER.warn("Could not read Workbench view preferences; using defaults", e);
         }
 
-        return new State(biome, section, colourTab, pages);
+        return new State(biome, section, colourTab, pages, variants);
     }
 
     public static void save(String biome, WorkbenchSection section) throws IOException {
 
         Files.createDirectories(path().getParent());
         State current = read();
-        FILE.write(path(), new State(biome, section.name(), current.colourTab(), current.waypointPages()));
+        FILE.write(path(),
+            new State(biome, section.name(), current.colourTab(), current.waypointPages(), current.recipeVariants()));
         WorkbenchSettingsMirror.saved(path());
     }
 
@@ -106,7 +121,28 @@ public final class WorkbenchPreferences {
 
         pages.put(key, bounded);
         Files.createDirectories(path().getParent());
-        FILE.write(path(), new State(current.selectedBiome(), current.selectedSection(), current.colourTab(), pages));
+        FILE.write(path(), new State(current.selectedBiome(), current.selectedSection(), current.colourTab(), pages,
+            current.recipeVariants()));
+        WorkbenchSettingsMirror.saved(path());
+    }
+
+    public static void saveRecipeVariant(String biome, String variant) throws IOException {
+
+        State current = read();
+        if (variant.equals(current.recipeVariants().get(biome))) {
+            return;
+        }
+
+        var variants = new LinkedHashMap<>(current.recipeVariants());
+        variants.remove(biome);
+        if (variants.size() >= 128) {
+            variants.remove(variants.keySet().iterator().next());
+        }
+
+        variants.put(biome, variant);
+        Files.createDirectories(path().getParent());
+        FILE.write(path(), new State(current.selectedBiome(), current.selectedSection(), current.colourTab(),
+            current.waypointPages(), variants));
         WorkbenchSettingsMirror.saved(path());
     }
 
@@ -115,7 +151,7 @@ public final class WorkbenchPreferences {
         State current = read();
         Files.createDirectories(path().getParent());
         FILE.write(path(), new State(current.selectedBiome(), current.selectedSection(), Math.clamp(tab, 0, 3),
-            current.waypointPages()));
+            current.waypointPages(), current.recipeVariants()));
         WorkbenchSettingsMirror.saved(path());
     }
 }

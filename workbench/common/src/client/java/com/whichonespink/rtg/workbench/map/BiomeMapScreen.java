@@ -40,8 +40,11 @@ import net.minecraft.world.phys.Vec3;
 
 import com.whichonespink.pinklib.client.gui.PinkScreen;
 import com.whichonespink.rtg.Rtg;
+import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
+import com.whichonespink.rtg.config.DecorationRegionSettings;
+import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.platform.RtgPlatform;
 import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
@@ -74,7 +77,9 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
     private static final ExecutorService WORKER = worker("RTG scouting map"), COVERAGE_WORKER = worker(
         "RTG map coverage"), EXPORT_WORKER = worker("RTG map export");
 
-    private record Key(String world, long seed, String settings, int x, int z, int span, int size, MapSlice slice) {
+    private record Key(String world, long seed, String settings, int x, int z, int span, int size, MapSlice slice,
+                       RecipeBook recipes,
+                       DecorationRegionSettings regions, double biomeSize) {
 
     }
 
@@ -90,10 +95,14 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
     private enum Sidebar {
 
-        BIOMES, TERRAIN, STATS
+        BIOMES, TERRAIN, STATS, REGIONS
     }
 
     private Sidebar sidebar = Sidebar.BIOMES;
+    private String regionBiome = "minecraft:forest";
+    private DecorationMapOverlay regionOverlay;
+    private Key regionKey;
+    private int regionPage;
     private int detail = 250, left = 12, top = 65, mapSize, legendX, toolX, toolY, pendingZoom;
     private int selectedX, selectedZ;
     private boolean selected, loading, started, teleporting, showLoaded, showWaypoints = true, exporting, waypointSaving, closed;
@@ -311,9 +320,10 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
             }
         });
         var export = tool(exporting ? "Exporting..." : "Export", 68, this::export);
-        export.active = map != null && !exporting && !loading && !map.counts().containsKey("rtg:unmapped");
+        export.active = sidebar != Sidebar.REGIONS && map != null && !exporting && !loading && !map.counts().containsKey(
+            "rtg:unmapped");
         help(export,
-            "Save the unfiltered current view as PNG, plus sample CSV and applied-settings JSON. Does not generate chunks.");
+            "Switch away from Variants to export. Save the unfiltered current view as PNG, plus sample CSV and applied-settings JSON. Does not generate chunks.");
         toolX = 8;
         toolY += 24;
         if (slice.underground()) {
@@ -372,10 +382,10 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         top = toolY + 28;
         mapSize = Math.max(32, Math.min((int) (width * .49), height - top - 125));
         legendX = left + mapSize + 12;
-        int tabWidth = Math.max(25, (width - legendX - 12) / (slice.underground() ? 2 : 3));
+        int tabWidth = Math.max(25, (width - legendX - 12) / (slice.underground() ? 2 : 4));
         int tabIndex = 0;
         for (var tab : Sidebar.values()) {
-            if (slice.underground() && tab == Sidebar.TERRAIN) {
+            if (slice.underground() && (tab == Sidebar.TERRAIN || tab == Sidebar.REGIONS)) {
                 continue;
             }
 
@@ -383,8 +393,15 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
                 case BIOMES -> "Biomes";
                 case TERRAIN -> "Terrain";
                 case STATS -> "Statistics";
+                case REGIONS -> "Variants";
             }, legendX + tabIndex++ * tabWidth, top, tabWidth - 3, () -> {
+                if (tab == Sidebar.REGIONS && highlights.size() == 1) {
+                    regionBiome = highlights.iterator().next();
+                    regionKey = null;
+                }
+
                 sidebar = tab;
+                rendered = null;
                 rebuildWidgets();
             });
         }
@@ -394,6 +411,12 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         }
         else if (sidebar == Sidebar.TERRAIN) {
             terrainLegend();
+        }
+
+        if (sidebar == Sidebar.REGIONS) {
+            button("< Biome", legendX, top + 25, 65, this::previousRegionBiome);
+            button("Biome >", legendX + 68, top + 25, 65, this::nextRegionBiome);
+            button("Next variants", legendX + 136, top + 25, 88, this::nextRegionPage);
         }
 
         teleport = button("Teleport to Y" + slice.teleportY(), width - 145, height - 27, 137, this::teleport);
@@ -669,8 +692,11 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
             long seed = server.overworld().getSeed();
             var registries = server.registryAccess();
+            var activeSource = (RtgBiomeSource) server.overworld().getChunkSource().getGenerator().getBiomeSource();
+            double biomeSize = activeSource.creation() == null ? 1 : activeSource.creation().biomeRegionSize();
             var key = new Key(root.toAbsolutePath().normalize().toString(), seed,
-                new Gson().toJson(tuning), viewport.x(), viewport.z(), viewport.span(), detail, slice);
+                new Gson().toJson(tuning), viewport.x(), viewport.z(), viewport.span(), detail, slice,
+                tuning.decorations(), activeSource.generationPolicies().regionalDecoration(), biomeSize);
             long token = revision.get(), generation = MapScoutingSession.generation();
             loading = true;
             status = "Sampling requested area; previous map stays visible...";
@@ -1134,17 +1160,110 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         }
     }
 
+    private void previousRegionBiome() {
+
+        changeRegionBiome(-1);
+    }
+
+    private void nextRegionBiome() {
+
+        changeRegionBiome(1);
+    }
+
+    private void changeRegionBiome(int direction) {
+
+        if (map == null) {
+            return;
+        }
+
+        var biomes = new ArrayList<>(new TreeSet<>(map.counts().keySet()));
+        if (!biomes.isEmpty()) {
+            int index = -1;
+            for (int i = 0; i < biomes.size(); i++) {
+                if (BiomeIds.canonical(biomes.get(i)).equals(BiomeIds.canonical(regionBiome))) {
+                    index = i;
+                    break;
+                }
+            }
+
+            regionBiome = biomes.get(Math.floorMod(index + direction, biomes.size()));
+            regionPage = 0;
+            regionKey = null;
+            rendered = null;
+            rebuildWidgets();
+        }
+    }
+
+    private void nextRegionPage() {
+
+        if (regionOverlay != null) {
+            regionPage = (regionPage + 1) % Math.max(1,
+                (regionOverlay.variants().size() + regionRows() - 1) / regionRows());
+        }
+    }
+
+    private int regionRows() {
+
+        return Math.max(1, (height - top - 180) / 22);
+    }
+
+    private void prepareRegionOverlay() {
+
+        if (shownKey == null || (regionKey == shownKey && regionOverlay != null)) {
+            return;
+        }
+
+        regionOverlay = new DecorationMapOverlay(shownKey.seed, regionBiome,
+            shownKey.recipes.recipe(BiomeIds.canonical(regionBiome)),
+            shownKey.regions, shownKey.biomeSize);
+        regionKey = shownKey;
+        regionPage = 0;
+    }
+
+    private void regionLegend(GuiGraphicsExtractor g) {
+
+        if (map == null || regionOverlay == null) {
+            return;
+        }
+
+        int w = width - legendX - 12;
+        line(g, BiomeMapData.name(regionBiome), legendX, top + 52, w, 0xFFFFFFFF);
+        line(g, "Applied recipes / solid: pure / hatched: mixed", legendX, top + 65, w, 0xFFCBD5C6);
+        line(g, "Prediction only; other biomes are muted.", legendX, top + 78, w, 0xFFCBD5C6);
+        int first = regionPage * regionRows();
+        for (int i = first; i < Math.min(first + regionRows(), regionOverlay.variants().size()); i++) {
+            var variant = regionOverlay.variants().get(i);
+            int y = top + 96 + (i - first) * 22;
+            g.fill(legendX, y, legendX + 8, y + 8, regionOverlay.colour(variant.id()));
+            line(g, (i + 1) + ". " + variant.name() + " (weight " + variant.weight() + ")", legendX + 12, y, w - 12,
+                0xFFFFFFFF);
+            line(g, variant.id(), legendX + 12, y + 10, w - 12, 0xFFCBD5C6);
+        }
+    }
+
     private void texture() {
 
         if (map == rendered && texture != null) {
             return;
         }
 
+        if (sidebar == Sidebar.REGIONS) {
+            prepareRegionOverlay();
+        }
+
         var image = new NativeImage(map.size(), map.size(), false);
         for (int z = 0; z < map.size(); z++) {
             for (int x = 0; x < map.size(); x++) {
                 int c = shownKey.slice.colour(map, x, z, view);
-                if ((!highlights.isEmpty() && !highlights.contains(map.biome(x,
+                if (sidebar == Sidebar.REGIONS && regionOverlay != null) {
+                    if (regionOverlay.matches(map.biome(x, z))) {
+                        c = regionOverlay.colour(map.x(x), map.z(z), x, z);
+                    }
+                    else {
+                        c = 0xFF292D2A;
+                    }
+                }
+                else if ((!highlights.isEmpty() && !highlights.contains(map.biome(x,
                     z))) || (!slice.underground() && !familyHighlights.isEmpty() && !familyHighlights.contains(
                     map.family(x, z)))) {
                     c = MapTerrain.shade(c, .12);
@@ -1312,6 +1431,23 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
                 line3 = "Biome territory at Y" + slice.y() + "; includes rock. Existing chunks may differ.";
             }
 
+            if (sidebar == Sidebar.REGIONS && regionOverlay != null) {
+                line3 = "Applied settings only; hatched = mixed. Existing chunks may differ.";
+                if (inside(mx, my) && !dragged) {
+                    int px = (mx - left) * map.size() / mapSize;
+                    int pz = (my - top) * map.size() / mapSize;
+                    if (regionOverlay.matches(map.biome(px, pz))) {
+                        var sample = regionOverlay.sample(map.x(px), map.z(pz));
+                        line2 = "Region " + Long.toUnsignedString(sample.regionKey(), 16) + " / " + sample.variant();
+                        line3 = regionOverlay.describe(map.x(px), map.z(pz));
+                        var tooltip = Component.literal(BiomeMapData.name(regionBiome) + "\n"
+                            + line2 + "\n" + line3.replace(" | ", "\n")
+                            + "\nApplied prediction; existing chunks may differ.");
+                        g.setTooltipForNextFrame(font, font.split(tooltip, Math.min(320, width - 24)), mx, my);
+                    }
+                }
+            }
+
             line(g, line1, left, top + mapSize + 4, mapSize, 0xFFEFF2E7);
             line(g, line2, left, top + mapSize + 15, mapSize, 0xFFBBC8B5);
             line(g, line3, left, top + mapSize + 26, mapSize, 0xFFBBC8B5);
@@ -1341,6 +1477,10 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
         if (sidebar == Sidebar.STATS) {
             statistics(g);
+        }
+
+        if (sidebar == Sidebar.REGIONS) {
+            regionLegend(g);
         }
 
         if (view == MapTerrain.View.TERRAIN && sidebar == Sidebar.TERRAIN) {

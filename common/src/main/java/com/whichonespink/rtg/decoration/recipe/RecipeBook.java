@@ -30,13 +30,16 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
     public RecipeBook {
 
-        if (version != 1) {
+        if (version != 1 && version != 2) {
             throw new IllegalArgumentException("Unsupported decoration schema: " + version);
         }
 
         biomes = biomes == null ? Map.of() : Map.copyOf(biomes);
         for (var id : biomes.keySet()) {
             Identifier.parse(id);
+            if (version == 1 && biomes.get(id).hasExplicitVariants()) {
+                throw new IllegalArgumentException("Explicit decoration variants require schema 2");
+            }
         }
     }
 
@@ -57,7 +60,7 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
         var m = new TreeMap<>(biomes);
         m.put(biome, recipe);
-        return new RecipeBook(1, m);
+        return new RecipeBook(recipe.hasExplicitVariants() ? 2 : version, m);
     }
 
 }

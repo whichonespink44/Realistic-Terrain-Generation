@@ -92,6 +92,10 @@ final class ConfigReviewScreen extends AdminScreen implements ConfigPanel {
             }
         }
 
+        if (change.path().getFirst().equals("regional_decoration")) {
+            return Component.translatable("rtg.regional.title").getString() + " / " + change.path().getLast();
+        }
+
         if (change.file().equals("biome-colours")) {
             return String.join(" / ", change.path());
         }

@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -30,6 +31,7 @@ final class ConfigEditingSessionTest {
 
         reviewSnapshots(directory.resolve("review-snapshots"));
         presetEditing(directory.resolve("preset-editing"));
+        regionalEditing(directory.resolve("regional-editing"));
 
         Path world = directory.resolve("worldgen.json5");
         Path client = directory.resolve("client.json5");
@@ -128,6 +130,60 @@ final class ConfigEditingSessionTest {
         }
         catch (IllegalStateException expected) {
             check(!Files.exists(world), "Remote session does not create generation file");
+        }
+    }
+
+    private static void regionalEditing(Path directory) throws IOException {
+
+        Files.createDirectories(directory);
+        Path world = directory.resolve("worldgen.json5");
+        WorldgenSettings.load(world);
+        ClientSettings.load(directory.resolve("client.json5"));
+        var session = new ConfigEditingSession(directory, true);
+        var original = Files.readString(world);
+        var regional = new DecorationRegionSettings(2, .3,
+            Map.of("minecraft:forest", new DecorationRegionSettings.Override(.5, null),
+                "example:woodland", new DecorationRegionSettings.Override(null, .1)));
+        session.regionalDecoration(regional);
+        check(Files.readString(world).equals(original), "Regional draft does not write before save");
+        check(session.changes().size() == 3, "Review includes global size, blending and biome overrides");
+        check(session.regionalDecoration().equals(regional), "Regional editor retains independent inheritance");
+        check(session.save().successful(), "Regional settings save through shared session");
+        check(WorldgenSettings.load(world).settings().regionalDecoration().equals(regional),
+            "Saved settings match the generation loader");
+        session = new ConfigEditingSession(directory, true);
+        session.regionalDecoration(regional.with("minecraft:forest", null));
+        check(session.save().successful(), "Use defaults removes biome override");
+        check(!WorldgenSettings.load(world).settings().regionalDecoration().biomes().containsKey("minecraft:forest"),
+            "Reset did not freeze the inherited value");
+        check(session.regionalDecoration().biomes().containsKey("example:woodland"),
+            "Unavailable mod override survives unrelated edits");
+
+        var other = new ConfigEditingSession(directory, true);
+        session.regionalDecoration(new DecorationRegionSettings(3, .3, session.regionalDecoration().biomes()));
+        other.regionalDecoration(new DecorationRegionSettings(4, .3, other.regionalDecoration().biomes()));
+        check(other.save().successful(), "Concurrent editor saved");
+        var conflict = session.save();
+        check(conflict.conflicts().equals(List.of("worldgen.regional_decoration.size")),
+            "Regional edits detect same-field conflicts");
+        String id = conflict.conflicts().getFirst();
+        check(session.conflictDraftValue(id).equals("3.0") && session.conflictValue(id).equals("4.0"),
+            "Conflict review displays both regional values");
+        session.resolve(id, false);
+        check(session.save().successful() && session.regionalDecoration().size() == 4,
+            "Conflict resolution accepts the external regional value");
+        session.resetSection("generation");
+        check(session.regionalDecoration().equals(DecorationRegionSettings.defaults()),
+            "Generation reset also resets regional settings");
+        session.discard();
+        check(session.regionalDecoration().size() == 4, "Discard restores saved settings");
+        var remote = new ConfigEditingSession(directory, false);
+        try {
+            remote.regionalDecoration(regional);
+            throw new AssertionError("Read-only session edited regional settings");
+        }
+        catch (IllegalStateException expected) {
+            check(!remote.isDirty(), "Rejected edit leaves read-only session unchanged");
         }
     }
 

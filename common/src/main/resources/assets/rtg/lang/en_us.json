@@ -262,5 +262,19 @@
   "rtg.config.setting.worldgen.features.protect_surface_from_ravines": "Protect surface from ravines",
   "rtg.config.setting.worldgen.features.protect_surface_from_ravines.help": "Blocks surface openings from the canyon carver while retaining underground ravines. Other cave openings can resemble ravines.",
   "rtg.generation.preset.gameplay_friendly.help": "Recommended starting point. Restores azalea trees, exposed sulfur springs, normal Trail Ruins, ruined portals and cave entrances. Other RTG restrictions remain.",
-  "rtg.generation.preset.directors_cut.help": "The mod author's preferred landscape treatment. Restricts those surface features and cave entrances; selected buried features retain their clues."
+  "rtg.generation.preset.directors_cut.help": "The mod author's preferred landscape treatment. Restricts those surface features and cave entrances; selected buried features retain their clues.",
+  "rtg.regional.title": "Regional decoration",
+  "rtg.regional.global": "Global settings",
+  "rtg.regional.biomes": "Biome overrides",
+  "rtg.regional.help": "Changes affect new chunks after reopening the world or restarting the server. Biome positions stay unchanged.",
+  "rtg.regional.size": "Region size multiplier (0.125 to 16)",
+  "rtg.regional.size.help": "Multiplies decoration-region size relative to the world biome-region size. Larger values favour larger areas of one style. Does not move biome boundaries.",
+  "rtg.regional.blending": "Blending proportion (0 to 0.4)",
+  "rtg.regional.blending.help": "Fraction of region size used for transitions. 0 gives hard boundaries; higher values broaden mixtures. Capped at 0.4 to retain unmixed region cores, which may fall outside a biome.",
+  "rtg.regional.reset": "Reset",
+  "rtg.regional.inherit": "Use defaults",
+  "rtg.regional.inherited": "Inherited",
+  "rtg.regional.search": "Find biome by name or ID",
+  "rtg.regional.search.help": "Choose a biome to override size or blending separately. * marks a saved or draft override. Missing mod biomes remain listed.",
+  "rtg.regional.invalid": "Enter a valid size and blending value."
 }

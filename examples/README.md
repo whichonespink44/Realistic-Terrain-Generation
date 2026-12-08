@@ -18,7 +18,7 @@ root. Enable it and restart the world/server. For a new world, select packs duri
 | `packs/native-attachments` | Attach the native sunflower placed feature to Forest, retaining its modifiers. |
 | `packs/native-configured` | Attach configured sunflowers to Birch Forest with an explicit modifier pipeline. |
 | `packs/native-features` | Admit Forest's already-registered native flower placed feature without repeating modifiers. |
-| `packs/rock-piles` | Add a custom two-block rock pile brush to Forest; requires the example mod below. |
+| `packs/rock-piles` | Add a custom two-block rock pile brush to the Original Forest variant; requires the example mod below. |
 | `packs/rock-piles-higher` | Load above `rock-piles` to replace its height with three. |
 | `packs/rock-piles-remove` | Load above both rock pile packs to remove that brush. |
 

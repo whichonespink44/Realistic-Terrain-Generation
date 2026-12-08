@@ -68,9 +68,19 @@ public final class WorkbenchEditingSessionTest {
             var recovered = WorkbenchPreferences.read();
             check(recovered.selectedSection().equals("MOUNTAINS")
                 && recovered.selectedBiome().equals("minecraft:plains"), "Unknown section keeps biome and falls back");
+            check(recovered.recipeVariants().isEmpty(), "Older preferences have no variant selections");
+            WorkbenchPreferences.saveRecipeVariant("minecraft:forest", "rtg:young");
+            WorkbenchPreferences.saveRecipeVariant("minecraft:birch_forest", "rtg:birch");
+            WorkbenchPreferences.save("forest", WorkbenchSection.DECORATIONS);
+            WorkbenchPreferences.saveColourTab(2);
+            WorkbenchPreferences.saveWaypointPage(42, 3);
+            recovered = WorkbenchPreferences.read();
+            check(recovered.recipeVariants().get("minecraft:forest").equals("rtg:young")
+                    && recovered.recipeVariants().get("minecraft:birch_forest").equals("rtg:birch"),
+                "Per-biome variants survive unrelated preference writes");
             for (WorkbenchSection section : WorkbenchSection.values()) {
                 var state = new WorkbenchPreferences.State(recovered.selectedBiome(), section.name(),
-                    recovered.colourTab(), recovered.waypointPages());
+                    recovered.colourTab(), recovered.waypointPages(), recovered.recipeVariants());
                 Files.writeString(view, new Gson().toJson(state));
                 var saved = WorkbenchPreferences.read();
                 check(saved.selectedSection().equals(section.name()), "Section survives preference round trip");

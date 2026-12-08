@@ -11,20 +11,27 @@ import com.google.gson.JsonObject;
  */
 public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppressAzaleaMarker,
                                  FeaturePolicies features, StructurePolicies structures, ExposurePolicies exposure,
-                                 boolean protectSurfaceFromRavines) {
+                                 boolean protectSurfaceFromRavines, DecorationRegionSettings regionalDecoration) {
+
+    public GenerationPolicies(boolean tree, boolean marker, FeaturePolicies features,
+                              StructurePolicies structures, ExposurePolicies exposure, boolean ravines) {
+
+        this(tree, marker, features, structures, exposure, ravines, DecorationRegionSettings.defaults());
+    }
 
     public GenerationPolicies {
 
         Objects.requireNonNull(features, "features");
         Objects.requireNonNull(structures, "structures");
         Objects.requireNonNull(exposure, "exposure");
+        Objects.requireNonNull(regionalDecoration, "regionalDecoration");
     }
 
     public static GenerationPolicies fromDefaults(WorldgenSettings settings) {
 
         return new GenerationPolicies(settings.suppressAzaleaTreeGen(), settings.suppressAzaleaMarker(),
             settings.featurePolicies(), settings.structures(), settings.exposure(),
-            settings.protectSurfaceFromRavines());
+            settings.protectSurfaceFromRavines(), settings.regionalDecoration());
     }
 
     public static GenerationPolicies directorsCut() {
@@ -46,6 +53,7 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
         JsonObject root = new JsonObject();
         JsonObject structureValues = new JsonObject();
         JsonObject featureValues = new JsonObject();
+        root.add("regional_decoration", regionalDecoration.toJson());
         root.add("structures", structureValues);
         root.add("features", featureValues);
         featureValues.addProperty("suppress_azalea_tree_gen", suppressAzaleaTreeGen);
@@ -105,7 +113,8 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
                 bool(features, "suppress_exposed_lava_lakes", fallback.exposure().suppressLavaLakes()),
                 bool(features, "suppress_exposed_sulfur_springs", fallback.exposure().suppressSulfurSprings()),
                 bool(features, "suppress_sulfur_springs_marker", fallback.exposure().suppressSulfurMarker())),
-            bool(features, "protect_surface_from_ravines", fallback.protectSurfaceFromRavines()));
+            bool(features, "protect_surface_from_ravines", fallback.protectSurfaceFromRavines()),
+            DecorationRegionSettings.fromJson(section(root, "regional_decoration")));
     }
 
     private static JsonObject section(JsonObject root, String name) throws IOException {

@@ -189,17 +189,19 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             for (var entry : tuning.decorations().biomes().entrySet()) {
-                for (var brush : entry.getValue().brushes()) {
-                    if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
-                        throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
-                    }
+                for (var variant : entry.getValue().variants()) {
+                    for (var brush : variant.brushes()) {
+                        if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
+                            throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
+                        }
 
-                    if (brush.custom() != null) {
-                        brush.custom().validate(registries);
-                    }
+                        if (brush.custom() != null) {
+                            brush.custom().validate(registries);
+                        }
 
-                    if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
-                        validateBrush(brush);
+                        if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
+                            validateBrush(brush);
+                        }
                     }
                 }
             }

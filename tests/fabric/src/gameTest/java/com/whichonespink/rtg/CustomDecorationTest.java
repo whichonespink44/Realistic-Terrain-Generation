@@ -341,8 +341,11 @@ public final class CustomDecorationTest implements DecorationContributor {
                     "rtg:placement", "rtg:woodland_hosts")).toString().contains("rtg_example:forest_host"),
                 "Public placement contributor supplies a valid group");
             var tuning = adapter.resolve(resolved.definitions()).tuning();
-            require(tuning.decorations().recipe("minecraft:forest").brushes().stream()
-                .noneMatch(CustomDecorationTest::exampleBrush), "Higher-priority removal wins");
+            for (var variant : tuning.decorations().recipe("minecraft:forest").variants()) {
+                require(variant.brushes().stream().noneMatch(CustomDecorationTest::exampleBrush),
+                    "Higher-priority removal wins");
+            }
+
             var invalidResolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
             var invalid = JsonParser.parseString("""
                 {"id":"test:invalid","name":"Invalid","type":"rtg-test:rock_pile","enabled":true,
@@ -352,7 +355,7 @@ public final class CustomDecorationTest implements DecorationContributor {
                     "test:bad", List.of(new DefinitionEdit(
                         DefinitionEdit.Action.ADD,
                         new DefinitionKey("rtg:decoration", "rtg:settings"),
-                        "/biomes/minecraft:forest/brushes/@test:invalid", invalid, null))),
+                        "/biomes/minecraft:forest/variants/@rtg:default/brushes/@test:invalid", invalid, null))),
                 "Bad custom codec rejects the pack transaction");
             var rejected = invalidResolver.freeze();
             require(rejected.accepted().isEmpty() && rejected.warnings().size() == 1,

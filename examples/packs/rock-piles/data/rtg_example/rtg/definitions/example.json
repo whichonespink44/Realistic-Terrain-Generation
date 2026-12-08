@@ -8,7 +8,7 @@
           "action": "add",
           "type": "rtg:decoration",
           "definition": "rtg:settings",
-          "path": "/biomes/minecraft:forest/brushes/@rtg_example:rock_pile",
+          "path": "/biomes/minecraft:forest/variants/@rtg:default/brushes/@rtg_example:rock_pile",
           "value": {
             "id": "rtg_example:rock_pile",
             "name": "Example rock piles",

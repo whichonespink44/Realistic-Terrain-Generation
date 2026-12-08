@@ -1,0 +1,22 @@
+sourceSets {
+    regionalDecorationTest {
+        java.setSrcDirs([rootProject.file('tests/common/src/regionalDecorationTest/java')])
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.named('compileRegionalDecorationTestJava', JavaCompile) {
+    source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/CheckReport.java')
+}
+
+tasks.register('verifyRegionalDecoration', JavaExec) {
+    group = 'verification'
+    description = 'Checks deterministic decoration regions, ownership, transitions and pure cores.'
+    dependsOn 'regionalDecorationTestClasses'
+    classpath = sourceSets.regionalDecorationTest.runtimeClasspath
+    mainClass = 'com.whichonespink.rtg.decoration.region.DecorationRegionsTest'
+    args layout.buildDirectory.dir('regional-decoration-checks').get().asFile.absolutePath
+}
+
+tasks.named('check') { dependsOn 'verifyRegionalDecoration' }

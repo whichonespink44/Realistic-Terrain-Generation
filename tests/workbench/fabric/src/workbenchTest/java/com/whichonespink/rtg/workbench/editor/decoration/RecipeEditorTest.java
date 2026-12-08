@@ -1,5 +1,8 @@
 package com.whichonespink.rtg.workbench.editor.decoration;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -20,6 +23,8 @@ import java.util.function.Supplier;
 import com.google.gson.JsonObject;
 
 import net.minecraft.SharedConstants;
+import net.fabricmc.loader.api.FabricLoader;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
@@ -58,6 +63,7 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
 import com.whichonespink.rtg.workbench.nursery.TreeDetailModel;
+import com.whichonespink.rtg.workbench.settings.WorkbenchPreferences;
 
 /**
  * Exercises recipe actions and each brush family's controls through recording views.
@@ -71,11 +77,30 @@ import com.whichonespink.rtg.workbench.nursery.TreeDetailModel;
  */
 public final class RecipeEditorTest {
 
-    public static void run() {
+    public static void run() throws Exception {
+
+        var loader = FabricLoader.getInstance();
+        var field = loader.getClass().getDeclaredField("configDir");
+        field.setAccessible(true);
+        Object previous = field.get(loader);
+        Path config = Path.of("build", "recipe-editor-test", "config").toAbsolutePath();
+        Files.createDirectories(config);
+        Files.deleteIfExists(config.resolve("rtg/workbench/view.json"));
+        field.set(loader, config);
+        try {
+            runChecks();
+        }
+        finally {
+            field.set(loader, previous);
+        }
+    }
+
+    private static void runChecks() {
 
         actions();
         commonBrushControls();
         copying();
+        regionalVariants();
         brushEdits();
         variants();
         detailDraft();
@@ -128,7 +153,8 @@ public final class RecipeEditorTest {
             "Reordering preserves brush IDs and selection");
         f.build();
         f.action("Disable brush");
-        check(!f.editor.brush().enabled() && f.recipe().brushes().get(1).enabled(), "Toggle is scoped to selected brush");
+        check(!f.editor.brush().enabled() && f.recipe().brushes().get(1).enabled(),
+            "Toggle is scoped to selected brush");
         f.build();
         f.action("Remove brush");
         check(f.editor.brush() == null && f.recipe().brushes().equals(List.of(first)), "Removal clears selection");
@@ -140,10 +166,12 @@ public final class RecipeEditorTest {
         check(f.recipe().brushes().stream().noneMatch(Brush::enabled), "Disable all retains the brush list");
         f.build();
         f.action("Enable all");
-        check(f.recipe().brushes().equals(List.of(first)), "Enable all restores brushes without changing their settings");
+        check(f.recipe().brushes().equals(List.of(first)),
+            "Enable all restores brushes without changing their settings");
         check(f.session.draft().withDecorations(f.original.decorations()).equals(f.original),
             "Recipe actions preserve every other authoring group");
-        check(f.session.applied().equals(GenerationSettings.defaults()), "Recipe edits leave applied settings unchanged");
+        check(f.session.applied().equals(GenerationSettings.defaults()),
+            "Recipe edits leave applied settings unchanged");
         f.action("Add brush");
         f.build();
         f.row("Trees");
@@ -156,13 +184,21 @@ public final class RecipeEditorTest {
         Fixture f = new Fixture(List.of(FallenTrees.create()));
         BiomeRecipe source = new BiomeRecipe(true, false, Map.of("minecraft:trees_plains", false),
             List.of(TreePlacement.create()), Map.of("minecraft:ore_dirt", new OreDeposits.Limit(false, 1, 12)), true);
-        f.session.edit(f.session.draft().withDecorations(f.session.draft().decorations().with("minecraft:plains", source)));
+        f.session.edit(
+            f.session.draft().withDecorations(f.session.draft().decorations().with("minecraft:plains", source)));
         f.build();
-        f.action("Copy recipe");
+        f.action("Copy brushes");
         f.build();
-        f.row("Plains");
-        check(f.recipe().equals(source) && f.editor.brush() == null, "Copy includes IDs, policies, deposits and order");
-        check(f.session.draft().decorations().recipe("minecraft:plains").equals(source), "Source recipe stays unchanged");
+        f.row("Plains / Default");
+        check(!f.recipe().brushes().equals(source.brushes()), "Copy waits for overwrite confirmation");
+        f.build();
+        f.row("Confirm replace brushes");
+        check(f.recipe().brushes().equals(source.brushes()) && f.editor.brush() == null,
+            "Copy includes brushes and IDs");
+        check(!f.recipe().suppressVanilla() && !f.recipe().vanillaFirst() && f.recipe().depositLimits().isEmpty(),
+            "Copy retains destination shared policies");
+        check(f.session.draft().decorations().recipe("minecraft:plains").equals(source),
+            "Source recipe stays unchanged");
         f.build();
         f.view.entries.getFirst().run();
         f.build();
@@ -171,6 +207,67 @@ public final class RecipeEditorTest {
         f.view.inputs.get("Brush name").change.accept("Copied tree");
         check(f.session.draft().decorations().recipe("minecraft:plains").equals(source),
             "Editing the copy doesn't mutate its source");
+    }
+
+    private static void regionalVariants() {
+
+        Fixture f = new Fixture(List.of(FallenTrees.create()));
+        var original = f.recipe().brushes();
+        f.build();
+        f.action("Variants");
+        f.build();
+        f.view.numbers.get("Assignment weight").change.accept(0);
+        check(f.recipe().variants().getFirst().weight() == 1, "Cannot exclude every variant");
+        f.row("Duplicate variant");
+        f.build();
+        check(f.recipe().variants().size() == 2, "Duplicate creates a second variant");
+        String id = f.recipe().variants().get(1).id();
+        f.view.inputs.get("Variant name").change.accept("Short forest");
+        f.view.numbers.get("Assignment weight").change.accept(30);
+        check(f.recipe().variants().get(1).id().equals(id), "Rename and weight keep stable identity");
+        f.editor.resetNavigation();
+        f.build();
+        check(f.editor.selectionRoute().startsWith(id + "/"), "Navigation reset restores selected variant");
+        RecipeEditor reopened = new RecipeEditor(f.session, f.view);
+        reopened.build();
+        check(reopened.selectionRoute().startsWith(id + "/"), "Reopened editor restores selected variant");
+        f.action("Disable all");
+        check(f.recipe().variants().getFirst().brushes().equals(original), "Variant edits preserve original brushes");
+        check(!f.recipe().variants().get(1).brushes().getFirst().enabled(), "Brush edit targets selected variant");
+        f.build();
+        f.action("Copy brushes");
+        f.build();
+        f.row("Forest / Default");
+        f.build();
+        f.row("Cancel copy");
+        check(!f.recipe().variants().get(1).brushes().getFirst().enabled(), "Cancel preserves destination");
+        f.build();
+        f.action("Variants");
+        f.build();
+        f.row("Delete variant");
+        check(f.recipe().variants().size() == 2, "Delete waits for confirmation");
+        f.build();
+        f.row("Confirm delete variant");
+        check(f.recipe().variants().size() == 1 && f.recipe().variants().getFirst().brushes().equals(original),
+            "Deletion keeps remaining variant intact");
+        try {
+            WorkbenchPreferences.saveRecipeVariant("minecraft:forest", id);
+        }
+        catch (IOException exception) {
+            throw new AssertionError(exception);
+        }
+
+        f.editor.resetNavigation();
+        f.build();
+        check(f.editor.selectionRoute().startsWith(f.recipe().variants().getFirst().id() + "/"),
+            "Removed saved variant falls back to the remaining recipe");
+        f.action("Variants");
+        f.build();
+        f.row("Add empty variant");
+        check(f.recipe().variants().size() == 2 && f.recipe().variants().get(1).brushes().isEmpty(),
+            "New variant has independent empty recipe");
+        check(f.session.applied().equals(GenerationSettings.defaults()),
+            "Variant editing leaves applied snapshot alone");
     }
 
     private static void brushEdits() {
@@ -193,8 +290,10 @@ public final class RecipeEditorTest {
         f.action("Restore settings");
         Brush reset = f.editor.brush();
         check(reset.id().equals(initial.id()) && reset.name().equals("Renamed") && !reset.enabled()
-                && reset.target() == initial.target() && reset.distribution().filters().equals(initial.distribution().filters())
-                && reset.settings().equals(FallenTrees.create().settings()) && reset.attempts() == FallenTrees.create().attempts(),
+                && reset.target() == initial.target() && reset.distribution().filters().equals(
+                initial.distribution().filters())
+                && reset.settings().equals(
+                FallenTrees.create().settings()) && reset.attempts() == FallenTrees.create().attempts(),
             "Restore settings keeps identity, enabled state, target and filters");
         f.build();
         f.row("Placement filters");
@@ -225,10 +324,11 @@ public final class RecipeEditorTest {
         check(f.editor.brush().equals(before) && f.session.error().startsWith("Invalid ground filter:"),
             "Oversized filter retains the brush and reports an error");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/false/false/false"), "Selection route resets");
+        check(f.editor.selectionRoute().equals("null/false/null/false/false/false/false"), "Selection route resets");
         check(f.editor.brushRoute().contains("/0/false/false/filters:"), "Selection reset clears ground picker state");
         f.editor.resetGroundNavigation();
-        check(f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"), "Section reset clears ground navigation separately");
+        check(f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"),
+            "Section reset clears ground navigation separately");
     }
 
     private static void detailDraft() {
@@ -363,18 +463,21 @@ public final class RecipeEditorTest {
         check(f.editor.brush().distribution().filters().maxY() == 100, "Minimum raises the upper bound when needed");
         f.view.numbers.get("Maximum Y").change.accept(20);
         f.view.numbers.get("Maximum local step").change.accept(7);
-        check(f.editor.brush().distribution().filters().equals(new PlacementFilter(20, 20, 7, List.of("#minecraft:dirt"))),
+        check(f.editor.brush().distribution().filters().equals(
+                new PlacementFilter(20, 20, 7, List.of("#minecraft:dirt"))),
             "Successive callbacks update current filters and retain the ground list");
         f.view.numbers.get("Minimum Y").reset.run();
         f.view.numbers.get("Maximum Y").reset.run();
         f.view.numbers.get("Maximum local step").reset.run();
-        check(f.editor.brush().distribution().filters().equals(new PlacementFilter(-2048, 2048, -1, List.of("#minecraft:dirt"))),
+        check(f.editor.brush().distribution().filters().equals(
+                new PlacementFilter(-2048, 2048, -1, List.of("#minecraft:dirt"))),
             "Individual resets retain ground entries");
         f.row("Advanced IDs / tags");
         f.build();
         f.view.inputs.get("Allowed ground").text = " #minecraft:dirt, , #minecraft:stone, #minecraft:dirt ";
         f.row("Set ground filter");
-        check(f.editor.brush().distribution().filters().ground().equals(List.of("#minecraft:dirt", "#minecraft:stone", "#minecraft:dirt")),
+        check(f.editor.brush().distribution().filters().ground().equals(
+                List.of("#minecraft:dirt", "#minecraft:stone", "#minecraft:dirt")),
             "Advanced parsing preserves order and duplicates while trimming empty entries");
         f.view.inputs.get("Allowed ground").text = String.join(",", Collections.nCopies(64, "#minecraft:dirt"));
         f.row("Set ground filter");
@@ -387,10 +490,12 @@ public final class RecipeEditorTest {
         f.row("Clear placement filters");
         check(f.editor.brush().equals(initial.filters(PlacementFilter.defaults())),
             "Clearing filters preserves identity, settings, target, enabled state and distribution");
-        check(f.editor.brushRoute().startsWith("-1/false/false/0/false/true/"), "Clearing values doesn't close advanced mode");
+        check(f.editor.brushRoute().startsWith("-1/false/false/0/false/true/"),
+            "Clearing values doesn't close advanced mode");
         f.row("Hide placement filters");
         f.build();
-        check(f.view.inputs.containsKey("Brush name") && f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"),
+        check(f.view.inputs.containsKey("Brush name") && f.editor.brushRoute().startsWith(
+                "-1/false/false/0/false/false/"),
             "Hiding filters resets ground navigation and restores family controls");
         f.row("Placement filters");
         f.build();
@@ -410,7 +515,8 @@ public final class RecipeEditorTest {
         f.row("Placement filters");
         f.build();
         f.row("Add Allowed Ground Block");
-        check(f.editor.brushRoute().contains("/0/true/false/filters:"), "Opening ground picker updates the scroll route");
+        check(f.editor.brushRoute().contains("/0/true/false/filters:"),
+            "Opening ground picker updates the scroll route");
         f.build();
         f.view.inputs.get("Search blocks").change.accept("minecraft:stone");
         f.row("Search blocks");
@@ -512,7 +618,8 @@ public final class RecipeEditorTest {
             check(f.session.draft().withDecorations(f.original.decorations()).equals(f.original),
                 "Tree edits preserve unrelated authoring settings");
             f.editor.resetNavigation();
-            check(f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"), "Navigation clears tree selection");
+            check(f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"),
+                "Navigation clears tree selection");
         }
 
         Fixture full = treeFixture(TreeType.QUERCUS_FALCATA);
@@ -539,13 +646,15 @@ public final class RecipeEditorTest {
             || s.endsWith("(minecraft:water)") || s.endsWith("(minecraft:chest)")), "Unsafe materials aren't offered");
         f.view.inputs.get("Search blocks").change.accept("minecraft:oak_log");
         f.build();
-        String oak = f.view.rows.keySet().stream().filter(s -> s.endsWith("(minecraft:oak_log)")).findFirst().orElseThrow();
+        String oak = f.view.rows.keySet().stream().filter(
+            s -> s.endsWith("(minecraft:oak_log)")).findFirst().orElseThrow();
         f.row(oak);
         f.build();
         f.row("Leaves block: Palette default");
         f.build();
         check(f.view.inputs.get("Search blocks").text.isEmpty(), "Opening another material picker clears search");
-        String leaves = f.view.rows.keySet().stream().filter(s -> s.endsWith("(minecraft:oak_leaves)")).findFirst().orElseThrow();
+        String leaves = f.view.rows.keySet().stream().filter(
+            s -> s.endsWith("(minecraft:oak_leaves)")).findFirst().orElseThrow();
         f.row(leaves);
         f.build();
         var variant = f.editor.brush().settings(TreeBrushSettings.class).variants().getFirst();
@@ -585,7 +694,8 @@ public final class RecipeEditorTest {
             f.view.numbers.get("Patch strength").reset.run();
             f.view.numbers.get("Scatter radius").reset.run();
             f.view.numbers.get("Candidates / attempt").reset.run();
-            check(f.editor.brush().equals(initial), "Patch resets retain identity, target, filters and settings: " + type);
+            check(f.editor.brush().equals(initial),
+                "Patch resets retain identity, target, filters and settings: " + type);
             for (String label : List.of("height / length", "layers added", "radius", "segments")) {
                 if (f.view.numbers.containsKey("Minimum " + label)) {
                     f.view.numbers.get("Minimum " + label).change.accept(3);
@@ -638,7 +748,8 @@ public final class RecipeEditorTest {
         f.build();
         check(f.view.inputs.get("Search materials").text.isEmpty(), "Opening the material picker clears search");
         var settings = f.editor.brush().settings(PatchSettings.class);
-        f.editor.brush(f.editor.brush().withSettings(settings.variants(Collections.nCopies(64, new WeightedBlock(id, 20)))));
+        f.editor.brush(
+            f.editor.brush().withSettings(settings.variants(Collections.nCopies(64, new WeightedBlock(id, 20)))));
         f.row(materialRow(f, id));
         f.build();
         check(!f.view.inputs.containsKey("Search materials")
@@ -679,7 +790,8 @@ public final class RecipeEditorTest {
         crops.view.numbers.get("Minimum crop age").reset.run();
         crops.view.numbers.get("Maximum crop age").reset.run();
         options = crops.editor.brush().settings(PatchSettings.class).options();
-        check(options.minAge() == BrushOptions.defaults().minAge() && options.maxAge() == BrushOptions.defaults().maxAge(),
+        check(
+            options.minAge() == BrushOptions.defaults().minAge() && options.maxAge() == BrushOptions.defaults().maxAge(),
             "Option resets use shared option defaults");
         for (String type : List.of("rtg:sponges", "rtg:aquatic_vegetation")) {
             Fixture f = new Fixture(List.of(PatchBrushes.create(type)));
@@ -729,7 +841,8 @@ public final class RecipeEditorTest {
                 && cactus.editor.brush().settings(PatchSettings.class).options().soil().equals(nextSoil),
             "Replacement soil preserves the latest options");
         cactus.row("Replacement soil: " + original.soil());
-        check(cactus.editor.brush().settings(PatchSettings.class).options().soil().equals(nextSoil.equals("minecraft:sand") ? "minecraft:red_sand" : "minecraft:sand")
+        check(cactus.editor.brush().settings(PatchSettings.class).options().soil().equals(
+                nextSoil.equals("minecraft:sand") ? "minecraft:red_sand" : "minecraft:sand")
                 && cactus.editor.brush().settings(PatchSettings.class).options().convertSoil() != original.convertSoil(),
             "Repeated soil callback reads the current soil and options");
         Fixture boulder = new Fixture(List.of(PatchBrushes.create("rtg:boulders").rename("Rock").enabled(false)
@@ -751,8 +864,10 @@ public final class RecipeEditorTest {
             f.configure();
             boolean sized = !type.equals("rtg:river_seagrass") && !type.equals("rtg:river_debris");
             boolean rocks = type.equals("rtg:submerged_rocks") || type.equals("rtg:river_stones");
-            check(f.view.numbers.containsKey("Minimum footprint / length") == sized, "Underwater size visibility: " + type);
-            check(f.view.numbers.containsKey("Minimum rock height (half blocks)") == rocks, "Rock height visibility: " + type);
+            check(f.view.numbers.containsKey("Minimum footprint / length") == sized,
+                "Underwater size visibility: " + type);
+            check(f.view.numbers.containsKey("Minimum rock height (half blocks)") == rocks,
+                "Rock height visibility: " + type);
             f.view.numbers.get("Attempts / chunk").change.accept(7.25);
             f.view.numbers.get("Patch scale").change.accept(123.5);
             f.view.numbers.get("Patch strength").change.accept(.7);
@@ -775,10 +890,12 @@ public final class RecipeEditorTest {
                     f.view.numbers.get("Maximum " + suffix).change.accept(2);
                     settings = f.editor.brush().settings(UnderwaterSettings.class);
                     if (suffix.equals("footprint / length")) {
-                        check(settings.minSize() == 2 && settings.maxSize() == 2, "Underwater size bounds follow edits");
+                        check(settings.minSize() == 2 && settings.maxSize() == 2,
+                            "Underwater size bounds follow edits");
                     }
                     else {
-                        check(settings.minHeight() == 2 && settings.maxHeight() == 2, "Rock height bounds follow edits");
+                        check(settings.minHeight() == 2 && settings.maxHeight() == 2,
+                            "Rock height bounds follow edits");
                     }
                 }
             }
@@ -789,7 +906,8 @@ public final class RecipeEditorTest {
                 }
             }
 
-            check(f.editor.brush().equals(initial), "Underwater resets restore defaults and preserve identity: " + type);
+            check(f.editor.brush().equals(initial),
+                "Underwater resets restore defaults and preserve identity: " + type);
             check(f.session.draft().withDecorations(f.original.decorations()).equals(f.original),
                 "Underwater edits preserve unrelated authoring settings");
         }
@@ -817,7 +935,8 @@ public final class RecipeEditorTest {
         check(actual.equals(expected), "Underwater picker includes every registered block in registry order");
         f.view.inputs.get("Search blocks").change.accept("  MINECRAFT:OAK_LOG  ");
         f.build();
-        check(f.view.rows.containsKey(materialRow(f, "minecraft:oak_log")), "Underwater search normalizes case and spacing");
+        check(f.view.rows.containsKey(materialRow(f, "minecraft:oak_log")),
+            "Underwater search normalizes case and spacing");
         f.action("Duplicate");
         f.build();
         check(!f.view.inputs.containsKey("Search blocks"), "Duplicate closes underwater picker");
@@ -875,7 +994,8 @@ public final class RecipeEditorTest {
         f.build();
         check(!f.view.inputs.containsKey("Search materials"), "Changing brush family closes shared picker");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/false/false/false"), "Navigation reset closes shared picker");
+        check(f.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+            "Navigation reset closes shared picker");
     }
 
     private static void icebergControls() {
@@ -1106,7 +1226,8 @@ public final class RecipeEditorTest {
         Brush before = f.editor.brush();
         f.row("< Brush settings");
         f.build();
-        check(f.editor.brush().equals(before) && !f.view.rows.containsKey("< Brush settings"), "Back closes without edits");
+        check(f.editor.brush().equals(before) && !f.view.rows.containsKey("< Brush settings"),
+            "Back closes without edits");
         f.row("Add slab material");
         f.build();
         f.action("< Recipe");
@@ -1130,7 +1251,8 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Slab picker leaves shared search untouched");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/false/false/false"), "General navigation clears picker flag");
+        check(shared.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+            "General navigation clears picker flag");
     }
 
 
@@ -1282,7 +1404,8 @@ public final class RecipeEditorTest {
         f.build();
         f.row("< Brush settings");
         f.build();
-        check(f.editor.brush().equals(before) && !f.view.rows.containsKey("< Brush settings"), "Back closes without edits");
+        check(f.editor.brush().equals(before) && !f.view.rows.containsKey("< Brush settings"),
+            "Back closes without edits");
         f.row("Add block variant");
         f.build();
         f.action("< Recipe");
@@ -1306,7 +1429,8 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Fallen trees preserve shared search");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/false/false/false"), "Navigation resets shared picker");
+        check(shared.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+            "Navigation resets shared picker");
     }
 
 
@@ -1565,7 +1689,8 @@ public final class RecipeEditorTest {
                     && f.view.numbers.keySet().equals(Set.of("Minimum Y", "Maximum Y", "Maximum local step")),
                 "Filters replace name and family controls while retaining common navigation");
             for (String note : f.view.notes) {
-                check(!note.startsWith("Attempts choose painted bank positions") && !note.startsWith("No dedicated settings editor"),
+                check(!note.startsWith("Attempts choose painted bank positions") && !note.startsWith(
+                        "No dedicated settings editor"),
                     "Filters take precedence over bank guidance and unsupported-type warnings");
             }
 
@@ -1582,7 +1707,8 @@ public final class RecipeEditorTest {
             check(f.view.notes.stream().anyMatch(n -> n.startsWith("Attempts choose painted bank positions")),
                 "Bank guidance returns outside the filter editor");
             if (family.type().equals("example:unknown")) {
-                check(f.view.notes.contains("No dedicated settings editor for this brush type. Its data is preserved: example:unknown"),
+                check(f.view.notes.contains(
+                        "No dedicated settings editor for this brush type. Its data is preserved: example:unknown"),
                     "Unsupported editor warning makes no claim about execution");
             }
 
@@ -1681,7 +1807,8 @@ public final class RecipeEditorTest {
 
             view.route = this::route;
             original = GenerationSettings.completePreset().withDecorations(
-                GenerationSettings.completePreset().decorations().with("minecraft:forest", BiomeRecipe.empty().brushes(brushes)));
+                GenerationSettings.completePreset().decorations().with("minecraft:forest",
+                    BiomeRecipe.empty().brushes(brushes)));
             session.load(new WorkbenchEditingSession.Source() {
                 @Override
                 public long seed() {
@@ -1789,7 +1916,8 @@ public final class RecipeEditorTest {
         Runnable treeCancel;
 
         @Override
-        public void openTreeCatalogue(TreeBrushSettings.Variant selected, Predicate<TreeBrushSettings.Variant> choice, Runnable cancel) {
+        public void openTreeCatalogue(TreeBrushSettings.Variant selected, Predicate<TreeBrushSettings.Variant> choice,
+                                      Runnable cancel) {
 
             selectedTree = selected;
             treeChoice = choice;
@@ -1849,7 +1977,8 @@ public final class RecipeEditorTest {
         }
 
         @Override
-        public Supplier<String> textInput(String label, String value, int maxLength, String hint, Consumer<String> change) {
+        public Supplier<String> textInput(String label, String value, int maxLength, String hint,
+                                          Consumer<String> change) {
 
             Input input = new Input(value, change);
             inputs.put(label, input);

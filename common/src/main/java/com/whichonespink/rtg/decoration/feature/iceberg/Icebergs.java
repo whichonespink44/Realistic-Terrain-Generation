@@ -1,5 +1,7 @@
 package com.whichonespink.rtg.decoration.feature.iceberg;
 
+import java.util.Random;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
@@ -53,7 +55,7 @@ public final class Icebergs extends Feature<IcebergSettings> {
         return id.equals("minecraft:frozen_ocean") || id.equals("minecraft:deep_frozen_ocean");
     }
 
-    public static boolean place(WorldGenLevel world, BlockPos position, String biome, Brush brush, java.util.Random unused) {
+    public static boolean place(WorldGenLevel world, BlockPos position, String biome, Brush brush, Random unused) {
 
         if (brush.target() != BrushTarget.BIOME || !frozen(biome)) {
             return false;
@@ -62,7 +64,8 @@ public final class Icebergs extends Feature<IcebergSettings> {
         String previous = TARGET.get();
         TARGET.set(biome);
         try {
-            return FEATURE.place(brush.settings(IcebergSettings.class), world, world.getLevel().getChunkSource().getGenerator(), RandomSource.create(world.getSeed()), position);
+            return FEATURE.place(brush.settings(IcebergSettings.class), world,
+                world.getLevel().getChunkSource().getGenerator(), RandomSource.create(world.getSeed()), position);
         }
         finally {
             if (previous == null) {
@@ -76,12 +79,14 @@ public final class Icebergs extends Feature<IcebergSettings> {
 
     private static boolean replaceable(BlockState blockState) {
 
-        return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.ICE) || blockState.is(Blocks.SNOW);
+        return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.ICE) || blockState.is(
+            Blocks.SNOW);
     }
 
     private static boolean material(BlockState blockState) {
 
-        return (blockState.isSolidRender() || blockState.is(Blocks.ICE)) && blockState.getFluidState().isEmpty() && !(blockState.getBlock() instanceof FallingBlock);
+        return (blockState.isSolidRender() || blockState.is(
+            Blocks.ICE)) && blockState.getFluidState().isEmpty() && !(blockState.getBlock() instanceof FallingBlock);
     }
 
     /**
@@ -121,7 +126,8 @@ public final class Icebergs extends Feature<IcebergSettings> {
 
         var world = c.level();
         var settings = c.config();
-        int sea = world.getSeaLevel(), ox = Math.floorDiv(c.origin().getX(), 16) * 16, oz = Math.floorDiv(c.origin().getZ(), 16) * 16;
+        int sea = world.getSeaLevel(), ox = Math.floorDiv(c.origin().getX(), 16) * 16, oz = Math.floorDiv(
+            c.origin().getZ(), 16) * 16;
         var chunk = world.getChunk(Math.floorDiv(ox, 16), Math.floorDiv(oz, 16), ChunkStatus.BIOMES, false);
         if (chunk == null) {
             return false;
@@ -138,14 +144,25 @@ public final class Icebergs extends Feature<IcebergSettings> {
         boolean changed = false;
         var frame = ChunkDecorationContext.CURRENT.get();
         var brush = frame == null ? null : frame.brush;
+        var regional = frame == null ? null : frame.regionalPlacement;
 
         // Centres vary by up to 32 blocks, leaving at least maxWidth + spacing between adjacent cells.
         // Both frozen-ocean variants use the same grid.
         for (int gx = Math.floorDiv(ox - reach, cell) - 1; gx <= Math.floorDiv(ox + 15 + reach, cell) + 1; gx++) {
             for (int gz = Math.floorDiv(oz - reach, cell) - 1; gz <= Math.floorDiv(oz + 15 + reach, cell) + 1; gz++) {
-                var random = new java.util.Random(GenerationSeed.derive(world.getSeed(), "rtg:iceberg-regions-v2", gx, gz));
-                int cx = gx * cell + cell / 2 + random.nextInt(65) - 32, cz = gz * cell + cell / 2 + random.nextInt(65) - 32;
+                long seed = GenerationSeed.derive(world.getSeed(), "rtg:iceberg-regions-v2", gx, gz);
+                if (regional != null) {
+                    seed = regional.seed("iceberg-site", gx, gz);
+                }
+
+                var random = new Random(seed);
+                int cx = gx * cell + cell / 2 + random.nextInt(65) - 32, cz = gz * cell + cell / 2 + random.nextInt(
+                    65) - 32;
                 if (cx + reach < ox || cx - reach > ox + 15 || cz + reach < oz || cz - reach > oz + 15) {
+                    continue;
+                }
+
+                if (regional != null && !regional.accepts(cx, cz, 0)) {
                     continue;
                 }
 
@@ -154,15 +171,21 @@ public final class Icebergs extends Feature<IcebergSettings> {
                 }
 
                 if (brush != null) {
-                    double patch = (OpenSimplex2S.noise2(world.getSeed() ^ 0x49ceL, cx / brush.patchScale(), cz / brush.patchScale()) + 1) * .5;
-                    if (random.nextDouble() > 1 - brush.patchStrength() + brush.patchStrength() * Math.clamp((patch - .3) / .4, 0, 1)) {
+                    double patch = (OpenSimplex2S.noise2(world.getSeed() ^ 0x49ceL, cx / brush.patchScale(),
+                        cz / brush.patchScale()) + 1) * .5;
+                    if (random.nextDouble() > 1 - brush.patchStrength() + brush.patchStrength() * Math.clamp(
+                        (patch - .3) / .4, 0, 1)) {
                         continue;
                     }
                 }
 
-                int height = settings.minHeight() + random.nextInt(settings.maxHeight() - settings.minHeight() + 1), width = settings.minWidth() + random.nextInt(settings.maxWidth() - settings.minWidth() + 1), depth = settings.minDepth() + random.nextInt(settings.maxDepth() - settings.minDepth() + 1);
+                int height = settings.minHeight() + random.nextInt(
+                    settings.maxHeight() - settings.minHeight() + 1), width = settings.minWidth() + random.nextInt(
+                    settings.maxWidth() - settings.minWidth() + 1), depth = settings.minDepth() + random.nextInt(
+                    settings.maxDepth() - settings.minDepth() + 1);
                 double angle = random.nextDouble() * Math.PI * 2;
-                var shape = new Shape(cx, cz, (width + 1) / 2, height, depth, Math.cos(angle), Math.sin(angle), random.nextDouble() < settings.splitChance(), random.nextLong(), settings.roughness());
+                var shape = new Shape(cx, cz, (width + 1) / 2, height, depth, Math.cos(angle), Math.sin(angle),
+                    random.nextDouble() < settings.splitChance(), random.nextLong(), settings.roughness());
                 for (int x = ox; x < ox + 16; x++) {
                     for (int z = oz; z < oz + 16; z++) {
                         double top = shape.top(x, z);
@@ -170,7 +193,8 @@ public final class Icebergs extends Feature<IcebergSettings> {
                             continue;
                         }
 
-                        String biome = chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(sea - 1), QuartPos.fromBlock(z)).unwrapKey().map(k -> k.identifier().toString()).orElse("");
+                        String biome = chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(sea - 1),
+                            QuartPos.fromBlock(z)).unwrapKey().map(k -> k.identifier().toString()).orElse("");
                         if (!frozen(biome) || TARGET.get() != null && !TARGET.get().equals(biome)) {
                             continue;
                         }
@@ -219,16 +243,23 @@ public final class Icebergs extends Feature<IcebergSettings> {
                             continue;
                         }
 
-                        double dx = (shape.top(x + 2, z) - shape.top(x - 2, z)) / 4, dz = (shape.top(x, z + 2) - shape.top(x, z - 2)) / 4;
-                        double slope = Math.hypot(dx, dz), facing = (dx * .65 + dz * .76) / Math.sqrt(1 + slope * slope);
-                        double hollow = Math.max(0, (shape.top(x + 4, z) + shape.top(x - 4, z) + shape.top(x, z + 4) + shape.top(x, z - 4)) / 4 - top);
+                        double dx = (shape.top(x + 2, z) - shape.top(x - 2, z)) / 4, dz = (shape.top(x,
+                            z + 2) - shape.top(x, z - 2)) / 4;
+                        double slope = Math.hypot(dx, dz), facing = (dx * .65 + dz * .76) / Math.sqrt(
+                            1 + slope * slope);
+                        double hollow = Math.max(0,
+                            (shape.top(x + 4, z) + shape.top(x - 4, z) + shape.top(x, z + 4) + shape.top(x,
+                                z - 4)) / 4 - top);
                         double broad = OpenSimplex2S.noise2(shape.seed + 1, x / 24.0, z / 24.0);
-                        double shade = .5 + facing * .38 + Math.min(.18, hollow * .06) + Math.min(.12, slope * .025) + broad * .12;
+                        double shade = .5 + facing * .38 + Math.min(.18, hollow * .06) + Math.min(.12,
+                            slope * .025) + broad * .12;
                         for (int y = floor; y <= upper; y++) {
-                            double seam = settings.detailCoverage() > 0 && y >= upper - 2 ? OpenSimplex2S.noise2(shape.seed + 2, (x + y * .35) / 11.0, (z - y * .2) / 11.0) : -1;
+                            double seam = settings.detailCoverage() > 0 && y >= upper - 2 ? OpenSimplex2S.noise2(
+                                shape.seed + 2, (x + y * .35) / 11.0, (z - y * .2) / 11.0) : -1;
                             boolean dark = shade + (y < 0 ? .08 : 0) > .95 - settings.shading() * .65;
                             var block = dark ? accent : body;
-                            if (settings.detailCoverage() > 0 && seam > 1 - settings.detailCoverage() * 10 && Math.abs(y - upper) < 3) {
+                            if (settings.detailCoverage() > 0 && seam > 1 - settings.detailCoverage() * 10 && Math.abs(
+                                y - upper) < 3) {
                                 block = detail;
                             }
 

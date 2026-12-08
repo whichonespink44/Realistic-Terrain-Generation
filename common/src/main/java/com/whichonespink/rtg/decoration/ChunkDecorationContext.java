@@ -3,18 +3,18 @@ package com.whichonespink.rtg.decoration;
 import java.util.List;
 import java.util.Map;
 
-import com.whichonespink.rtg.config.GenerationPolicies;
-import com.whichonespink.rtg.config.WorldGenerationPolicies;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
 
+import com.whichonespink.rtg.config.GenerationPolicies;
+import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverFaces;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.decoration.region.RegionalPlacement;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter.BankSite;
 
 /**
@@ -38,6 +38,7 @@ public final class ChunkDecorationContext {
     public final WorldGenLevel level;
     public final BlockPos origin;
     public Brush brush;
+    public RegionalPlacement regionalPlacement;
     public BiomeManager nativeBiomes;
     public UndergroundRiverColumns riverColumns;
     public List<UndergroundRiverFaces.Face> riverFaces;

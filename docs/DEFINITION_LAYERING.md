@@ -40,7 +40,7 @@ preferences have their own client and server precedence, described in [configura
 | `rtg:placement` | Named placement documents, such as `rtg:woodland_hosts` | Biome selection rules, conditions and candidates. Referenced biomes must already be registered. |
 | `rtg:terrain` | `rtg:settings` | Elevation, factor, jaggedness, hills, coast, terrain/profile controls and simplex settings. World creation values aren't part of this document. |
 | `rtg:surface` | `rtg:settings` | Global `mountain` settings, per-biome `rocks` and `badlandsSlopes`, plus `ground` rules, base materials, water treatments and stepped snow. |
-| `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes. |
+| `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes or regional variants. |
 | `rtg:colours` | `rtg:settings` | Authored biome colour defaults and grass variation. |
 | `rtg:markers` | `rtg:settings` | Material and footprint settings for azalea, Trail Ruins and sulfur spring markers. |
 | `rtg:native_features` | `rtg:settings` | Native feature attachments to existing biomes. |
@@ -124,9 +124,11 @@ when navigating a nonempty path.
 Object members use their literal names. Array entries use `@` followed by the entry's stable string ID.
 Numeric array positions aren't supported.
 
-For example, `/biomes/minecraft:forest/brushes/@rtg_example:rock_pile/settings/height` selects the height
-of the rock pile brush. To change it, use `replace` with a numeric value. A patch to the brush's `settings`
-object could instead supply `{ "height": 3 }`.
+For example, `/biomes/minecraft:forest/variants/@rtg:default/brushes/@rtg_example:rock_pile/settings/height`
+selects the rock pile height in the Original Forest variant. To change it, use `replace` with a numeric value.
+A patch to the brush's `settings` object could instead supply `{ "height": 3 }`.
+Recipes with explicit variants require the variant ID in the path; legacy recipes still use
+`/biomes/<biome>/brushes/@<brush>` directly.
 
 Path segments use JSON Pointer escaping:
 

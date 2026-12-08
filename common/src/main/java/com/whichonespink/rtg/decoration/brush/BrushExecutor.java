@@ -11,9 +11,11 @@ import com.whichonespink.rtg.decoration.brush.helper.BrushPlacementRules;
 import com.whichonespink.rtg.decoration.brush.helper.UnderwaterPlacement;
 import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
 import com.whichonespink.rtg.decoration.custom.CustomDecorationExecutor;
+import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
 import com.whichonespink.rtg.decoration.feature.tree.species.dracaena.DracaenaCinnabariPlacement;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
+import com.whichonespink.rtg.decoration.region.RegionalPlacement;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter.BankSite;
@@ -31,8 +33,40 @@ import com.whichonespink.rtg.surface.water.WaterSurfacePainter.BankSite;
  */
 public final class BrushExecutor {
 
+    public static int anchorReach(Brush brush) {
+
+        if (DracaenaCinnabariPlacement.handles(brush)) {
+            return DracaenaCinnabariPlacement.anchorReach();
+        }
+
+        if (brush.type().equals("rtg:icebergs")) {
+            return (brush.settings(IcebergSettings.class).maxWidth() + 1) / 2 + 4;
+        }
+
+        return 0;
+    }
+
     public static void execute(ChunkDecorationContext frame, String biome, Brush brush, List<BankSite> sites) {
 
+        execute(frame, biome, brush, sites, null);
+    }
+
+    public static void execute(ChunkDecorationContext frame, String biome, Brush brush, List<BankSite> sites,
+                               RegionalPlacement regional) {
+
+        var previous = frame.regionalPlacement;
+        frame.regionalPlacement = regional;
+        try {
+            executeBrush(frame, biome, brush, sites);
+        }
+        finally {
+            frame.regionalPlacement = previous;
+        }
+    }
+
+    private static void executeBrush(ChunkDecorationContext frame, String biome, Brush brush, List<BankSite> sites) {
+
+        var regional = frame.regionalPlacement;
         var placer = BrushRegistry.get(brush.type());
         if (!brush.enabled() || (placer == null && brush.custom() == null)) {
             return;
@@ -57,6 +91,10 @@ public final class BrushExecutor {
 
         long seed = GenerationSeed.derive(frame.level.getSeed(), biome + "/" + brush.id(), frame.origin.getX(),
             frame.origin.getZ());
+        if (regional != null) {
+            seed = regional.seed("opportunities", frame.origin.getX(), frame.origin.getZ());
+        }
+
         var random = new Random(seed);
         int attempts = (int) brush.attempts() + (random.nextDouble() < brush.attempts() % 1 ? 1 : 0);
         List<BankSite> candidates;
@@ -96,12 +134,21 @@ public final class BrushExecutor {
                 }
 
                 int x = pos.getX(), z = pos.getZ();
-                double noise = (OpenSimplex2S.noise2(GenerationSeed.derive(frame.level.getSeed(), brush.id(), 0, 0),
+                long patchSeed = GenerationSeed.derive(frame.level.getSeed(), brush.id(), 0, 0);
+                if (regional != null) {
+                    patchSeed = regional.seed("patch", 0, 0);
+                }
+
+                double noise = (OpenSimplex2S.noise2(patchSeed,
                     x / brush.patchScale(),
                     z / brush.patchScale()) + 1) * .5;
                 if (random.nextDouble() > 1 - brush.patchStrength() + brush.patchStrength() * Math.clamp(
                     (noise - .3) / .4,
                     0, 1)) {
+                    continue;
+                }
+
+                if (regional != null && !regional.accepts(x, z, i)) {
                     continue;
                 }
 
@@ -119,11 +166,17 @@ public final class BrushExecutor {
                 }
 
                 if (allowed) {
+                    Random placementRandom = random;
+                    if (regional != null) {
+                        placementRandom = new Random(
+                            regional.seed("object/" + i, frame.origin.getX(), frame.origin.getZ()));
+                    }
+
                     if (brush.custom() == null) {
-                        placer.place(frame.level, pos, biome, brush, random);
+                        placer.place(frame.level, pos, biome, brush, placementRandom);
                     }
                     else if (brush.distribution().filters().allows(frame.level, pos)) {
-                        CustomDecorationExecutor.place(frame.level, pos, biome, brush, random);
+                        CustomDecorationExecutor.place(frame.level, pos, biome, brush, placementRandom);
                     }
                 }
             }

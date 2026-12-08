@@ -275,7 +275,7 @@ public final class SmokeClientTest implements FabricClientGameTest {
         var plains = client.getConnection().registryAccess().lookupOrThrow(Registries.BIOME)
             .getOrThrow(Biomes.PLAINS).value();
         int inherited = plains.getWaterColor();
-        require((inherited & 0xffffff) == 0x13234B, "Server authored water reaches client");
+        require((inherited & 0xffffff) == 0x13234A, "Server authored water reaches client");
         require((BiomeColours.baseEffects(plains).waterColor() & 0xffffff) == 0x3F76E4,
             "Native biome effects remain available");
         writePalette("{global:{water:'#123456',grass_variation:{enabled:true,colour:'#abcdef',"

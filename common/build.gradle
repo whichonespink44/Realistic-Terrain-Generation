@@ -132,6 +132,8 @@ apply from: rootProject.file('gradle/definition-reference.gradle')
 
 apply from: rootProject.file('gradle/deeper-oceans-checks.gradle')
 
+apply from: rootProject.file('gradle/regional-decoration-checks.gradle')
+
 // Standalone authoring tools never enter mod archives or depend on a valid export manifest.
 sourceSets {
     defaultsTool {

@@ -8,7 +8,7 @@
           "action": "replace",
           "type": "rtg:decoration",
           "definition": "rtg:settings",
-          "path": "/biomes/minecraft:forest/brushes/@rtg_example:rock_pile/settings/height",
+          "path": "/biomes/minecraft:forest/variants/@rtg:default/brushes/@rtg_example:rock_pile/settings/height",
           "value": 3
         }
       ]
