@@ -10892,159 +10892,426 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/plains/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.12,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 6,
-              "variants": [
-                {
-                  "generator": "QUERCUS_ROBUR",
-                  "palette": "minecraft:oak",
-                  "weight": 75,
-                  "minHeight": 10,
-                  "maxHeight": 14,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                },
-                {
-                  "generator": "QUERCUS_ROBUR",
-                  "palette": "minecraft:birch",
-                  "weight": 25,
-                  "minHeight": 10,
-                  "maxHeight": 14,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/plains/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.08,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:oak_log",
-                  "leaves": "minecraft:oak_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/plains/02-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.8,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dandelion",
-                  "weight": 50
-                },
-                {
-                  "block": "minecraft:poppy",
-                  "weight": 50
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/plains/03-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 7.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 80
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 20
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Open Grassland",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "starter-v1/plains/00-trees",
+                "name": "Scattered Field Trees",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 120,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_ROBUR",
+                      "palette": "minecraft:oak",
+                      "weight": 75,
+                      "minHeight": 10,
+                      "maxHeight": 14,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "QUERCUS_ROBUR",
+                      "palette": "minecraft:birch",
+                      "weight": 25,
+                      "minHeight": 10,
+                      "maxHeight": 14,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/plains/01-shrubs",
+                "name": "Occasional Oak Bushes",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:oak_log",
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/plains/02-flowers",
+                "name": "Scattered Field Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.0,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 50
+                    }
+                  ]
+                }
+              },
+              {
+                "distribution": {
+                  "attempts": 7.0,
+                  "filters": {
+                    "ground": [],
+                    "maxStep": -1,
+                    "maxY": 319,
+                    "minY": -64
+                  },
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME"
+                },
+                "enabled": true,
+                "id": "starter-v1/plains/03-ground_cover",
+                "name": "Mixed Meadow Grasses",
+                "settings": {
+                  "burial": 0,
+                  "maxSize": 1,
+                  "minSize": 1,
+                  "samples": 24,
+                  "spread": 4,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 20
+                    }
+                  ],
+                  "waterEdge": false
+                },
+                "type": "rtg:ground_cover"
+              }
+            ]
+          },
+          {
+            "id": "rtg:oak_pasture",
+            "name": "Oak Pasture",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "plains/oak_pasture/pasture_oaks",
+                "name": "Pasture Oaks",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 96.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -166,
+                    "maxY": 120,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 12,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_FALCATA",
+                      "palette": "minecraft:oak",
+                      "weight": 65,
+                      "minHeight": 13,
+                      "maxHeight": 18,
+                      "trunkShare": 0.35,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "QUERCUS_ROBUR",
+                      "palette": "minecraft:oak",
+                      "weight": 35,
+                      "minHeight": 9,
+                      "maxHeight": 12,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plains/oak_pasture/low_oak_scrub",
+                "name": "Low Oak Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 56.0,
+                  "patchStrength": 0.8,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 4,
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "wood": "minecraft:oak_log",
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plains/oak_pasture/short_pasture_grass",
+                "name": "Short Pasture Grass",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 20,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plains/oak_pasture/tall_grass_patches",
+                "name": "Tall Grass Patches",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 48.0,
+                  "patchStrength": 0.8,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plains/oak_pasture/daisy_patches",
+                "name": "Daisy Patches",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.7,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plains/oak_pasture/dandelion_patches",
+                "name": "Lily Patches",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.18,
+                  "patchScale": 48.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:lily_of_the_valley",
+                      "weight": 50
+                    }
+                  ],
+                  "boulderChance": 10,
+                  "maxHeight": 2,
+                  "maxWidth": 3,
+                  "minHeight": 2,
+                  "minWidth": 3,
+                  "options": {
+                    "absorb": false,
+                    "attachment": "",
+                    "convertSoil": false,
+                    "createWater": false,
+                    "maxAge": 7,
+                    "maxDepth": 32,
+                    "minAge": 0,
+                    "minAttachment": 1,
+                    "minDepth": 1,
+                    "searchHeight": 12,
+                    "soil": "minecraft:red_sand"
+                  }
+                }
+              },
+              {
+                "id": "plains/oak_pasture/low_stone_outcrops",
+                "name": "Low Stone Outcrops",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minWidth": 2,
+                  "maxWidth": 3,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 85
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:bamboo_jungle": {
         "suppressVanilla": true,
