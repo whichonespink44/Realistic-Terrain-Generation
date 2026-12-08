@@ -58,6 +58,7 @@ public record TreeBrushSettings(int spacing, List<Variant> variants) {
                 throw new IllegalArgumentException("Invalid tree variant");
             }
 
+            leaves = leaves && generator.hasFoliage();
             net.minecraft.resources.Identifier.parse(palette);
             if (woodBlock != null) {
                 net.minecraft.resources.Identifier.parse(woodBlock);

@@ -21,6 +21,7 @@ import com.whichonespink.rtg.decoration.feature.tree.species.betula.BetulaPubesc
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPapyrifera;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendula;
+import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendulaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPubescens;
 import com.whichonespink.rtg.decoration.feature.tree.species.ceiba.TreeCeibaPentandra;
 import com.whichonespink.rtg.decoration.feature.tree.species.ceiba.TreeCeibaRosea;
@@ -99,7 +100,9 @@ public enum TreeType {
     PRUNUS_KANZAN("Prunus Kanzan / spreading cherry", "minecraft:cherry", 9, 14, .30,
         TreePrunusKanzan::new),
     PRUNUS_KIKU_SHIDARE_ZAKURA("Prunus Kiku-shidare-zakura / weeping cherry", "minecraft:cherry", 7, 10, .35,
-        TreePrunusKikuShidareZakura::new);
+        TreePrunusKikuShidareZakura::new),
+    BETULA_PENDULA_SNAG("Betula pendula / broken snag", "minecraft:birch", 9, 16, .5,
+        TreeBetulaPendulaSnag::new);
     public final String label, palette;
     public final int min, max;
     public final double defaultTrunkShare;
@@ -170,6 +173,11 @@ public enum TreeType {
     public boolean cherry() {
 
         return this == PRUNUS_ACCOLADE || this == PRUNUS_AMANOGAWA || this == PRUNUS_KANZAN || this == PRUNUS_KIKU_SHIDARE_ZAKURA;
+    }
+
+    public boolean hasFoliage() {
+
+        return this != BETULA_PENDULA_SNAG;
     }
 
     public boolean slenderOptions() {

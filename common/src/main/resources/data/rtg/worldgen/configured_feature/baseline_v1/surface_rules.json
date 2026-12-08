@@ -200,11 +200,11 @@
             "minecraft:grass_block",
             "minecraft:dirt"
           ],
-          "scale": 12.0,
+          "scale": 12.28,
           "detailScale": 8.0,
           "detailStrength": 0.0,
-          "low": 0.15,
-          "high": 0.15,
+          "low": 0.05,
+          "high": 0.05,
           "selection": "ABOVE"
         }
       ],

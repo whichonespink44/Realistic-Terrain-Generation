@@ -62,6 +62,8 @@ public record NurserySettings(TreeType tree, int minHeight, int maxHeight, doubl
             leavesEnabled = true;
         }
 
+        leavesEnabled = leavesEnabled && tree.hasFoliage();
+
         if (minHeight < 7 || maxHeight > 48 || minHeight > maxHeight || !Double.isFinite(trunkShare) || trunkShare < .2 || trunkShare > tree.maxTrunkShare() || spacing < 32 || spacing > 128 || palette.isBlank()) {
             throw new IllegalArgumentException("Invalid nursery settings");
         }

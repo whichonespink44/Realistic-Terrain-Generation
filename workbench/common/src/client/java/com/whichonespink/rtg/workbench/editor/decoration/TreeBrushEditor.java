@@ -259,12 +259,14 @@ final class TreeBrushEditor {
                     treeMaterialSearch = "";
                     view.rebuildEditor();
                 });
-                view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()), () -> {
-                    view.remember();
-                    treeMaterialPicker = 2;
-                    treeMaterialSearch = "";
-                    view.rebuildEditor();
-                });
+                if (tree.hasFoliage()) {
+                    view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()), () -> {
+                        view.remember();
+                        treeMaterialPicker = 2;
+                        treeMaterialSearch = "";
+                        view.rebuildEditor();
+                    });
+                }
             }
 
             view.number("Selection weight", v.weight(), 0, 100,
@@ -346,7 +348,7 @@ final class TreeBrushEditor {
                 view.note("Size controls curved trunk length; fronds retain their fixed design.");
             }
 
-            if (tree != TreeType.VANILLA_MEGA_JUNGLE) {
+            if (tree != TreeType.VANILLA_MEGA_JUNGLE && tree.hasFoliage()) {
                 view.row(v.leaves() ? "Leaves: ON" : "Leaves: OFF", () -> {
                     treeVariant(old -> old.leaves(!old.leaves()));
                     view.rebuildEditor();

@@ -12,6 +12,13 @@ public final class TreePresetLibraryTest {
 
     public static void run() throws Exception {
 
+        var snags = TreeCatalogue.entries("broken snag");
+        require(snags.size() == 1 && snags.getFirst().tree() == TreeType.BETULA_PENDULA_SNAG,
+            "Broken snag is missing from the searchable nursery");
+        require(!TreeBrushSettings.Variant.defaults(TreeType.BETULA_PENDULA_SNAG).leaves(true).leaves(),
+            "Snag settings must remain leafless");
+        require(!NurserySettings.forTree(TreeType.BETULA_PENDULA_SNAG, 0, 48).leavesEnabled(),
+            "Nursery snag defaults must be leafless");
         Path parent = Path.of("build", "tree-preset-tests");
         Files.createDirectories(parent);
         Path directory = Files.createTempDirectory(parent, "library-");
