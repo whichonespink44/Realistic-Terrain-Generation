@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.workbench.editor.decoration;
 
 import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
 import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
@@ -99,7 +100,9 @@ final class BrushEditor {
 
     void build(Brush b) {
 
-        view.heading(b.name());
+        BrushRegistry.Entry type = BrushRegistry.entry(b.type());
+        String typeName = type == null ? b.type() : type.name();
+        view.heading(b.name() + " (" + typeName + ")");
         view.row("Placement target: " + b.target().label, () -> {
             brush(brush().target(brush().target().next()));
             view.rebuildEditor();
