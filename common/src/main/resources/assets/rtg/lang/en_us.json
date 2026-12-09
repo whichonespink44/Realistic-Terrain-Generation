@@ -232,7 +232,6 @@
   "rtg.creation.reset": "Reset world settings",
   "rtg.creation.reset_layout": "Reset layout defaults",
   "rtg.screenshot.metadata_failed": "Screenshot saved, but RTG diagnostic metadata failed; see log.",
-  "rtg.pack.snow_lighting": "RTG Snow Layer Smooth Lighting Fix",
   "rtg.pack.approved_baseline": "RTG approved baseline",
   "rtg.config.colour.rgb": "R       G       B",
   "rtg.generation.current": "Current World",

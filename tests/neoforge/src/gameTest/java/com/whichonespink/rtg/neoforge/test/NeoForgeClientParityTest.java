@@ -1,12 +1,21 @@
 package com.whichonespink.rtg.neoforge.test;
 
+import com.google.gson.JsonObject;
+
+import com.whichonespink.rtg.biome.colour.BiomeColourClient;
+import com.whichonespink.rtg.biome.colour.ColourOverrides;
+import com.whichonespink.rtg.client.RtgClient;
+import com.whichonespink.rtg.client.SnowLighting;
+import com.whichonespink.rtg.config.ConfigSetting;
+import com.whichonespink.rtg.config.ConfigSettings;
+import com.whichonespink.rtg.config.edit.ConfigEditingSession;
+import com.whichonespink.rtg.config.ui.ColourPreview;
+import com.whichonespink.rtg.config.ui.ConfigScreen;
+import com.whichonespink.rtg.platform.RtgPlatform;
+
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-
-import com.google.gson.JsonObject;
-
-import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -17,15 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 
-import com.whichonespink.rtg.biome.colour.BiomeColourClient;
-import com.whichonespink.rtg.biome.colour.ColourOverrides;
-import com.whichonespink.rtg.client.RtgClient;
-import com.whichonespink.rtg.config.ConfigSettings;
-import com.whichonespink.rtg.config.ConfigSetting;
-import com.whichonespink.rtg.config.edit.ConfigEditingSession;
-import com.whichonespink.rtg.config.ui.ColourPreview;
-import com.whichonespink.rtg.config.ui.ConfigScreen;
-import com.whichonespink.rtg.platform.RtgPlatform;
+import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 
 /**
  * Checks editor persistence, temporary palettes, resource reloads and real screenshot metadata locally.
@@ -109,8 +110,9 @@ public final class NeoForgeClientParityTest {
         else if (stage == 3 && reload.isDone() && client.gui.overlay() == null) {
             reload.join();
             check(biome.getWaterColor() == water, "resource reload preserves palette");
-            check(client.getResourcePackRepository().getSelectedIds().contains("rtg:snow_layer_smooth_lighting_fix"),
-                "snow pack survives reload");
+            check(SnowLighting.enabled, "snow renderer fix survives reload");
+            check(!client.getResourcePackRepository().getSelectedIds().contains("rtg:snow_layer_smooth_lighting_fix"),
+                "legacy snow pack remains absent after reload");
             NeoForgeSingleplayerReport.begin("Screenshot metadata");
             diagnostics = RtgClient.embedScreenshotDebugData;
             diagnosticsChanged = true;

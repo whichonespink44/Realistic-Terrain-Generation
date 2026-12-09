@@ -95,6 +95,8 @@ minecraft.runs {
 
 // Explicit launch arguments load the same shared mixins on both physical sides.
 def commonMixinConfigs = [
+    'mixins/rtg-snow-lighting.mixins.json',
+    'mixins/rtg-sodium-snow-lighting.mixins.json',
     'rtg-forge.mixins.json',
     'rtg-decoration.mixins.json',
     'mixins/rtg-deposits.mixins.json',
@@ -336,3 +338,5 @@ if (providers.gradleProperty('forgePackagedChecks').isPresent()) {
         workingDir = layout.buildDirectory.dir("run/packaged-${instance}")
     }
 }
+
+apply from: rootProject.file('gradle/snow-lighting-compile.gradle')

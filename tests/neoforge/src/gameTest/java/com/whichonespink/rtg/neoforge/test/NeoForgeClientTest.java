@@ -1,5 +1,14 @@
 package com.whichonespink.rtg.neoforge.test;
 
+import com.whichonespink.rtg.biome.colour.BiomeColourClient;
+import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
+import com.whichonespink.rtg.biome.colour.BiomeColours;
+import com.whichonespink.rtg.biome.colour.GrassColourRuntime;
+import com.whichonespink.rtg.biome.mixin.BiomeColoursAccessor;
+import com.whichonespink.rtg.client.SnowLighting;
+import com.whichonespink.rtg.config.ui.ConfigScreen;
+import com.whichonespink.rtg.config.ui.GenerationPolicyScreen;
+
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -19,14 +28,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
-
-import com.whichonespink.rtg.biome.colour.BiomeColourClient;
-import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
-import com.whichonespink.rtg.biome.colour.BiomeColours;
-import com.whichonespink.rtg.biome.colour.GrassColourRuntime;
-import com.whichonespink.rtg.biome.mixin.BiomeColoursAccessor;
-import com.whichonespink.rtg.config.ui.ConfigScreen;
-import com.whichonespink.rtg.config.ui.GenerationPolicyScreen;
 
 /**
  * Checks the real client screen factory and dedicated colour synchronization across reconnects.
@@ -71,8 +72,9 @@ public final class NeoForgeClientTest {
             client.gui.screen().onClose();
             NeoForgeRuntimeTest.check(client.gui.screen() == parent, "config editor returns to parent");
             NeoForgeClientSignals.passed(0);
-            NeoForgeRuntimeTest.check(client.getResourcePackRepository().getSelectedIds()
-                .contains("rtg:snow_layer_smooth_lighting_fix"), "required snow resource pack");
+            NeoForgeRuntimeTest.check(SnowLighting.enabled, "snow renderer fix enabled");
+            NeoForgeRuntimeTest.check(!client.getResourcePackRepository().getSelectedIds()
+                .contains("rtg:snow_layer_smooth_lighting_fix"), "legacy snow pack absent");
             NeoForgeClientSignals.passed(1);
             connect(client);
             stage = 2;

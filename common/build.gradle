@@ -174,3 +174,5 @@ tasks.register('verifyDefaultsRegeneration', JavaExec) {
 }
 
 tasks.named('check') { dependsOn 'verifyDefaultsRegeneration' }
+
+apply from: rootProject.file('gradle/snow-lighting-compile.gradle')

@@ -93,3 +93,12 @@ config="rtg-surface-optimization.mixins.json"
 
 [[mixins]]
 config="rtg-ore-optimization.mixins.json"
+
+[[mixins]]
+config="mixins/rtg-snow-lighting.mixins.json"
+
+[[mixins]]
+config="mixins/rtg-sodium-snow-lighting.mixins.json"
+
+[[mixins]]
+config="mixins/rtg-neoforge-snow-lighting.mixins.json"

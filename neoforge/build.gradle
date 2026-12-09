@@ -183,3 +183,5 @@ apply from: rootProject.file('gradle/neoforge-singleplayer-test.gradle')
 apply from: rootProject.file('gradle/deeper-oceans-live.gradle')
 
 apply from: rootProject.file('gradle/wilder-wild-neoforge-test.gradle')
+
+apply from: rootProject.file('gradle/snow-lighting-compile.gradle')

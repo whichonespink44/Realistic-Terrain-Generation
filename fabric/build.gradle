@@ -103,6 +103,7 @@ if (providers.gradleProperty('baselineOutput').isPresent()) {
 loom.runs.named('gameTest') { runDir rootProject.file('build/run/smokeServer').absolutePath }
 loom.runs.named('clientGameTest') {
     runDir clientTestDirectory.path
+    vmArg '-Drtg.snowLightingOnly=' + providers.gradleProperty('snowLightingOnly').getOrElse('false')
     vmArg '-Drtg.smokeSnowFix=' + providers.gradleProperty('smokeSnowFix').getOrElse('true')
 }
 tasks.named('processGameTestResources') {
@@ -221,3 +222,5 @@ apply from: rootProject.file('gradle/promenade-authoring.gradle')
 apply from: rootProject.file('gradle/terrestria-authoring.gradle')
 
 apply from: rootProject.file('gradle/wilder-wild-authoring.gradle')
+
+apply from: rootProject.file('gradle/snow-lighting-compile.gradle')

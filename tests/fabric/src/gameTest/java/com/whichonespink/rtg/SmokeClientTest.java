@@ -1,13 +1,37 @@
 package com.whichonespink.rtg;
 
+import com.google.gson.JsonParser;
+
+import com.whichonespink.rtg.biome.RtgBiomeSource;
+import com.whichonespink.rtg.biome.colour.BiomeColourClient;
+import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
+import com.whichonespink.rtg.biome.colour.BiomeColours;
+import com.whichonespink.rtg.biome.colour.ColourNetworkingTest;
+import com.whichonespink.rtg.biome.colour.GrassColourRuntime;
+import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
+import com.whichonespink.rtg.client.SnowLighting;
+import com.whichonespink.rtg.config.CreationSettings;
+import com.whichonespink.rtg.config.GenerationPolicies;
+import com.whichonespink.rtg.config.WorldGenerationFile;
+import com.whichonespink.rtg.config.creation.CreationSelection;
+import com.whichonespink.rtg.config.json5.Json5Document;
+import com.whichonespink.rtg.config.ui.ColourBiomeCatalogueTest;
+import com.whichonespink.rtg.config.ui.ColourSwatchTest;
+import com.whichonespink.rtg.config.ui.GenerationUiTest;
+import com.whichonespink.rtg.generation.GenerationIdentity;
+
+import io.netty.buffer.Unpooled;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.google.gson.JsonParser;
-import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
@@ -23,28 +47,6 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
-
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
-import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
-import net.fabricmc.loader.api.FabricLoader;
-
-import com.whichonespink.rtg.biome.RtgBiomeSource;
-import com.whichonespink.rtg.biome.colour.BiomeColourClient;
-import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
-import com.whichonespink.rtg.biome.colour.BiomeColours;
-import com.whichonespink.rtg.biome.colour.ColourNetworkingTest;
-import com.whichonespink.rtg.biome.colour.GrassColourRuntime;
-import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
-import com.whichonespink.rtg.config.CreationSettings;
-import com.whichonespink.rtg.config.GenerationPolicies;
-import com.whichonespink.rtg.config.WorldGenerationFile;
-import com.whichonespink.rtg.config.creation.CreationSelection;
-import com.whichonespink.rtg.config.json5.Json5Document;
-import com.whichonespink.rtg.config.ui.ColourBiomeCatalogueTest;
-import com.whichonespink.rtg.config.ui.ColourSwatchTest;
-import com.whichonespink.rtg.config.ui.GenerationUiTest;
-import com.whichonespink.rtg.generation.GenerationIdentity;
 
 /**
  * Runs client and integrated-server smoke checks without Workbench installed.
@@ -72,17 +74,19 @@ public final class SmokeClientTest implements FabricClientGameTest {
                 require(config.get("snowLayerSmoothLightingFix").getAsBoolean() == expected,
                     "Fixture config reached actual client directory");
                 String lightingPack = "rtg:snow_layer_smooth_lighting_fix";
-                require(client.getResourcePackRepository().getAvailableIds().contains(lightingPack) == expected,
-                    "Snow lighting pack is registered only when enabled");
-                require(client.getResourcePackRepository().getSelectedIds().contains(lightingPack) == expected,
-                    "Enabled snow lighting pack is selected automatically");
+                require(SnowLighting.enabled == expected,
+                    "Snow renderer setting matches config");
+                require(!client.getResourcePackRepository().getAvailableIds().contains(lightingPack),
+                    "Legacy snow lighting pack is no longer registered");
+                require(!client.getResourcePackRepository().getSelectedIds().contains(lightingPack),
+                    "Legacy snow lighting pack is not selected");
                 for (int h = 2; h <= 14; h += 2) {
                     var resource = client.getResourceManager().getResource(
                         Identifier.withDefaultNamespace("models/block/snow_height" + h + ".json")).orElseThrow();
                     try (var reader = resource.openAsReader()) {
                         var model = JsonParser.parseReader(reader).getAsJsonObject();
                         boolean ao = !model.has("ambientocclusion") || model.get("ambientocclusion").getAsBoolean();
-                        require(ao != expected, "Loaded snow models honour config=" + expected);
+                        require(ao, "Snow models retain smooth light interpolation");
                     }
                 }
             }
@@ -94,6 +98,11 @@ public final class SmokeClientTest implements FabricClientGameTest {
             client.options.framerateLimit().set(60);
         });
         System.out.println("SMOKE PASS: config loaded and honoured");
+        context.runOnClient(SnowLightingTest::run);
+        if (Boolean.getBoolean("rtg.snowLightingOnly")) {
+            return;
+        }
+
         var creation = new CreationSettings(1.25, .8, .2, 1.3);
         TestWorldSave save;
         var savedRoot = new AtomicReference<Path>();
