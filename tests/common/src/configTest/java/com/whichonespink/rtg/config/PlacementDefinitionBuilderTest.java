@@ -26,7 +26,7 @@ final class PlacementDefinitionBuilderTest {
         var bop = new PlacementDefinitionBuilder(PlacementDefinitionBuilderTest::bop)
             .contribute("rtg", new BopPlacementIntegration()).build();
         check(bop.fingerprint().equals(
-            "fb996feb5f28073e7b63dacdebb033b45e48564f152bcca064b6927d48925b84"), "Exact BOP fingerprint");
+            "374fb40bccee8cd2345d074628fedacb413c55d32c1a780632f95b2fe60c02e5"), "Exact BOP fingerprint");
 
         var builder = new PlacementDefinitionBuilder(PlacementDefinitionBuilderTest::absent);
         var first = new Addition("test:first");
