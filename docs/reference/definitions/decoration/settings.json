@@ -9948,6 +9948,11 @@
                 "maxSize": 2,
                 "minSize": 1,
                 "samples": 16,
+                "snowCoverage": {
+                  "amount": 0.8,
+                  "enabled": true,
+                  "scale": 24.0
+                },
                 "spread": 4,
                 "variants": [
                   {
@@ -10120,10 +10125,33 @@
               "id": "snowy_taiga/snowbound_spires/soft_clearing_snow",
               "name": "Soft Clearing Snow",
               "settings": {
+                "boulderChance": 10,
                 "burial": 0,
+                "maxHeight": 3,
                 "maxSize": 2,
+                "maxWidth": 5,
+                "minHeight": 2,
                 "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
                 "samples": 16,
+                "snowCoverage": {
+                  "amount": 0.6,
+                  "enabled": true,
+                  "scale": 24.0
+                },
                 "spread": 4,
                 "variants": [
                   {
@@ -10390,10 +10418,33 @@
               "id": "snowy_taiga/frostfell_pines/open_fell_snow",
               "name": "Open Fell Snow",
               "settings": {
+                "boulderChance": 10,
                 "burial": 0,
+                "maxHeight": 3,
                 "maxSize": 2,
+                "maxWidth": 5,
+                "minHeight": 2,
                 "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
                 "samples": 16,
+                "snowCoverage": {
+                  "amount": 0.6,
+                  "enabled": true,
+                  "scale": 24.0
+                },
                 "spread": 4,
                 "variants": [
                   {

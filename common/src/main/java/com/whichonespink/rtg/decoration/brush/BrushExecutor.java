@@ -13,6 +13,7 @@ import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
 import com.whichonespink.rtg.decoration.custom.CustomDecorationExecutor;
 import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.feature.tree.species.dracaena.DracaenaCinnabariPlacement;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.decoration.region.RegionalPlacement;
@@ -69,6 +70,11 @@ public final class BrushExecutor {
         var regional = frame.regionalPlacement;
         var placer = BrushRegistry.get(brush.type());
         if (!brush.enabled() || (placer == null && brush.custom() == null)) {
+            return;
+        }
+
+        if (SnowCoverage.handles(brush)) {
+            frame.snowCoverage.add(new SnowCoverage.Request(biome, brush, regional));
             return;
         }
 

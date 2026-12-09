@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.decoration;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -10,6 +11,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverFaces;
@@ -37,6 +39,7 @@ public final class ChunkDecorationContext {
     public final GenerationPolicies generationPolicies;
     public final WorldGenLevel level;
     public final BlockPos origin;
+    public final List<SnowCoverage.Request> snowCoverage = new ArrayList<>();
     public Brush brush;
     public RegionalPlacement regionalPlacement;
     public BiomeManager nativeBiomes;

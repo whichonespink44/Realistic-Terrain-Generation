@@ -7,6 +7,7 @@
     "fabric-gametest": [
       "com.whichonespink.rtg.SmokeGameTest",
       "com.whichonespink.rtg.TreeRootBarkTest",
+      "com.whichonespink.rtg.SnowCoverageTest",
       "com.whichonespink.rtg.BaselineGenerationTest",
       "com.whichonespink.rtg.biome.colour.ServerBiomeColoursTest",
       "com.whichonespink.rtg.PlatformServicesTest",

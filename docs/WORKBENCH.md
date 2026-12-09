@@ -143,3 +143,13 @@ vegetation, and unapplied recipe edits are not shown. Existing chunks can differ
 Region size and blending are player generation settings, described in [configuration](CONFIGURATION.md#regional-decoration).
 They do not change the authored brushes or assignment weights. This first implementation varies
 RTG recipe decorations only; it does not regionally select surface rules or inherited native features.
+
+## Layer Cover snow coverage
+
+Layer Cover has two modes. **Scattered patches** retains the original attempts, scatter and layer-thickness controls. **Coverage** checks every column of the current chunk once after decoration and adds one snow layer to eligible empty ground, including beneath leaves. It preserves existing snow thickness, plants and occupied blocks, and stops ground searches at solid roofs, timber and rocks. Structure-piece bounds are protected.
+
+**Snow coverage** ranges from 0 (none) to 1 (all eligible positions). Intermediate values select a smooth noise pattern; the value is not an exact area percentage. **Coverage patch scale** controls the size of snowy and bare patches in blocks. Larger values create broader patches. Coverage uses the brush's existing patch seed, including regional variant identity.
+
+Coverage mode ignores attempts, scatter, patch strength and layer-thickness controls; these settings are retained when switching back. Biome and regional selection, placement filters, bank targets and water-edge restrictions remain active. A positive snow material weight is required. The brush runs after vegetation so plants placed later in the recipe are also preserved. Ground must pass the biome's normal snow eligibility and block survival checks.
+
+Coverage changes initial generation only. Vanilla weather and exposed-ground snowfall remain unchanged, so a skipped position in a clearing can still receive vanilla snow. Existing chunks are not revisited. Other snow mods may require additional compatibility testing.

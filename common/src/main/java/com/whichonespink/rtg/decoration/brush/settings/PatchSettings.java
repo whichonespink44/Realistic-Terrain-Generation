@@ -11,6 +11,7 @@ import com.google.gson.JsonSerializer;
 import com.google.gson.annotations.JsonAdapter;
 
 import com.whichonespink.rtg.decoration.feature.boulder.BoulderSettings;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverageSettings;
 import com.whichonespink.rtg.decoration.feature.fireflybush.FireflyBushSettings;
 
 /**
@@ -27,6 +28,7 @@ import com.whichonespink.rtg.decoration.feature.fireflybush.FireflyBushSettings;
 @JsonAdapter(PatchSettings.Adapter.class)
 public final class PatchSettings {
 
+    private final SnowCoverageSettings snowCoverage;
     private final int spread;
     private final int samples;
     private final int minSize;
@@ -61,6 +63,15 @@ public final class PatchSettings {
                          List<WeightedBlock> variants, int minHeight, int maxHeight, int minWidth, int maxWidth,
                          int boulderChance, BrushOptions options) {
 
+        this(spread, samples, minSize, maxSize, burial, waterEdge, variants, minHeight, maxHeight,
+            minWidth, maxWidth, boulderChance, options, SnowCoverageSettings.defaults());
+    }
+
+    private PatchSettings(int spread, int samples, int minSize, int maxSize, int burial, boolean waterEdge,
+                          List<WeightedBlock> variants, int minHeight, int maxHeight, int minWidth, int maxWidth,
+                          int boulderChance, BrushOptions options, SnowCoverageSettings snowCoverage) {
+
+        this.snowCoverage = snowCoverage == null ? SnowCoverageSettings.defaults() : snowCoverage;
         options = options == null ? BrushOptions.defaults() : options;
 
         if (minWidth == 0 && maxWidth == 0) {
@@ -172,85 +183,96 @@ public final class PatchSettings {
     public PatchSettings options(BrushOptions v) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants, minHeight(),
-            maxHeight(), minWidth(), maxWidth(), boulderChance(), v);
+            maxHeight(), minWidth(), maxWidth(), boulderChance(), v, snowCoverage);
     }
 
     public PatchSettings variants(List<WeightedBlock> v) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, v, minHeight(), maxHeight(),
-            minWidth(), maxWidth(), boulderChance(), options);
+            minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings edge(boolean v) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), v, variants, minHeight(), maxHeight(),
-            minWidth(), maxWidth(), boulderChance(), options);
+            minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings spread(int value) {
 
         return new PatchSettings(value, samples, minSize, maxSize, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings samples(int value) {
 
         return new PatchSettings(spread, value, minSize, maxSize, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings minSize(int value) {
 
         return new PatchSettings(spread, samples, value, Math.max(value, maxSize), burial(), waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings maxSize(int value) {
 
         return new PatchSettings(spread, samples, Math.min(minSize, value), value, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings burial(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, value, waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings minHeight(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
-            value, Math.max(value, maxHeight()), minWidth(), maxWidth(), boulderChance(), options);
+            value, Math.max(value, maxHeight()), minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings maxHeight(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
-            Math.min(minHeight(), value), value, minWidth(), maxWidth(), boulderChance(), options);
+            Math.min(minHeight(), value), value, minWidth(), maxWidth(), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings minWidth(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), value, Math.max(value, maxWidth()), boulderChance(), options);
+            minHeight(), maxHeight(), value, Math.max(value, maxWidth()), boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings maxWidth(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), Math.min(minWidth(), value), value, boulderChance(), options);
+            minHeight(), maxHeight(), Math.min(minWidth(), value), value, boulderChance(), options, snowCoverage);
     }
 
     public PatchSettings boulderChance(int value) {
 
         return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
-            minHeight(), maxHeight(), minWidth(), maxWidth(), value, options);
+            minHeight(), maxHeight(), minWidth(), maxWidth(), value, options, snowCoverage);
+    }
+
+    public SnowCoverageSettings snowCoverage() {
+
+        return snowCoverage;
+    }
+
+    public PatchSettings snowCoverage(SnowCoverageSettings value) {
+
+        return new PatchSettings(spread, samples, minSize, maxSize, burial(), waterEdge, variants,
+            minHeight(), maxHeight(), minWidth(), maxWidth(), boulderChance(), options, value);
     }
 
     private Payload payload() {
 
         return new Payload(spread(), samples(), minSize(), maxSize(), burial(), waterEdge(), variants(), minHeight(),
-            maxHeight(), minWidth(), maxWidth(), boulderChance(), options());
+            maxHeight(), minWidth(), maxWidth(), boulderChance(), options(), snowCoverage);
     }
 
     @Override
@@ -273,7 +295,7 @@ public final class PatchSettings {
 
     private record Payload(int spread, int samples, int minSize, int maxSize, int burial, boolean waterEdge,
                            List<WeightedBlock> variants, int minHeight, int maxHeight, int minWidth, int maxWidth,
-                           int boulderChance, BrushOptions options) {
+                           int boulderChance, BrushOptions options, SnowCoverageSettings snowCoverage) {
 
     }
 
@@ -282,7 +304,12 @@ public final class PatchSettings {
         @Override
         public JsonElement serialize(PatchSettings value, Type type, JsonSerializationContext context) {
 
-            return context.serialize(value.payload());
+            var json = context.serialize(value.payload()).getAsJsonObject();
+            if (value.snowCoverage().equals(SnowCoverageSettings.defaults())) {
+                json.remove("snowCoverage");
+            }
+
+            return json;
         }
 
         @Override
@@ -291,7 +318,7 @@ public final class PatchSettings {
             Payload value = context.deserialize(json, Payload.class);
             return new PatchSettings(value.spread(), value.samples(), value.minSize(), value.maxSize(),
                 value.burial(), value.waterEdge(), value.variants(), value.minHeight(), value.maxHeight(),
-                value.minWidth(), value.maxWidth(), value.boulderChance(), value.options());
+                value.minWidth(), value.maxWidth(), value.boulderChance(), value.options(), value.snowCoverage());
         }
     }
 }

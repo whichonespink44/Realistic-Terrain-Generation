@@ -23,6 +23,7 @@ import java.util.function.Supplier;
 import com.google.gson.JsonObject;
 
 import net.minecraft.SharedConstants;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.core.Holder;
@@ -109,6 +110,7 @@ public final class RecipeEditorTest {
         treeControls();
         treeMaterials();
         patchControls();
+        snowCoverageControls();
         patchMaterials();
         patchSpecialists();
         underwaterControls();
@@ -671,6 +673,27 @@ public final class RecipeEditorTest {
         changed = f.editor.brush().settings(TreeBrushSettings.class).variants().getFirst();
         check(changed.woodBlock() == null && changed.foliageBlock().equals("minecraft:oak_leaves"),
             "Resetting wood preserves foliage override");
+    }
+
+    private static void snowCoverageControls() {
+
+        Brush initial = PatchBrushes.create("rtg:layer_cover");
+        Fixture f = new Fixture(List.of(initial));
+        f.configure();
+        f.view.rows.get("Mode: Scattered patches").run();
+        f.build();
+        check(!f.view.numbers.containsKey("Attempts / chunk"), "Coverage hides scattered controls");
+        f.view.numbers.get("Snow coverage").change.accept(.9);
+        f.view.numbers.get("Coverage patch scale").change.accept(32);
+        var settings = f.editor.brush().settings(PatchSettings.class);
+        check(settings.snowCoverage().enabled() && settings.snowCoverage().amount() == .9
+            && settings.snowCoverage().scale() == 32, "Coverage controls retain both values");
+        f.build();
+        f.view.rows.get("Mode: Coverage").run();
+        f.build();
+        check(f.view.numbers.containsKey("Attempts / chunk")
+                && f.editor.brush().settings(PatchSettings.class).samples() == initial.settings(PatchSettings.class).samples(),
+            "Returning to scattered mode preserves its settings");
     }
 
     private static void patchControls() {

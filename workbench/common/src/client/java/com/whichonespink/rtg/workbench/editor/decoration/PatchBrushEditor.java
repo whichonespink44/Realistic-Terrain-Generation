@@ -16,6 +16,7 @@ import com.whichonespink.rtg.decoration.brush.settings.BrushOptions;
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.UnderwaterPlacementSettings;
 import com.whichonespink.rtg.decoration.brush.settings.WeightedBlock;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverageSettings;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
@@ -87,6 +88,22 @@ final class PatchBrushEditor {
             }
 
             return;
+        }
+
+        if (b.type().equals("rtg:layer_cover")) {
+            view.row(settings.snowCoverage().enabled() ? "Mode: Coverage" : "Mode: Scattered patches",
+                this::toggleSnowCoverage);
+            if (settings.snowCoverage().enabled()) {
+                view.note("Checks every ground column after decoration. Adds one layer in cold biomes; plants and existing snow are preserved. Vanilla still covers exposed clearings.");
+                view.note("Attempts, scatter, thickness and patch-strength controls apply only to scattered mode. Placement filters and water-edge restrictions still apply.");
+                view.number("Snow coverage", settings.snowCoverage().amount(), 0, 1,
+                    "0: none. 1: every eligible position. Intermediate values select smooth patches, not an exact area percentage.",
+                    this::snowCoverageAmount, PatchBrushEditor::coverageLabel, this::resetSnowCoverageAmount);
+                view.number("Coverage patch scale", settings.snowCoverage().scale(), 8, 512,
+                    "Larger values produce broader snowy and bare patches. Scale is in blocks.",
+                    this::snowCoverageScale, PatchBrushEditor::scaleLabel, this::resetSnowCoverageScale);
+                return;
+            }
         }
 
         view.note(
@@ -245,6 +262,54 @@ final class PatchBrushEditor {
             materialPicker.addingVariant = true;
             view.rebuildEditor();
         });
+    }
+
+    private void toggleSnowCoverage() {
+
+        var q = brush();
+        var settings = q.settings(PatchSettings.class);
+        var coverage = settings.snowCoverage();
+        brush(q.withSettings(settings.snowCoverage(
+            new SnowCoverageSettings(!coverage.enabled(), coverage.amount(), coverage.scale()))));
+        view.rebuildEditor();
+    }
+
+    private void snowCoverageAmount(double value) {
+
+        var q = brush();
+        var settings = q.settings(PatchSettings.class);
+        var coverage = settings.snowCoverage();
+        brush(q.withSettings(settings.snowCoverage(
+            new SnowCoverageSettings(coverage.enabled(), value, coverage.scale()))));
+    }
+
+    private void snowCoverageScale(double value) {
+
+        var q = brush();
+        var settings = q.settings(PatchSettings.class);
+        var coverage = settings.snowCoverage();
+        brush(q.withSettings(settings.snowCoverage(
+            new SnowCoverageSettings(coverage.enabled(), coverage.amount(), value))));
+    }
+
+    private void resetSnowCoverageAmount() {
+
+        snowCoverageAmount(SnowCoverageSettings.defaults().amount());
+    }
+
+    private void resetSnowCoverageScale() {
+
+        snowCoverageScale(SnowCoverageSettings.defaults().scale());
+    }
+
+    private static String coverageLabel(double value) {
+
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    private static String scaleLabel(double value) {
+
+        return Integer.toString((int) value);
     }
 
     @FunctionalInterface
