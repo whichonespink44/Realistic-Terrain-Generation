@@ -59,6 +59,7 @@ import com.whichonespink.rtg.decoration.feature.tree.TreePlacement;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
 import com.whichonespink.rtg.decoration.feature.tree.helper.TreeCanvas;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendulaSnag;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
@@ -145,6 +146,81 @@ public final class SmokeGameTest {
         tree.setLogBlock(Blocks.BIRCH_LOG.defaultBlockState());
         tree.setBranchBlock(Blocks.BIRCH_LOG.defaultBlockState());
         tree.setLeavesBlock(Blocks.BIRCH_LEAVES.defaultBlockState());
+        tree.setTrunkSize(4);
+        tree.setCrownSize(height - 4);
+        var canvas = TreeCanvas.plan(BlockPos.ZERO, 8);
+        if (!tree.generate(canvas, new Random(seed), BlockPos.ZERO)) {
+            throw new AssertionError("Snag planning failed");
+        }
+
+        return canvas.plannedBlocks();
+    }
+
+    @GameTest
+    public void brokenPineSnags(GameTestHelper test) {
+
+        Set<Map<BlockPos, BlockState>> shapes = new HashSet<>();
+        for (int height : new int[]{7, 9, 16, 48}) {
+            for (long seed = 0; seed < 16; seed++) {
+                var first = pineSnagPlan(height, seed);
+                test.assertTrue(first.equals(pineSnagPlan(height, seed)), "Snag geometry must be repeatable");
+                shapes.add(first);
+                Set<BlockPos> visited = new HashSet<>();
+                ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+                pending.add(BlockPos.ZERO);
+                while (!pending.isEmpty()) {
+                    BlockPos position = pending.removeFirst();
+                    if (!first.containsKey(position) || !visited.add(position)) {
+                        continue;
+                    }
+
+                    for (Direction direction : Direction.values()) {
+                        pending.add(position.relative(direction));
+                    }
+                }
+
+                test.assertTrue(visited.size() == first.size(), "Snag timber must remain face-connected");
+                int fullHeightColumns = 0;
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        if (first.containsKey(new BlockPos(x, height - 1, z))) {
+                            fullHeightColumns++;
+                        }
+                    }
+                }
+
+                test.assertTrue(fullHeightColumns == 1, "Broken top must be uneven");
+                for (var entry : first.entrySet()) {
+                    test.assertTrue(entry.getValue().is(Blocks.SPRUCE_LOG), "Snags must contain only timber");
+                    test.assertTrue(entry.getKey().getY() < height, "Snag exceeded its height");
+                }
+            }
+        }
+
+        test.assertTrue(shapes.size() > 32, "Different seeds should vary the broken silhouette");
+        var world = test.getLevel();
+        BlockPos origin = platform(test, 205).above();
+        var region = region(world, origin);
+        var variant = TreeBrushSettings.Variant.defaults(TreeType.PINUS_PONDEROSA_SNAG)
+            .materials("minecraft:diamond_block", null);
+        BlockPos obstruction = origin.above(5);
+        world.setBlock(obstruction, Blocks.STONE.defaultBlockState(), 18);
+        var blocked = TreeType.PINUS_PONDEROSA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(!blocked.success() && world.getBlockState(origin).isAir(),
+            "Blocked snag must fail without leaving a partial trunk");
+        world.setBlock(obstruction, Blocks.AIR.defaultBlockState(), 18);
+        var placed = TreeType.PINUS_PONDEROSA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(placed.success() && world.getBlockState(origin).is(Blocks.DIAMOND_BLOCK),
+            "Snag brush must honour custom wood materials");
+        test.succeed();
+    }
+
+    private static Map<BlockPos, BlockState> pineSnagPlan(int height, long seed) {
+
+        var tree = new TreePinusPonderosaSnag();
+        tree.setLogBlock(Blocks.SPRUCE_LOG.defaultBlockState());
+        tree.setBranchBlock(Blocks.SPRUCE_LOG.defaultBlockState());
+        tree.setLeavesBlock(Blocks.SPRUCE_LEAVES.defaultBlockState());
         tree.setTrunkSize(4);
         tree.setCrownSize(height - 4);
         var canvas = TreeCanvas.plan(BlockPos.ZERO, 8);

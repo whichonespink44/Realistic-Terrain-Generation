@@ -137,7 +137,7 @@ public abstract class TreeGenerator {
         }
 
         for (int i = -1; i < h; i++) {
-            canvas.put(new BlockPos(x, y + i, z), logBlock);
+            canvas.putRoot(new BlockPos(x, y + i, z), logBlock);
         }
     }
 

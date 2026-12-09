@@ -127,7 +127,7 @@ public class TreePinusNigra extends TreeGenerator {
                     break;
                 }
 
-                placeTrunkBlock(world, target, generateFlag);
+                world.putRoot(target, logBlock);
             }
         }
     }

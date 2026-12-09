@@ -85,7 +85,7 @@
   },
   "colours": {
     "global": {
-      "water": "#13234A"
+      "water": "#101D3D"
     },
     "biomes": {
       "terrestria:sakura_forest": {
@@ -4068,267 +4068,793 @@
         "overrides": {
           "minecraft:patch_berry_common": true
         },
-        "brushes": [
-          {
-            "id": "starter-v1/old_growth_pine_taiga/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 9.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 5,
-              "variants": [
-                {
-                  "generator": "PINUS_PONDEROSA",
-                  "palette": "minecraft:oak",
-                  "weight": 55,
-                  "minHeight": 26,
-                  "maxHeight": 42,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                },
-                {
-                  "generator": "PICEA_PUNGENS",
-                  "palette": "minecraft:spruce",
-                  "weight": 25,
-                  "minHeight": 16,
-                  "maxHeight": 24,
-                  "trunkShare": 0.3,
-                  "leaves": true
-                },
-                {
-                  "generator": "PICEA_SITCHENSIS",
-                  "palette": "minecraft:spruce",
-                  "weight": 20,
-                  "minHeight": 14,
-                  "maxHeight": 23,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/01-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.5,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:spruce_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/02-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.6,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:oak_log",
-                  "leaves": "minecraft:oak_leaves",
-                  "weight": 30
-                },
-                {
-                  "wood": "minecraft:spruce_log",
-                  "leaves": "minecraft:spruce_leaves",
-                  "weight": 70
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/03-slab_boulders",
-            "name": "Small rock piles",
-            "type": "rtg:slab_boulders",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.8,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 2,
-              "maxHeight": 3,
-              "minWidth": 2,
-              "maxWidth": 4,
-              "palette": [
-                {
-                  "block": "minecraft:cobblestone_slab",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:mossy_cobblestone_slab",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/04-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 5.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 25
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 65
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 10
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/05-mushrooms",
-            "name": "Mushrooms",
-            "type": "rtg:mushrooms",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.8,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 8,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:brown_mushroom",
-                  "weight": 70
-                },
-                {
-                  "block": "minecraft:red_mushroom",
-                  "weight": 30
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/old_growth_pine_taiga/06-pumpkins",
-            "name": "Pumpkins",
-            "type": "rtg:pumpkins",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.06,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 4,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:pumpkin",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Ancient Conifer Grove",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "starter-v1/old_growth_pine_taiga/00-trees",
+                "name": "Ancient Mixed Conifer Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 9.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "PINUS_PONDEROSA",
+                      "palette": "minecraft:oak",
+                      "weight": 55,
+                      "minHeight": 26,
+                      "maxHeight": 42,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "PICEA_PUNGENS",
+                      "palette": "minecraft:spruce",
+                      "weight": 25,
+                      "minHeight": 16,
+                      "maxHeight": 24,
+                      "trunkShare": 0.3,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "PICEA_SITCHENSIS",
+                      "palette": "minecraft:spruce",
+                      "weight": 20,
+                      "minHeight": 14,
+                      "maxHeight": 23,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/01-fallen_trees",
+                "name": "Fallen Conifer Timber",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:spruce_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/02-shrubs",
+                "name": "Mixed Woodland Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:oak_log",
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 30
+                    },
+                    {
+                      "wood": "minecraft:spruce_log",
+                      "leaves": "minecraft:spruce_leaves",
+                      "weight": 70
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/03-slab_boulders",
+                "name": "Mossy Forest Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/04-ground_cover",
+                "name": "Old Woodland Grasses and Ferns",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 65
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/05-mushrooms",
+                "name": "Scattered Forest Mushrooms",
+                "type": "rtg:mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom",
+                      "weight": 70
+                    },
+                    {
+                      "block": "minecraft:red_mushroom",
+                      "weight": 30
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/old_growth_pine_taiga/06-pumpkins",
+                "name": "Occasional Forest Pumpkins",
+                "type": "rtg:pumpkins",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.06,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pumpkin",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:pine_colonnade",
+            "name": "Pine Colonnade",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "old_growth_pine_taiga/pine_colonnade/towering_pine_crowns",
+                "name": "Towering Pine Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "PINUS_PONDEROSA",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 30,
+                      "maxHeight": 44,
+                      "trunkShare": 0.6,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_colonnade/young_pine_groups",
+                "name": "Young Pine Groups",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.3,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "PINUS_MONTICOLA",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 8,
+                      "maxHeight": 14,
+                      "trunkShare": 0.3,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_colonnade/ancient_pine_deadfall",
+                "name": "Ancient Pine Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 5,
+                  "maxLength": 9,
+                  "variants": [
+                    {
+                      "block": "minecraft:spruce_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cbbfc0c4-79bc-4ddb-9013-971d78c5ddc9",
+                "name": "Low Conifer Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.24,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "maxDiameter": 5,
+                  "minDiameter": 3,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "leaves": "minecraft:spruce_leaves",
+                      "weight": 50,
+                      "wood": "minecraft:spruce_log"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_colonnade/weathered_stone_outcrops",
+                "name": "Weathered Stone Outcrops",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.18,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "maxHeight": 2,
+                  "maxWidth": 3,
+                  "minHeight": 1,
+                  "minWidth": 2,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 65
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 35
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_colonnade/low_woodland_ferns",
+                "name": "Low Woodland Ferns",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 65
+                    },
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 35
+                    }
+                  ]
+                }
+              },
+              {
+                "distribution": {
+                  "attempts": 0.35,
+                  "filters": {
+                    "ground": [],
+                    "maxStep": -1,
+                    "maxY": 319,
+                    "minY": -64
+                  },
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME"
+                },
+                "enabled": true,
+                "id": "old_growth_pine_taiga/pine_colonnade/scattered_forest_mushrooms",
+                "name": "Scattered Forest Mushrooms",
+                "settings": {
+                  "burial": 0,
+                  "maxSize": 1,
+                  "minSize": 1,
+                  "samples": 4,
+                  "spread": 5,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom",
+                      "weight": 85
+                    },
+                    {
+                      "block": "minecraft:red_mushroom",
+                      "weight": 15
+                    }
+                  ],
+                  "waterEdge": false
+                },
+                "type": "rtg:mushrooms"
+              }
+            ]
+          },
+          {
+            "id": "rtg:pine_wildwood",
+            "name": "Pine Wildwood",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/old_spreading_pines",
+                "name": "Old Spreading Pines",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 7.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "PINUS_PONDEROSA",
+                      "palette": "minecraft:spruce",
+                      "weight": 75,
+                      "minHeight": 25,
+                      "maxHeight": 38,
+                      "trunkShare": 0.42,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "PINUS_NIGRA",
+                      "palette": "minecraft:spruce",
+                      "weight": 25,
+                      "minHeight": 27,
+                      "maxHeight": 38,
+                      "trunkShare": 0.6,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/pine_regrowth_thickets",
+                "name": "Pine Regrowth Thickets",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.5,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "PINUS_MONTICOLA",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 14,
+                      "trunkShare": 0.25,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/standing_pine_snags",
+                "name": "Standing Pine Snags",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "PINUS_PONDEROSA_SNAG",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 10,
+                      "maxHeight": 20,
+                      "trunkShare": 0.35,
+                      "leaves": false
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/weathered_pine_deadfall",
+                "name": "Weathered Pine Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 10,
+                  "variants": [
+                    {
+                      "block": "minecraft:spruce_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/low_conifer_scrub",
+                "name": "Low Conifer Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.24,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:spruce_log",
+                      "leaves": "minecraft:spruce_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/mossy_woodland_stones",
+                "name": "Mossy Woodland Stones",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.4,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minWidth": 2,
+                  "maxWidth": 3,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/woodland_fern_pockets",
+                "name": "Woodland Fern Pockets",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 75
+                    },
+                    {
+                      "block": "minecraft:large_fern",
+                      "weight": 15
+                    },
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "old_growth_pine_taiga/pine_wildwood/sheltered_mushroom_patches",
+                "name": "Sheltered Mushroom Patches",
+                "type": "rtg:mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom",
+                      "weight": 75
+                    },
+                    {
+                      "block": "minecraft:red_mushroom",
+                      "weight": 25
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:mangrove_swamp": {
         "suppressVanilla": false,

@@ -19,6 +19,13 @@ public final class TreePresetLibraryTest {
             "Snag settings must remain leafless");
         require(!NurserySettings.forTree(TreeType.BETULA_PENDULA_SNAG, 0, 48).leavesEnabled(),
             "Nursery snag defaults must be leafless");
+        var pineSnags = TreeCatalogue.entries("broken pine snag");
+        require(pineSnags.size() == 1 && pineSnags.getFirst().tree() == TreeType.PINUS_PONDEROSA_SNAG,
+            "Pine snag is missing from the searchable nursery");
+        require(!TreeBrushSettings.Variant.defaults(TreeType.PINUS_PONDEROSA_SNAG).leaves(true).leaves(),
+            "Pine snag settings must remain leafless");
+        require(!NurserySettings.forTree(TreeType.PINUS_PONDEROSA_SNAG, 0, 48).leavesEnabled(),
+            "Nursery pine snag defaults must be leafless");
         Path parent = Path.of("build", "tree-preset-tests");
         Files.createDirectories(parent);
         Path directory = Files.createTempDirectory(parent, "library-");
