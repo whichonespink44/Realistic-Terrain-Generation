@@ -1,18 +1,21 @@
 package com.whichonespink.rtg.decoration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.decoration.brush.Brush;
-import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverFaces;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
@@ -40,6 +43,8 @@ public final class ChunkDecorationContext {
     public final WorldGenLevel level;
     public final BlockPos origin;
     public final List<SnowCoverage.Request> snowCoverage = new ArrayList<>();
+    public final Map<Long, List<BoundingBox>> powderSnowStructures = new HashMap<>();
+    public StructureManager structures;
     public Brush brush;
     public RegionalPlacement regionalPlacement;
     public BiomeManager nativeBiomes;

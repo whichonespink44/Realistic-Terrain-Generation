@@ -155,7 +155,7 @@
         "top": "minecraft:snow_block"
       },
       "minecraft:grove": {
-        "depth": -1,
+        "depth": 8,
         "filler": "minecraft:snow_block",
         "top": ""
       },
@@ -1249,11 +1249,11 @@
         "minecraft:stone"
       ],
       "materials": [
-        "minecraft:blue_ice",
-        "minecraft:packed_ice",
-        "minecraft:ice",
-        "minecraft:ice",
-        "minecraft:ice",
+        "minecraft:andesite",
+        "minecraft:tuff",
+        "minecraft:andesite",
+        "minecraft:tuff",
+        "minecraft:tuff",
         "minecraft:stone",
         "minecraft:calcite",
         "minecraft:deepslate",

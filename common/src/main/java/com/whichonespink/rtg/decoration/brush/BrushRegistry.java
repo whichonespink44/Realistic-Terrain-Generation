@@ -40,6 +40,8 @@ import com.whichonespink.rtg.decoration.feature.pumpkin.Pumpkins;
 import com.whichonespink.rtg.decoration.feature.riverdebris.RiverDebris;
 import com.whichonespink.rtg.decoration.feature.shrub.ShrubSettings;
 import com.whichonespink.rtg.decoration.feature.shrub.Shrubs;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowSettings;
 import com.whichonespink.rtg.decoration.feature.snow.SnowLayers;
 import com.whichonespink.rtg.decoration.feature.sponge.Sponges;
 import com.whichonespink.rtg.decoration.feature.submergedlog.SubmergedLogs;
@@ -100,6 +102,8 @@ public final class BrushRegistry {
             RiverSeagrass::place, UnderwaterSettings.class, List::of));
         add(new Entry("rtg:icebergs", "Icebergs", Family.OTHER, IcebergSettings::brush,
             Icebergs::place, IcebergSettings.class, List::of));
+        add(new Entry(PowderSnowDeposits.ID, "Powder Snow Deposits", Family.OTHER, PowderSnowDeposits::create,
+            PowderSnowDeposits::place, PowderSnowSettings.class, List::of));
         add(new Entry(SlabBoulders.ID, "Slab Boulders", Family.OTHER, SlabBoulders::create,
             SlabBoulders::place, SlabBoulderSettings.class, List::of));
         add(new Entry("rtg:fallen_trees", "Fallen Trees", Family.OTHER, FallenTrees::create,

@@ -6,6 +6,7 @@ import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
 import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
 import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulders;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
@@ -29,6 +30,7 @@ final class BrushEditor {
     private final UnderwaterBrushEditor underwaterBrushEditor;
     private final IcebergBrushEditor icebergBrushEditor;
     private final SlabBoulderBrushEditor slabBoulderBrushEditor;
+    private final PowderSnowBrushEditor powderSnowBrushEditor;
     private final FallenTreeBrushEditor fallenTreeBrushEditor;
     private final ShrubBrushEditor shrubBrushEditor;
     private boolean showPlacementFilters;
@@ -42,6 +44,7 @@ final class BrushEditor {
         patchBrushEditor = new PatchBrushEditor(session, view, recipeEditor, materialPicker);
         underwaterBrushEditor = new UnderwaterBrushEditor(view, recipeEditor, materialPicker);
         icebergBrushEditor = new IcebergBrushEditor(view, recipeEditor, materialPicker);
+        powderSnowBrushEditor = new PowderSnowBrushEditor(view, recipeEditor);
         slabBoulderBrushEditor = new SlabBoulderBrushEditor(view, recipeEditor, materialPicker);
         fallenTreeBrushEditor = new FallenTreeBrushEditor(view, recipeEditor, materialPicker);
         shrubBrushEditor = new ShrubBrushEditor(view, recipeEditor, this::resetTreeSelection);
@@ -135,6 +138,11 @@ final class BrushEditor {
 
         if (b.type().equals("rtg:icebergs")) {
             icebergBrushEditor.build(b);
+            return;
+        }
+
+        if (b.type().equals(PowderSnowDeposits.ID)) {
+            powderSnowBrushEditor.build(b);
             return;
         }
 

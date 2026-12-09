@@ -7584,7 +7584,7 @@
         "ColdTaiga (analogue)"
       ],
       "provisional": true,
-      "notes": "Cold spruce woodland, native snowy substrate/powder-snow rules retained. Ordinary spruce requires soil beneath snow layers; it does not root in deep snow blocks."
+      "notes": "Cold spruce woodland with solid snowy substrate. Powder snow deposits are authored separately. Ordinary spruce requires soil beneath snow layers; it does not root in deep snow blocks."
     },
     "minecraft:snowy_slopes": {
       "recipe": {

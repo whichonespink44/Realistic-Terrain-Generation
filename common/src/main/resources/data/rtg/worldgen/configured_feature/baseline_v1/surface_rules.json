@@ -744,7 +744,7 @@
       "minecraft:grove": {
         "top": "",
         "filler": "minecraft:snow_block",
-        "depth": -1
+        "depth": 8
       },
       "minecraft:frozen_peaks": {
         "top": "minecraft:snow_block",

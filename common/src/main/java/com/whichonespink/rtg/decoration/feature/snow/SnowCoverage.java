@@ -27,11 +27,15 @@ import com.whichonespink.rtg.noise.OpenSimplex2S;
 import com.whichonespink.rtg.surface.SnowSurfacePainter;
 
 /**
- * Fills eligible snow gaps once, after vegetation has finished placing.
+ * Fills snow gaps and thickens thin snow once, after vegetation has finished placing.
  */
 public final class SnowCoverage {
 
     public record Request(String biome, Brush brush, RegionalPlacement regional) {
+
+    }
+
+    private record Candidate(BlockPos pos, int layers) {
 
     }
 
@@ -83,11 +87,24 @@ public final class SnowCoverage {
 
     public static boolean place(WorldGenLevel world, BlockPos pos) {
 
-        if (!world.getBlockState(pos).isAir() || !world.getBiome(pos).value().shouldSnow(world, pos)) {
+        return place(world, pos, 1);
+    }
+
+    public static boolean place(WorldGenLevel world, BlockPos pos, int layers) {
+
+        var existing = world.getBlockState(pos);
+        int target = Math.clamp(layers, 1, 8);
+        if ((!existing.isAir() && !existing.is(Blocks.SNOW))
+            || !world.getBiome(pos).value().shouldSnow(world, pos)) {
             return false;
         }
 
-        if (!world.setBlock(pos, Blocks.SNOW.defaultBlockState(), 2)) {
+        if (existing.is(Blocks.SNOW) && existing.getValue(BlockStateProperties.LAYERS) >= target) {
+            return false;
+        }
+
+        var snow = Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, target);
+        if (!world.setBlock(pos, snow, 2)) {
             return false;
         }
 
@@ -106,7 +123,7 @@ public final class SnowCoverage {
             return;
         }
 
-        var candidates = new ArrayList<BlockPos>();
+        var candidates = new ArrayList<Candidate>();
         var previousBrush = frame.brush;
         try {
             for (var request : frame.snowCoverage) {
@@ -130,9 +147,10 @@ public final class SnowCoverage {
             }
         }
 
-        for (var pos : candidates) {
+        for (var candidate : candidates) {
+            var pos = candidate.pos();
             if (!SnowSurfacePainter.protectedByStructure(pos.below(), bounds)) {
-                place(frame.level, pos);
+                place(frame.level, pos, candidate.layers());
             }
         }
     }
@@ -142,7 +160,7 @@ public final class SnowCoverage {
         return true;
     }
 
-    private static void collect(ChunkDecorationContext frame, Request request, List<BlockPos> candidates) {
+    private static void collect(ChunkDecorationContext frame, Request request, List<Candidate> candidates) {
 
         var brush = request.brush();
         var settings = brush.settings(PatchSettings.class);
@@ -176,13 +194,16 @@ public final class SnowCoverage {
                 if (pos == null || !DecorationWorldAccess.safe(frame.level, pos)
                     || !BrushPlacementRules.placement(frame.level, pos, request.biome())
                     || !brush.distribution().filters().allows(frame.level, pos)
-                    || !frame.level.getBlockState(pos).isAir()
                     || (settings.waterEdge() && !PlacementSupport.nearWater(frame.level, pos))) {
                     continue;
                 }
 
                 if (frame.level.getBiome(pos).value().shouldSnow(frame.level, pos)) {
-                    candidates.add(pos);
+                    int minimum = Math.clamp(settings.minSize(), 1, 8);
+                    int maximum = Math.clamp(settings.maxSize(), minimum, 8);
+                    long thickness = GenerationSeed.derive(seed, "snow_layers", bx, bz);
+                    int layers = minimum + (int) Math.floorMod(thickness, (long) maximum - minimum + 1);
+                    candidates.add(new Candidate(pos, layers));
                 }
             }
         }

@@ -14,6 +14,10 @@ configurations {
 }
 repositories {
     maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'sodium' }
+    }
+    maven {
         url = rootProject.layout.projectDirectory.dir('.gradle/loom-cache/minecraftMaven')
         content { includeGroup 'net.minecraft' }
     }

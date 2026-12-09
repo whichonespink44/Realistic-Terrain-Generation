@@ -43,6 +43,7 @@ public class DecorationGeneratorMixin {
         var book = RecipeRegistry.book(level, (ChunkGenerator) (Object) this);
         var previous = ChunkDecorationContext.CURRENT.get();
         var frame = new ChunkDecorationContext(book, level, chunk.getPos().getWorldPosition());
+        frame.structures = structures;
         ChunkDecorationContext.CURRENT.set(frame);
         try {
             original.call(level, chunk, structures);

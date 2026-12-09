@@ -75,14 +75,18 @@ public final class SnowCoverageTest {
         test.assertTrue(pos.equals(SnowCoverage.ground(world.level, 0, 0)), "Find ground beneath leaves");
         test.assertTrue(SnowCoverage.place(world.level, pos), "Cold bare ground should receive snow");
         test.assertTrue(world.blocks.get(pos.below()).getValue(BlockStateProperties.SNOWY), "Set snowy substrate");
+        test.assertTrue(SnowCoverage.place(world.level, pos, 3)
+                && world.blocks.get(pos).getValue(BlockStateProperties.LAYERS) == 3,
+            "Existing thin snow must thicken to the target, not add the target");
+        test.assertTrue(!SnowCoverage.place(world.level, pos, 3), "Equal snow thickness needs no write");
         var thick = Blocks.SNOW.defaultBlockState().setValue(BlockStateProperties.LAYERS, 5);
         world.blocks.put(pos, thick);
-        test.assertTrue(!SnowCoverage.place(world.level, pos) && world.blocks.get(pos).equals(thick),
+        test.assertTrue(!SnowCoverage.place(world.level, pos, 2) && world.blocks.get(pos).equals(thick),
             "Existing snow must retain its thickness");
         for (var state : List.of(Blocks.FERN.defaultBlockState(), Blocks.SWEET_BERRY_BUSH.defaultBlockState(),
             Blocks.MOSS_CARPET.defaultBlockState(), Blocks.WATER.defaultBlockState())) {
             world.blocks.put(pos, state);
-            test.assertTrue(!SnowCoverage.place(world.level, pos) && world.blocks.get(pos).equals(state),
+            test.assertTrue(!SnowCoverage.place(world.level, pos, 8) && world.blocks.get(pos).equals(state),
                 "Occupied positions must remain unchanged");
         }
 
@@ -102,11 +106,16 @@ public final class SnowCoverageTest {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 complete.blocks.put(new BlockPos(x, 64, z), Blocks.GRASS_BLOCK.defaultBlockState());
-                complete.blocks.put(new BlockPos(x, 70, z), Blocks.SPRUCE_LEAVES.defaultBlockState());
+                if (x < 8) {
+                    complete.blocks.put(new BlockPos(x, 70, z), Blocks.SPRUCE_LEAVES.defaultBlockState());
+                }
+                else {
+                    complete.blocks.put(new BlockPos(x, 65, z), Blocks.SNOW.defaultBlockState());
+                }
             }
         }
 
-        var fullBrush = brush.withSettings(patch.snowCoverage(new SnowCoverageSettings(true, 1, 24)));
+        var fullBrush = brush.withSettings(patch.minSize(2).maxSize(4).snowCoverage(new SnowCoverageSettings(true, 1, 24)));
         var fullFrame = new ChunkDecorationContext(RecipeBook.empty(), complete.level, BlockPos.ZERO,
             GenerationPolicies.directorsCut());
         BrushExecutor.execute(fullFrame, "minecraft:snowy_taiga", fullBrush, List.of());
@@ -126,14 +135,19 @@ public final class SnowCoverageTest {
         }
 
         int snow = 0;
+        int thicknesses = 0;
         for (var entry : complete.blocks.entrySet()) {
             if (entry.getValue().is(Blocks.SNOW)) {
                 test.assertTrue(entry.getKey().getX() >= 0 && entry.getKey().getX() < 16
                     && entry.getKey().getZ() >= 0 && entry.getKey().getZ() < 16, "Writes stay in the chunk");
+                int layers = entry.getValue().getValue(BlockStateProperties.LAYERS);
+                test.assertTrue(layers >= 2 && layers <= 4, "Coverage uses the authored thickness range");
+                thicknesses |= 1 << layers;
                 snow++;
             }
         }
 
+        test.assertTrue(thicknesses == 28, "Coverage produces all three configured thicknesses");
         test.assertTrue(snow == 255 && complete.blocks.get(pos).is(Blocks.FERN)
                 && fullFrame.snowCoverage.isEmpty() && fullFrame.brush == null,
             "Deferred pass covers every eligible column and preserves later plants: " + snow);

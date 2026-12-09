@@ -17,6 +17,7 @@ import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulders;
 import com.whichonespink.rtg.decoration.feature.fallentree.FallenTrees;
 import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.shrub.Shrubs;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
 import com.whichonespink.rtg.decoration.feature.tree.TreePlacement;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
@@ -467,7 +468,7 @@ public final class RecipeEditor {
         if (editingBrush) {
             view.recipeAction("Restore settings",
                 selected != null && (UnderwaterBrushes.TYPES.containsKey(selected.type()) || selected.type().equals(
-                    "rtg:icebergs") || selected.type().equals(SlabBoulders.ID) || selected.type().equals(
+                    "rtg:icebergs") || selected.type().equals(SlabBoulders.ID) || selected.type().equals(PowderSnowDeposits.ID) || selected.type().equals(
                     "rtg:shrubs") || selected.type().equals("rtg:fallen_trees") || selected.type().equals(
                     "rtg:trees") || PatchBrushes.TYPES.containsKey(selected.type())), () -> {
                     view.remember();
@@ -478,6 +479,9 @@ public final class RecipeEditor {
                     }
                     else if (q.type().equals("rtg:icebergs")) {
                         d = IcebergSettings.brush();
+                    }
+                    else if (q.type().equals(PowderSnowDeposits.ID)) {
+                        d = PowderSnowDeposits.create();
                     }
                     else if (q.type().equals(SlabBoulders.ID)) {
                         d = SlabBoulders.create();
@@ -512,6 +516,11 @@ public final class RecipeEditor {
             view.recipeAction("Disable all", !brushes().isEmpty(), this::disableAll);
             view.recipeAction("Inherited", true, () -> view.select(WorkbenchSection.INHERITED));
         }
+    }
+
+    private void addPowderSnow() {
+
+        addBrush(PowderSnowDeposits.create());
     }
 
     private void addEmptyTreeBrush() {
@@ -563,6 +572,7 @@ public final class RecipeEditor {
             view.row("Trees", this::addEmptyTreeBrush);
             view.row("Fallen Trees", () -> addBrush(FallenTrees.create()));
             view.row("Shrubs", () -> addBrush(Shrubs.create()));
+            view.row("Powder Snow Deposits", this::addPowderSnow);
             view.row("Slab Boulders", () -> addBrush(SlabBoulders.create()));
             for (var entry : PatchBrushes.TYPES.entrySet()) {
                 view.row(entry.getValue(), () -> addBrush(PatchBrushes.create(entry.getKey())));

@@ -12,6 +12,7 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
+import com.whichonespink.rtg.surface.rule.GrovePowderSnowRules;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
 import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
@@ -133,6 +134,7 @@ public final class TerrainSettingsBuilder {
 
         if (tuning.complete()) {
             applySurfaceDefaults(settings.getAsJsonObject("surface_rule"), false);
+            GrovePowderSnowRules.apply(settings.getAsJsonObject("surface_rule"));
         }
 
         if (tuning.complete()) {

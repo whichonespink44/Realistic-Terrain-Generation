@@ -94,14 +94,18 @@ final class PatchBrushEditor {
             view.row(settings.snowCoverage().enabled() ? "Mode: Coverage" : "Mode: Scattered patches",
                 this::toggleSnowCoverage);
             if (settings.snowCoverage().enabled()) {
-                view.note("Checks every ground column after decoration. Adds one layer in cold biomes; plants and existing snow are preserved. Vanilla still covers exposed clearings.");
-                view.note("Attempts, scatter, thickness and patch-strength controls apply only to scattered mode. Placement filters and water-edge restrictions still apply.");
+                view.note("Checks every ground column after decoration. Fills gaps and thickens snow to the selected layer range in cold biomes; plants and thicker snow are preserved. Vanilla still covers exposed clearings.");
+                view.note("Attempts, scatter and patch-strength controls apply only to scattered mode. Placement filters and water-edge restrictions still apply.");
                 view.number("Snow coverage", settings.snowCoverage().amount(), 0, 1,
                     "0: none. 1: every eligible position. Intermediate values select smooth patches, not an exact area percentage.",
                     this::snowCoverageAmount, PatchBrushEditor::coverageLabel, this::resetSnowCoverageAmount);
                 view.number("Coverage patch scale", settings.snowCoverage().scale(), 8, 512,
                     "Larger values produce broader snowy and bare patches. Scale is in blocks.",
                     this::snowCoverageScale, PatchBrushEditor::scaleLabel, this::resetSnowCoverageScale);
+                patchNumber("Minimum layers added", PatchSettings::minSize, settings.minSize(), 1, 8,
+                    defaults.settings(PatchSettings.class).minSize());
+                patchNumber("Maximum layers added", PatchSettings::maxSize, settings.maxSize(), 1, 8,
+                    defaults.settings(PatchSettings.class).maxSize());
                 return;
             }
         }

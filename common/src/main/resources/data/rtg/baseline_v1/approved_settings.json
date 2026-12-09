@@ -1113,7 +1113,7 @@
                   "spread": 4,
                   "samples": 16,
                   "minSize": 1,
-                  "maxSize": 2,
+                  "maxSize": 1,
                   "burial": 0,
                   "waterEdge": false,
                   "variants": [
@@ -1126,6 +1126,24 @@
                     "enabled": true,
                     "amount": 0.8,
                     "scale": 24.0
+                  },
+                  "boulderChance": 10,
+                  "maxHeight": 3,
+                  "maxWidth": 5,
+                  "minHeight": 2,
+                  "minWidth": 3,
+                  "options": {
+                    "absorb": false,
+                    "attachment": "",
+                    "convertSoil": false,
+                    "createWater": false,
+                    "maxAge": 7,
+                    "maxDepth": 32,
+                    "minAge": 0,
+                    "minAttachment": 1,
+                    "minDepth": 1,
+                    "searchHeight": 12,
+                    "soil": "minecraft:red_sand"
                   }
                 }
               }
@@ -1294,7 +1312,7 @@
                   "spread": 4,
                   "samples": 16,
                   "minSize": 1,
-                  "maxSize": 2,
+                  "maxSize": 1,
                   "burial": 0,
                   "waterEdge": false,
                   "variants": [
@@ -7030,111 +7048,510 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/grove/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 5.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 4,
-              "variants": [
-                {
-                  "generator": "PICEA_SITCHENSIS",
-                  "palette": "minecraft:spruce",
-                  "weight": 70,
-                  "minHeight": 12,
-                  "maxHeight": 21,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                },
-                {
-                  "generator": "PICEA_PUNGENS",
-                  "palette": "minecraft:spruce",
-                  "weight": 30,
-                  "minHeight": 10,
-                  "maxHeight": 20,
-                  "trunkShare": 0.3,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/grove/01-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.15,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:spruce_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/grove/02-layer_cover",
-            "name": "Layer Cover",
-            "type": "rtg:layer_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 4.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 2,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:snow",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Alpine Shelter",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "grove/alpine_shelter/full_alpine_spruce_canopy",
+                "name": "Full Alpine Spruce Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 8.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "PICEA_PUNGENS",
+                      "leaves": true,
+                      "maxHeight": 23,
+                      "minHeight": 14,
+                      "palette": "minecraft:spruce",
+                      "trunkShare": 0.25,
+                      "weight": 65
+                    },
+                    {
+                      "generator": "PICEA_SITCHENSIS",
+                      "leaves": true,
+                      "maxHeight": 21,
+                      "minHeight": 13,
+                      "palette": "minecraft:spruce",
+                      "trunkShare": 0.28,
+                      "weight": 35
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/alpine_shelter/young_clearing_spruce",
+                "name": "Young Clearing Spruce",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.55,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "PICEA_SITCHENSIS",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 10,
+                      "trunkShare": 0.22,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/alpine_shelter/low_evergreen_thickets",
+                "name": "Low Evergreen Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "leaves": "minecraft:spruce_leaves",
+                      "wood": "minecraft:spruce_log"
+                    }
+                  ],
+                  "maxDiameter": 4,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "grove/alpine_shelter/quiet_grove_deadfall",
+                "name": "Quiet Grove Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:spruce_log"
+                    }
+                  ],
+                  "maxLength": 6,
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "grove/alpine_shelter/soft_alpine_snow",
+                "name": "Soft Alpine Snow",
+                "type": "rtg:layer_cover",
+                "enabled": false,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "block": "minecraft:snow",
+                      "weight": 100
+                    }
+                  ],
+                  "burial": 0,
+                  "maxSize": 2,
+                  "minSize": 1,
+                  "samples": 16,
+                  "snowCoverage": {
+                    "amount": 0.85,
+                    "enabled": true,
+                    "scale": 24.0
+                  },
+                  "spread": 4,
+                  "waterEdge": false,
+                  "boulderChance": 10,
+                  "maxHeight": 3,
+                  "maxWidth": 5,
+                  "minHeight": 2,
+                  "minWidth": 3,
+                  "options": {
+                    "absorb": false,
+                    "attachment": "",
+                    "convertSoil": false,
+                    "createWater": false,
+                    "maxAge": 7,
+                    "maxDepth": 32,
+                    "minAge": 0,
+                    "minAttachment": 1,
+                    "minDepth": 1,
+                    "searchHeight": 12,
+                    "soil": "minecraft:red_sand"
+                  }
+                }
+              },
+              {
+                "id": "grove/powder-snow/buried",
+                "name": "Buried Powder Pockets",
+                "type": "rtg:powder_snow_deposits",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "depth": 3,
+                  "radius": 4
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:weathered_heights",
+            "name": "Weathered Heights",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "grove/weathered_heights/scattered_highland_spruce",
+                "name": "Scattered Highland Spruce",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.55,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "PICEA_SITCHENSIS",
+                      "leaves": true,
+                      "maxHeight": 12,
+                      "minHeight": 7,
+                      "palette": "minecraft:spruce",
+                      "trunkShare": 0.3,
+                      "weight": 75
+                    },
+                    {
+                      "generator": "PICEA_PUNGENS",
+                      "leaves": true,
+                      "maxHeight": 14,
+                      "minHeight": 8,
+                      "palette": "minecraft:spruce",
+                      "trunkShare": 0.35,
+                      "weight": 25
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/weathered_heights/tall_highland_survivors",
+                "name": "Tall Highland Survivors",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "PICEA_SITCHENSIS",
+                      "leaves": true,
+                      "maxHeight": 22,
+                      "minHeight": 16,
+                      "palette": "minecraft:spruce",
+                      "trunkShare": 0.4,
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/weathered_heights/broken_highland_snags",
+                "name": "Broken Highland Snags",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "PINUS_PONDEROSA_SNAG",
+                      "palette": "minecraft:spruce",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 11,
+                      "trunkShare": 0.35,
+                      "leaves": false
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/weathered_heights/low_highland_scrub",
+                "name": "Low Highland Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.55,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "leaves": "minecraft:spruce_leaves",
+                      "wood": "minecraft:spruce_log"
+                    }
+                  ],
+                  "maxDiameter": 3,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "grove/weathered_heights/weathered_spruce_deadfall",
+                "name": "Weathered Spruce Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:spruce_log"
+                    }
+                  ],
+                  "maxLength": 5,
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "grove/weathered_heights/broken_hillside_stones",
+                "name": "Broken Hillside Stones",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "maxHeight": 3,
+                  "maxWidth": 4,
+                  "minHeight": 1,
+                  "minWidth": 2,
+                  "palette": [
+                    {
+                      "block": "minecraft:stone_slab",
+                      "weight": 70
+                    },
+                    {
+                      "block": "minecraft:andesite_slab",
+                      "weight": 30
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "grove/weathered_heights/broken_highland_snow_cover",
+                "name": "Broken Highland Snow Cover",
+                "type": "rtg:layer_cover",
+                "enabled": false,
+                "distribution": {
+                  "attempts": 2.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:snow"
+                    }
+                  ],
+                  "burial": 0,
+                  "maxSize": 2,
+                  "minSize": 1,
+                  "samples": 16,
+                  "snowCoverage": {
+                    "amount": 0.75,
+                    "enabled": true,
+                    "scale": 20.0
+                  },
+                  "spread": 4,
+                  "waterEdge": false,
+                  "boulderChance": 10,
+                  "maxHeight": 3,
+                  "maxWidth": 5,
+                  "minHeight": 2,
+                  "minWidth": 3,
+                  "options": {
+                    "absorb": false,
+                    "attachment": "",
+                    "convertSoil": false,
+                    "createWater": false,
+                    "maxAge": 7,
+                    "maxDepth": 32,
+                    "minAge": 0,
+                    "minAttachment": 1,
+                    "minDepth": 1,
+                    "searchHeight": 12,
+                    "soil": "minecraft:red_sand"
+                  }
+                }
+              },
+              {
+                "id": "grove/powder-snow/buried",
+                "name": "Buried Powder Pockets",
+                "type": "rtg:powder_snow_deposits",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "depth": 3,
+                  "radius": 4
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:forest": {
         "suppressVanilla": true,
@@ -15275,11 +15692,11 @@
         ],
         "shadowOnly": true,
         "materials": [
-          "minecraft:blue_ice",
-          "minecraft:packed_ice",
-          "minecraft:ice",
-          "minecraft:ice",
-          "minecraft:ice",
+          "minecraft:andesite",
+          "minecraft:tuff",
+          "minecraft:andesite",
+          "minecraft:tuff",
+          "minecraft:tuff",
           "minecraft:stone",
           "minecraft:calcite",
           "minecraft:deepslate",
@@ -16343,7 +16760,7 @@
         "minecraft:grove": {
           "top": "",
           "filler": "minecraft:snow_block",
-          "depth": -1
+          "depth": 8
         },
         "minecraft:frozen_peaks": {
           "top": "minecraft:snow_block",
