@@ -10196,584 +10196,1640 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/jungle/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 11.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.5,
-              "target": "BIOME",
-              "filters": {
-                "minY": 63,
-                "maxY": 160,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "spacing": 4,
-              "variants": [
-                {
-                  "generator": "VANILLA_MEGA_JUNGLE",
-                  "palette": "minecraft:jungle",
-                  "weight": 60,
-                  "minHeight": 10,
-                  "maxHeight": 31,
-                  "trunkShare": 0.32,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                },
-                {
-                  "generator": "RHIZOPHORA_MUCRONATA",
-                  "palette": "minecraft:jungle",
-                  "weight": 25,
-                  "minHeight": 10,
-                  "maxHeight": 27,
-                  "trunkShare": 0.2,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  },
-                  "roots": {
-                    "minRootHeight": 3,
-                    "maxRootHeight": 4,
-                    "branchLength": 13
-                  }
-                },
-                {
-                  "generator": "COCOS_NUCIFERA",
-                  "palette": "minecraft:jungle",
-                  "weight": 15,
-                  "minHeight": 13,
-                  "maxHeight": 17,
-                  "trunkShare": 0.53,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "id": "4920344f-7984-4c7e-9235-cac917ee4d4a",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 8.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.5,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 4,
-              "variants": [
-                {
-                  "generator": "QUERCUS_NIGRA",
-                  "palette": "minecraft:oak",
-                  "weight": 50,
-                  "minHeight": 18,
-                  "maxHeight": 34,
-                  "trunkShare": 0.32,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/02-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 4.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:jungle_log",
-                  "leaves": "minecraft:jungle_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/01-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.45,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "minLength": 4,
-              "maxLength": 9,
-              "variants": [
-                {
-                  "block": "minecraft:jungle_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/03-slab_boulders",
-            "name": "Small rock piles",
-            "type": "rtg:slab_boulders",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.3,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "minHeight": 2,
-              "maxHeight": 3,
-              "minWidth": 2,
-              "maxWidth": 4,
-              "palette": [
-                {
-                  "block": "minecraft:cobblestone_slab",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:mossy_cobblestone_slab",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/04-vines",
-            "name": "Vines",
-            "type": "rtg:vines",
-            "enabled": true,
-            "distribution": {
-              "attempts": 8.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 8,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:vine",
-                  "weight": 100
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 8,
-              "minWidth": 3,
-              "maxWidth": 7,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 32,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "starter-v1/jungle/05-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.7,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:blue_orchid",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:torchflower",
-                  "weight": 50
-                },
-                {
-                  "block": "minecraft:orange_tulip",
-                  "weight": 50
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 2,
-              "minWidth": 3,
-              "maxWidth": 3,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "51e7aeb6-fea9-439d-8a28-8ac9b49dc027",
-            "name": "Azalea",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 1.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 8,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:azalea",
-                  "weight": 25
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 2,
-              "minWidth": 3,
-              "maxWidth": 3,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "starter-v1/jungle/06-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 8.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 40
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 30
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 30
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/07-sugar_cane",
-            "name": "Sugar Cane",
-            "type": "rtg:sugar_cane",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.4,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:moss_block",
-                  "minecraft:podzol",
-                  "minecraft:muddy_mangrove_roots",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 6,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:sugar_cane",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/jungle/08-cactus",
-            "name": "Cactus",
-            "type": "rtg:cactus",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.15,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 4,
-              "minSize": 2,
-              "maxSize": 5,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:cactus",
-                  "weight": 100
-                }
-              ],
-              "options": {
-                "convertSoil": true,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "b65c6e6b-d054-4497-858e-66454ec0bc83",
-            "name": "Leaf Litter",
-            "type": "rtg:leaf_litter",
-            "enabled": true,
-            "distribution": {
-              "attempts": 12.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:muddy_mangrove_roots"
-                ]
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 4,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:leaf_litter",
-                  "weight": 100
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 5,
-              "minWidth": 3,
-              "maxWidth": 7,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Rainforest Giants",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "starter-v1/jungle/00-trees",
+                "name": "Towering Rainforest Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": 63,
+                    "maxY": 160,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_EMERGENT",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 28,
+                      "maxHeight": 38,
+                      "trunkShare": 0.6,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "4920344f-7984-4c7e-9235-cac917ee4d4a",
+                "name": "Young Jungle Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_UNDERSTOREY",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 11,
+                      "maxHeight": 18,
+                      "trunkShare": 0.38,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/02-shrubs",
+                "name": "Dense Jungle Shrubbery",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:jungle_log",
+                      "leaves": "minecraft:jungle_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/01-fallen_trees",
+                "name": "Fallen Rainforest Limbs",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 9,
+                  "variants": [
+                    {
+                      "block": "minecraft:jungle_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/03-slab_boulders",
+                "name": "Mossy Forest Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/04-vines",
+                "name": "Trailing Canopy Vines",
+                "type": "rtg:vines",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 8.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 8,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:vine",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 8,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 32,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "starter-v1/jungle/05-flowers",
+                "name": "Tropical Flower Pockets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:blue_orchid",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:torchflower",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:orange_tulip",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "51e7aeb6-fea9-439d-8a28-8ac9b49dc027",
+                "name": "Low Azalea Thickets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:azalea",
+                      "weight": 25
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "starter-v1/jungle/06-ground_cover",
+                "name": "Mixed Jungle Floor Plants",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 8.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 40
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 30
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/07-sugar_cane",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 6,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/jungle/08-cactus",
+                "name": "Sandy Clearing Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.15,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 2,
+                  "maxSize": 5,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ],
+                  "options": {
+                    "convertSoil": true,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "b65c6e6b-d054-4497-858e-66454ec0bc83",
+                "name": "Forest Floor Leaf Litter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 12.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:emerald_cathedral",
+            "name": "Emerald Cathedral",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "jungle/emerald_cathedral/0",
+                "name": "High Cathedral Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": 63,
+                    "maxY": 160,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_EMERGENT",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 33,
+                      "maxHeight": 42,
+                      "trunkShare": 0.6,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/1",
+                "name": "Scattered Young Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_UNDERSTOREY",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 11,
+                      "maxHeight": 18,
+                      "trunkShare": 0.38,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/2",
+                "name": "Dense Jungle Shrubbery",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:jungle_log",
+                      "leaves": "minecraft:jungle_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/3",
+                "name": "Fallen Rainforest Limbs",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 9,
+                  "variants": [
+                    {
+                      "block": "minecraft:jungle_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/4",
+                "name": "Mossy Forest Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/5",
+                "name": "Trailing Canopy Vines",
+                "type": "rtg:vines",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 8,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:vine",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 8,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 32,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/6",
+                "name": "Tropical Flower Pockets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:blue_orchid",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:torchflower",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:orange_tulip",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/7",
+                "name": "Low Azalea Thickets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:azalea",
+                      "weight": 25
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/8",
+                "name": "Soft Cathedral Fern Beds",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 20
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/9",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 6,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/10",
+                "name": "Sandy Clearing Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.15,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 2,
+                  "maxSize": 5,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ],
+                  "options": {
+                    "convertSoil": true,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/emerald_cathedral/11",
+                "name": "Forest Floor Leaf Litter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 12.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:tangled_wildwood",
+            "name": "Tangled Wildwood",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "jungle/tangled_wildwood/0",
+                "name": "Scattered Emergent Giants",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": 63,
+                    "maxY": 160,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_EMERGENT",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 28,
+                      "maxHeight": 38,
+                      "trunkShare": 0.6,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/1",
+                "name": "Interlocking Jungle Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 8.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 9,
+                  "variants": [
+                    {
+                      "generator": "SHOREA_UNDERSTOREY",
+                      "palette": "minecraft:jungle",
+                      "weight": 100,
+                      "minHeight": 14,
+                      "maxHeight": 23,
+                      "trunkShare": 0.32,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/2",
+                "name": "Dense Wildwood Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:jungle_log",
+                      "leaves": "minecraft:jungle_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/3",
+                "name": "Tangled Fallen Timber",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 9,
+                  "variants": [
+                    {
+                      "block": "minecraft:jungle_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/4",
+                "name": "Mossy Forest Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/5",
+                "name": "Hanging Wildwood Curtains",
+                "type": "rtg:vines",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 12.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 12,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:vine",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 8,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 32,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/6",
+                "name": "Tropical Flower Pockets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:blue_orchid",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:torchflower",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:orange_tulip",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/7",
+                "name": "Low Azalea Thickets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:azalea",
+                      "weight": 25
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/8",
+                "name": "Thick Wildwood Ferns",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 8.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 65
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 35
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/9",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:moss_block",
+                      "minecraft:podzol",
+                      "minecraft:muddy_mangrove_roots",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 6,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/10",
+                "name": "Sandy Clearing Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.15,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 2,
+                  "maxSize": 5,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ],
+                  "options": {
+                    "convertSoil": true,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "jungle/tangled_wildwood/11",
+                "name": "Forest Floor Leaf Litter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 12.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:old_growth_birch_forest": {
         "suppressVanilla": true,

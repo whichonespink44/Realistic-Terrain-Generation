@@ -34,7 +34,7 @@ public final class SavannaLandscapesTest {
 
         BlockPos origin = new BlockPos(0, 65, 0);
         for (var type : List.of(TreeType.ADANSONIA_DIGITATA, TreeType.QUALEA_GRANDIFLORA,
-            TreeType.BRACHYSTEGIA_SPICIFORMIS)) {
+            TreeType.BRACHYSTEGIA_SPICIFORMIS, TreeType.SHOREA_EMERGENT, TreeType.SHOREA_UNDERSTOREY)) {
             for (int seed = 0; seed < 12; seed++) {
                 var world = new MushroomWorld(test);
                 var variant = TreeBrushSettings.Variant.defaults(type);

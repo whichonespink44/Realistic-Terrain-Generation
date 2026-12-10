@@ -48,6 +48,7 @@ import com.whichonespink.rtg.decoration.feature.tree.species.salix.TreeSalixMyrt
 import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeAdansoniaDigitata;
 import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeBrachystegiaSpiciformis;
 import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeQualeaGrandiflora;
+import com.whichonespink.rtg.decoration.feature.tree.species.shorea.TreeShorea;
 
 /**
  * Defines selectable tree presets and prepares their generators for brushes and the nursery.
@@ -117,7 +118,9 @@ public enum TreeType {
         () -> new TreeGiantMushroom(true)),
     ADANSONIA_DIGITATA("Adansonia digitata / baobab", "minecraft:acacia", 14, 23, .55, TreeAdansoniaDigitata::new),
     QUALEA_GRANDIFLORA("Qualea grandiflora / crooked cerrado tree", "minecraft:oak", 8, 12, .4, TreeQualeaGrandiflora::new),
-    BRACHYSTEGIA_SPICIFORMIS("Brachystegia spiciformis / miombo tree", "minecraft:oak", 12, 18, .45, TreeBrachystegiaSpiciformis::new);
+    BRACHYSTEGIA_SPICIFORMIS("Brachystegia spiciformis / miombo tree", "minecraft:oak", 12, 18, .45, TreeBrachystegiaSpiciformis::new),
+    SHOREA_EMERGENT("Shorea / rainforest emergent", "minecraft:jungle", 28, 38, .60, TreeShorea::new),
+    SHOREA_UNDERSTOREY("Shorea / young canopy tree", "minecraft:jungle", 11, 18, .38, TreeShorea::new);
     public final String label, palette;
     public final int min, max;
     public final double defaultTrunkShare;
@@ -376,7 +379,8 @@ public enum TreeType {
             return new Result(false, "Unavailable or unsuitable tree material", 0);
         }
 
-        boolean barkThroughout = this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
+        boolean barkThroughout = this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
+            || this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
             || this == BRACHYSTEGIA_SPICIFORMIS || cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
         tree.setLogBlock(timber).setBranchBlock(timber).setLeavesBlock(palette.leaves());
