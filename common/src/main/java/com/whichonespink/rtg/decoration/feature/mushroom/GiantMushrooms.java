@@ -2,6 +2,7 @@ package com.whichonespink.rtg.decoration.feature.mushroom;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -73,10 +74,25 @@ public final class GiantMushrooms {
             return false;
         }
 
+        plan.putAll(shape(origin, cap, Blocks.MUSHROOM_STEM.defaultBlockState(), size,
+            cap.is(Blocks.RED_MUSHROOM_BLOCK), true));
+        for (var position : plan.keySet()) {
+            if (!DecorationWorldAccess.safe(world, position) || !world.getBlockState(position).isAir()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static Map<BlockPos, BlockState> shape(BlockPos origin, BlockState cap, BlockState stem,
+                                                  int size, boolean domed, boolean caps) {
+
+        var plan = new LinkedHashMap<BlockPos, BlockState>();
         int height = Math.clamp(size, 3, 16);
-        boolean domed = cap.is(Blocks.RED_MUSHROOM_BLOCK);
+
         int firstCap = domed ? height - 2 : height;
-        for (int y = firstCap; y <= height; y++) {
+        for (int y = firstCap; caps && y <= height; y++) {
             int radius = domed ? 2 : 3;
             if (domed && y == height) {
                 radius = 1;
@@ -98,15 +114,11 @@ public final class GiantMushrooms {
         }
 
         for (int y = 0; y < height; y++) {
-            plan.put(origin.above(y), Blocks.MUSHROOM_STEM.defaultBlockState());
+            plan.put(origin.above(y), stem);
         }
 
         for (var entry : plan.entrySet()) {
             var pos = entry.getKey();
-            if (!DecorationWorldAccess.safe(world, pos) || !world.getBlockState(pos).isAir()) {
-                return false;
-            }
-
             var state = entry.getValue();
             if (state.getBlock() instanceof HugeMushroomBlock) {
                 for (Direction direction : Direction.values()) {
@@ -125,7 +137,7 @@ public final class GiantMushrooms {
             }
         }
 
-        return true;
+        return plan;
     }
 
     private GiantMushrooms() {

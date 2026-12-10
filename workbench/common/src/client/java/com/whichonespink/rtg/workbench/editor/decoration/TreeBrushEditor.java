@@ -280,15 +280,22 @@ final class TreeBrushEditor {
             }
 
             if (!fixed) {
-                view.number("Minimum size", v.minHeight(), tree.rootedOptions() ? 5 : 7, 48,
+                int minimumSize = tree.rootedOptions() ? 5 : 7;
+                int maximumSize = 48;
+                if (tree.mushroom()) {
+                    minimumSize = 3;
+                    maximumSize = 16;
+                }
+
+                view.number("Minimum size", v.minHeight(), minimumSize, maximumSize,
                     "Generator size input; some crowns extend beyond this height.",
                     value -> treeVariant(old -> old.minHeight(value)), value -> "" + (int) Math.round(value),
                     () -> treeVariant(old -> old.minHeight(tree.rootedOptions() && old.roots() != null ? 5 : tree.min)));
-                view.number("Maximum size", v.maxHeight(), tree.rootedOptions() ? 5 : 7, 48,
+                view.number("Maximum size", v.maxHeight(), minimumSize, maximumSize,
                     "Tree is never cut off to enforce this input.", value -> treeVariant(old -> old.maxHeight(value)),
                     value -> "" + (int) Math.round(value),
                     () -> treeVariant(old -> old.maxHeight(tree.rootedOptions() && old.roots() != null ? 8 : tree.max)));
-                if ((!tree.rootedOptions() || v.roots() == null)) {
+                if (!tree.mushroom() && (!tree.rootedOptions() || v.roots() == null)) {
                     view.number("Trunk proportion", v.trunkShare(), .2, tree.maxTrunkShare(),
                         "Same shape control as the Nursery. Rooted designs use this for root spread.",
                         value -> treeVariant(old -> old.trunkShare(value)),

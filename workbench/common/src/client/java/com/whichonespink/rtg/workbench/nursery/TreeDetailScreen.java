@@ -196,10 +196,11 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
         TreeType materialTree = model.variant().generator();
         if (materialTree != TreeType.VANILLA_MEGA_JUNGLE) {
             row("Palette: " + model.variant().palette(), this::openPalette);
-            row("Wood: " + materialLabel(model.variant().woodBlock()), this::openWood);
+            row((materialTree.mushroom() ? "Stem: " : "Wood: ") + materialLabel(model.variant().woodBlock()), this::openWood);
             if (materialTree.hasFoliage()) {
-                row("Leaves: " + materialLabel(model.variant().foliageBlock()), this::openFoliage);
-                row(model.variant().leaves() ? "Leaves: ON" : "Leaves: OFF", this::leaves);
+                row((materialTree.mushroom() ? "Cap: " : "Leaves: ") + materialLabel(model.variant().foliageBlock()), this::openFoliage);
+                String part = materialTree.mushroom() ? "Cap: " : "Leaves: ";
+                row(part + (model.variant().leaves() ? "ON" : "OFF"), this::leaves);
             }
         }
 

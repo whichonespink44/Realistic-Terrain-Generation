@@ -29,12 +29,13 @@ import com.whichonespink.rtg.decoration.feature.tree.species.ceiba.TreeCeibaRose
 import com.whichonespink.rtg.decoration.feature.tree.species.cocos.TreeCocosNucifera;
 import com.whichonespink.rtg.decoration.feature.tree.species.cupressus.TreeCupressusSempervirens;
 import com.whichonespink.rtg.decoration.feature.tree.species.dracaena.TreeDracaenaCinnabari;
+import com.whichonespink.rtg.decoration.feature.tree.species.fungus.TreeGiantMushroom;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaPungens;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaSitchensis;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusMonticola;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusNigra;
-import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosa;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAccolade;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAmanogawa;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusKanzan;
@@ -106,7 +107,11 @@ public enum TreeType {
     BETULA_PENDULA_SNAG("Betula pendula / broken snag", "minecraft:birch", 9, 16, .5,
         TreeBetulaPendulaSnag::new),
     PINUS_PONDEROSA_SNAG("Pinus ponderosa / broken pine snag", "minecraft:spruce", 10, 20, .35,
-        TreePinusPonderosaSnag::new);
+        TreePinusPonderosaSnag::new),
+    GIANT_BROWN_MUSHROOM("Giant brown mushroom / flat cap", "rtg:mushroom_brown", 4, 7, .32,
+        () -> new TreeGiantMushroom(false)),
+    GIANT_RED_MUSHROOM("Giant red mushroom / domed cap", "rtg:mushroom_red", 4, 7, .32,
+        () -> new TreeGiantMushroom(true));
     public final String label, palette;
     public final int min, max;
     public final double defaultTrunkShare;
@@ -174,6 +179,11 @@ public enum TreeType {
             || (this == RHIZOPHORA_MUCRONATA && state.is(Blocks.MUD));
     }
 
+    public boolean mushroom() {
+
+        return this == GIANT_BROWN_MUSHROOM || this == GIANT_RED_MUSHROOM;
+    }
+
     public boolean cherry() {
 
         return this == PRUNUS_ACCOLADE || this == PRUNUS_AMANOGAWA || this == PRUNUS_KANZAN || this == PRUNUS_KIKU_SHIDARE_ZAKURA;
@@ -205,6 +215,10 @@ public enum TreeType {
     }
 
     public int nurseryRadius(int height, double share) {
+
+        if (mushroom()) {
+            return 4;
+        }
 
         if (this == SOCOTRA) {
             return (int) Math.ceil(height * .70) + 3;
@@ -370,6 +384,12 @@ public enum TreeType {
             tree.setCrownSize(Math.min(height - 3, Math.max(3, height - trunk)));
         }
 
+        if (mushroom()) {
+            tree.setTrunkSize(height);
+            tree.setCrownSize(0);
+            tree.setNoLeaves(!leavesEnabled);
+        }
+
         int depth;
         if (this == RHIZOPHORA_MUCRONATA) {
             depth = 14;
@@ -419,7 +439,10 @@ public enum TreeType {
             canvas.trimUnsupportedLeaves();
         }
 
-        canvas.coverExposedBaseEnds(palette.log(), palette.wood(), trunk);
+        if (!mushroom()) {
+            canvas.coverExposedBaseEnds(palette.log(), palette.wood(), trunk);
+        }
+
         if (leavesEnabled && palette.log() == Blocks.PALE_OAK_LOG && woodBlock == null
             && world.getBiome(origin).is(Biomes.PALE_GARDEN)) {
             canvas.addCreakingHeart(random);

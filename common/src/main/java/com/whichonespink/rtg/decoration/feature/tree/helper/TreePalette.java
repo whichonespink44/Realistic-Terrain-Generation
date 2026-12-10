@@ -94,6 +94,10 @@ public record TreePalette(String id, Block log, Block wood, Block foliage) {
                     byId.putIfAbsent(p.id(), p);
                 }
 
+                for (var p : mushrooms()) {
+                    byId.putIfAbsent(p.id(), p);
+                }
+
                 for (var p : socotra()) {
                     byId.putIfAbsent(p.id(), p);
                 }
@@ -141,6 +145,10 @@ public record TreePalette(String id, Block log, Block wood, Block foliage) {
 
     public static List<TreePalette> forTree(TreeType tree) {
 
+        if (tree.mushroom()) {
+            return List.of(get(tree.palette));
+        }
+
         if (tree == TreeType.SOCOTRA) {
             return socotra();
         }
@@ -153,6 +161,15 @@ public record TreePalette(String id, Block log, Block wood, Block foliage) {
             choices.addAll(iceTrees());
             return List.copyOf(choices);
         }
+    }
+
+    private static List<TreePalette> mushrooms() {
+
+        return List.of(
+            new TreePalette("rtg:mushroom_brown", Blocks.MUSHROOM_STEM, Blocks.MUSHROOM_STEM,
+                Blocks.BROWN_MUSHROOM_BLOCK),
+            new TreePalette("rtg:mushroom_red", Blocks.MUSHROOM_STEM, Blocks.MUSHROOM_STEM,
+                Blocks.RED_MUSHROOM_BLOCK));
     }
 
     private static List<TreePalette> socotra() {

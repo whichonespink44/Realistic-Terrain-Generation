@@ -592,7 +592,7 @@ public final class RecipeEditorTest {
                 "Lean control is limited to the leaning birch");
             f.view.numbers.get("Selection weight").change.accept(71);
             if (!fixed) {
-                f.view.numbers.get("Minimum size").change.accept(20);
+                f.view.numbers.get("Minimum size").change.accept(tree.mushroom() ? 16 : 20);
                 f.view.numbers.get("Maximum size").change.accept(15);
                 var variant = f.editor.brush().settings(TreeBrushSettings.class).variants().getFirst();
                 check(variant.minHeight() == 15 && variant.maxHeight() == 15 && variant.weight() == 71,

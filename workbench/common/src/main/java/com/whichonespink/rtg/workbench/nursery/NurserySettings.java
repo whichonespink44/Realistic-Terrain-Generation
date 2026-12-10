@@ -64,7 +64,7 @@ public record NurserySettings(TreeType tree, int minHeight, int maxHeight, doubl
 
         leavesEnabled = leavesEnabled && tree.hasFoliage();
 
-        if (minHeight < 7 || maxHeight > 48 || minHeight > maxHeight || !Double.isFinite(trunkShare) || trunkShare < .2 || trunkShare > tree.maxTrunkShare() || spacing < 32 || spacing > 128 || palette.isBlank()) {
+        if (minHeight < (tree.mushroom() ? 3 : 7) || maxHeight > (tree.mushroom() ? 16 : 48) || minHeight > maxHeight || !Double.isFinite(trunkShare) || trunkShare < .2 || trunkShare > tree.maxTrunkShare() || spacing < 32 || spacing > 128 || palette.isBlank()) {
             throw new IllegalArgumentException("Invalid nursery settings");
         }
     }

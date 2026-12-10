@@ -143,6 +143,10 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
         else {
             text("20 fixed-seed specimens. Blue ground tile = generated; red = failed.");
             text("Choose a design, adjust settings, then Apply & Reopen.");
+            if (draft.tree().mushroom()) {
+                text("Mushroom height is stem height; the cap sits one block above it.");
+            }
+
             if (draft.tree().ceiba()) {
                 text("Ceiba height = branch-start elevation; crowns extend above it. Trunk proportion controls root spread.");
             }
@@ -152,9 +156,11 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
             }
 
             if (draft.tree() != TreeType.SALIX_MYRTILLOIDES) {
-                number("Minimum height", draft.minHeight(), 7, 48, v -> edit(new NurserySettings(draft.tree(), (int) v, Math.max((int) v, draft.maxHeight()), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
-                number("Maximum height", draft.maxHeight(), 7, 48, v -> edit(new NurserySettings(draft.tree(), Math.min((int) v, draft.minHeight()), (int) v, draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
-                number("Clear trunk proportion", draft.trunkShare(), .2, draft.tree().maxTrunkShare(), v -> edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), v, draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), true);
+                number("Minimum height", draft.minHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), (int) v, Math.max((int) v, draft.maxHeight()), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
+                number("Maximum height", draft.maxHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), Math.min((int) v, draft.minHeight()), (int) v, draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
+                if (!draft.tree().mushroom()) {
+                    number("Clear trunk proportion", draft.trunkShare(), .2, draft.tree().maxTrunkShare(), v -> edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), v, draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), true);
+                }
             }
             else if (draft.tree() == TreeType.SALIX_MYRTILLOIDES) {
                 text("Legacy fixed-size willow: 13-block trunk, six branches and hanging foliage. Water supplied automatically.");
@@ -172,7 +178,7 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 text("Legacy size input: actual mountain pine height is roughly 2-4 times this value.");
             }
 
-            row("Leaves: " + (draft.leavesEnabled() ? "Enabled" : "Disabled"), () -> {
+            row((draft.tree().mushroom() ? "Cap: " : "Leaves: ") + (draft.leavesEnabled() ? "Enabled" : "Disabled"), () -> {
                 edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), !draft.leavesEnabled(), draft.slender()));
                 rebuildWidgets();
             });

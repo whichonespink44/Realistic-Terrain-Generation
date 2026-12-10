@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.whichonespink.rtg.decoration.brush.helper.PatchMaterials;
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.feature.mushroom.GiantMushrooms;
+import com.whichonespink.rtg.decoration.feature.tree.TreeType;
+import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 
 public final class GiantMushroomsTest {
 
@@ -42,6 +44,12 @@ public final class GiantMushroomsTest {
             test.assertTrue(!world.blocks.get(origin).getValue(BlockStateProperties.UP),
                 "Internal stem faces must be hidden");
             boolean red = material.equals("red_mushroom_block");
+            var type = red ? TreeType.GIANT_RED_MUSHROOM : TreeType.GIANT_BROWN_MUSHROOM;
+            var specimen = new MushroomWorld(test);
+            var variant = TreeBrushSettings.Variant.defaults(type);
+            test.assertTrue(type.generateBrush(specimen.level, origin, variant, 5, new Random(42)).success(),
+                "Nursery generator must create a specimen");
+            test.assertTrue(specimen.blocks.equals(world.blocks), "Nursery and brush geometry must match exactly");
             int expected = red ? 38 : 50;
             test.assertTrue(world.writes == expected, "Complete cap and stem: " + world.writes);
             for (var obstacle : List.of(Blocks.OAK_LEAVES, Blocks.STONE, Blocks.WATER, Blocks.FERN)) {
