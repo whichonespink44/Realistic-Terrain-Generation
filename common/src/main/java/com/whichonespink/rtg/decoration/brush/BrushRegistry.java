@@ -18,6 +18,7 @@ import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.UnderwaterSettings;
 import com.whichonespink.rtg.decoration.feature.aquaticvegetation.AquaticVegetation;
 import com.whichonespink.rtg.decoration.feature.aquaticvegetation.RiverSeagrass;
+import com.whichonespink.rtg.decoration.feature.bamboo.Bamboo;
 import com.whichonespink.rtg.decoration.feature.boulder.Boulders;
 import com.whichonespink.rtg.decoration.feature.boulder.RiverStones;
 import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulderSettings;
@@ -92,6 +93,8 @@ public final class BrushRegistry {
     private static final Map<String, Placer> PLACERS = new HashMap<>();
 
     static {
+        add(new Entry(Bamboo.ID, Bamboo.NAME, Family.PATCH, Bamboo::create,
+            Bamboo::place, PatchSettings.class, Bamboo::materials));
         add(new Entry(SubmergedRocks.ID, SubmergedRocks.NAME, Family.UNDERWATER, SubmergedRocks::create,
             SubmergedRocks::place, UnderwaterSettings.class, List::of));
         add(new Entry(RiverStones.ID, RiverStones.NAME, Family.UNDERWATER, RiverStones::create,

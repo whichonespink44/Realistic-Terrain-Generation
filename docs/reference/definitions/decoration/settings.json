@@ -270,317 +270,680 @@
       "vanillaFirst": false
     },
     "minecraft:bamboo_jungle": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 3.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/00-trees",
-          "name": "Trees",
-          "settings": {
-            "spacing": 5,
-            "variants": [
-              {
-                "generator": "RHIZOPHORA_MUCRONATA",
-                "leaves": true,
-                "maxHeight": 26,
-                "minHeight": 14,
-                "palette": "minecraft:jungle",
-                "trunkShare": 0.2,
-                "weight": 60
-              },
-              {
-                "generator": "CEIBA_ROSEA",
-                "leaves": true,
-                "maxHeight": 24,
-                "minHeight": 16,
-                "palette": "minecraft:jungle",
-                "trunkShare": 0.2,
-                "weight": 30
-              },
-              {
-                "generator": "COCOS_NUCIFERA",
-                "leaves": true,
-                "maxHeight": 18,
-                "minHeight": 14,
-                "palette": "minecraft:jungle",
-                "trunkShare": 0.5,
-                "weight": 10
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 0.45,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/01-fallen_trees",
-          "name": "Fallen Trees",
-          "settings": {
-            "maxLength": 9,
-            "minLength": 4,
-            "variants": [
-              {
-                "block": "minecraft:jungle_log",
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:fallen_trees"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/02-shrubs",
-          "name": "Shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:jungle_leaves",
-                "weight": 100,
-                "wood": "minecraft:jungle_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.3,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/03-slab_boulders",
-          "name": "Small rock piles",
-          "settings": {
-            "maxHeight": 3,
-            "maxWidth": 4,
-            "minHeight": 2,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 0
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        },
-        {
-          "distribution": {
-            "attempts": 5.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/04-vines",
-          "name": "Vines",
-          "settings": {
-            "burial": 0,
-            "maxSize": 8,
-            "minSize": 1,
-            "options": {
-              "absorb": false,
-              "attachment": "",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 1,
-              "minDepth": 1,
-              "searchHeight": 20,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 24,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:vine",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:vines"
-        },
-        {
-          "distribution": {
-            "attempts": 0.7,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/05-flowers",
-          "name": "Flowers",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:poppy",
-                "weight": 45
-              },
-              {
-                "block": "minecraft:dandelion",
-                "weight": 45
-              },
-              {
-                "block": "minecraft:blue_orchid",
-                "weight": 10
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:flowers"
-        },
-        {
-          "distribution": {
-            "attempts": 6.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/06-ground_cover",
-          "name": "Ground Cover",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 24,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:short_grass",
-                "weight": 40
-              },
-              {
-                "block": "minecraft:fern",
-                "weight": 30
-              },
-              {
-                "block": "minecraft:tall_grass",
-                "weight": 30
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        },
-        {
-          "distribution": {
-            "attempts": 0.4,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/bamboo_jungle/07-sugar_cane",
-          "name": "Sugar Cane",
-          "settings": {
-            "burial": 0,
-            "maxSize": 6,
-            "minSize": 1,
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:sugar_cane",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:sugar_cane"
-        }
-      ],
       "depositLimits": {},
       "overrides": {
-        "minecraft:bamboo": true,
+        "minecraft:bamboo": false,
         "minecraft:patch_melon": true
       },
       "suppressAll": false,
       "suppressVanilla": true,
-      "vanillaFirst": false
+      "vanillaFirst": false,
+      "variants": [
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 0.7,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:moss_block",
+                    "minecraft:podzol",
+                    "minecraft:muddy_mangrove_roots",
+                    "minecraft:dirt"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/trees",
+              "name": "Emergent Cathedral Crowns",
+              "settings": {
+                "spacing": 6,
+                "variants": [
+                  {
+                    "generator": "SHOREA_EMERGENT",
+                    "leaves": true,
+                    "maxHeight": 38,
+                    "minHeight": 30,
+                    "palette": "minecraft:jungle",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.6,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.3,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/deadfall",
+              "name": "Weathered Cathedral Timber",
+              "settings": {
+                "maxLength": 9,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:jungle_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.15,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/rocks",
+              "name": "Mossy Bamboo Footstones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 2,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 0
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 6.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.25,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/bamboo",
+              "name": "Tall Bamboo Pillars",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 8,
+                "maxSize": 20,
+                "maxWidth": 7,
+                "minHeight": 8,
+                "minSize": 12,
+                "minWidth": 7,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 16,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:bamboo",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:bamboo"
+            },
+            {
+              "distribution": {
+                "attempts": 0.45,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/shrubs",
+              "name": "Low Cathedral Shrubbery",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:jungle_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:jungle_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/vines",
+              "name": "Trailing Jungle Vines",
+              "settings": {
+                "burial": 0,
+                "maxSize": 8,
+                "minSize": 1,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 32,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:vine",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:vines"
+            },
+            {
+              "distribution": {
+                "attempts": 4.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/floor",
+              "name": "Shaded Cathedral Ferns",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 25
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.15,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/flowers",
+              "name": "Quiet Orchid Pockets",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:blue_orchid",
+                    "weight": 70
+                  },
+                  {
+                    "block": "minecraft:orange_tulip",
+                    "weight": 30
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            },
+            {
+              "distribution": {
+                "attempts": 0.3,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_cathedral/cane",
+              "name": "Waterside Cane Fringes",
+              "settings": {
+                "burial": 0,
+                "maxSize": 6,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:sugar_cane",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:sugar_cane"
+            }
+          ],
+          "id": "rtg:bamboo_cathedral",
+          "name": "Bamboo Cathedral",
+          "weight": 50.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 2.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/trees",
+              "name": "Leafy Glade Trees",
+              "settings": {
+                "spacing": 7,
+                "variants": [
+                  {
+                    "generator": "SHOREA_UNDERSTOREY",
+                    "leaves": true,
+                    "maxHeight": 21,
+                    "minHeight": 13,
+                    "palette": "minecraft:jungle",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.38,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.4,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/deadfall",
+              "name": "Fallen Glade Limbs",
+              "settings": {
+                "maxLength": 9,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:jungle_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.25,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/rocks",
+              "name": "Mossy Bamboo Footstones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 2,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 0
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 4.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 48.0,
+                "patchStrength": 0.9,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/bamboo",
+              "name": "Clustered Bamboo Thickets",
+              "settings": {
+                "burial": 0,
+                "maxSize": 14,
+                "minSize": 7,
+                "samples": 24,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:bamboo",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:bamboo"
+            },
+            {
+              "distribution": {
+                "attempts": 1.8,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/shrubs",
+              "name": "Leafy Glade Shrubs",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:jungle_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:jungle_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 3.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/vines",
+              "name": "Trailing Jungle Vines",
+              "settings": {
+                "burial": 0,
+                "maxSize": 8,
+                "minSize": 1,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 32,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:vine",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:vines"
+            },
+            {
+              "distribution": {
+                "attempts": 5.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/floor",
+              "name": "Ferny Glade Clearings",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 50
+                  },
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 50
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.65,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/flowers",
+              "name": "Colourful Glade Flowers",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:blue_orchid",
+                    "weight": 70
+                  },
+                  {
+                    "block": "minecraft:orange_tulip",
+                    "weight": 30
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            },
+            {
+              "distribution": {
+                "attempts": 0.3,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "bamboo_jungle/bamboo_glades/cane",
+              "name": "Waterside Cane Fringes",
+              "settings": {
+                "burial": 0,
+                "maxSize": 6,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:sugar_cane",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:sugar_cane"
+            }
+          ],
+          "id": "rtg:bamboo_glades",
+          "name": "Bamboo Glades",
+          "weight": 50.0
+        }
+      ]
     },
     "minecraft:beach": {
       "brushes": [],

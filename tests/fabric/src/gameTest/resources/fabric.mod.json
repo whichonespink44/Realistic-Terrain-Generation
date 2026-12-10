@@ -62,7 +62,8 @@
       "com.whichonespink.rtg.CavePlacementGameTest",
       "com.whichonespink.rtg.biome.placement.BiomePlacementRegressionTest",
       "com.whichonespink.rtg.MountainCavesGameTest",
-      "com.whichonespink.rtg.biome.BiolithBridgeTest"
+      "com.whichonespink.rtg.biome.BiolithBridgeTest",
+      "com.whichonespink.rtg.BambooBrushTest"
     ],
     "fabric-client-gametest": [
       "com.whichonespink.rtg.SmokeClientTest"

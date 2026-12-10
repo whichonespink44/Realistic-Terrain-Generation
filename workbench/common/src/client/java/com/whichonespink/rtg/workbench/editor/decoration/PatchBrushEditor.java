@@ -150,6 +150,10 @@ final class PatchBrushEditor {
                 "Legacy RTG boulders: three size-zero blobs, negative X/Z and downward drift. Replaces vegetation/water, preserves solid ground. Y60-255.");
         }
 
+        if (b.type().equals("rtg:bamboo")) {
+            view.note("Places complete bamboo stalks with leafy tips. Only bamboo stalk blocks are eligible. Existing plants are preserved; mature tips stop further growth.");
+        }
+
         if (b.type().equals("rtg:sugar_cane")) {
             view.note(
                 "Ordinary or tall jungle cane. Water creation is optional and requires an enclosed, supported soil cell.");
@@ -183,7 +187,7 @@ final class PatchBrushEditor {
             defaults.settings(PatchSettings.class).spread());
         patchNumber("Candidates / attempt", PatchSettings::samples, settings.samples(), 1, 64,
             defaults.settings(PatchSettings.class).samples());
-        boolean column = b.type().equals("rtg:kopjes") || b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
+        boolean column = b.type().equals("rtg:bamboo") || b.type().equals("rtg:kopjes") || b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
             "rtg:vines") || b.type().equals("rtg:giant_mushrooms") || b.type().equals("rtg:hanging_moss") || b.type().equals("rtg:aquatic_vegetation");
         boolean layer = b.type().equals("rtg:layer_cover"), sponge = b.type().equals("rtg:sponges");
         if (column || layer || sponge || b.type().equals("rtg:leaf_litter") || b.type().equals(
