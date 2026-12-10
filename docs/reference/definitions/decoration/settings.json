@@ -2055,392 +2055,930 @@
       "vanillaFirst": false
     },
     "minecraft:dark_forest": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 32.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 512.0,
-            "patchStrength": 0.0,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/00-trees",
-          "name": "Trees",
-          "settings": {
-            "spacing": 3,
-            "variants": [
-              {
-                "generator": "CEIBA_PENTANDRA",
-                "leaves": true,
-                "maxHeight": 24,
-                "minHeight": 12,
-                "palette": "minecraft:dark_oak",
-                "roots": {
-                  "branchLength": 5,
-                  "maxRootHeight": 3,
-                  "minRootHeight": 2
-                },
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.2,
-                "weight": 35
-              },
-              {
-                "generator": "RHIZOPHORA_MUCRONATA",
-                "leaves": true,
-                "maxHeight": 24,
-                "minHeight": 8,
-                "palette": "minecraft:dark_oak",
-                "roots": {
-                  "branchLength": 5,
-                  "maxRootHeight": 3,
-                  "minRootHeight": 2
-                },
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.2,
-                "weight": 35
-              },
-              {
-                "generator": "ACACIA_BUCHERI",
-                "leaves": true,
-                "maxHeight": 20,
-                "minHeight": 12,
-                "palette": "minecraft:dark_oak",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.45,
-                "weight": 30
-              },
-              {
-                "generator": "ACACIA_ABYSSINICA_MEGA",
-                "leaves": true,
-                "maxHeight": 28,
-                "minHeight": 19,
-                "palette": "minecraft:dark_oak",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.55,
-                "weight": 50
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 10.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/02-shrubs",
-          "name": "Shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:dark_oak_leaves",
-                "weight": 75,
-                "wood": "minecraft:dark_oak_log"
-              },
-              {
-                "leaves": "minecraft:oak_leaves",
-                "weight": 25,
-                "wood": "minecraft:oak_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.45,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/01-fallen_trees",
-          "name": "Fallen Trees",
-          "settings": {
-            "maxLength": 9,
-            "minLength": 4,
-            "variants": [
-              {
-                "block": "minecraft:dark_oak_log",
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:fallen_trees"
-        },
-        {
-          "distribution": {
-            "attempts": 0.35,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/03-slab_boulders",
-          "name": "Small rock piles",
-          "settings": {
-            "maxHeight": 2,
-            "maxWidth": 4,
-            "minHeight": 2,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 15
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 85
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        },
-        {
-          "distribution": {
-            "attempts": 1.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/04-cobwebs",
-          "name": "Cobwebs",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "options": {
-              "absorb": false,
-              "attachment": "#minecraft:dark_oak_logs",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 2,
-              "minDepth": 1,
-              "searchHeight": 8,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 16,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:cobweb",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:cobwebs"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/05-mushrooms",
-          "name": "Mushrooms",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 8,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:brown_mushroom",
-                "weight": 70
-              },
-              {
-                "block": "minecraft:red_mushroom",
-                "weight": 30
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:mushrooms"
-        },
-        {
-          "distribution": {
-            "attempts": 0.5,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/06-ground_cover",
-          "name": "Ground Cover",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 6,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:dead_bush",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/07-ground_cover",
-          "name": "Ground Cover",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 24,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:short_grass",
-                "weight": 75
-              },
-              {
-                "block": "minecraft:fern",
-                "weight": 10
-              },
-              {
-                "block": "minecraft:tall_grass",
-                "weight": 15
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        },
-        {
-          "distribution": {
-            "attempts": 10.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/dark_forest/08-leaf_litter",
-          "name": "Leaf Litter",
-          "settings": {
-            "burial": 0,
-            "maxSize": 3,
-            "minSize": 1,
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:leaf_litter",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:leaf_litter"
-        }
-      ],
       "depositLimits": {},
       "overrides": {
         "minecraft:patch_pumpkin": true
       },
       "suppressAll": false,
       "suppressVanilla": true,
-      "vanillaFirst": false
+      "vanillaFirst": false,
+      "variants": [
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 32.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 512.0,
+                "patchStrength": 0.0,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/00-trees",
+              "name": "Dreadwood Vaulted Canopy",
+              "settings": {
+                "spacing": 3,
+                "variants": [
+                  {
+                    "generator": "CEIBA_PENTANDRA",
+                    "leaves": true,
+                    "maxHeight": 24,
+                    "minHeight": 12,
+                    "palette": "minecraft:dark_oak",
+                    "roots": {
+                      "branchLength": 5,
+                      "maxRootHeight": 3,
+                      "minRootHeight": 2
+                    },
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.2,
+                    "weight": 35
+                  },
+                  {
+                    "generator": "RHIZOPHORA_MUCRONATA",
+                    "leaves": true,
+                    "maxHeight": 24,
+                    "minHeight": 8,
+                    "palette": "minecraft:dark_oak",
+                    "roots": {
+                      "branchLength": 5,
+                      "maxRootHeight": 3,
+                      "minRootHeight": 2
+                    },
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.2,
+                    "weight": 35
+                  },
+                  {
+                    "generator": "ACACIA_BUCHERI",
+                    "leaves": true,
+                    "maxHeight": 20,
+                    "minHeight": 12,
+                    "palette": "minecraft:dark_oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.45,
+                    "weight": 30
+                  },
+                  {
+                    "generator": "ACACIA_ABYSSINICA_MEGA",
+                    "leaves": true,
+                    "maxHeight": 28,
+                    "minHeight": 19,
+                    "palette": "minecraft:dark_oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.55,
+                    "weight": 50
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 10.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/02-shrubs",
+              "name": "Tangled Dark Oak Thickets",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:dark_oak_leaves",
+                    "weight": 75,
+                    "wood": "minecraft:dark_oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 25,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.45,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/01-fallen_trees",
+              "name": "Fallen Dreadwood Timber",
+              "settings": {
+                "maxLength": 9,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:dark_oak_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/03-slab_boulders",
+              "name": "Mossy Forest Stones",
+              "settings": {
+                "maxHeight": 2,
+                "maxWidth": 4,
+                "minHeight": 2,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 15
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 85
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/04-cobwebs",
+              "name": "Cobwebbed Boughs",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "options": {
+                  "absorb": false,
+                  "attachment": "#minecraft:dark_oak_logs",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 2,
+                  "minDepth": 1,
+                  "searchHeight": 8,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 16,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:cobweb",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:cobwebs"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/05-mushrooms",
+              "name": "Shadowfloor Mushrooms",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 8,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:brown_mushroom",
+                    "weight": 70
+                  },
+                  {
+                    "block": "minecraft:red_mushroom",
+                    "weight": 30
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:mushrooms"
+            },
+            {
+              "distribution": {
+                "attempts": 0.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/06-ground_cover",
+              "name": "Withered Undergrowth",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 6,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:dead_bush",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/07-ground_cover",
+              "name": "Sparse Forest Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 24,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 10
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 15
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 10.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/dark_forest/08-leaf_litter",
+              "name": "Deep Dreadwood Leaf Beds",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            }
+          ],
+          "id": "rtg:default",
+          "name": "Dreadwood",
+          "weight": 14.98
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 12.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 96.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/canopy",
+              "name": "Heavy Mosswood Canopy",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "QUERCUS_FALCATA",
+                    "leaves": true,
+                    "maxHeight": 20,
+                    "minHeight": 13,
+                    "palette": "minecraft:dark_oak",
+                    "trunkShare": 0.35,
+                    "weight": 65
+                  },
+                  {
+                    "generator": "QUERCUS_ROBUR",
+                    "leaves": true,
+                    "maxHeight": 15,
+                    "minHeight": 10,
+                    "palette": "minecraft:dark_oak",
+                    "trunkShare": 0.32,
+                    "weight": 35
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/shrubs",
+              "name": "Low Mosswood Thickets",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:dark_oak_leaves",
+                    "weight": 75,
+                    "wood": "minecraft:dark_oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 25,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 1.1,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/stones",
+              "name": "Moss-Covered Woodland Stones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 15
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 85
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 0.65,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/deadfall",
+              "name": "Decaying Dark Oak Timber",
+              "settings": {
+                "maxLength": 8,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:dark_oak_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 3.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/ferns",
+              "name": "Deep Woodland Ferns",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 85
+                  },
+                  {
+                    "block": "minecraft:large_fern",
+                    "weight": 15
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/mushrooms",
+              "name": "Mosswood Mushroom Clusters",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 10,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:brown_mushroom",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:red_mushroom",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:mushrooms"
+            },
+            {
+              "distribution": {
+                "attempts": 4.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/moss",
+              "name": "Soft Moss Carpets",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 20,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:moss_carpet",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:carpets"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mossbound_woodland/leaves",
+              "name": "Mosswood Leaf Scatter",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            }
+          ],
+          "id": "rtg:mossbound_woodland",
+          "name": "Mossbound Woodland",
+          "weight": 54.69
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 1.3,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/giant_mushrooms",
+              "name": "Giant Hollow Mushrooms",
+              "settings": {
+                "burial": 0,
+                "maxSize": 7,
+                "minSize": 4,
+                "samples": 1,
+                "spread": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:brown_mushroom_block",
+                    "weight": 55
+                  },
+                  {
+                    "block": "minecraft:red_mushroom_block",
+                    "weight": 45
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:giant_mushrooms"
+            },
+            {
+              "distribution": {
+                "attempts": 5.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 96.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/canopy",
+              "name": "Broken Hollow Canopy",
+              "settings": {
+                "spacing": 6,
+                "variants": [
+                  {
+                    "generator": "QUERCUS_FALCATA",
+                    "leaves": true,
+                    "maxHeight": 20,
+                    "minHeight": 13,
+                    "palette": "minecraft:dark_oak",
+                    "trunkShare": 0.35,
+                    "weight": 65
+                  },
+                  {
+                    "generator": "QUERCUS_ROBUR",
+                    "leaves": true,
+                    "maxHeight": 15,
+                    "minHeight": 10,
+                    "palette": "minecraft:dark_oak",
+                    "trunkShare": 0.32,
+                    "weight": 35
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/deadfall",
+              "name": "Fallen Hollow Timber",
+              "settings": {
+                "maxLength": 6,
+                "minLength": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:dark_oak_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 5.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/mushrooms",
+              "name": "Hollow Mushroom Colonies",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:brown_mushroom",
+                    "weight": 55
+                  },
+                  {
+                    "block": "minecraft:red_mushroom",
+                    "weight": 45
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:mushrooms"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/ferns",
+              "name": "Sheltered Hollow Ferns",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:fern",
+                    "weight": 85
+                  },
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 15
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/moss",
+              "name": "Soft Hollow Moss",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:moss_carpet",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:carpets"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "dark_forest/mushroom_hollows/leaves",
+              "name": "Quiet Hollow Leaf Beds",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 14,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            }
+          ],
+          "id": "rtg:mushroom_hollows",
+          "name": "Mushroom Hollows",
+          "weight": 29.96
+        }
+      ]
     },
     "minecraft:deep_cold_ocean": {
       "brushes": [

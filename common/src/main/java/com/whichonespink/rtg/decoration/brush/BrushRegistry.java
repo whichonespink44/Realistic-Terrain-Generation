@@ -35,6 +35,7 @@ import com.whichonespink.rtg.decoration.feature.groundcover.GroundCover;
 import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
 import com.whichonespink.rtg.decoration.feature.leaflitter.LeafLitter;
+import com.whichonespink.rtg.decoration.feature.mushroom.GiantMushrooms;
 import com.whichonespink.rtg.decoration.feature.mushroom.Mushrooms;
 import com.whichonespink.rtg.decoration.feature.pumpkin.Pumpkins;
 import com.whichonespink.rtg.decoration.feature.riverdebris.RiverDebris;
@@ -116,6 +117,8 @@ public final class BrushRegistry {
             GroundCover::place, PatchSettings.class, GroundCover::materials));
         add(new Entry(Flowers.ID, Flowers.NAME, Family.PATCH, Flowers::create,
             Flowers::place, PatchSettings.class, Flowers::materials));
+        add(new Entry(GiantMushrooms.ID, GiantMushrooms.NAME, Family.PATCH, GiantMushrooms::create,
+            GiantMushrooms::place, PatchSettings.class, GiantMushrooms::materials));
         add(new Entry(Mushrooms.ID, Mushrooms.NAME, Family.PATCH, Mushrooms::create,
             Mushrooms::place, PatchSettings.class, Mushrooms::materials));
         add(new Entry(LeafLitter.ID, LeafLitter.NAME, Family.PATCH, LeafLitter::create,

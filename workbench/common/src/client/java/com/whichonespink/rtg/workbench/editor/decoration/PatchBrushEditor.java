@@ -127,6 +127,10 @@ final class PatchBrushEditor {
                 "Choose carpets in Add material. Placement filters > Allowed ground controls the supporting blocks; blank permits any valid dry surface. Existing plants are preserved.");
         }
 
+        if (b.type().equals("rtg:giant_mushrooms")) {
+            view.note("Weighted materials choose caps. Red mushroom blocks form domes; other full blocks form flat caps. Stems use mushroom stem blocks. Height is capped at 16; occupied footprints are skipped.");
+        }
+
         if (b.type().equals("rtg:mushrooms")) {
             view.note(
                 "Uses natural survival rules: mushrooms need sufficiently dark ground, or a suitable mushroom substrate such as podzol.");
@@ -176,7 +180,7 @@ final class PatchBrushEditor {
         patchNumber("Candidates / attempt", PatchSettings::samples, settings.samples(), 1, 64,
             defaults.settings(PatchSettings.class).samples());
         boolean column = b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
-            "rtg:vines") || b.type().equals("rtg:aquatic_vegetation");
+            "rtg:vines") || b.type().equals("rtg:giant_mushrooms") || b.type().equals("rtg:aquatic_vegetation");
         boolean layer = b.type().equals("rtg:layer_cover"), sponge = b.type().equals("rtg:sponges");
         if (column || layer || sponge || b.type().equals("rtg:leaf_litter") || b.type().equals(
             "rtg:flowers") || b.type().equals("rtg:ground_cover")) {
@@ -190,6 +194,10 @@ final class PatchBrushEditor {
                 label = "radius";
                 limit = 3;
             }
+            else if (b.type().equals("rtg:giant_mushrooms")) {
+                label = "stem height";
+                limit = 16;
+            }
             else if (column) {
                 label = "height / length";
                 limit = 32;
@@ -199,9 +207,10 @@ final class PatchBrushEditor {
                 limit = 4;
             }
 
-            patchNumber("Minimum " + label, PatchSettings::minSize, settings.minSize(), 1, limit,
+            int minimum = b.type().equals("rtg:giant_mushrooms") ? 3 : 1;
+            patchNumber("Minimum " + label, PatchSettings::minSize, settings.minSize(), minimum, limit,
                 defaults.settings(PatchSettings.class).minSize());
-            patchNumber("Maximum " + label, PatchSettings::maxSize, settings.maxSize(), 1, limit,
+            patchNumber("Maximum " + label, PatchSettings::maxSize, settings.maxSize(), minimum, limit,
                 defaults.settings(PatchSettings.class).maxSize());
             if (b.type().equals("rtg:flowers") || b.type().equals("rtg:ground_cover")) {
                 view.note("Segments apply only to litter, petals and ground flowers; other plants keep their normal shape.");
