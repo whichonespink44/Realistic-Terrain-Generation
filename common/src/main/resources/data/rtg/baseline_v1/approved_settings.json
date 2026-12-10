@@ -14852,141 +14852,408 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {
-          "minecraft:wildflowers_meadow": true
+          "minecraft:wildflowers_meadow": false
         },
-        "brushes": [
-          {
-            "id": "starter-v1/meadow/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.06,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 4,
-              "variants": [
-                {
-                  "generator": "QUERCUS_ROBUR",
-                  "palette": "minecraft:oak",
-                  "weight": 50,
-                  "minHeight": 10,
-                  "maxHeight": 14,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                },
-                {
-                  "generator": "BETULA_NIGRA",
-                  "palette": "minecraft:birch",
-                  "weight": 50,
-                  "minHeight": 12,
-                  "maxHeight": 18,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/meadow/01-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 4.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dandelion",
-                  "weight": 20
-                },
-                {
-                  "block": "minecraft:azure_bluet",
-                  "weight": 20
-                },
-                {
-                  "block": "minecraft:allium",
-                  "weight": 20
-                },
-                {
-                  "block": "minecraft:oxeye_daisy",
-                  "weight": 20
-                },
-                {
-                  "block": "minecraft:cornflower",
-                  "weight": 20
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/meadow/02-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 6.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 75
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 25
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Wildflower Uplands",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "meadow/wildflower_uplands/birches",
+                "name": "Solitary Upland Birches",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.035,
+                  "patchScale": 64,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "BETULA_NIGRA",
+                      "palette": "minecraft:birch",
+                      "weight": 50,
+                      "minHeight": 10,
+                      "maxHeight": 14,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/wildflower_uplands/wildflowers",
+                "name": "Low Golden Wildflower Drifts",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4,
+                  "patchScale": 64,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:wildflowers",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/wildflower_uplands/flowers",
+                "name": "Scattered Upland Blossoms",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4,
+                  "patchScale": 64,
+                  "patchStrength": 0.12,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:cornflower",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:allium",
+                      "weight": 20
+                    },
+                    {
+                      "block": "minecraft:azure_bluet",
+                      "weight": 15
+                    },
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/wildflower_uplands/grass",
+                "name": "Soft Meadow Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6,
+                  "patchScale": 64,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 20,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/wildflower_uplands/tall_grass",
+                "name": "Airy Tall Grass Pockets",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 64,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:rocky_pastures",
+            "name": "Rocky Pastures",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "meadow/rocky_pastures/stones",
+                "name": "Weathered Pasture Outcrops",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 72,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "maxHeight": 2,
+                  "maxWidth": 4,
+                  "minHeight": 1,
+                  "minWidth": 2,
+                  "palette": [
+                    {
+                      "block": "minecraft:andesite_slab",
+                      "weight": 55
+                    },
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 15
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/rocky_pastures/trees",
+                "name": "Scattered Hillside Birches",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.06,
+                  "patchScale": 64,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "BETULA_NIGRA",
+                      "palette": "minecraft:birch",
+                      "weight": 50,
+                      "minHeight": 9,
+                      "maxHeight": 12,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/rocky_pastures/scrub",
+                "name": "Low Pasture Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 64,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 3,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:oak_log",
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/rocky_pastures/grass",
+                "name": "Windswept Pasture Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5,
+                  "patchScale": 64,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/rocky_pastures/tall_grass",
+                "name": "Sheltered Grass Tufts",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 64,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "meadow/rocky_pastures/flowers",
+                "name": "Scattered Rockside Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 64,
+                  "patchStrength": 0.1,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:azure_bluet",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:pale_garden": {
         "suppressVanilla": true,
