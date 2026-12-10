@@ -16,6 +16,7 @@ import net.minecraft.world.level.biome.Biome;
 
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.config.ColourSettings;
+import com.whichonespink.rtg.diagnostics.DecorationDebug;
 import com.whichonespink.rtg.platform.RtgClientColourNetworking;
 import com.whichonespink.rtg.platform.RtgClientHooks;
 import com.whichonespink.rtg.platform.RtgPlatform;
@@ -78,6 +79,7 @@ public final class BiomeColourClient {
 
     private static void disconnect(ClientPacketListener connection, Minecraft client) {
 
+        DecorationDebug.clear();
         for (var holder : connection.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
             BiomeColours.restore(holder.value());
         }

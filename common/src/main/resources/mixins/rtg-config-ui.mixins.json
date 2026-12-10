@@ -7,6 +7,7 @@
   },
   "client": [
     "ConfigDebugOverlayMixin",
+    "DecorationDebugMixin",
     "ConfigPreviewMixin",
     "ConfigPreviewHudMixin"
   ]
