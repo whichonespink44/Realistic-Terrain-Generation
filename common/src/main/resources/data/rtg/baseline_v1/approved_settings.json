@@ -11920,230 +11920,687 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/savanna/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 1.8,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 6,
-              "variants": [
-                {
-                  "generator": "ACACIA_ABYSSINICA",
-                  "palette": "minecraft:acacia",
-                  "weight": 70,
-                  "minHeight": 11,
-                  "maxHeight": 18,
-                  "trunkShare": 0.55,
-                  "leaves": true
-                },
-                {
-                  "generator": "ACACIA_BUCHERI",
-                  "palette": "minecraft:acacia",
-                  "weight": 25,
-                  "minHeight": 7,
-                  "maxHeight": 12,
-                  "trunkShare": 0.5,
-                  "leaves": true
-                },
-                {
-                  "generator": "ACACIA_ABYSSINICA_MEGA",
-                  "palette": "minecraft:acacia",
-                  "weight": 5,
-                  "minHeight": 19,
-                  "maxHeight": 24,
-                  "trunkShare": 0.55,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.25,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:acacia_log",
-                  "leaves": "minecraft:acacia_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna/02-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.1,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:acacia_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna/03-slab_boulders",
-            "name": "Small rock piles",
-            "type": "rtg:slab_boulders",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.2,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 2,
-              "maxHeight": 3,
-              "minWidth": 2,
-              "maxWidth": 4,
-              "palette": [
-                {
-                  "block": "minecraft:cobblestone_slab",
-                  "weight": 100
-                },
-                {
-                  "block": "minecraft:mossy_cobblestone_slab",
-                  "weight": 0
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna/04-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 6.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 60
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 40
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna/05-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.25,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dandelion",
-                  "weight": 50
-                },
-                {
-                  "block": "minecraft:poppy",
-                  "weight": 50
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Acacia Grassland",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "starter-v1/savanna/00-trees",
+                "name": "Mixed Acacia Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_ABYSSINICA",
+                      "palette": "minecraft:acacia",
+                      "weight": 70,
+                      "minHeight": 11,
+                      "maxHeight": 18,
+                      "trunkShare": 0.55,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 25,
+                      "minHeight": 7,
+                      "maxHeight": 12,
+                      "trunkShare": 0.5,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "ACACIA_ABYSSINICA_MEGA",
+                      "palette": "minecraft:acacia",
+                      "weight": 5,
+                      "minHeight": 19,
+                      "maxHeight": 24,
+                      "trunkShare": 0.55,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna/01-shrubs",
+                "name": "Scattered Acacia Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna/02-fallen_trees",
+                "name": "Scattered Savanna Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.1,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:acacia_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna/03-slab_boulders",
+                "name": "Rugged Savanna Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 100
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna/04-ground_cover",
+                "name": "Mixed Savanna Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna/05-flowers",
+                "name": "Scattered Savanna Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 50
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:acacia_parkland",
+            "name": "Acacia Parkland",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "savanna/acacia_parkland/trees",
+                "name": "Broad Parkland Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 9,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_ABYSSINICA",
+                      "palette": "minecraft:acacia",
+                      "weight": 85,
+                      "minHeight": 12,
+                      "maxHeight": 17,
+                      "trunkShare": 0.55,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "ACACIA_ABYSSINICA_MEGA",
+                      "palette": "minecraft:acacia",
+                      "weight": 15,
+                      "minHeight": 19,
+                      "maxHeight": 23,
+                      "trunkShare": 0.55,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/acacia_parkland/scrub",
+                "name": "Occasional Parkland Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.18,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 4,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/acacia_parkland/deadfall",
+                "name": "Solitary Fallen Acacia Limbs",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.045,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 5,
+                  "variants": [
+                    {
+                      "block": "minecraft:acacia_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/acacia_parkland/short_grass",
+                "name": "Open Golden Grassland",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 20,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/acacia_parkland/tall_grass",
+                "name": "Soft Tall Grass Pockets",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.5,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/acacia_parkland/flowers",
+                "name": "Sparse Sunlit Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.3,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.1,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 75
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 25
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:rocky_thornveld",
+            "name": "Rocky Thornveld",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "savanna/rocky_thornveld/trees",
+                "name": "Small Thornveld Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "leaves": true,
+                      "maxHeight": 10,
+                      "minHeight": 7,
+                      "palette": "minecraft:acacia",
+                      "trunkShare": 0.5,
+                      "weight": 90
+                    },
+                    {
+                      "generator": "ACACIA_ABYSSINICA",
+                      "leaves": true,
+                      "maxHeight": 13,
+                      "minHeight": 11,
+                      "palette": "minecraft:acacia",
+                      "trunkShare": 0.55,
+                      "weight": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/thickets",
+                "name": "Low Acacia Thorn Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.2,
+                  "patchScale": 48.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 2,
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "leaves": "minecraft:acacia_leaves",
+                      "wood": "minecraft:acacia_log"
+                    }
+                  ],
+                  "maxDiameter": 5,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/deadfall",
+                "name": "Weathered Thornveld Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:acacia_log"
+                    }
+                  ],
+                  "maxLength": 5,
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/outcrops",
+                "name": "Weathered Thornveld Outcrops",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "maxHeight": 3,
+                  "maxWidth": 4,
+                  "minHeight": 1,
+                  "minWidth": 2,
+                  "palette": [
+                    {
+                      "block": "minecraft:andesite_slab",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/grass",
+                "name": "Broken Dry Grass Cover",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.5,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 14,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/tall_grass",
+                "name": "Scattered Tall Grass Tufts",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna/rocky_thornveld/flowers",
+                "name": "Occasional Thornveld Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 3,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:snowy_plains": {
         "suppressVanilla": true,

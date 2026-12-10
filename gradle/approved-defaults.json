@@ -1,7 +1,7 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "2e580b4e761e683c00285a76f828ead7107f2aa375a283bd28c6ba392f9c0236",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "c1e392040e6659c90a6f1e314410062f30f31582627d9ad4b5fc52af11e57a75",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "3e03e4ae3a9206216dbe3257e1514940e591204b58b7964a5e5de6499d80a818",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "997a711cfb63a5ef0853d619cd27de14a365e0b649ee306c784829bec3a191b2",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0601954ad0b9ff856a828fb43169405866a605e0bf45b3087f18e8994f09bccc",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "9918d97e17d045c54163c1549a24792e97f2d7eee62ef326294e581ed4270f66",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/base_3d_noise.json": "9173a4930785b84722bfa602665102db634f220e9f32efe7f69bc32dd9624ffb",
