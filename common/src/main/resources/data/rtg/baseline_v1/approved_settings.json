@@ -14346,105 +14346,412 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {
-          "minecraft:pale_garden_vegetation": true,
-          "minecraft:pale_moss_patch": true
+          "minecraft:pale_garden_vegetation": false,
+          "minecraft:pale_moss_patch": false
         },
-        "brushes": [
-          {
-            "id": "starter-v1/pale_garden/00-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.3,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:pale_oak_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/pale_garden/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.5,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:pale_oak_log",
-                  "leaves": "minecraft:pale_oak_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/pale_garden/02-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.4,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:closed_eyeblossom",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Wraithwood",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "pale_garden/wraithwood/canopy",
+                "name": "Towering Wraithwood Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 16.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_FALCATA",
+                      "palette": "minecraft:pale_oak",
+                      "weight": 100,
+                      "minHeight": 18,
+                      "maxHeight": 25,
+                      "trunkShare": 0.5,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/wraithwood/snags",
+                "name": "Broken Pale Sentinels",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "BETULA_PENDULA_SNAG",
+                      "palette": "minecraft:pale_oak",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 12,
+                      "trunkShare": 0.5,
+                      "leaves": false
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/wraithwood/deadfall",
+                "name": "Fallen Wraithwood Timber",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 8,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_oak_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/wraithwood/hanging_moss",
+                "name": "Trailing Wraithwood Moss",
+                "type": "rtg:hanging_moss",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 24,
+                  "minSize": 2,
+                  "maxSize": 5,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_hanging_moss",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/wraithwood/carpet",
+                "name": "Broken Pale Moss Floor",
+                "type": "rtg:carpets",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 14,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_moss_carpet",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/wraithwood/eyeblossoms",
+                "name": "Hidden Wraithwood Eyeblossoms",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 5,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:closed_eyeblossom",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:mossveil_glades",
+            "name": "Mossveil Glades",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "pale_garden/mossveil_glades/canopy",
+                "name": "Spreading Pale Oak Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_FALCATA",
+                      "palette": "minecraft:pale_oak",
+                      "weight": 80,
+                      "minHeight": 14,
+                      "maxHeight": 20,
+                      "trunkShare": 0.6,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "QUERCUS_ROBUR",
+                      "palette": "minecraft:pale_oak",
+                      "weight": 20,
+                      "minHeight": 9,
+                      "maxHeight": 13,
+                      "trunkShare": 0.35,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/mossveil_glades/deadfall",
+                "name": "Quiet Glade Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.55,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 8,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_oak_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "pale_garden/mossveil_glades/hanging_moss",
+                "name": "Pale Canopy Tassels",
+                "type": "rtg:hanging_moss",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_hanging_moss",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "407e5eed-ab80-451a-9342-adc4d0a39af6",
+                "name": "Low Pale Oak Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.5,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 50,
+                      "leaves": "minecraft:pale_oak_leaves",
+                      "wood": "minecraft:pale_oak_wood"
+                    }
+                  ],
+                  "maxDiameter": 5,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "minHeight": 1,
+                  "spacing": 1
+                }
+              },
+              {
+                "id": "pale_garden/mossveil_glades/carpet",
+                "name": "Soft Pale Moss Glades",
+                "type": "rtg:carpets",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pale_moss_carpet",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "distribution": {
+                  "attempts": 1.2,
+                  "filters": {
+                    "ground": [],
+                    "maxStep": -1,
+                    "maxY": 319,
+                    "minY": -64
+                  },
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME"
+                },
+                "enabled": true,
+                "id": "pale_garden/mossveil_glades/eyeblossoms",
+                "name": "Eyeblossom Glade Pockets",
+                "settings": {
+                  "burial": 0,
+                  "maxSize": 1,
+                  "minSize": 1,
+                  "samples": 8,
+                  "spread": 5,
+                  "variants": [
+                    {
+                      "block": "minecraft:closed_eyeblossom",
+                      "weight": 100
+                    }
+                  ],
+                  "waterEdge": false
+                },
+                "type": "rtg:flowers"
+              }
+            ]
+          }
+        ]
       },
       "minecraft:stony_shore": {
         "suppressVanilla": true,

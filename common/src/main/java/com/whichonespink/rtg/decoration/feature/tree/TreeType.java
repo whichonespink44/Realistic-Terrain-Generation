@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 
 import com.whichonespink.rtg.decoration.feature.tree.helper.TreeCanvas;
@@ -419,6 +420,11 @@ public enum TreeType {
         }
 
         canvas.coverExposedBaseEnds(palette.log(), palette.wood(), trunk);
+        if (leavesEnabled && palette.log() == Blocks.PALE_OAK_LOG && woodBlock == null
+            && world.getBiome(origin).is(Biomes.PALE_GARDEN)) {
+            canvas.addCreakingHeart(random);
+        }
+
         if (canvas.commit()) {
             return new Result(true, "Generated", canvas.size());
         }

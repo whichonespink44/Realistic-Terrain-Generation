@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Random;
 import java.util.Map;
 import java.util.Set;
 
@@ -15,9 +16,11 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
 
@@ -380,6 +383,93 @@ public final class TreeCanvas {
     public void removeFoliage(Block foliage) {
 
         blocks.entrySet().removeIf(entry -> entry.getValue().is(foliage) || entry.getValue().is(Blocks.COCOA));
+    }
+
+    public void addCreakingHeart(Random random) {
+
+        // Vanilla selects the heart-bearing pale oak feature for ten percent of attempts.
+        if (random.nextFloat() >= .1F) {
+            return;
+        }
+
+        var candidates = new ArrayList<BlockPos>();
+        for (var entry : blocks.entrySet()) {
+            if (!entry.getValue().is(BlockTags.PALE_OAK_LOGS)) {
+                continue;
+            }
+
+            boolean enclosed = true;
+            for (Direction direction : Direction.values()) {
+                var neighbor = blocks.get(entry.getKey().relative(direction));
+                if (neighbor == null || !neighbor.is(BlockTags.PALE_OAK_LOGS)
+                    || direction.getAxis() == Direction.Axis.Y
+                    && neighbor.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y) {
+                    enclosed = false;
+                    break;
+                }
+            }
+
+            if (enclosed) {
+                candidates.add(entry.getKey());
+            }
+        }
+
+        if (candidates.isEmpty() && prepareHeartFlare()) {
+            candidates.add(origin.above());
+        }
+
+        if (!candidates.isEmpty()) {
+            var position = candidates.get(random.nextInt(candidates.size()));
+            blocks.put(position, Blocks.CREAKING_HEART.defaultBlockState()
+                .setValue(CreakingHeartBlock.STATE, CreakingHeartState.DORMANT)
+                .setValue(CreakingHeartBlock.NATURAL, true));
+        }
+    }
+
+    private boolean prepareHeartFlare() {
+
+        for (int y = 0; y <= 2; y++) {
+            var trunk = blocks.get(origin.above(y));
+            if (trunk == null || !trunk.is(BlockTags.PALE_OAK_LOGS)
+                || trunk.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y) {
+                return false;
+            }
+        }
+
+        var flare = new LinkedHashMap<BlockPos, BlockState>();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            var foot = origin.relative(direction);
+            if (!safe(foot.below())) {
+                return false;
+            }
+
+            var root = blocks.get(foot.below());
+            if (!acceptsGround(getBlockState(foot.below()))
+                && (root == null || !root.is(BlockTags.PALE_OAK_LOGS))) {
+                return false;
+            }
+
+            for (int y = 0; y <= 2; y++) {
+                var position = foot.above(y);
+                if (!safe(position)) {
+                    return false;
+                }
+
+                var current = getBlockState(position);
+                if (!current.isAir() && !current.is(BlockTags.PALE_OAK_LOGS)) {
+                    return false;
+                }
+
+                flare.put(position, Blocks.PALE_OAK_WOOD.defaultBlockState());
+            }
+        }
+
+        if (blocks.size() + flare.size() > blockLimit) {
+            return false;
+        }
+
+        blocks.putAll(flare);
+        return true;
     }
 
     public boolean commit() {

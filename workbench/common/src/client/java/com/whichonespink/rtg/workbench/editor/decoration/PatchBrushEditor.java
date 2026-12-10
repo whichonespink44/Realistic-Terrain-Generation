@@ -127,6 +127,10 @@ final class PatchBrushEditor {
                 "Choose carpets in Add material. Placement filters > Allowed ground controls the supporting blocks; blank permits any valid dry surface. Existing plants are preserved.");
         }
 
+        if (b.type().equals("rtg:hanging_moss")) {
+            view.note("Hangs beneath leaves or logs up to 32 blocks above ground. Materials must be hanging-moss blocks. Existing plants are preserved; lengths may shorten to fit.");
+        }
+
         if (b.type().equals("rtg:giant_mushrooms")) {
             view.note("Weighted materials choose caps. Red mushroom blocks form domes; other full blocks form flat caps. Stems use mushroom stem blocks. Height is capped at 16; occupied footprints are skipped.");
         }
@@ -180,7 +184,7 @@ final class PatchBrushEditor {
         patchNumber("Candidates / attempt", PatchSettings::samples, settings.samples(), 1, 64,
             defaults.settings(PatchSettings.class).samples());
         boolean column = b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
-            "rtg:vines") || b.type().equals("rtg:giant_mushrooms") || b.type().equals("rtg:aquatic_vegetation");
+            "rtg:vines") || b.type().equals("rtg:giant_mushrooms") || b.type().equals("rtg:hanging_moss") || b.type().equals("rtg:aquatic_vegetation");
         boolean layer = b.type().equals("rtg:layer_cover"), sponge = b.type().equals("rtg:sponges");
         if (column || layer || sponge || b.type().equals("rtg:leaf_litter") || b.type().equals(
             "rtg:flowers") || b.type().equals("rtg:ground_cover")) {
@@ -196,6 +200,10 @@ final class PatchBrushEditor {
             }
             else if (b.type().equals("rtg:giant_mushrooms")) {
                 label = "stem height";
+                limit = 16;
+            }
+            else if (b.type().equals("rtg:hanging_moss")) {
+                label = "hanging length";
                 limit = 16;
             }
             else if (column) {
