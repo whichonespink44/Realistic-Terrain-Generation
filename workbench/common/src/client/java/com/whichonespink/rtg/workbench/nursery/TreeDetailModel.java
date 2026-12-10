@@ -87,7 +87,7 @@ public final class TreeDetailModel {
 
         TreeType tree = variant.generator();
         List<Control> result = new ArrayList<>();
-        boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
+        boolean fixed = tree.nativeFeature() || tree == TreeType.SALIX_MYRTILLOIDES;
         if (!fixed) {
             result.add(Control.MIN_SIZE);
             result.add(Control.MAX_SIZE);

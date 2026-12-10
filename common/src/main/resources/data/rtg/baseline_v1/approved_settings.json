@@ -7511,117 +7511,794 @@
         ]
       },
       "minecraft:mangrove_swamp": {
-        "suppressVanilla": false,
+        "suppressVanilla": true,
         "suppressAll": false,
-        "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/mangrove_swamp/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": false,
-            "distribution": {
-              "attempts": 5.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 5,
-              "variants": [
-                {
-                  "generator": "RHIZOPHORA_MUCRONATA",
-                  "palette": "minecraft:mangrove",
-                  "weight": 100,
-                  "minHeight": 12,
-                  "maxHeight": 22,
-                  "trunkShare": 0.2,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/mangrove_swamp/01-vines",
-            "name": "Vines",
-            "type": "rtg:vines",
-            "enabled": false,
-            "distribution": {
-              "attempts": 3.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 7,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:vine",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/mangrove_swamp/02-aquatic_vegetation",
-            "name": "Aquatic Vegetation",
-            "type": "rtg:aquatic_vegetation",
-            "enabled": false,
-            "distribution": {
-              "attempts": 0.8,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:seagrass",
-                  "weight": 70
-                },
-                {
-                  "block": "minecraft:tall_seagrass",
-                  "weight": 30
-                },
-                {
-                  "block": "minecraft:kelp",
-                  "weight": 0
-                }
-              ]
-            }
-          }
-        ],
+        "overrides": {
+          "minecraft:trees_mangrove": false,
+          "minecraft:patch_grass_normal": false,
+          "minecraft:patch_dead_bush": false,
+          "minecraft:seagrass_swamp": false,
+          "minecraft:patch_waterlily": true,
+          "minecraft:patch_firefly_bush_near_water": true
+        },
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:rootbound_thicket",
+            "name": "Rootbound Thicket",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "mangrove_swamp/rootbound_thicket/trees",
+                "name": "Raised Mangrove Thickets",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_THICKET",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 13,
+                      "maxHeight": 17,
+                      "trunkShare": 0.25,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/emergents",
+                "name": "Towering Rootbound Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_THICKET",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 18,
+                      "maxHeight": 22,
+                      "trunkShare": 0.25,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/spreading",
+                "name": "Spreading Thicket Margins",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.1,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_SPREADING",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 9,
+                      "maxHeight": 12,
+                      "trunkShare": 0.3,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/deadfall",
+                "name": "Fallen Mangrove Limbs",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:mangrove_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/vines",
+                "name": "Heavy Canopy Curtains",
+                "type": "rtg:vines",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 20,
+                  "minSize": 2,
+                  "maxSize": 10,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:vine",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/shrubs",
+                "name": "Low Rootbound Shrubbery",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.55,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 0,
+                  "variants": [
+                    {
+                      "wood": "minecraft:mangrove_wood",
+                      "leaves": "minecraft:mangrove_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/ferns",
+                "name": "Sheltered Root Ferns",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/grass",
+                "name": "Sparse Shaded Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.55,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 90
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 10
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "mangrove_swamp/rootbound_thicket/aquatic",
+                "name": "Sheltered Root Pools",
+                "type": "rtg:aquatic_vegetation",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:seagrass",
+                      "weight": 70
+                    },
+                    {
+                      "block": "minecraft:tall_seagrass",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:kelp",
+                      "weight": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:tidal_glades",
+            "name": "Tidal Glades",
+            "weight": 50.0,
+            "brushes": [
+              {
+                "id": "mangrove_swamp/tidal_glades/trees",
+                "name": "Sprawling Mangrove Islands",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.5,
+                  "patchScale": 65,
+                  "patchStrength": 0.85,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_SPREADING",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 9,
+                      "maxHeight": 13,
+                      "trunkShare": 0.3,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/solitary",
+                "name": "Solitary Glade Mangroves",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_THICKET",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 13,
+                      "maxHeight": 16,
+                      "trunkShare": 0.25,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/snags",
+                "name": "Weathered Mangrove Remnants",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.24,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "RHIZOPHORA_SPREADING",
+                      "palette": "minecraft:mangrove",
+                      "weight": 100,
+                      "minHeight": 8,
+                      "maxHeight": 10,
+                      "trunkShare": 0.3,
+                      "leaves": false
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/deadfall",
+                "name": "Scattered Glade Timber",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.55,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:mangrove_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/vines",
+                "name": "Stray Mangrove Vines",
+                "type": "rtg:vines",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 2,
+                  "maxSize": 6,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:vine",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/shrubs",
+                "name": "Mangrove Glade Shrubs",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 0,
+                  "variants": [
+                    {
+                      "wood": "minecraft:mangrove_wood",
+                      "leaves": "minecraft:mangrove_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/ferns",
+                "name": "Scattered Glade Ferns",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/grass",
+                "name": "Low Tidal Grass Patches",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:mud",
+                      "minecraft:grass_block",
+                      "minecraft:dirt",
+                      "minecraft:coarse_dirt",
+                      "minecraft:muddy_mangrove_roots"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 90
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 10
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "mangrove_swamp/tidal_glades/aquatic",
+                "name": "Open Glade Water Plants",
+                "type": "rtg:aquatic_vegetation",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:seagrass",
+                      "weight": 70
+                    },
+                    {
+                      "block": "minecraft:tall_seagrass",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:kelp",
+                      "weight": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:frozen_river": {
         "suppressVanilla": true,

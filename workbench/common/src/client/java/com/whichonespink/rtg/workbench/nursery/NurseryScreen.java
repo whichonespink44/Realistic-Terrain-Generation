@@ -155,7 +155,7 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 text("Palm height = curved trunk path length; fronds retain their original fixed size.");
             }
 
-            if (draft.tree() != TreeType.SALIX_MYRTILLOIDES) {
+            if (draft.tree() != TreeType.SALIX_MYRTILLOIDES && !draft.tree().nativeFeature()) {
                 number("Minimum height", draft.minHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), (int) v, Math.max((int) v, draft.maxHeight()), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
                 number("Maximum height", draft.maxHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), Math.min((int) v, draft.minHeight()), (int) v, draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
                 if (!draft.tree().mushroom()) {

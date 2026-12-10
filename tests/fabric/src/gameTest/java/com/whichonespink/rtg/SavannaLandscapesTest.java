@@ -34,7 +34,8 @@ public final class SavannaLandscapesTest {
 
         BlockPos origin = new BlockPos(0, 65, 0);
         for (var type : List.of(TreeType.ADANSONIA_DIGITATA, TreeType.QUALEA_GRANDIFLORA,
-            TreeType.BRACHYSTEGIA_SPICIFORMIS, TreeType.SHOREA_EMERGENT, TreeType.SHOREA_UNDERSTOREY)) {
+            TreeType.BRACHYSTEGIA_SPICIFORMIS, TreeType.SHOREA_EMERGENT, TreeType.SHOREA_UNDERSTOREY,
+            TreeType.RHIZOPHORA_THICKET, TreeType.RHIZOPHORA_SPREADING)) {
             for (int seed = 0; seed < 12; seed++) {
                 var world = new MushroomWorld(test);
                 var variant = TreeBrushSettings.Variant.defaults(type);
@@ -50,6 +51,48 @@ public final class SavannaLandscapesTest {
                 test.assertTrue(!type.generateBrush(blocked.level, origin, variant, height, new Random(seed)).success()
                     && blocked.writes == 0, "Blocked trunk must not partially write");
             }
+        }
+
+        for (var type : List.of(TreeType.RHIZOPHORA_THICKET, TreeType.RHIZOPHORA_SPREADING)) {
+            var wet = new MushroomWorld(test);
+            wet.pond = true;
+            var variant = TreeBrushSettings.Variant.defaults(type);
+            test.assertTrue(type.generateBrush(wet.level, origin, variant, type.min, new Random(42)).success(),
+                "Mangrove must root into shallow water from a bank");
+            int wetRoots = 0;
+            int buriedRoots = 0;
+            int exposedRoots = 0;
+            BlockPos rootObstacle = null;
+            for (var entry : wet.blocks.entrySet()) {
+                var state = entry.getValue();
+                int y = entry.getKey().getY();
+                if (state.is(Blocks.MUDDY_MANGROVE_ROOTS)) {
+                    test.assertTrue(y <= 64, "Muddy roots must replace water or soil, not air");
+                    if (y == 64) {
+                        wetRoots++;
+                    }
+                    else {
+                        buriedRoots++;
+                        rootObstacle = entry.getKey();
+                    }
+                }
+                else if (state.is(Blocks.MANGROVE_ROOTS)) {
+                    test.assertTrue(y > 64, "Exposed root texture belongs above the pond");
+                    exposedRoots++;
+                }
+            }
+
+            test.assertTrue(wetRoots > 0 && buriedRoots > 0 && exposedRoots > 0,
+                "Mangroves need muddy submerged and buried roots plus exposed arches");
+            var obstructed = new MushroomWorld(test);
+            obstructed.pond = true;
+            obstructed.blocks.put(rootObstacle, Blocks.BEDROCK.defaultBlockState());
+            test.assertTrue(!type.generateBrush(obstructed.level, origin, variant, type.min, new Random(42)).success()
+                && obstructed.writes == 0, "Buried roots must not replace arbitrary solid blocks");
+            var unloaded = new MushroomWorld(test);
+            unloaded.loaded = false;
+            test.assertTrue(!type.generateBrush(unloaded.level, origin, variant, type.min, new Random(42)).success()
+                && unloaded.writes == 0, "Mangroves must reject unavailable chunks without reads");
         }
 
         var brush = Kopjes.create();
@@ -94,6 +137,7 @@ public final class SavannaLandscapesTest {
         private final Holder<Biome> plains;
         private final Map<BlockPos, BlockState> blocks = new HashMap<>();
         private boolean edge;
+        private boolean pond;
         private boolean loaded = true;
         private int writes;
 
@@ -129,7 +173,15 @@ public final class SavannaLandscapesTest {
                     }
 
                     BlockPos p = (BlockPos) args[0];
-                    yield blocks.getOrDefault(p, p.getY() <= 64 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                    BlockState fallback = Blocks.AIR.defaultBlockState();
+                    if (pond && p.getY() == 64) {
+                        fallback = Blocks.WATER.defaultBlockState();
+                    }
+                    else if (p.getY() <= 64) {
+                        fallback = Blocks.GRASS_BLOCK.defaultBlockState();
+                    }
+
+                    yield blocks.getOrDefault(p, fallback);
                 }
                 case "setBlock" -> {
                     blocks.put(((BlockPos) args[0]).immutable(), (BlockState) args[1]);

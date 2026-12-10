@@ -43,7 +43,9 @@ import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusKi
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusFalcata;
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusRobur;
+import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.TreeMangrove;
 import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.TreeRhizophoraMucronata;
+import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.VanillaMangrove;
 import com.whichonespink.rtg.decoration.feature.tree.species.salix.TreeSalixMyrtilloides;
 import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeAdansoniaDigitata;
 import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeBrachystegiaSpiciformis;
@@ -94,6 +96,11 @@ public enum TreeType {
     COCOS_NUCIFERA("Cocos nucifera / coconut palm", "minecraft:jungle", 14, 18, .5, TreeCocosNucifera::new),
     SALIX_MYRTILLOIDES("Salix myrtilloides / swamp willow", "minecraft:oak", 13, 13, .32,
         TreeSalixMyrtilloides::new),
+    VANILLA_MANGROVE("Vanilla mangrove / registered feature", "minecraft:mangrove", 7, 14, .32, null),
+    RHIZOPHORA_THICKET("Rhizophora mucronata / raised thicket mangrove", "minecraft:mangrove", 13, 19, .25,
+        TreeMangrove::thicket),
+    RHIZOPHORA_SPREADING("Rhizophora mucronata / spreading glade mangrove", "minecraft:mangrove", 9, 13, .3,
+        TreeMangrove::spreading),
     RHIZOPHORA_MUCRONATA("Rhizophora mucronata / Asiatic mangrove", "minecraft:mangrove", 12, 22, .2,
         TreeRhizophoraMucronata::new),
     BETULA_PAPYRIFERA("Betula papyrifera / paper birch", "minecraft:birch", 14, 30, .3, TreeBetulaPapyrifera::new),
@@ -185,7 +192,19 @@ public enum TreeType {
 
         return (this == SOCOTRA && state.is(Blocks.MYCELIUM)) || TreeWorldAccess.soil(state)
             || (this == COCOS_NUCIFERA && state.is(net.minecraft.tags.BlockTags.SAND))
-            || (this == RHIZOPHORA_MUCRONATA && state.is(Blocks.MUD));
+            || (this == RHIZOPHORA_MUCRONATA && state.is(Blocks.MUD))
+            || ((mangroveShape() || this == VANILLA_MANGROVE)
+            && (state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)));
+    }
+
+    public boolean nativeFeature() {
+
+        return this == VANILLA_MEGA_JUNGLE || this == VANILLA_MANGROVE;
+    }
+
+    public boolean mangroveShape() {
+
+        return this == RHIZOPHORA_THICKET || this == RHIZOPHORA_SPREADING;
     }
 
     public boolean mushroom() {
@@ -345,6 +364,10 @@ public enum TreeType {
             return TreeBertholletiaExcelsa.generate(world, origin, random);
         }
 
+        if (this == VANILLA_MANGROVE) {
+            return VanillaMangrove.generate(world, origin, random);
+        }
+
         if (!acceptsGround(TreeWorldAccess.state(world, origin.below()))) {
             return new Result(false, "Unsuitable soil", 0);
         }
@@ -379,7 +402,7 @@ public enum TreeType {
             return new Result(false, "Unavailable or unsuitable tree material", 0);
         }
 
-        boolean barkThroughout = this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
+        boolean barkThroughout = mangroveShape() || this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
             || this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
             || this == BRACHYSTEGIA_SPICIFORMIS || cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
@@ -407,6 +430,9 @@ public enum TreeType {
         }
         else if (ceiba()) {
             depth = 8;
+        }
+        else if (mangroveShape()) {
+            depth = 4;
         }
         else {
             depth = 3;

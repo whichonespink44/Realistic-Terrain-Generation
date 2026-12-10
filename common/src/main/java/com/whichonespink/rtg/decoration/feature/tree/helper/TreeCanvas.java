@@ -12,6 +12,7 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -122,6 +123,11 @@ public final class TreeCanvas {
         if (blocks.containsKey(position)) {
             return blocks.get(position);
         }
+
+        return originalBlockState(position);
+    }
+
+    public BlockState originalBlockState(BlockPos position) {
 
         if (world == null) {
             return position.getY() < origin.getY() ? Blocks.MYCELIUM.defaultBlockState() : Blocks.AIR.defaultBlockState();
@@ -487,7 +493,11 @@ public final class TreeCanvas {
             var old = TreeWorldAccess.state(world, entry.getKey());
             boolean root = (entry.getValue().is(BlockTags.LOGS) || (protectedTrunk != null && entry.getValue().is(
                 protectedTrunk))) && entry.getKey().getY() <= origin.getY() && acceptsGround(old);
-            if (!root && !TreeWorldAccess.replaceable(old)) {
+            boolean waterRoot = roots.contains(entry.getKey()) && entry.getValue().is(Blocks.MANGROVE_ROOTS)
+                && old.is(Blocks.WATER) && old.getFluidState().is(FluidTags.WATER);
+            boolean muddyRoot = roots.contains(entry.getKey()) && entry.getValue().is(Blocks.MUDDY_MANGROVE_ROOTS)
+                && (acceptsGround(old) || (old.is(Blocks.WATER) && old.getFluidState().is(FluidTags.WATER)));
+            if (!root && !waterRoot && !muddyRoot && !TreeWorldAccess.replaceable(old)) {
                 com.whichonespink.rtg.Rtg.LOGGER.debug("Tree conflict at {}: {} over {}", entry.getKey(), entry.getValue(),
                     old);
                 return false;

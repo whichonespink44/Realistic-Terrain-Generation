@@ -152,9 +152,9 @@ public record TreePalette(String id, Block log, Block wood, Block foliage) {
         if (tree == TreeType.SOCOTRA) {
             return socotra();
         }
-        else if (tree == TreeType.VANILLA_MEGA_JUNGLE) {
+        else if (tree.nativeFeature()) {
             return List.of(
-                get("minecraft:jungle"));
+                get(tree.palette));
         }
         else {
             List<TreePalette> choices = new ArrayList<>(all());

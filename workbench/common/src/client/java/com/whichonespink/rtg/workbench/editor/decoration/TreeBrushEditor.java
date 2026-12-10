@@ -252,7 +252,7 @@ final class TreeBrushEditor {
                 treePalettePicker = true;
                 view.rebuildEditor();
             });
-            if (tree != TreeType.VANILLA_MEGA_JUNGLE) {
+            if (!tree.nativeFeature()) {
                 view.row("Wood block: " + (v.woodBlock() == null ? "Palette default" : v.woodBlock()), () -> {
                     view.remember();
                     treeMaterialPicker = 1;
@@ -273,10 +273,10 @@ final class TreeBrushEditor {
                 "Relative choice per attempt; larger trees can fail more often.",
                 value -> treeVariant(old -> old.weight(value)), value -> "" + (int) Math.round(value),
                 () -> treeVariant(old -> old.weight(50)));
-            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
-            if (tree == TreeType.VANILLA_MEGA_JUNGLE) {
+            boolean fixed = tree.nativeFeature() || tree == TreeType.SALIX_MYRTILLOIDES;
+            if (tree.nativeFeature()) {
                 view.note(
-                    "Registered mega_jungle_tree owns sizes, materials, leaves and vines; RTG controls attempts, weight, spacing and ground filters.");
+                    "The registered vanilla feature owns size, materials, foliage and decorators; RTG controls attempts, weight, spacing and ground filters.");
             }
 
             if (!fixed) {
@@ -355,7 +355,7 @@ final class TreeBrushEditor {
                 view.note("Size controls curved trunk length; fronds retain their fixed design.");
             }
 
-            if (tree != TreeType.VANILLA_MEGA_JUNGLE && tree.hasFoliage()) {
+            if (!tree.nativeFeature() && tree.hasFoliage()) {
                 view.row(v.leaves() ? "Leaves: ON" : "Leaves: OFF", () -> {
                     treeVariant(old -> old.leaves(!old.leaves()));
                     view.rebuildEditor();
