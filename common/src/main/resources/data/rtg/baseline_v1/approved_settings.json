@@ -11563,358 +11563,1097 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/savanna_plateau/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.3,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 6,
-              "variants": [
-                {
-                  "generator": "ACACIA_ABYSSINICA",
-                  "palette": "minecraft:acacia",
-                  "weight": 70,
-                  "minHeight": 11,
-                  "maxHeight": 18,
-                  "trunkShare": 0.55,
-                  "leaves": true
-                },
-                {
-                  "generator": "ACACIA_BUCHERI",
-                  "palette": "minecraft:acacia",
-                  "weight": 25,
-                  "minHeight": 7,
-                  "maxHeight": 12,
-                  "trunkShare": 0.5,
-                  "leaves": true
-                },
-                {
-                  "generator": "ACACIA_ABYSSINICA_MEGA",
-                  "palette": "minecraft:acacia",
-                  "weight": 5,
-                  "minHeight": 19,
-                  "maxHeight": 24,
-                  "trunkShare": 0.55,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.25,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:acacia_log",
-                  "leaves": "minecraft:acacia_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/02-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.1,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:acacia_log",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/03-slab_boulders",
-            "name": "Small rock piles",
-            "type": "rtg:slab_boulders",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.2,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 2,
-              "maxHeight": 3,
-              "minWidth": 2,
-              "maxWidth": 4,
-              "palette": [
-                {
-                  "block": "minecraft:cobblestone_slab",
-                  "weight": 100
-                },
-                {
-                  "block": "minecraft:mossy_cobblestone_slab",
-                  "weight": 0
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/04-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 6.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 60
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 0
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 40
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/05-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.25,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dandelion",
-                  "weight": 50
-                },
-                {
-                  "block": "minecraft:poppy",
-                  "weight": 50
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/06-trees",
-            "name": "Bank acacias",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.08,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "LUSH_BANKS",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 5,
-              "variants": [
-                {
-                  "generator": "ACACIA_BUCHERI",
-                  "palette": "minecraft:acacia",
-                  "weight": 100,
-                  "minHeight": 7,
-                  "maxHeight": 10,
-                  "trunkShare": 0.45,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/07-shrubs",
-            "name": "Bank shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.7,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "LUSH_BANKS",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:acacia_log",
-                  "leaves": "minecraft:acacia_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/08-cactus",
-            "name": "Bank cactus",
-            "type": "rtg:cactus",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.2,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "SANDY_BANKS",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 4,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:cactus",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/savanna_plateau/09-sugar_cane",
-            "name": "Bank cane",
-            "type": "rtg:sugar_cane",
-            "enabled": true,
-            "distribution": {
-              "attempts": 1.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BANKS",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:sugar_cane",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Acacia Tablelands",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "starter-v1/savanna_plateau/00-trees",
+                "name": "Mixed Plateau Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 9,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_ABYSSINICA",
+                      "palette": "minecraft:acacia",
+                      "weight": 70,
+                      "minHeight": 11,
+                      "maxHeight": 17,
+                      "trunkShare": 0.55,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    },
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 25,
+                      "minHeight": 7,
+                      "maxHeight": 12,
+                      "trunkShare": 0.5,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    },
+                    {
+                      "generator": "ACACIA_ABYSSINICA_MEGA",
+                      "palette": "minecraft:acacia",
+                      "weight": 5,
+                      "minHeight": 15,
+                      "maxHeight": 20,
+                      "trunkShare": 0.5,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/01-shrubs",
+                "name": "Low Plateau Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/02-fallen_trees",
+                "name": "Scattered Plateau Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.1,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:acacia_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/03-slab_boulders",
+                "name": "Rugged Plateau Rock Piles",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 2,
+                  "maxHeight": 3,
+                  "minWidth": 2,
+                  "maxWidth": 4,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 100
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/04-ground_cover",
+                "name": "Mixed Plateau Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/05-flowers",
+                "name": "Scattered Plateau Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 50
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/06-trees",
+                "name": "Lush Bank Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 10,
+                      "trunkShare": 0.45,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/07-shrubs",
+                "name": "Lush Bank Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/08-cactus",
+                "name": "Sandy Bank Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "SANDY_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/savanna_plateau/09-sugar_cane",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:baobab_highlands",
+            "name": "Baobab Highlands",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_0",
+                "name": "Highland Baobab Landmarks",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.22,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 12,
+                  "variants": [
+                    {
+                      "generator": "ADANSONIA_DIGITATA",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 19,
+                      "maxHeight": 25,
+                      "trunkShare": 0.55,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_1",
+                "name": "Young Highland Baobabs",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 0,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "ADANSONIA_DIGITATA",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 11,
+                      "maxHeight": 15,
+                      "trunkShare": 0.55,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_2",
+                "name": "Low Highland Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 4,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_3",
+                "name": "Weathered Baobab Limbs",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 4,
+                  "maxLength": 7,
+                  "variants": [
+                    {
+                      "block": "minecraft:acacia_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_4",
+                "name": "Open Highland Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 18,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_5",
+                "name": "Tall Highland Grass Pockets",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/feature_6",
+                "name": "Scattered Highland Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.1,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 20
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/bank_0",
+                "name": "Lush Bank Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 10,
+                      "trunkShare": 0.45,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/bank_1",
+                "name": "Lush Bank Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/bank_2",
+                "name": "Sandy Bank Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "SANDY_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 4,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/baobab_highlands/bank_3",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:rocky_crown_woodland",
+            "name": "Rocky Crown Woodland",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/canopy",
+                "name": "Irregular Plateau Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.2,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 2,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "generator": "BRACHYSTEGIA_SPICIFORMIS",
+                      "leaves": true,
+                      "maxHeight": 16,
+                      "minHeight": 11,
+                      "palette": "minecraft:oak",
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      },
+                      "trunkShare": 0.45
+                    }
+                  ],
+                  "spacing": 7
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/rockside",
+                "name": "Rockside Crown Groves",
+                "type": "rtg:rockside_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": 2,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 5,
+                  "variants": [
+                    {
+                      "generator": "BRACHYSTEGIA_SPICIFORMIS",
+                      "palette": "minecraft:oak",
+                      "weight": 100,
+                      "minHeight": 10,
+                      "maxHeight": 14,
+                      "trunkShare": 0.45,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/scrub",
+                "name": "Low Rocky Woodland Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.8,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "leaves": "minecraft:oak_leaves",
+                      "wood": "minecraft:oak_log"
+                    }
+                  ],
+                  "maxDiameter": 4,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/deadfall",
+                "name": "Weathered Plateau Timber",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:oak_log"
+                    }
+                  ],
+                  "maxLength": 6,
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/grass",
+                "name": "Open Woodland Grass Corridors",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.5,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 20
+                    }
+                  ],
+                  "burial": 0,
+                  "maxSize": 1,
+                  "minSize": 1,
+                  "samples": 18,
+                  "spread": 6,
+                  "waterEdge": false
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/flowers",
+                "name": "Small Plateau Flower Pockets",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.35,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 5,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/bank_0",
+                "name": "Lush Bank Acacias",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.08,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "generator": "ACACIA_BUCHERI",
+                      "leaves": true,
+                      "maxHeight": 10,
+                      "minHeight": 7,
+                      "palette": "minecraft:acacia",
+                      "trunkShare": 0.45
+                    }
+                  ],
+                  "spacing": 5
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/bank_1",
+                "name": "Lush Bank Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "leaves": "minecraft:acacia_leaves",
+                      "wood": "minecraft:acacia_log"
+                    }
+                  ],
+                  "maxDiameter": 5,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/bank_2",
+                "name": "Sandy Bank Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "SANDY_BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 100,
+                      "block": "minecraft:cactus"
+                    }
+                  ],
+                  "burial": 0,
+                  "maxSize": 3,
+                  "minSize": 1,
+                  "samples": 4,
+                  "spread": 4,
+                  "waterEdge": false
+                }
+              },
+              {
+                "id": "savanna_plateau/rocky_crown_woodland/bank_3",
+                "name": "Waterside Cane Stands",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BANKS",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:savanna": {
         "suppressVanilla": true,
