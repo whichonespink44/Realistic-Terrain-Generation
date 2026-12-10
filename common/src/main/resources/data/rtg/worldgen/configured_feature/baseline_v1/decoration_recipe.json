@@ -5542,251 +5542,783 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/flower_forest/00-trees",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 4.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 4,
-              "variants": [
-                {
-                  "generator": "QUERCUS_FALCATA",
-                  "palette": "minecraft:oak",
-                  "weight": 65,
-                  "minHeight": 13,
-                  "maxHeight": 23,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                },
-                {
-                  "generator": "BETULA_NIGRA",
-                  "palette": "minecraft:birch",
-                  "weight": 35,
-                  "minHeight": 12,
-                  "maxHeight": 21,
-                  "trunkShare": 0.32,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/flower_forest/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.6,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:oak_log",
-                  "leaves": "minecraft:oak_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/flower_forest/02-fallen_trees",
-            "name": "Fallen Trees",
-            "type": "rtg:fallen_trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.25,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minLength": 3,
-              "maxLength": 6,
-              "variants": [
-                {
-                  "block": "minecraft:oak_log",
-                  "weight": 50
-                },
-                {
-                  "block": "minecraft:spruce_log",
-                  "weight": 50
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/flower_forest/03-flowers",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 7.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dandelion",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:poppy",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:allium",
-                  "weight": 15
-                },
-                {
-                  "block": "minecraft:azure_bluet",
-                  "weight": 15
-                },
-                {
-                  "block": "minecraft:red_tulip",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:orange_tulip",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:white_tulip",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:pink_tulip",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:oxeye_daisy",
-                  "weight": 10
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/flower_forest/04-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 3.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 75
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 10
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 15
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/flower_forest/05-leaf_litter",
-            "name": "Leaf Litter",
-            "type": "rtg:leaf_litter",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.5,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 12,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:leaf_litter",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Rainbow Woodland",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "starter-v1/flower_forest/00-trees",
+                "name": "Mixed Oak and Birch Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 4,
+                  "variants": [
+                    {
+                      "generator": "BETULA_NIGRA",
+                      "palette": "minecraft:birch",
+                      "weight": 35,
+                      "minHeight": 12,
+                      "maxHeight": 21,
+                      "trunkShare": 0.32,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/flower_forest/01-shrubs",
+                "name": "Low Oak Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 100,
+                      "wood": "minecraft:oak_log"
+                    }
+                  ],
+                  "maxDiameter": 5,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "minHeight": 1
+                }
+              },
+              {
+                "id": "starter-v1/flower_forest/02-fallen_trees",
+                "name": "Scattered Woodland Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "weight": 50,
+                      "block": "minecraft:oak_log"
+                    },
+                    {
+                      "block": "minecraft:spruce_log",
+                      "weight": 50
+                    }
+                  ],
+                  "maxLength": 6,
+                  "minLength": 3
+                }
+              },
+              {
+                "id": "starter-v1/flower_forest/03-flowers",
+                "name": "Rainbow Flower Scatter",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 7.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "variants": [
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:allium",
+                      "weight": 15
+                    },
+                    {
+                      "block": "minecraft:azure_bluet",
+                      "weight": 15
+                    },
+                    {
+                      "block": "minecraft:red_tulip",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:orange_tulip",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:white_tulip",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:pink_tulip",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 10
+                    }
+                  ],
+                  "burial": 0,
+                  "maxSize": 1,
+                  "minSize": 1,
+                  "samples": 12,
+                  "spread": 4,
+                  "waterEdge": false
+                }
+              },
+              {
+                "id": "starter-v1/flower_forest/04-ground_cover",
+                "name": "Soft Woodland Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 75
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 10
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 15
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/flower_forest/05-leaf_litter",
+                "name": "Scattered Autumn Leaves",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:blossom_glades",
+            "name": "Blossom Glades",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "flower_forest/blossom_glades/canopy",
+                "name": "Glade Oak and Birch Canopy",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 7.0,
+                  "patchScale": 96.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_FALCATA",
+                      "palette": "minecraft:oak",
+                      "weight": 40,
+                      "minHeight": 14,
+                      "maxHeight": 21,
+                      "trunkShare": 0.36,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    },
+                    {
+                      "generator": "BETULA_NIGRA",
+                      "palette": "minecraft:birch",
+                      "weight": 60,
+                      "minHeight": 12,
+                      "maxHeight": 18,
+                      "trunkShare": 0.34,
+                      "leaves": true,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/thickets",
+                "name": "Low Glade Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.7,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 4,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:oak_log",
+                      "leaves": "minecraft:oak_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/deadfall",
+                "name": "Quiet Glade Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 6,
+                  "variants": [
+                    {
+                      "block": "minecraft:oak_log",
+                      "weight": 65
+                    },
+                    {
+                      "block": "minecraft:birch_log",
+                      "weight": 35
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/flowers",
+                "name": "Pink and White Flower Drifts",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.55,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 18,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pink_tulip",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:white_tulip",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:allium",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:azure_bluet",
+                      "weight": 20
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/bright_flowers",
+                "name": "Sunny Glade Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.5,
+                  "patchScale": 48.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:poppy",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:dandelion",
+                      "weight": 30
+                    },
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/grasses",
+                "name": "Soft Glade Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 14,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 85
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 15
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/blossom_glades/leaves",
+                "name": "Glade Leaf Scatter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.9,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:wildflower_woodland",
+            "name": "Wildflower Woodland",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "flower_forest/wildflower_woodland/oaks",
+                "name": "Spreading Meadow Oaks",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 96.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 7,
+                  "variants": [
+                    {
+                      "generator": "QUERCUS_ROBUR",
+                      "palette": "minecraft:oak",
+                      "weight": 80,
+                      "minHeight": 9,
+                      "maxHeight": 14,
+                      "trunkShare": 0.32,
+                      "leaves": true
+                    },
+                    {
+                      "generator": "BETULA_NIGRA",
+                      "palette": "minecraft:birch",
+                      "weight": 20,
+                      "minHeight": 10,
+                      "maxHeight": 15,
+                      "trunkShare": 0.34,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/deadfall",
+                "name": "Occasional Meadow Deadfall",
+                "type": "rtg:fallen_trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.1,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minLength": 3,
+                  "maxLength": 5,
+                  "variants": [
+                    {
+                      "block": "minecraft:oak_log",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/wildflowers",
+                "name": "Low Wildflower Meadows",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:wildflowers",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/daisies",
+                "name": "Daisies and Cornflowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.5,
+                  "patchScale": 56.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 18,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 40
+                    },
+                    {
+                      "block": "minecraft:cornflower",
+                      "weight": 35
+                    },
+                    {
+                      "block": "minecraft:azure_bluet",
+                      "weight": 25
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/tall_flowers",
+                "name": "Occasional Tall Blossoms",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.45,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 5,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:lilac",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:peony",
+                      "weight": 40
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/grasses",
+                "name": "Airy Meadow Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 18,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 90
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "flower_forest/wildflower_woodland/leaves",
+                "name": "Sparse Meadow Leaf Scatter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.2,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.3,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:swamp": {
         "suppressVanilla": true,
@@ -8571,7 +9103,7 @@
             "brushes": [
               {
                 "id": "8ac04acf-0330-4eac-8ef4-0fa3ec8a3288",
-                "name": "Trees",
+                "name": "Towering Mixed Woodland Canopy",
                 "type": "rtg:trees",
                 "enabled": true,
                 "distribution": {
@@ -8624,7 +9156,7 @@
               },
               {
                 "id": "a09a054e-a389-411f-b711-79a73f1c6d2c",
-                "name": "Shrubs",
+                "name": "Dense Oak and Spruce Thickets",
                 "type": "rtg:shrubs",
                 "enabled": true,
                 "distribution": {
@@ -8661,7 +9193,7 @@
               },
               {
                 "id": "8ff4a04f-c6ee-4116-b422-f2f5d8a4b5e1",
-                "name": "Slab Boulders",
+                "name": "Low Moss-Flecked Stones",
                 "type": "rtg:slab_boulders",
                 "enabled": true,
                 "distribution": {
@@ -8695,7 +9227,7 @@
               },
               {
                 "id": "b12e3a0a-75e9-42ec-bca0-8a9164c0f5d0",
-                "name": "Fallen Trees",
+                "name": "Scattered Oak and Spruce Deadfall",
                 "type": "rtg:fallen_trees",
                 "enabled": true,
                 "distribution": {
@@ -8727,7 +9259,7 @@
               },
               {
                 "id": "70221758-2c66-4c44-b48c-db0d930afc7e",
-                "name": "Ground Cover",
+                "name": "Woodland Grass and Fern Beds",
                 "type": "rtg:ground_cover",
                 "enabled": true,
                 "distribution": {
@@ -8789,7 +9321,7 @@
               },
               {
                 "id": "83649dec-4bff-4452-a60a-c939b357e842",
-                "name": "Flowers",
+                "name": "White Woodland Flowers",
                 "type": "rtg:flowers",
                 "enabled": true,
                 "distribution": {
@@ -8833,7 +9365,7 @@
               },
               {
                 "id": "39d0a1d9-60f6-4471-8777-0200d6104033",
-                "name": "Mushrooms",
+                "name": "Scattered Woodland Mushrooms",
                 "type": "rtg:mushrooms",
                 "enabled": true,
                 "distribution": {
@@ -8874,7 +9406,7 @@
               },
               {
                 "id": "875e21ec-29fe-4981-a4ba-399ad4095336",
-                "name": "Leaf Litter",
+                "name": "Deep Woodland Leaf Scatter",
                 "type": "rtg:leaf_litter",
                 "enabled": true,
                 "distribution": {
