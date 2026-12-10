@@ -467,7 +467,7 @@ public final class RecipeEditor {
         });
         if (editingBrush) {
             view.recipeAction("Restore settings",
-                selected != null && (UnderwaterBrushes.TYPES.containsKey(selected.type()) || selected.type().equals(
+                selected != null && (selected.type().equals("rtg:rockside_trees") || selected.type().equals("rtg:rockside_shrubs") || UnderwaterBrushes.TYPES.containsKey(selected.type()) || selected.type().equals(
                     "rtg:icebergs") || selected.type().equals(SlabBoulders.ID) || selected.type().equals(PowderSnowDeposits.ID) || selected.type().equals(
                     "rtg:shrubs") || selected.type().equals("rtg:fallen_trees") || selected.type().equals(
                     "rtg:trees") || PatchBrushes.TYPES.containsKey(selected.type())), () -> {
@@ -489,10 +489,10 @@ public final class RecipeEditor {
                     else if (PatchBrushes.TYPES.containsKey(q.type())) {
                         d = PatchBrushes.create(q.type());
                     }
-                    else if (q.type().equals("rtg:trees")) {
+                    else if ((q.type().equals("rtg:trees") || q.type().equals("rtg:rockside_trees"))) {
                         d = TreePlacement.create();
                     }
-                    else if (q.type().equals("rtg:shrubs")) {
+                    else if ((q.type().equals("rtg:shrubs") || q.type().equals("rtg:rockside_shrubs"))) {
                         d = Shrubs.create();
                     }
                     else {

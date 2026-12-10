@@ -156,12 +156,20 @@ final class BrushEditor {
             return;
         }
 
-        if (b.type().equals("rtg:trees")) {
+        if (b.type().equals("rtg:trees") || b.type().equals("rtg:rockside_trees")) {
+            if (b.type().equals("rtg:rockside_trees")) {
+                view.note("Requires exposed natural stone or cobble within 8 blocks, above the planting level.");
+            }
+
             treeBrushEditor.build(b);
             return;
         }
 
-        if (b.type().equals("rtg:shrubs")) {
+        if (b.type().equals("rtg:shrubs") || b.type().equals("rtg:rockside_shrubs")) {
+            if (b.type().equals("rtg:rockside_shrubs")) {
+                view.note("Requires exposed natural stone or cobble within 8 blocks, above the planting level.");
+            }
+
             shrubBrushEditor.build(b);
             return;
         }

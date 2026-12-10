@@ -45,6 +45,9 @@ import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercus
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusRobur;
 import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.TreeRhizophoraMucronata;
 import com.whichonespink.rtg.decoration.feature.tree.species.salix.TreeSalixMyrtilloides;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeAdansoniaDigitata;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeBrachystegiaSpiciformis;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeQualeaGrandiflora;
 
 /**
  * Defines selectable tree presets and prepares their generators for brushes and the nursery.
@@ -111,7 +114,10 @@ public enum TreeType {
     GIANT_BROWN_MUSHROOM("Giant brown mushroom / flat cap", "rtg:mushroom_brown", 4, 7, .32,
         () -> new TreeGiantMushroom(false)),
     GIANT_RED_MUSHROOM("Giant red mushroom / domed cap", "rtg:mushroom_red", 4, 7, .32,
-        () -> new TreeGiantMushroom(true));
+        () -> new TreeGiantMushroom(true)),
+    ADANSONIA_DIGITATA("Adansonia digitata / baobab", "minecraft:acacia", 14, 23, .55, TreeAdansoniaDigitata::new),
+    QUALEA_GRANDIFLORA("Qualea grandiflora / crooked cerrado tree", "minecraft:oak", 8, 12, .4, TreeQualeaGrandiflora::new),
+    BRACHYSTEGIA_SPICIFORMIS("Brachystegia spiciformis / miombo tree", "minecraft:oak", 12, 18, .45, TreeBrachystegiaSpiciformis::new);
     public final String label, palette;
     public final int min, max;
     public final double defaultTrunkShare;
@@ -370,7 +376,8 @@ public enum TreeType {
             return new Result(false, "Unavailable or unsuitable tree material", 0);
         }
 
-        boolean barkThroughout = cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
+        boolean barkThroughout = this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
+            || this == BRACHYSTEGIA_SPICIFORMIS || cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
         tree.setLogBlock(timber).setBranchBlock(timber).setLeavesBlock(palette.leaves());
         if (cherry()) {

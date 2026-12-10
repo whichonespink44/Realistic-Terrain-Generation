@@ -43,7 +43,7 @@ public final class TreeWorldAccess {
     public static boolean selectedTreeGround(BlockState state) {
 
         var frame = ChunkDecorationContext.CURRENT.get();
-        if (frame == null || frame.brush == null || !frame.brush.type().equals("rtg:trees")
+        if (frame == null || frame.brush == null || (!frame.brush.type().equals("rtg:trees") && !frame.brush.type().equals("rtg:rockside_trees"))
             || state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.canBeReplaced()) {
             return false;
         }

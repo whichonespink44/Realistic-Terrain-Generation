@@ -9,10 +9,10 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.function.Supplier;
 
-import com.google.gson.JsonObject;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
+
+import com.google.gson.JsonObject;
 
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.UnderwaterSettings;
@@ -34,6 +34,8 @@ import com.whichonespink.rtg.decoration.feature.flower.Flowers;
 import com.whichonespink.rtg.decoration.feature.groundcover.GroundCover;
 import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
+import com.whichonespink.rtg.decoration.feature.kopje.Kopjes;
+import com.whichonespink.rtg.decoration.feature.kopje.RocksideVegetation;
 import com.whichonespink.rtg.decoration.feature.leaflitter.LeafLitter;
 import com.whichonespink.rtg.decoration.feature.moss.HangingMoss;
 import com.whichonespink.rtg.decoration.feature.mushroom.GiantMushrooms;
@@ -114,6 +116,12 @@ public final class BrushRegistry {
             Shrubs::place, ShrubSettings.class, List::of));
         add(new Entry("rtg:trees", "Trees", Family.OTHER, TreePlacement::create,
             TreePlacement::place, TreeBrushSettings.class, List::of));
+        add(new Entry(Kopjes.ID, "Kopje Outcrops", Family.PATCH, Kopjes::create,
+            Kopjes::place, PatchSettings.class, Kopjes::materials));
+        add(new Entry("rtg:rockside_trees", "Rockside Trees", Family.OTHER, RocksideVegetation::trees,
+            RocksideVegetation::trees, TreeBrushSettings.class, List::of));
+        add(new Entry("rtg:rockside_shrubs", "Rockside Shrubs", Family.OTHER, RocksideVegetation::shrubs,
+            RocksideVegetation::shrubs, ShrubSettings.class, List::of));
         add(new Entry(GroundCover.ID, GroundCover.NAME, Family.PATCH, GroundCover::create,
             GroundCover::place, PatchSettings.class, GroundCover::materials));
         add(new Entry(Flowers.ID, Flowers.NAME, Family.PATCH, Flowers::create,

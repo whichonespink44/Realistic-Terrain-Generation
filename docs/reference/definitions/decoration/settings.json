@@ -11709,9 +11709,15 @@
                   {
                     "generator": "ACACIA_ABYSSINICA",
                     "leaves": true,
-                    "maxHeight": 18,
-                    "minHeight": 11,
+                    "maxHeight": 17,
+                    "minHeight": 10,
                     "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.55,
                     "weight": 70
                   },
@@ -11721,15 +11727,27 @@
                     "maxHeight": 12,
                     "minHeight": 7,
                     "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.5,
                     "weight": 25
                   },
                   {
                     "generator": "ACACIA_ABYSSINICA_MEGA",
                     "leaves": true,
-                    "maxHeight": 24,
-                    "minHeight": 19,
+                    "maxHeight": 20,
+                    "minHeight": 17,
                     "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.55,
                     "weight": 5
                   }
@@ -11910,7 +11928,7 @@
           ],
           "id": "rtg:default",
           "name": "Acacia Grassland",
-          "weight": 33.0
+          "weight": 10.0
         },
         {
           "brushes": [
@@ -11939,16 +11957,28 @@
                     "maxHeight": 17,
                     "minHeight": 12,
                     "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.55,
                     "weight": 85
                   },
                   {
                     "generator": "ACACIA_ABYSSINICA_MEGA",
                     "leaves": true,
-                    "maxHeight": 23,
-                    "minHeight": 19,
+                    "maxHeight": 20,
+                    "minHeight": 17,
                     "palette": "minecraft:acacia",
-                    "trunkShare": 0.55,
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.5,
                     "weight": 15
                   }
                 ]
@@ -12118,7 +12148,7 @@
           ],
           "id": "rtg:acacia_parkland",
           "name": "Acacia Parkland",
-          "weight": 33.0
+          "weight": 10.0
         },
         {
           "brushes": [
@@ -12360,7 +12390,732 @@
           ],
           "id": "rtg:rocky_thornveld",
           "name": "Rocky Thornveld",
-          "weight": 33.0
+          "weight": 20.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 0.09,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 0,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/ancients",
+              "name": "Ancient Baobab Landmarks",
+              "settings": {
+                "spacing": 12,
+                "variants": [
+                  {
+                    "generator": "ADANSONIA_DIGITATA",
+                    "leaves": true,
+                    "maxHeight": 24,
+                    "minHeight": 18,
+                    "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.55,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 0,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/young",
+              "name": "Young Baobab Groups",
+              "settings": {
+                "spacing": 6,
+                "variants": [
+                  {
+                    "generator": "ADANSONIA_DIGITATA",
+                    "leaves": true,
+                    "maxHeight": 14,
+                    "minHeight": 10,
+                    "palette": "minecraft:acacia",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.55,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.45,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/scrub",
+              "name": "Low Baobab Country Scrub",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:acacia_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:acacia_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.08,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/deadfall",
+              "name": "Fallen Baobab Limbs",
+              "settings": {
+                "maxLength": 7,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:acacia_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 5.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.15,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/grass",
+              "name": "Open Baobab Grassland",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 1.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/tufts",
+              "name": "Tall Grass Islands",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 8,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.1,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/baobab_country/flowers",
+              "name": "Sparse Baobab Flowers",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 4,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:poppy",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            }
+          ],
+          "id": "rtg:baobab_country",
+          "name": "Baobab Country",
+          "weight": 20.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 3.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/crooked",
+              "name": "Twisting Cerrado Groves",
+              "settings": {
+                "spacing": 4,
+                "variants": [
+                  {
+                    "generator": "QUALEA_GRANDIFLORA",
+                    "leaves": true,
+                    "maxHeight": 12,
+                    "minHeight": 8,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.4,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.6,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/small",
+              "name": "Young Crooked Trees",
+              "settings": {
+                "spacing": 3,
+                "variants": [
+                  {
+                    "generator": "QUALEA_GRANDIFLORA",
+                    "leaves": true,
+                    "maxHeight": 9,
+                    "minHeight": 7,
+                    "palette": "minecraft:oak",
+                    "trunkShare": 0.35,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/scrub",
+              "name": "Low Cerrado Mosaic Scrub",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 4.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/grass",
+              "name": "Sunlit Cerrado Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 85
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 15
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 1.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/flowers",
+              "name": "Flowering Cerrado Clearings",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 7,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:allium",
+                    "weight": 35
+                  },
+                  {
+                    "block": "minecraft:azure_bluet",
+                    "weight": 30
+                  },
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 20
+                  },
+                  {
+                    "block": "minecraft:oxeye_daisy",
+                    "weight": 15
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            },
+            {
+              "distribution": {
+                "attempts": 0.32,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 44.6,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "0af47b7e-d2e6-4aba-b92d-ae0846fa590c",
+              "name": "Dry Grass Patches",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 1,
+                "maxHeight": 2,
+                "maxSize": 2,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 16,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:short_dry_grass",
+                    "weight": 50
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.25,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/cerrado_mosaic/stones",
+              "name": "Low Cerrado Stones",
+              "settings": {
+                "maxHeight": 2,
+                "maxWidth": 4,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 100
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 0
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            }
+          ],
+          "id": "rtg:cerrado_mosaic",
+          "name": "Cerrado Mosaic",
+          "weight": 20.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 3.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/canopy",
+              "name": "Rounded Miombo Crowns",
+              "settings": {
+                "spacing": 6,
+                "variants": [
+                  {
+                    "generator": "BRACHYSTEGIA_SPICIFORMIS",
+                    "leaves": true,
+                    "maxHeight": 18,
+                    "minHeight": 12,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.45,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.22,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/emergents",
+              "name": "Tall Miombo Landmarks",
+              "settings": {
+                "spacing": 7,
+                "variants": [
+                  {
+                    "generator": "BRACHYSTEGIA_SPICIFORMIS",
+                    "leaves": true,
+                    "maxHeight": 23,
+                    "minHeight": 19,
+                    "palette": "minecraft:oak",
+                    "trunkShare": 0.5,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.8,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/scrub",
+              "name": "Low Miombo Woodland Scrub",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/deadfall",
+              "name": "Scattered Miombo Timber",
+              "settings": {
+                "maxLength": 6,
+                "minLength": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:oak_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 4.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/grass",
+              "name": "Grassy Woodland Corridors",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.6,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "savanna/miombo_woodland/flowers",
+              "name": "Small Woodland Flower Pockets",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 5,
+                "spread": 6,
+                "variants": [
+                  {
+                    "block": "minecraft:oxeye_daisy",
+                    "weight": 60
+                  },
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 40
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            }
+          ],
+          "id": "rtg:miombo_woodland",
+          "name": "Miombo Woodland",
+          "weight": 20.0
         }
       ]
     },

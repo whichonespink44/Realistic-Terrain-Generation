@@ -183,7 +183,7 @@ final class PatchBrushEditor {
             defaults.settings(PatchSettings.class).spread());
         patchNumber("Candidates / attempt", PatchSettings::samples, settings.samples(), 1, 64,
             defaults.settings(PatchSettings.class).samples());
-        boolean column = b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
+        boolean column = b.type().equals("rtg:kopjes") || b.type().equals("rtg:sugar_cane") || b.type().equals("rtg:cactus") || b.type().equals(
             "rtg:vines") || b.type().equals("rtg:giant_mushrooms") || b.type().equals("rtg:hanging_moss") || b.type().equals("rtg:aquatic_vegetation");
         boolean layer = b.type().equals("rtg:layer_cover"), sponge = b.type().equals("rtg:sponges");
         if (column || layer || sponge || b.type().equals("rtg:leaf_litter") || b.type().equals(
@@ -197,6 +197,10 @@ final class PatchBrushEditor {
             else if (sponge) {
                 label = "radius";
                 limit = 3;
+            }
+            else if (b.type().equals("rtg:kopjes")) {
+                label = "outcrop scale";
+                limit = 6;
             }
             else if (b.type().equals("rtg:giant_mushrooms")) {
                 label = "stem height";
@@ -215,7 +219,13 @@ final class PatchBrushEditor {
                 limit = 4;
             }
 
-            int minimum = b.type().equals("rtg:giant_mushrooms") ? 3 : 1;
+            int minimum = 1;
+            if (b.type().equals("rtg:giant_mushrooms")) {
+                minimum = 3;
+            }
+            else if (b.type().equals("rtg:kopjes")) {
+                minimum = 2;
+            }
             patchNumber("Minimum " + label, PatchSettings::minSize, settings.minSize(), minimum, limit,
                 defaults.settings(PatchSettings.class).minSize());
             patchNumber("Maximum " + label, PatchSettings::maxSize, settings.maxSize(), minimum, limit,
