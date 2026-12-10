@@ -4692,377 +4692,1023 @@
         "overrides": {
           "minecraft:trees_cherry": false
         },
-        "brushes": [
-          {
-            "id": "16488191-d897-44c4-829d-2203112e6c5b",
-            "name": "Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 4.0,
-              "patchScale": 20.04,
-              "patchStrength": 0.2,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 6,
-              "variants": [
-                {
-                  "generator": "PRUNUS_ACCOLADE",
-                  "palette": "minecraft:cherry",
-                  "weight": 50,
-                  "minHeight": 9,
-                  "maxHeight": 14,
-                  "trunkShare": 0.3,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                },
-                {
-                  "generator": "PRUNUS_KANZAN",
-                  "palette": "minecraft:cherry",
-                  "weight": 50,
-                  "minHeight": 9,
-                  "maxHeight": 14,
-                  "trunkShare": 0.3,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                },
-                {
-                  "generator": "PRUNUS_KIKU_SHIDARE_ZAKURA",
-                  "palette": "minecraft:cherry",
-                  "weight": 50,
-                  "minHeight": 9,
-                  "maxHeight": 11,
-                  "trunkShare": 0.35,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
-                  }
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/cherry_grove/01-shrubs",
-            "name": "Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 6.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 5,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:cherry_log",
-                  "leaves": "minecraft:cherry_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "ef6b1c93-7b72-4e20-b6cb-135ca117deb7",
-            "name": "Pink Petals",
-            "type": "rtg:leaf_litter",
-            "enabled": true,
-            "distribution": {
-              "attempts": 18.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 2,
-              "maxSize": 4,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:pink_petals",
-                  "weight": 50
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 5,
-              "minWidth": 3,
-              "maxWidth": 7,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "451a7047-7175-496b-bd1f-577903fa4009",
-            "name": "Leaf Litter",
-            "type": "rtg:leaf_litter",
-            "enabled": true,
-            "distribution": {
-              "attempts": 5.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 4,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:leaf_litter",
-                  "weight": 100
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 5,
-              "minWidth": 3,
-              "maxWidth": 7,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "348b0dc4-c423-44f7-a74c-6832a3ad63fd",
-            "name": "Moss Carpets",
-            "type": "rtg:carpets",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": [
-                  "minecraft:grass_block",
-                  "minecraft:coarse_dirt",
-                  "minecraft:rooted_dirt",
-                  "minecraft:dirt"
-                ]
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:moss_carpet",
-                  "weight": 100
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 2,
-              "minWidth": 3,
-              "maxWidth": 3,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "starter-v1/cherry_grove/03-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 24,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:short_grass",
-                  "weight": 75
-                },
-                {
-                  "block": "minecraft:fern",
-                  "weight": 20
-                },
-                {
-                  "block": "minecraft:tall_grass",
-                  "weight": 5
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 2,
-              "minWidth": 3,
-              "maxWidth": 3,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          },
-          {
-            "id": "502e46dc-d3b7-4a9c-beea-55afab77f925",
-            "name": "Flowers",
-            "type": "rtg:flowers",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.65,
-              "target": "BIOME",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 4,
-              "burial": 1,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:pink_tulip",
-                  "weight": 60
-                },
-                {
-                  "block": "minecraft:lily_of_the_valley",
-                  "weight": 40
-                }
-              ],
-              "minHeight": 2,
-              "maxHeight": 2,
-              "minWidth": 3,
-              "maxWidth": 3,
-              "boulderChance": 10,
-              "options": {
-                "convertSoil": false,
-                "createWater": false,
-                "soil": "minecraft:red_sand",
-                "minAge": 0,
-                "maxAge": 7,
-                "minDepth": 1,
-                "maxDepth": 32,
-                "minAttachment": 1,
-                "searchHeight": 12,
-                "attachment": "",
-                "absorb": false
-              }
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Petalwood Grove",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "16488191-d897-44c4-829d-2203112e6c5b",
+                "name": "Mixed Petalwood Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 4.0,
+                  "patchScale": 20.04,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "PRUNUS_ACCOLADE",
+                      "palette": "minecraft:cherry",
+                      "weight": 50,
+                      "minHeight": 9,
+                      "maxHeight": 14,
+                      "trunkShare": 0.3,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    },
+                    {
+                      "generator": "PRUNUS_KANZAN",
+                      "palette": "minecraft:cherry",
+                      "weight": 50,
+                      "minHeight": 9,
+                      "maxHeight": 14,
+                      "trunkShare": 0.3,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    },
+                    {
+                      "generator": "PRUNUS_KIKU_SHIDARE_ZAKURA",
+                      "palette": "minecraft:cherry",
+                      "weight": 50,
+                      "minHeight": 9,
+                      "maxHeight": 11,
+                      "trunkShare": 0.35,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/cherry_grove/01-shrubs",
+                "name": "Low Cherry Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 5,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:cherry_log",
+                      "leaves": "minecraft:cherry_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "ef6b1c93-7b72-4e20-b6cb-135ca117deb7",
+                "name": "Drifting Pink Petal Beds",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 18.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 2,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pink_petals",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "451a7047-7175-496b-bd1f-577903fa4009",
+                "name": "Scattered Petalwood Leaves",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "348b0dc4-c423-44f7-a74c-6832a3ad63fd",
+                "name": "Soft Grove Moss",
+                "type": "rtg:carpets",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:coarse_dirt",
+                      "minecraft:rooted_dirt",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:moss_carpet",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "starter-v1/cherry_grove/03-ground_cover",
+                "name": "Gentle Woodland Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 24,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 75
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 20
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 5
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "502e46dc-d3b7-4a9c-beea-55afab77f925",
+                "name": "Pink and White Woodland Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 16,
+                  "minSize": 1,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pink_tulip",
+                      "weight": 60
+                    },
+                    {
+                      "block": "minecraft:lily_of_the_valley",
+                      "weight": 40
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:blossom_bowers",
+            "name": "Blossom Bowers",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "cherry_grove/blossom_bowers/canopy",
+                "name": "Overlapping Blossom Crowns",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 9.0,
+                  "patchScale": 72.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 3,
+                  "variants": [
+                    {
+                      "generator": "PRUNUS_ACCOLADE",
+                      "palette": "minecraft:cherry",
+                      "weight": 35,
+                      "minHeight": 10,
+                      "maxHeight": 15,
+                      "trunkShare": 0.28,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    },
+                    {
+                      "generator": "PRUNUS_KANZAN",
+                      "palette": "minecraft:cherry",
+                      "weight": 65,
+                      "minHeight": 10,
+                      "maxHeight": 15,
+                      "trunkShare": 0.28,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/stones",
+                "name": "Mossy Grove Stones",
+                "type": "rtg:slab_boulders",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "maxHeight": 2,
+                  "maxWidth": 3,
+                  "minHeight": 1,
+                  "minWidth": 2,
+                  "palette": [
+                    {
+                      "block": "minecraft:cobblestone_slab",
+                      "weight": 15
+                    },
+                    {
+                      "block": "minecraft:mossy_cobblestone_slab",
+                      "weight": 85
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/thickets",
+                "name": "Low Blossom Thickets",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.55,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 4,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:cherry_log",
+                      "leaves": "minecraft:cherry_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/petals",
+                "name": "Deep Blossom Petal Beds",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 20.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 20,
+                  "minSize": 3,
+                  "maxSize": 4,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pink_petals",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/moss",
+                "name": "Shaded Bower Moss",
+                "type": "rtg:carpets",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:grass_block",
+                      "minecraft:coarse_dirt",
+                      "minecraft:rooted_dirt",
+                      "minecraft:dirt"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:moss_carpet",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/leaves",
+                "name": "Quiet Bower Leaf Scatter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.3,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 2,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/blossom_bowers/grasses",
+                "name": "Soft Bower Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.2,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 12,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 85
+                    },
+                    {
+                      "block": "minecraft:fern",
+                      "weight": 15
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:sakura_meadows",
+            "name": "Sakura Meadows",
+            "weight": 33.0,
+            "brushes": [
+              {
+                "id": "cherry_grove/sakura_meadows/canopy",
+                "name": "Scattered Meadow Cherries",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 112.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 8,
+                  "variants": [
+                    {
+                      "generator": "PRUNUS_ACCOLADE",
+                      "palette": "minecraft:cherry",
+                      "weight": 70,
+                      "minHeight": 8,
+                      "maxHeight": 12,
+                      "trunkShare": 0.35,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    },
+                    {
+                      "generator": "PRUNUS_KIKU_SHIDARE_ZAKURA",
+                      "palette": "minecraft:cherry",
+                      "weight": 30,
+                      "minHeight": 8,
+                      "maxHeight": 12,
+                      "trunkShare": 0.35,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cherry_grove/sakura_meadows/shrubs",
+                "name": "Occasional Cherry Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.25,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.4,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 1,
+                  "minDiameter": 3,
+                  "maxDiameter": 3,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:cherry_log",
+                      "leaves": "minecraft:cherry_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "cherry_grove/sakura_meadows/petals",
+                "name": "Loose Meadow Petal Drifts",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:pink_petals",
+                      "weight": 50
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/sakura_meadows/flowers",
+                "name": "Scattered Meadow Flowers",
+                "type": "rtg:flowers",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.65,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.15,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 7,
+                  "samples": 5,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:oxeye_daisy",
+                      "weight": 50
+                    },
+                    {
+                      "block": "minecraft:white_tulip",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:pink_tulip",
+                      "weight": 25
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/sakura_meadows/grasses",
+                "name": "Airy Meadow Grasses",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 5.0,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.2,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 6,
+                  "samples": 20,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:short_grass",
+                      "weight": 90
+                    },
+                    {
+                      "block": "minecraft:tall_grass",
+                      "weight": 10
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 2,
+                  "minWidth": 3,
+                  "maxWidth": 3,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              },
+              {
+                "id": "cherry_grove/sakura_meadows/leaves",
+                "name": "Sparse Meadow Leaf Scatter",
+                "type": "rtg:leaf_litter",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.5,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 2,
+                  "burial": 1,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:leaf_litter",
+                      "weight": 100
+                    }
+                  ],
+                  "minHeight": 2,
+                  "maxHeight": 5,
+                  "minWidth": 3,
+                  "maxWidth": 7,
+                  "boulderChance": 10,
+                  "options": {
+                    "convertSoil": false,
+                    "createWater": false,
+                    "soil": "minecraft:red_sand",
+                    "minAge": 0,
+                    "maxAge": 7,
+                    "minDepth": 1,
+                    "maxDepth": 32,
+                    "minAttachment": 1,
+                    "searchHeight": 12,
+                    "attachment": "",
+                    "absorb": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:deep_frozen_ocean": {
         "suppressVanilla": true,
