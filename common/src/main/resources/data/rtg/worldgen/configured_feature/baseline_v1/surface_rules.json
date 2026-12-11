@@ -1100,6 +1100,98 @@
             "maximum": 4096
           }
         }
+      },
+      "minecraft:windswept_hills": {
+        "cover": {
+          "enabled": false,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "threshold": 0.5,
+          "variation": 0.12
+        },
+        "strata": {
+          "enabled": false,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "scale": 4.545454545454546,
+          "strength": 3.0
+        }
       }
     }
   }

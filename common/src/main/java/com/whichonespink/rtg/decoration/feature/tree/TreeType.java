@@ -37,6 +37,7 @@ import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusMont
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosa;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusSylvestris;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAccolade;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAmanogawa;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusKanzan;
@@ -106,6 +107,8 @@ public enum TreeType {
         TreeRhizophoraMucronata::new),
     BETULA_PAPYRIFERA("Betula papyrifera / paper birch", "minecraft:birch", 14, 30, .3, TreeBetulaPapyrifera::new),
     PINUS_NIGRA("Pinus nigra / Austrian pine", "minecraft:spruce", 25, 37, .6, TreePinusNigra::new),
+    PINUS_SYLVESTRIS("Pinus sylvestris / weathered Scots pine", "minecraft:spruce", 8, 13, .45,
+        TreePinusSylvestris::new),
     PINUS_MONTICOLA("Pinus monticola / mountain pine", "minecraft:spruce", 7, 15, .25, TreePinusMonticola::new),
     PICEA_PUNGENS("Picea pungens / Colorado spruce", "minecraft:spruce", 8, 24, .3, TreePiceaPungens::new),
     PRUNUS_ACCOLADE("Prunus Accolade / airy cherry", "minecraft:cherry", 8, 12, .30,
@@ -406,8 +409,9 @@ public enum TreeType {
         }
 
         boolean barkThroughout = mangroveShape() || this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
-            || this == JUNIPERUS_OSTEOSPERMA || this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
-            || this == BRACHYSTEGIA_SPICIFORMIS || cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
+            || this == JUNIPERUS_OSTEOSPERMA || this == PINUS_SYLVESTRIS || this == ADANSONIA_DIGITATA
+            || this == QUALEA_GRANDIFLORA || this == BRACHYSTEGIA_SPICIFORMIS || cherry()
+            || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
         tree.setLogBlock(timber).setBranchBlock(timber).setLeavesBlock(palette.leaves());
         if (cherry()) {

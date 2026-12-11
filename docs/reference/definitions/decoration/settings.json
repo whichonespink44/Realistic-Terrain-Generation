@@ -22229,278 +22229,794 @@
       "vanillaFirst": false
     },
     "minecraft:windswept_hills": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 0.15,
-            "filters": {
-              "ground": [
-                "minecraft:grass_block",
-                "minecraft:coarse_dirt",
-                "minecraft:podzol",
-                "minecraft:rooted_dirt"
-              ],
-              "maxStep": 1,
-              "maxY": 252,
-              "minY": 0
-            },
-            "patchScale": 120.0,
-            "patchStrength": 0.93,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/00-trees",
-          "name": "Pines on grassy benches",
-          "settings": {
-            "spacing": 8,
-            "variants": [
-              {
-                "generator": "PINUS_NIGRA",
-                "leaves": true,
-                "maxHeight": 18,
-                "minHeight": 14,
-                "palette": "minecraft:oak",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.6,
-                "weight": 25
-              },
-              {
-                "generator": "PINUS_NIGRA",
-                "leaves": true,
-                "maxHeight": 22,
-                "minHeight": 14,
-                "palette": "minecraft:spruce",
-                "slender": {
-                  "branchFrequency": 1.0,
-                  "foliageAmount": 1.0,
-                  "leanAmount": 2,
-                  "taperLength": 3
-                },
-                "trunkShare": 0.6,
-                "weight": 75
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 0.06,
-            "filters": {
-              "ground": [
-                "minecraft:grass_block",
-                "minecraft:coarse_dirt",
-                "minecraft:podzol"
-              ],
-              "maxStep": 1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 75.0,
-            "patchStrength": 0.68,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/01-fallen_trees",
-          "name": "Fallen pines",
-          "settings": {
-            "maxLength": 6,
-            "minLength": 3,
-            "variants": [
-              {
-                "block": "minecraft:oak_log",
-                "weight": 10
-              },
-              {
-                "block": "minecraft:spruce_log",
-                "weight": 90
-              }
-            ]
-          },
-          "type": "rtg:fallen_trees"
-        },
-        {
-          "distribution": {
-            "attempts": 3.0,
-            "filters": {
-              "ground": [
-                "minecraft:grass_block",
-                "minecraft:coarse_dirt",
-                "minecraft:podzol",
-                "minecraft:stone"
-              ],
-              "maxStep": 2,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 68.0,
-            "patchStrength": 0.78,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/02-shrubs",
-          "name": "Sheltered shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:oak_leaves",
-                "weight": 20,
-                "wood": "minecraft:oak_log"
-              },
-              {
-                "leaves": "minecraft:spruce_leaves",
-                "weight": 80,
-                "wood": "minecraft:spruce_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.8,
-            "filters": {
-              "ground": [
-                "minecraft:stone",
-                "minecraft:andesite"
-              ],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 62.0,
-            "patchStrength": 0.65,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/03-slab_boulders",
-          "name": "Scree-foot boulders",
-          "settings": {
-            "maxHeight": 3,
-            "maxWidth": 4,
-            "minHeight": 1,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 75
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 25
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [
-                "minecraft:grass_block",
-                "minecraft:coarse_dirt",
-                "minecraft:podzol"
-              ],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 52.0,
-            "patchStrength": 0.46,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/04-ground_cover",
-          "name": "Grass among scree",
-          "settings": {
-            "burial": 0,
-            "maxSize": 1,
-            "minSize": 1,
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:short_grass",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        },
-        {
-          "distribution": {
-            "attempts": 0.15,
-            "filters": {
-              "ground": [
-                "minecraft:grass_block"
-              ],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 62.0,
-            "patchStrength": 0.83,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/windswept_hills/05-flowers",
-          "name": "Scattered flowers",
-          "settings": {
-            "boulderChance": 10,
-            "burial": 0,
-            "maxHeight": 2,
-            "maxSize": 1,
-            "maxWidth": 3,
-            "minHeight": 2,
-            "minSize": 1,
-            "minWidth": 3,
-            "options": {
-              "absorb": false,
-              "attachment": "",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 1,
-              "minDepth": 1,
-              "searchHeight": 12,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:azure_bluet",
-                "weight": 80
-              },
-              {
-                "block": "minecraft:dandelion",
-                "weight": 20
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:flowers"
-        }
-      ],
       "depositLimits": {},
       "overrides": {},
       "suppressAll": false,
       "suppressVanilla": true,
-      "vanillaFirst": false
+      "vanillaFirst": false,
+      "variants": [
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 0.15,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:rooted_dirt"
+                  ],
+                  "maxStep": 0,
+                  "maxY": 2048,
+                  "minY": 64
+                },
+                "patchScale": 120.0,
+                "patchStrength": 0.9,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/00-trees",
+              "name": "Highland Pasture Pines",
+              "settings": {
+                "spacing": 12,
+                "variants": [
+                  {
+                    "generator": "PINUS_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 18,
+                    "minHeight": 14,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.6,
+                    "weight": 25
+                  },
+                  {
+                    "generator": "PINUS_NIGRA",
+                    "leaves": true,
+                    "maxHeight": 22,
+                    "minHeight": 14,
+                    "palette": "minecraft:spruce",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.6,
+                    "weight": 75
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 3.0,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:stone"
+                  ],
+                  "maxStep": 1,
+                  "maxY": 2048,
+                  "minY": 64
+                },
+                "patchScale": 68.0,
+                "patchStrength": 0.78,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/02-shrubs",
+              "name": "Low Highland Scrub",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 20,
+                    "wood": "minecraft:oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:spruce_leaves",
+                    "weight": 80,
+                    "wood": "minecraft:spruce_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.03,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol"
+                  ],
+                  "maxStep": 0,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 75.0,
+                "patchStrength": 0.68,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/01-fallen_trees",
+              "name": "Weathered Pasture Deadfall",
+              "settings": {
+                "maxLength": 7,
+                "minLength": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:oak_log",
+                    "weight": 10
+                  },
+                  {
+                    "block": "minecraft:spruce_log",
+                    "weight": 90
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.8,
+                "filters": {
+                  "ground": [
+                    "minecraft:stone",
+                    "minecraft:andesite"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 62.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/03-slab_boulders",
+              "name": "Scattered Hillside Stones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 25
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 2.0,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 52.0,
+                "patchStrength": 0.46,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/04-ground_cover",
+              "name": "Open Pasture Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.15,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 62.0,
+                "patchStrength": 0.83,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "starter-v1/windswept_hills/05-flowers",
+              "name": "Sparse Highland Wildflowers",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:azure_bluet",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            }
+          ],
+          "id": "rtg:default",
+          "name": "Highland Pine Pastures",
+          "weight": 33.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 0.65,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:rooted_dirt"
+                  ],
+                  "maxStep": 0,
+                  "maxY": 252,
+                  "minY": 0
+                },
+                "patchScale": 96.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/pines",
+              "name": "Wind-Shaped Scots Pines",
+              "settings": {
+                "spacing": 12,
+                "variants": [
+                  {
+                    "generator": "PINUS_SYLVESTRIS",
+                    "leaves": true,
+                    "maxHeight": 18,
+                    "minHeight": 9,
+                    "palette": "minecraft:spruce",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.45,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.12,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:rooted_dirt"
+                  ],
+                  "maxStep": 0,
+                  "maxY": 252,
+                  "minY": 0
+                },
+                "patchScale": 96.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/snags",
+              "name": "Storm-Stripped Pine Relics",
+              "settings": {
+                "spacing": 6,
+                "variants": [
+                  {
+                    "generator": "PINUS_PONDEROSA_SNAG",
+                    "leaves": false,
+                    "maxHeight": 10,
+                    "minHeight": 7,
+                    "palette": "minecraft:spruce",
+                    "trunkShare": 0.45,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol"
+                  ],
+                  "maxStep": 1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/deadfall",
+              "name": "Fallen Hillside Pines",
+              "settings": {
+                "maxLength": 6,
+                "minLength": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:oak_log",
+                    "weight": 10
+                  },
+                  {
+                    "block": "minecraft:spruce_log",
+                    "weight": 90
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.8,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:stone"
+                  ],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 72.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/scrub",
+              "name": "Low Wind-Pruned Scrub",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 20,
+                    "wood": "minecraft:oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:spruce_leaves",
+                    "weight": 80,
+                    "wood": "minecraft:spruce_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.8,
+                "filters": {
+                  "ground": [
+                    "minecraft:stone",
+                    "minecraft:andesite"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/stones",
+              "name": "Weathered Pinefoot Stones",
+              "settings": {
+                "maxHeight": 3,
+                "maxWidth": 4,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 25
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 1.8,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 72.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/grass",
+              "name": "Thin Upland Grass Patches",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.12,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/weathered_pine_heights/flowers",
+              "name": "Scattered Upland Blooms",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:azure_bluet",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            }
+          ],
+          "id": "rtg:weathered_pine_heights",
+          "name": "Weathered Pine Heights",
+          "weight": 33.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 1.7,
+                "filters": {
+                  "ground": [
+                    "minecraft:stone",
+                    "minecraft:andesite"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/boulder_heath/outcrops",
+              "name": "Weathered Heath Rock Clusters",
+              "settings": {
+                "maxHeight": 4,
+                "maxWidth": 6,
+                "minHeight": 2,
+                "minWidth": 3,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 25
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 1.2,
+                "filters": {
+                  "ground": [
+                    "minecraft:stone",
+                    "minecraft:andesite"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/boulder_heath/scatter",
+              "name": "Loose Heath Stones",
+              "settings": {
+                "maxHeight": 1,
+                "maxWidth": 3,
+                "minHeight": 1,
+                "minWidth": 1,
+                "palette": [
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:mossy_cobblestone_slab",
+                    "weight": 25
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 2.6,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol",
+                    "minecraft:stone"
+                  ],
+                  "maxStep": 2,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 72.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/boulder_heath/scrub",
+              "name": "Spreading Heath Scrub",
+              "settings": {
+                "maxDiameter": 4,
+                "maxHeight": 1,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 20,
+                    "wood": "minecraft:oak_log"
+                  },
+                  {
+                    "leaves": "minecraft:spruce_leaves",
+                    "weight": 80,
+                    "wood": "minecraft:spruce_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 2.8,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block",
+                    "minecraft:coarse_dirt",
+                    "minecraft:podzol"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.55,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/boulder_heath/grass",
+              "name": "Grassy Heath Openings",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 12,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [
+                    "minecraft:grass_block"
+                  ],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.65,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "windswept_hills/boulder_heath/flowers",
+              "name": "Little Heath Flower Patches",
+              "settings": {
+                "boulderChance": 10,
+                "burial": 0,
+                "maxHeight": 2,
+                "maxSize": 1,
+                "maxWidth": 3,
+                "minHeight": 2,
+                "minSize": 1,
+                "minWidth": 3,
+                "options": {
+                  "absorb": false,
+                  "attachment": "",
+                  "convertSoil": false,
+                  "createWater": false,
+                  "maxAge": 7,
+                  "maxDepth": 32,
+                  "minAge": 0,
+                  "minAttachment": 1,
+                  "minDepth": 1,
+                  "searchHeight": 12,
+                  "soil": "minecraft:red_sand"
+                },
+                "samples": 6,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:azure_bluet",
+                    "weight": 80
+                  },
+                  {
+                    "block": "minecraft:dandelion",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:flowers"
+            }
+          ],
+          "id": "rtg:boulder_heath",
+          "name": "Boulder Heath",
+          "weight": 33.0
+        }
+      ]
     },
     "minecraft:windswept_savanna": {
       "brushes": [

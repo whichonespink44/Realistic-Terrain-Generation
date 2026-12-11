@@ -1,9 +1,9 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "3259f001130d2cb0ccc2be52d73d19ff69161baa670304e2ef577e26771e2086",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "0428408ab10ddf15df87e14b0e12869df7f6ec43524a4376b95d4e009b40d16b",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "d3d4593d1ee8f3f1246a38272bf43f999100f774dbb3860e6508cdd619d7ec01",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "5743f466838b0e2a73ee2db37f3f727d6543e66d54cd5d6f50fccfb847eb4216",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "20a71115fcb5818817225b1bdda4db8fc1566c9abe8901a8135a9f054ee9f2d3",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "01fe15aa74c3998e1237673fa5e254ee1ac844e5fceaa5d6018dd1d27e119754",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/base_3d_noise.json": "9173a4930785b84722bfa602665102db634f220e9f32efe7f69bc32dd9624ffb",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/entrances.json": "bb619b4d4ee6b84448232b106f2083e4a5818f13d755200807911ed3f65c4114",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/noodle.json": "b31e0d1e2fd8aa169e29399bc7fd0cda32bf0cdef10c7669f478504cafa9e743",
@@ -175,6 +175,6 @@
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/escarpment.json": "40f0b04bcb0487f02353688aae66eec48295b3802f5bc79af811fe7d3b553d73",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/slope_folds.json": "5b6fe8987fd443596e3c2e6227c82fedd3f765568ed63e944ae59575e434b309",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/uplands.json": "57e13824bb3e618776828d2c63312f72bf31dbd2f1488ff41244afa706b5148c",
-    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "4409ca6ae64f9b7bd37f9366e21f689d8dd933575965e319d1051bd94019501c"
+    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "888906d84d74a685c1e8de03af3dae98bd9e5173a35b4a95b8f60491a929a07d"
   }
 }
