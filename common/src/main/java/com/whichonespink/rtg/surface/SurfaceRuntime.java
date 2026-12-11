@@ -1,7 +1,5 @@
 package com.whichonespink.rtg.surface;
 
-import com.whichonespink.rtg.surface.biome.SurfaceBleed;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -23,6 +22,7 @@ import com.whichonespink.rtg.decoration.helper.DecorationWorldAccess;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
+import com.whichonespink.rtg.surface.biome.SurfaceBleed;
 
 /**
  * Resolves the active surface book and paints exposed ground mixes before native features and recipe decoration.
@@ -97,6 +97,7 @@ public final class SurfaceRuntime {
             return;
         }
 
+        SurfaceColumns columns = null;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 int bx = origin.getX() + x, bz = origin.getZ() + z;
@@ -130,6 +131,19 @@ public final class SurfaceRuntime {
                     }
 
                     String biome = world.getBiome(position.above()).unwrapKey().orElseThrow().identifier().toString();
+                    var features = book.features().get(biome);
+                    if (features != null && features.cover().enabled()) {
+                        if (columns == null) {
+                            columns = new SurfaceColumns(world.getChunk(origin),
+                                world.getLevel().getChunkSource().randomState().getOrCreateNoise(
+                                    Noises.SURFACE));
+                        }
+
+                        if (columns.exposed(features.cover(), bx, bz, world.getSeaLevel())) {
+                            break;
+                        }
+                    }
+
                     if (blend != null) {
                         biome = blend.palette(biome, bx, bz);
                     }

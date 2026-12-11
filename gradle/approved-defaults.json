@@ -1,9 +1,9 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "0763ac746af9a4922b0eb196e2528e0a1a5f01eb5e51ccc8cbda0d0e5f72fb2f",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "64bdf0e7f0195d543f86a01b75c6712e94ba81ea8408c67b3f3860578d1ba377",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0601954ad0b9ff856a828fb43169405866a605e0bf45b3087f18e8994f09bccc",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "9918d97e17d045c54163c1549a24792e97f2d7eee62ef326294e581ed4270f66",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "3288ce68551983fbe4b118fb9158d2e27659f3b2fb8b5bf16e60cc1519c207a4",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "6482212eec7c2b70c952f7213e9d1830552b0ae829a77ed1161e0ff5bb7acba5",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "20a71115fcb5818817225b1bdda4db8fc1566c9abe8901a8135a9f054ee9f2d3",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/base_3d_noise.json": "9173a4930785b84722bfa602665102db634f220e9f32efe7f69bc32dd9624ffb",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/entrances.json": "bb619b4d4ee6b84448232b106f2083e4a5818f13d755200807911ed3f65c4114",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/noodle.json": "b31e0d1e2fd8aa169e29399bc7fd0cda32bf0cdef10c7669f478504cafa9e743",
@@ -167,10 +167,14 @@
     "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/windswept_savanna/mountain_cobble.json": "99f555c8eacf80f2825db513272299278c712e37180c586b8985dadf3bd143c1",
     "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/windswept_savanna/mountain_gravel.json": "24408744995de4b7999db4090503ef9a0811a4b29a34b684684a31fa7681a08b",
     "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/windswept_savanna/mountain_tuff.json": "24408744995de4b7999db4090503ef9a0811a4b29a34b684684a31fa7681a08b",
+    "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/wooded_badlands/mountain_andesite.json": "2f36ed49ae22b92b0de7fc419bea34a89108510432f7c45e9760cdf6eb7dabbe",
+    "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/wooded_badlands/mountain_cobble.json": "99f555c8eacf80f2825db513272299278c712e37180c586b8985dadf3bd143c1",
+    "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/wooded_badlands/mountain_gravel.json": "24408744995de4b7999db4090503ef9a0811a4b29a34b684684a31fa7681a08b",
+    "common/src/main/resources/data/rtg/worldgen/noise/surface/minecraft/wooded_badlands/mountain_tuff.json": "24408744995de4b7999db4090503ef9a0811a4b29a34b684684a31fa7681a08b",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/contour_detail.json": "bbe6c0257903ff46715e1287c5c9f7a72046ace968a2240d81d98fa9d20dfad7",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/escarpment.json": "40f0b04bcb0487f02353688aae66eec48295b3802f5bc79af811fe7d3b553d73",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/slope_folds.json": "5b6fe8987fd443596e3c2e6227c82fedd3f765568ed63e944ae59575e434b309",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/uplands.json": "57e13824bb3e618776828d2c63312f72bf31dbd2f1488ff41244afa706b5148c",
-    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "b4df3936c7b5cccc5baba97a5aed155771d3c749acc9c2198b952d6ee056d004"
+    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "4409ca6ae64f9b7bd37f9366e21f689d8dd933575965e319d1051bd94019501c"
   }
 }

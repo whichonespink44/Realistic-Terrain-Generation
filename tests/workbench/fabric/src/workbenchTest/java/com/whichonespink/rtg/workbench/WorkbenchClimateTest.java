@@ -14,6 +14,7 @@ import net.fabricmc.loader.impl.launch.FabricLauncher;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 
 import com.whichonespink.rtg.test.CheckReport;
+import com.whichonespink.rtg.workbench.colour.LiveColourInputTest;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSessionTest;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditorsTest;
 import com.whichonespink.rtg.workbench.editor.colour.ColourEditorTest;
@@ -127,6 +128,7 @@ public final class WorkbenchClimateTest {
 
             report.start("Colour editor");
             ColourEditorTest.run();
+            LiveColourInputTest.run();
             report.passed();
 
             report.start("Tree preset library");

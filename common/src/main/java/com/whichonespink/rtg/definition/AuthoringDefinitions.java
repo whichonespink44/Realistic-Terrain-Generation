@@ -240,7 +240,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         if (value.isJsonObject()) {
             boolean biomeMap = Set.of("surface/rocks", "surface/badlandsSlopes", "surface/ground/biomes",
-                    "surface/ground/base", "surface/ground/steppedSnow", "surface/ground/water/overrides",
+                    "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow", "surface/ground/water/overrides",
                     "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
                 .contains(path);
             for (var entry : value.getAsJsonObject().entrySet()) {
@@ -294,6 +294,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         result.add("rocks", surface.get("rocks"));
         result.add("badlandsSlopes", surface.get("badlandsSlopes"));
         result.add("base", surface.getAsJsonObject("ground").get("base"));
+        result.add("features", surface.getAsJsonObject("ground").get("features"));
         return result;
     }
 

@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
@@ -23,6 +22,9 @@ public interface SurfaceContextAccessor {
 
     @Invoker("getBiome")
     Holder<Biome> rtg$biome();
+
+    @Accessor("surfaceDepth")
+    int rtg$surfaceDepth();
 
     @Accessor("stoneDepthAbove")
     int rtg$stoneDepthAbove();

@@ -213,7 +213,24 @@ public final class NeoForgeWorkbenchInWorldTest {
                 check(field(LiveColourOverlay.class, "session") == null, "Preview cancel clears session");
                 session = preview(client);
                 WorkbenchInWorldCheckRun.begin("Colour save");
+                var colours = (BiomeColourSettings) field(session, "colours");
+                String selected = (String) field(session, "selected");
+                Method change = session.getClass().getDeclaredMethod("change", BiomeColourSettings.class);
+                change.setAccessible(true);
+                change.invoke(session, colours.with(selected, BiomeColourSettings.Field.GRASS, "#B3AC50"));
                 call(session, "save");
+                check((previewBiome.getSpecialEffects().waterColor() & 0xffffff) == 0x234567,
+                    "Save retains the displayed water colour");
+                check((previewBiome.getSpecialEffects().grassColorOverride().orElseThrow() & 0xffffff) == 0xB3AC50,
+                    "Save flushes the latest grass edit before closing");
+                LiveColourOverlay.open(client);
+                Object reopened = field(LiveColourOverlay.class, "session");
+                var retained = (BiomeColourSettings) field(reopened, "colours");
+                check("#B3AC50".equals(retained.rule(selected, BiomeColourSettings.Field.GRASS)),
+                    "Reopening retains the saved grass colour");
+                call(LiveColourOverlay.class, "cancel");
+                check((previewBiome.getSpecialEffects().grassColorOverride().orElseThrow() & 0xffffff) == 0xB3AC50,
+                    "Cancelling a reopened editor preserves the previous save");
                 next(10);
             }
             else if (stage == 10) {

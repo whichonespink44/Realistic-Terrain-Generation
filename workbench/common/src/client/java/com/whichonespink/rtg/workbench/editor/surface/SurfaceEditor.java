@@ -33,6 +33,7 @@ public final class SurfaceEditor {
 
     private final WorkbenchEditingSession session;
     private final SurfaceEditorView view;
+    private final BiomeSurfaceEditor biomeSurfaces;
     private final RegionalPaletteEditor regionalPalettes;
     private boolean regionalEditor;
     private final CliffPaletteEditor cliffPalettes;
@@ -54,6 +55,7 @@ public final class SurfaceEditor {
 
         this.session = session;
         this.view = view;
+        biomeSurfaces = new BiomeSurfaceEditor(session, view);
         cliffPalettes = new CliffPaletteEditor(session, view);
         regionalPalettes = new RegionalPaletteEditor(view, this::closeRegionalPalettes);
     }
@@ -77,6 +79,7 @@ public final class SurfaceEditor {
 
     public void resetNavigation() {
 
+        biomeSurfaces.reset();
         editingCliffs = false;
         cliffPalettes.resetNavigation();
         regionalEditor = false;
@@ -102,7 +105,7 @@ public final class SurfaceEditor {
 
         return surfaceRule + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker
             + "/" + regionalEditor + "/" + regionalPalettes.route()
-            + "/" + editingCliffs + "/" + cliffPalettes.route();
+            + "/" + editingCliffs + "/" + cliffPalettes.route() + "/" + biomeSurfaces.route();
     }
 
     public void buildDefaults() {
@@ -489,6 +492,10 @@ public final class SurfaceEditor {
 
     public void buildBiome() {
 
+        if (biomeSurfaces.buildPage()) {
+            return;
+        }
+
         if (waterEditor != 0) {
             waterControls();
             return;
@@ -626,18 +633,6 @@ public final class SurfaceEditor {
             return;
         }
 
-        if (key.equals("minecraft:badlands") || key.equals("minecraft:eroded_badlands")
-            || key.equals("minecraft:wooded_badlands")) {
-            view.heading("Badlands sediment cover");
-            view.number("Red sand slope threshold", session.draft().surface().badlandsSlope(key), 0, 3,
-                "Higher values let sand climb steeper ground. Default 0.65 (about 33 degrees). Edge variation remains active.",
-                value -> session.edit(session.draft().withSurface(session.draft().surface().badlandsSlope(key, value))),
-                value -> String.format(Locale.ROOT, "%.2f (%.0f degrees)", value, Math.toDegrees(Math.atan(value))),
-                () -> session.edit(session.draft().withSurface(session.draft().surface().badlandsSlope(key, .65))));
-            view.note(
-                "Applies to this biome after Apply & Reload. Controls the red sand/red sandstone cap, not their mix.");
-        }
-
         view.heading("Base surface");
         var base = session.draft().surface().ground().base(key);
         view.row("Top block: " + (base.top().isEmpty() ? "Inherit" : base.top()), () -> {
@@ -719,6 +714,8 @@ public final class SurfaceEditor {
         if (rules.isEmpty()) {
             view.note("No ground overrides. Adding a preset does not change recipes or global defaults.");
         }
+
+        biomeSurfaces.build();
 
         view.heading("Water surface policy");
         waterPolicy(key, true);

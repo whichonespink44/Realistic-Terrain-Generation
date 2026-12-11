@@ -149,6 +149,16 @@
   },
   "ground": {
     "base": {
+      "minecraft:badlands": {
+        "depth": 2,
+        "filler": "minecraft:red_sandstone",
+        "top": "minecraft:red_sand"
+      },
+      "minecraft:eroded_badlands": {
+        "depth": 2,
+        "filler": "minecraft:red_sandstone",
+        "top": "minecraft:red_sand"
+      },
       "minecraft:frozen_peaks": {
         "depth": 8,
         "filler": "minecraft:packed_ice",
@@ -203,10 +213,30 @@
         "depth": 4,
         "filler": "minecraft:tuff",
         "top": "minecraft:grass_block"
+      },
+      "minecraft:wooded_badlands": {
+        "depth": 4,
+        "filler": "minecraft:tuff",
+        "top": "minecraft:grass_block"
       }
     },
     "biomes": {
-      "minecraft:badlands": [],
+      "minecraft:badlands": [
+        {
+          "block": "minecraft:red_sandstone",
+          "detailScale": 2.0,
+          "detailStrength": 0.0,
+          "enabled": true,
+          "ground": [
+            "minecraft:red_sand"
+          ],
+          "high": 0.3,
+          "id": "rtg:badlands_red_sandstone",
+          "low": -0.4,
+          "scale": 69.88,
+          "selection": "ABOVE"
+        }
+      ],
       "minecraft:bamboo_jungle": [
         {
           "block": "minecraft:podzol",
@@ -284,7 +314,22 @@
       "minecraft:deep_ocean": [],
       "minecraft:desert": [],
       "minecraft:dripstone_caves": [],
-      "minecraft:eroded_badlands": [],
+      "minecraft:eroded_badlands": [
+        {
+          "block": "minecraft:red_sandstone",
+          "detailScale": 2.0,
+          "detailStrength": 0.0,
+          "enabled": true,
+          "ground": [
+            "minecraft:red_sand"
+          ],
+          "high": 0.3,
+          "id": "rtg:badlands_red_sandstone",
+          "low": -0.4,
+          "scale": 40.0,
+          "selection": "ABOVE"
+        }
+      ],
       "minecraft:flower_forest": [],
       "minecraft:forest": [
         {
@@ -548,21 +593,313 @@
       ],
       "minecraft:wooded_badlands": [
         {
-          "block": "minecraft:coarse_dirt",
-          "detailScale": 8.0,
-          "detailStrength": 0.0,
+          "block": "minecraft:stone",
+          "detailScale": 6.0,
+          "detailStrength": 0.12,
           "enabled": true,
           "ground": [
-            "minecraft:grass_block",
-            "minecraft:dirt"
+            "minecraft:coarse_dirt",
+            "minecraft:rooted_dirt"
           ],
-          "high": 0.2,
-          "id": "starter-v1/wooded_badlands/surface-0",
-          "low": 0.2,
-          "scale": 12.0,
+          "high": 0.72,
+          "id": "windswept/windswept_savanna/stone-mix",
+          "low": -0.4,
+          "scale": 24.0,
+          "selection": "ABOVE"
+        },
+        {
+          "block": "minecraft:rooted_dirt",
+          "detailScale": 3.0,
+          "detailStrength": 0.38,
+          "enabled": true,
+          "ground": [
+            "minecraft:coarse_dirt"
+          ],
+          "high": 0.37,
+          "id": "windswept/windswept_savanna/dry-ground",
+          "low": -0.4,
+          "scale": 8.0,
           "selection": "ABOVE"
         }
       ]
+    },
+    "features": {
+      "minecraft:badlands": {
+        "cover": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "threshold": 0.5,
+          "variation": 0.12
+        },
+        "strata": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "scale": 4.545454545454546,
+          "strength": 3.0
+        }
+      },
+      "minecraft:eroded_badlands": {
+        "cover": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "threshold": 0.5,
+          "variation": 0.12
+        },
+        "strata": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "scale": 4.545454545454546,
+          "strength": 3.0
+        }
+      },
+      "minecraft:wooded_badlands": {
+        "cover": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "threshold": 0.5,
+          "variation": 0.12
+        },
+        "strata": {
+          "enabled": true,
+          "heights": {
+            "maximum": 4096,
+            "minimum": 0,
+            "relativeToSea": true
+          },
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "scale": 4.545454545454546,
+          "strength": 3.0
+        }
+      }
     },
     "steppedSnow": {
       "minecraft:jagged_peaks": false
@@ -1540,6 +1877,63 @@
       }
     },
     "minecraft:windswept_savanna": {
+      "enabled": true,
+      "ground": [
+        "minecraft:grass_block",
+        "minecraft:tuff"
+      ],
+      "materials": [
+        "minecraft:tuff",
+        "minecraft:tuff",
+        "minecraft:gravel",
+        "minecraft:cobblestone",
+        "minecraft:tuff",
+        "minecraft:stone",
+        "minecraft:calcite",
+        "minecraft:deepslate",
+        "minecraft:grass_block",
+        "minecraft:coarse_dirt"
+      ],
+      "shadowOnly": true,
+      "values": {
+        "background_mix_amount": 0.18,
+        "background_patch_amount": 0.09,
+        "background_patch_scale": 1.25,
+        "broken_rock_preferred_slope": 33.0,
+        "broken_rock_slope_spread": 23.0,
+        "cover_bias": 0.74,
+        "cover_maximum_slope": 48.0,
+        "cover_patch_scale": 4.0,
+        "cover_shelter_influence": 0.82,
+        "gentle_slope_mix_amount": 0.0,
+        "gentle_slope_patch_scale": 5.0,
+        "green_hollow_amount": 0.0,
+        "layer_spacing": 22.0,
+        "layer_undulation": 5.0,
+        "middle_slope_preferred_slope": 45.0,
+        "middle_slope_spread": 17.0,
+        "minimum_altitude": 63.0,
+        "minimum_slope": 0.0,
+        "paint_depth": 4.0,
+        "pale_seam_width": 0.035,
+        "pattern_scale": 1.45,
+        "remaining_mix_1_amount": 0.0,
+        "remaining_mix_1_patch_scale": 4.0,
+        "remaining_mix_2_amount": 0.0,
+        "remaining_mix_2_patch_scale": 5.0,
+        "rock_patch_scale": 1.25,
+        "seam_weathering": 0.35,
+        "shadow_cutoff": -0.12,
+        "shadow_mix_amount": 0.38,
+        "shadow_mix_patch_scale": 5.0,
+        "slope_transition_variation": 4.0,
+        "steep_face_preferred_slope": 65.0,
+        "steep_face_spread": 17.0,
+        "transition_softness": 0.0,
+        "treatment_mode": 6.0
+      }
+    },
+    "minecraft:wooded_badlands": {
       "enabled": true,
       "ground": [
         "minecraft:grass_block",

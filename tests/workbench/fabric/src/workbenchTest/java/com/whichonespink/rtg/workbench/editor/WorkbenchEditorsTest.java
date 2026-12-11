@@ -472,10 +472,21 @@ public final class WorkbenchEditorsTest {
         editor.resetNavigation();
         view.clear();
         editor.buildBiome();
-        view.numbers.get("Red sand slope threshold").change.accept(1.2);
-        check(session.draft().surface().badlandsSlope("minecraft:badlands") == 1.2, "Badlands threshold edit");
-        view.numbers.get("Red sand slope threshold").reset.run();
-        check(session.draft().surface().badlandsSlope("minecraft:badlands") == .65, "Badlands threshold reset");
+        if (view.rows.containsKey("Slope cover: OFF")) {
+            view.rows.get("Slope cover: OFF").run();
+            view.clear();
+            editor.buildBiome();
+        }
+
+        var strata = session.draft().surface().ground().features("minecraft:badlands").strata();
+        view.numbers.get("Top / filler slope threshold").change.accept(1.2);
+        check(session.draft().surface().ground().features("minecraft:badlands").cover().threshold() == 1.2,
+            "Biome slope threshold edit");
+        view.numbers.get("Top / filler slope threshold").reset.run();
+        check(session.draft().surface().ground().features("minecraft:badlands").cover().threshold() == .5,
+            "Biome slope threshold reset");
+        check(session.draft().surface().ground().features("minecraft:badlands").strata().equals(strata),
+            "Slope cover edits preserve independent strata settings");
         view.biome = "forest";
         session.edit(session.draft().withSurface(session.draft().surface().ground(
             session.draft().surface().ground().base(key,

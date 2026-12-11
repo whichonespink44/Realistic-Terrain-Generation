@@ -108,6 +108,9 @@
     "minecraft:windswept_savanna": {
       "grass": "#B7AD58"
     },
+    "minecraft:wooded_badlands": {
+      "grass": "#B2AB4F"
+    },
     "promenade:blush_sakura_grove": {
       "water": "GLOBAL"
     },
@@ -344,6 +347,16 @@
         "strength": 0.35
       },
       "minecraft:warm_ocean": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
+      },
+      "minecraft:wooded_badlands": {
         "balance": 0.5,
         "colour": "#A0AD57",
         "enabled": false,
