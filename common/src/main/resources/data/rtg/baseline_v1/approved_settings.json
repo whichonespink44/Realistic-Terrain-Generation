@@ -10640,74 +10640,7 @@
         "suppressVanilla": true,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
-          {
-            "id": "starter-v1/snowy_beach/00-slab_boulders",
-            "name": "Small rock piles",
-            "type": "rtg:slab_boulders",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.2,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 2,
-              "maxHeight": 3,
-              "minWidth": 2,
-              "maxWidth": 4,
-              "palette": [
-                {
-                  "block": "minecraft:cobblestone_slab",
-                  "weight": 100
-                },
-                {
-                  "block": "minecraft:mossy_cobblestone_slab",
-                  "weight": 0
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/snowy_beach/01-layer_cover",
-            "name": "Layer Cover",
-            "type": "rtg:layer_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.0,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 16,
-              "minSize": 1,
-              "maxSize": 2,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:snow",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
+        "brushes": [],
         "depositLimits": {},
         "vanillaFirst": false
       },
@@ -24263,10 +24196,7 @@
       "minecraft:beach": {
         "suppressVanilla": true,
         "suppressAll": false,
-        "overrides": {
-          "minecraft:patch_grass_badlands": true,
-          "minecraft:patch_sugar_cane": true
-        },
+        "overrides": {},
         "brushes": [],
         "depositLimits": {},
         "vanillaFirst": false

@@ -955,10 +955,7 @@
     "minecraft:beach": {
       "brushes": [],
       "depositLimits": {},
-      "overrides": {
-        "minecraft:patch_grass_badlands": true,
-        "minecraft:patch_sugar_cane": true
-      },
+      "overrides": {},
       "suppressAll": false,
       "suppressVanilla": true,
       "vanillaFirst": false
@@ -16841,74 +16838,7 @@
       ]
     },
     "minecraft:snowy_beach": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 0.2,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/snowy_beach/00-slab_boulders",
-          "name": "Small rock piles",
-          "settings": {
-            "maxHeight": 3,
-            "maxWidth": 4,
-            "minHeight": 2,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 100
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 0
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/snowy_beach/01-layer_cover",
-          "name": "Layer Cover",
-          "settings": {
-            "burial": 0,
-            "maxSize": 2,
-            "minSize": 1,
-            "samples": 16,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:snow",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:layer_cover"
-        }
-      ],
+      "brushes": [],
       "depositLimits": {},
       "overrides": {},
       "suppressAll": false,
