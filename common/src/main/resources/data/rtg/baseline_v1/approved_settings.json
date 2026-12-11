@@ -17562,86 +17562,361 @@
         "suppressVanilla": false,
         "suppressAll": false,
         "overrides": {},
-        "brushes": [
+        "depositLimits": {},
+        "vanillaFirst": true,
+        "variants": [
           {
-            "id": "mushroom-fields-socotra",
-            "name": "Socotra Big",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.003,
-              "patchScale": 128.0,
-              "patchStrength": 0.0,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 12,
-              "variants": [
-                {
-                  "generator": "SOCOTRA",
-                  "palette": "rtg:socotra_pale",
-                  "weight": 100,
-                  "minHeight": 28,
-                  "maxHeight": 40,
-                  "trunkShare": 0.42,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
+            "id": "rtg:default",
+            "name": "Socotra Sanctuary",
+            "weight": 39.98,
+            "brushes": [
+              {
+                "id": "mushroom-fields-socotra",
+                "name": "Towering Dragon-Blood Sentinels",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.00198125,
+                  "patchScale": 128.0,
+                  "patchStrength": 0.0,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
                   }
+                },
+                "settings": {
+                  "spacing": 12,
+                  "variants": [
+                    {
+                      "generator": "SOCOTRA",
+                      "palette": "rtg:socotra_pale",
+                      "weight": 100,
+                      "minHeight": 18,
+                      "maxHeight": 28,
+                      "trunkShare": 0.42,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "id": "2161b063-3474-4563-b184-ff1dfe949ec0",
+                "name": "Pale Socotra Umbrellas",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.0,
+                  "patchScale": 128.0,
+                  "patchStrength": 0.0,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 12,
+                  "variants": [
+                    {
+                      "generator": "SOCOTRA",
+                      "palette": "rtg:socotra_pale",
+                      "weight": 100,
+                      "minHeight": 16,
+                      "maxHeight": 20,
+                      "trunkShare": 0.42,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
-            "id": "2161b063-3474-4563-b184-ff1dfe949ec0",
-            "name": "Socotra Small",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 1.0,
-              "patchScale": 128.0,
-              "patchStrength": 0.0,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 12,
-              "variants": [
-                {
-                  "generator": "SOCOTRA",
-                  "palette": "rtg:socotra_pale",
-                  "weight": 100,
-                  "minHeight": 16,
-                  "maxHeight": 20,
-                  "trunkShare": 0.42,
-                  "leaves": true,
-                  "slender": {
-                    "foliageAmount": 1.0,
-                    "taperLength": 3,
-                    "branchFrequency": 1.0,
-                    "leanAmount": 2
+            "id": "rtg:sporewood_towers",
+            "name": "Sporewood Towers",
+            "weight": 29.32,
+            "brushes": [
+              {
+                "id": "mushroom_fields/sporewood_towers/socotra",
+                "name": "Isolated Socotra Landmarks",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.00198125,
+                  "patchScale": 128.0,
+                  "patchStrength": 0.0,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
                   }
+                },
+                "settings": {
+                  "spacing": 12,
+                  "variants": [
+                    {
+                      "generator": "SOCOTRA",
+                      "palette": "rtg:socotra_pale",
+                      "weight": 100,
+                      "minHeight": 16,
+                      "maxHeight": 20,
+                      "trunkShare": 0.42,
+                      "leaves": true,
+                      "slender": {
+                        "foliageAmount": 1.0,
+                        "taperLength": 3,
+                        "branchFrequency": 1.0,
+                        "leanAmount": 2
+                      }
+                    }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "id": "mushroom_fields/sporewood_towers/brown_towers",
+                "name": "Towering Brown-Cap Columns",
+                "type": "rtg:giant_mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 6.0,
+                  "patchScale": 88.0,
+                  "patchStrength": 0.35,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 1,
+                  "minSize": 10,
+                  "maxSize": 16,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom_block",
+                      "weight": 100
+                    },
+                    {
+                      "block": "minecraft:red_mushroom_block",
+                      "weight": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mushroom_fields/sporewood_towers/red_domes",
+                "name": "Scarlet Understorey Domes",
+                "type": "rtg:giant_mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 1,
+                  "minSize": 4,
+                  "maxSize": 7,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom_block",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:red_mushroom_block",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mushroom_fields/sporewood_towers/floor_fungi",
+                "name": "Sporewood Floor Colonies",
+                "type": "rtg:mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 56.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom",
+                      "weight": 80
+                    },
+                    {
+                      "block": "minecraft:red_mushroom",
+                      "weight": 20
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:toadstool_commons",
+            "name": "Toadstool Commons",
+            "weight": 29.78,
+            "brushes": [
+              {
+                "id": "mushroom_fields/toadstool_commons/red_groups",
+                "name": "Scarlet Toadstool Gatherings",
+                "type": "rtg:giant_mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.4,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.7,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 1,
+                  "minSize": 3,
+                  "maxSize": 6,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom_block",
+                      "weight": 0
+                    },
+                    {
+                      "block": "minecraft:red_mushroom_block",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mushroom_fields/toadstool_commons/brown_parasols",
+                "name": "Scattered Brown Parasols",
+                "type": "rtg:giant_mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.55,
+                  "patchScale": 96.0,
+                  "patchStrength": 0.25,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 1,
+                  "minSize": 5,
+                  "maxSize": 8,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom_block",
+                      "weight": 100
+                    },
+                    {
+                      "block": "minecraft:red_mushroom_block",
+                      "weight": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mushroom_fields/toadstool_commons/small_fungi",
+                "name": "Little Toadstool Colonies",
+                "type": "rtg:mushrooms",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 48.0,
+                  "patchStrength": 0.6,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:brown_mushroom",
+                      "weight": 25
+                    },
+                    {
+                      "block": "minecraft:red_mushroom",
+                      "weight": 75
+                    }
+                  ]
+                }
+              }
+            ]
           }
-        ],
-        "depositLimits": {},
-        "vanillaFirst": true
+        ]
       },
       "minecraft:snowy_slopes": {
         "suppressVanilla": true,
