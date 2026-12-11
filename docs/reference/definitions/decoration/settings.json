@@ -18592,42 +18592,7 @@
       "vanillaFirst": false
     },
     "minecraft:stony_shore": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 0.2,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/stony_shore/00-slab_boulders",
-          "name": "Small rock piles",
-          "settings": {
-            "maxHeight": 3,
-            "maxWidth": 4,
-            "minHeight": 2,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 100
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 0
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        }
-      ],
+      "brushes": [],
       "depositLimits": {},
       "overrides": {},
       "suppressAll": false,
