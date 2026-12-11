@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.WorldGenLevel;
@@ -20,6 +21,8 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.brush.settings.BrushDistribution;
 import com.whichonespink.rtg.decoration.brush.helper.PatchMaterials;
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.feature.kopje.Kopjes;
@@ -120,6 +123,34 @@ public final class SavannaLandscapesTest {
                 && unloaded.writes == 0, "Unsafe chunk must not be read");
         }
 
+        for (var ground : List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.DRIPSTONE_BLOCK)) {
+            var source = Kopjes.create().withSettings(new PatchSettings(0, 1, 3, 3, 0, false,
+                List.of(PatchMaterials.variant("dripstone_block", 100))));
+            String id = BuiltInRegistries.BLOCK.getKey(ground).toString();
+            var distribution = source.distribution();
+            var selected = new Brush(source.id(), source.name(), source.type(), true,
+                new BrushDistribution(distribution.attempts(), distribution.patchScale(), distribution.patchStrength(),
+                    distribution.target(), distribution.filters().ground(List.of(id))), source.settings());
+            var world = new MushroomWorld(test);
+            world.substrate = ground.defaultBlockState();
+            world.blocks.clear();
+            test.assertTrue(Kopjes.place(world.level, origin, "minecraft:dark_forest", selected, new Random(42)),
+                "Selected substrate must support the complete kopje: " + id);
+            var unselected = new MushroomWorld(test);
+            unselected.substrate = ground.defaultBlockState();
+            unselected.blocks.clear();
+            test.assertTrue(!Kopjes.place(unselected.level, origin, "minecraft:dark_forest", source, new Random(42))
+                && unselected.writes == 0, "Unselected substrate must retain previous rejection");
+            for (var obstacle : List.of(Blocks.WATER, Blocks.CHEST, Blocks.OAK_LOG)) {
+                var blocked = new MushroomWorld(test);
+                blocked.substrate = ground.defaultBlockState();
+                blocked.blocks.clear();
+                blocked.blocks.put(origin.above(), obstacle.defaultBlockState());
+                test.assertTrue(!Kopjes.place(blocked.level, origin, "minecraft:dark_forest", selected, new Random(42))
+                    && blocked.writes == 0, "Selected ground must not bypass obstacle checks");
+            }
+        }
+
         var empty = new MushroomWorld(test);
         test.assertTrue(!RocksideVegetation.nearRock(empty.level, origin), "Ordinary soil is not a rockside");
         empty.blocks.put(origin.offset(4, 2, 0), Blocks.ANDESITE.defaultBlockState());
@@ -136,6 +167,7 @@ public final class SavannaLandscapesTest {
         private final Holder<Biome> forest;
         private final Holder<Biome> plains;
         private final Map<BlockPos, BlockState> blocks = new HashMap<>();
+        private BlockState substrate = Blocks.GRASS_BLOCK.defaultBlockState();
         private boolean edge;
         private boolean pond;
         private boolean loaded = true;
@@ -178,7 +210,7 @@ public final class SavannaLandscapesTest {
                         fallback = Blocks.WATER.defaultBlockState();
                     }
                     else if (p.getY() <= 64) {
-                        fallback = Blocks.GRASS_BLOCK.defaultBlockState();
+                        fallback = substrate;
                     }
 
                     yield blocks.getOrDefault(p, fallback);

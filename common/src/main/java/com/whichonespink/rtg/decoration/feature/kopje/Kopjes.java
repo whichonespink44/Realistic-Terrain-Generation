@@ -17,6 +17,7 @@ import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.helper.PatchMaterials;
 import com.whichonespink.rtg.decoration.brush.helper.PlannedPatchPlacement;
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
+import com.whichonespink.rtg.decoration.brush.settings.PlacementFilter;
 import com.whichonespink.rtg.decoration.feature.mushroom.GiantMushrooms;
 import com.whichonespink.rtg.decoration.helper.DecorationGround;
 import com.whichonespink.rtg.decoration.helper.DecorationWorldAccess;
@@ -38,13 +39,29 @@ public final class Kopjes {
 
     public static boolean place(WorldGenLevel world, BlockPos origin, String biome, Brush brush, Random random) {
 
-        return PlannedPatchPlacement.place(world, origin, biome, brush, random, false, Kopjes::plan);
+        return PlannedPatchPlacement.place(world, origin, biome, brush, random, false, Kopjes::plan, Kopjes::selectedGround);
     }
 
-    private static boolean natural(BlockState state) {
+    private static boolean selectedGround(WorldGenLevel world, BlockPos position, Brush brush, BlockState state) {
+
+        if (state.isAir() || state.hasBlockEntity() || !state.getFluidState().isEmpty()
+            || !state.isCollisionShapeFullBlock(world, position)) {
+            return false;
+        }
+
+        for (String id : brush.distribution().filters().ground()) {
+            if (PlacementFilter.matches(state, id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean natural(WorldGenLevel world, BlockPos position, Brush brush, BlockState state) {
 
         return DecorationGround.soil(state) || state.is(BlockTags.BASE_STONE_OVERWORLD)
-            || state.is(Blocks.GRAVEL);
+            || state.is(Blocks.GRAVEL) || selectedGround(world, position, brush, state);
     }
 
     private static boolean plan(WorldGenLevel world, BlockPos origin, String biome, Brush brush,
@@ -95,7 +112,7 @@ public final class Kopjes {
             }
 
             BlockPos ground = new BlockPos(column.getX(), groundY, column.getZ());
-            if (!DecorationWorldAccess.safe(world, ground) || !natural(world.getBlockState(ground))) {
+            if (!DecorationWorldAccess.safe(world, ground) || !natural(world, ground, brush, world.getBlockState(ground))) {
                 return false;
             }
 
@@ -108,7 +125,7 @@ public final class Kopjes {
 
                 BlockState existing = world.getBlockState(p);
                 if (!existing.getFluidState().isEmpty() || existing.hasBlockEntity()
-                    || (y == groundY ? !natural(existing) : !existing.isAir())) {
+                    || (y == groundY ? !natural(world, p, brush, existing) : !existing.isAir())) {
                     return false;
                 }
 

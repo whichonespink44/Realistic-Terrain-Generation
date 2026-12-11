@@ -8763,202 +8763,449 @@
         "overrides": {
           "minecraft:patch_dry_grass_desert": true
         },
-        "brushes": [
-          {
-            "id": "desert-bank-trees",
-            "name": "Bank Acacia Trees",
-            "type": "rtg:trees",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.12,
-              "patchScale": 64.0,
-              "patchStrength": 0.0,
-              "target": "LUSH_BANKS",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spacing": 6,
-              "variants": [
-                {
-                  "generator": "ACACIA_BUCHERI",
-                  "palette": "minecraft:acacia",
-                  "weight": 100,
-                  "minHeight": 7,
-                  "maxHeight": 10,
-                  "trunkShare": 0.5,
-                  "leaves": true
-                }
-              ]
-            }
-          },
-          {
-            "id": "desert-bank-shrubs",
-            "name": "Bank Acacia Shrubs",
-            "type": "rtg:shrubs",
-            "enabled": true,
-            "distribution": {
-              "attempts": 2.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.0,
-              "target": "LUSH_BANKS",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "minHeight": 1,
-              "maxHeight": 2,
-              "minDiameter": 3,
-              "maxDiameter": 3,
-              "spacing": 1,
-              "variants": [
-                {
-                  "wood": "minecraft:acacia_log",
-                  "leaves": "minecraft:acacia_leaves",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "desert-bank-cactus",
-            "name": "Bank Cactus",
-            "type": "rtg:cactus",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.6,
-              "patchScale": 64.0,
-              "patchStrength": 0.0,
-              "target": "SANDY_BANKS",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 2,
-              "samples": 3,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:cactus",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "desert-bank-cane",
-            "name": "Bank Sugar Cane",
-            "type": "rtg:sugar_cane",
-            "enabled": true,
-            "distribution": {
-              "attempts": 3.0,
-              "patchScale": 64.0,
-              "patchStrength": 0.0,
-              "target": "BANKS",
-              "filters": {
-                "minY": -2048,
-                "maxY": 2048,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 3,
-              "samples": 8,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:sugar_cane",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/desert/04-cactus",
-            "name": "Cactus",
-            "type": "rtg:cactus",
-            "enabled": true,
-            "distribution": {
-              "attempts": 0.6,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 6,
-              "minSize": 1,
-              "maxSize": 3,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:cactus",
-                  "weight": 100
-                }
-              ]
-            }
-          },
-          {
-            "id": "starter-v1/desert/05-ground_cover",
-            "name": "Ground Cover",
-            "type": "rtg:ground_cover",
-            "enabled": true,
-            "distribution": {
-              "attempts": 1.4,
-              "patchScale": 80.0,
-              "patchStrength": 0.45,
-              "target": "BIOME",
-              "filters": {
-                "minY": -64,
-                "maxY": 319,
-                "maxStep": -1,
-                "ground": []
-              }
-            },
-            "settings": {
-              "spread": 4,
-              "samples": 10,
-              "minSize": 1,
-              "maxSize": 1,
-              "burial": 0,
-              "waterEdge": false,
-              "variants": [
-                {
-                  "block": "minecraft:dead_bush",
-                  "weight": 100
-                }
-              ]
-            }
-          }
-        ],
         "depositLimits": {},
-        "vanillaFirst": false
+        "vanillaFirst": false,
+        "variants": [
+          {
+            "id": "rtg:default",
+            "name": "Sunbaked Sands",
+            "weight": 64.25,
+            "brushes": [
+              {
+                "id": "desert-bank-trees",
+                "name": "Riverside Acacia Sentinels",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 10,
+                      "trunkShare": 0.5,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-shrubs",
+                "name": "Lush Riverbank Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 3,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-cactus",
+                "name": "Sandy Bank Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "SANDY_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 2,
+                  "samples": 3,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-cane",
+                "name": "Riverside Reed Beds",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/desert/04-cactus",
+                "name": "Scattered Desert Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 6,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "starter-v1/desert/05-ground_cover",
+                "name": "Sunbaked Dead Scrub",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.4,
+                  "patchScale": 80.0,
+                  "patchStrength": 0.45,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 4,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dead_bush",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "rtg:cactus_gardens",
+            "name": "Cactus Gardens",
+            "weight": 35.29,
+            "brushes": [
+              {
+                "id": "desert-bank-trees",
+                "name": "Riverside Acacia Sentinels",
+                "type": "rtg:trees",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.12,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spacing": 6,
+                  "variants": [
+                    {
+                      "generator": "ACACIA_BUCHERI",
+                      "palette": "minecraft:acacia",
+                      "weight": 100,
+                      "minHeight": 7,
+                      "maxHeight": 10,
+                      "trunkShare": 0.5,
+                      "leaves": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-shrubs",
+                "name": "Lush Riverbank Scrub",
+                "type": "rtg:shrubs",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "LUSH_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "minHeight": 1,
+                  "maxHeight": 2,
+                  "minDiameter": 3,
+                  "maxDiameter": 3,
+                  "spacing": 1,
+                  "variants": [
+                    {
+                      "wood": "minecraft:acacia_log",
+                      "leaves": "minecraft:acacia_leaves",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-cactus",
+                "name": "Sandy Bank Cacti",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.6,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "SANDY_BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 2,
+                  "samples": 3,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert-bank-cane",
+                "name": "Riverside Reed Beds",
+                "type": "rtg:sugar_cane",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 3.0,
+                  "patchScale": 64.0,
+                  "patchStrength": 0.0,
+                  "target": "BANKS",
+                  "filters": {
+                    "minY": -2048,
+                    "maxY": 2048,
+                    "maxStep": -1,
+                    "ground": []
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:sugar_cane",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert/garden-cacti",
+                "name": "Clustered Cactus Gardens",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 2.2,
+                  "patchScale": 65.0,
+                  "patchStrength": 0.8,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:sand",
+                      "minecraft:red_sand"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 10,
+                  "minSize": 1,
+                  "maxSize": 3,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert/tall-cacti",
+                "name": "Tall Cactus Sentinels",
+                "type": "rtg:cactus",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 0.28,
+                  "patchScale": 65.0,
+                  "patchStrength": 0.65,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:sand",
+                      "minecraft:red_sand"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 3,
+                  "samples": 2,
+                  "minSize": 4,
+                  "maxSize": 5,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:cactus",
+                      "weight": 100
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "desert/garden-scrub",
+                "name": "Dry Scrub Between Cacti",
+                "type": "rtg:ground_cover",
+                "enabled": true,
+                "distribution": {
+                  "attempts": 1.1,
+                  "patchScale": 55.0,
+                  "patchStrength": 0.5,
+                  "target": "BIOME",
+                  "filters": {
+                    "minY": -64,
+                    "maxY": 319,
+                    "maxStep": -1,
+                    "ground": [
+                      "minecraft:sand",
+                      "minecraft:red_sand"
+                    ]
+                  }
+                },
+                "settings": {
+                  "spread": 5,
+                  "samples": 8,
+                  "minSize": 1,
+                  "maxSize": 1,
+                  "burial": 0,
+                  "waterEdge": false,
+                  "variants": [
+                    {
+                      "block": "minecraft:dead_bush",
+                      "weight": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "minecraft:cherry_grove": {
         "suppressVanilla": true,
