@@ -30,6 +30,7 @@ import com.whichonespink.rtg.decoration.feature.tree.species.cocos.TreeCocosNuci
 import com.whichonespink.rtg.decoration.feature.tree.species.cupressus.TreeCupressusSempervirens;
 import com.whichonespink.rtg.decoration.feature.tree.species.dracaena.TreeDracaenaCinnabari;
 import com.whichonespink.rtg.decoration.feature.tree.species.fungus.TreeGiantMushroom;
+import com.whichonespink.rtg.decoration.feature.tree.species.juniperus.TreeJuniperusOsteosperma;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaPungens;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaSitchensis;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusMonticola;
@@ -123,6 +124,8 @@ public enum TreeType {
         () -> new TreeGiantMushroom(false)),
     GIANT_RED_MUSHROOM("Giant red mushroom / domed cap", "rtg:mushroom_red", 4, 7, .32,
         () -> new TreeGiantMushroom(true)),
+    JUNIPERUS_OSTEOSPERMA("Juniperus osteosperma / twisted mesa juniper", "minecraft:spruce", 7, 11, .4,
+        TreeJuniperusOsteosperma::new),
     ADANSONIA_DIGITATA("Adansonia digitata / baobab", "minecraft:acacia", 14, 23, .55, TreeAdansoniaDigitata::new),
     QUALEA_GRANDIFLORA("Qualea grandiflora / crooked cerrado tree", "minecraft:oak", 8, 12, .4, TreeQualeaGrandiflora::new),
     BRACHYSTEGIA_SPICIFORMIS("Brachystegia spiciformis / miombo tree", "minecraft:oak", 12, 18, .45, TreeBrachystegiaSpiciformis::new),
@@ -403,7 +406,7 @@ public enum TreeType {
         }
 
         boolean barkThroughout = mangroveShape() || this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
-            || this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
+            || this == JUNIPERUS_OSTEOSPERMA || this == ADANSONIA_DIGITATA || this == QUALEA_GRANDIFLORA
             || this == BRACHYSTEGIA_SPICIFORMIS || cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
         tree.setLogBlock(timber).setBranchBlock(timber).setLeavesBlock(palette.leaves());

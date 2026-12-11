@@ -22807,327 +22807,697 @@
       "vanillaFirst": false
     },
     "minecraft:wooded_badlands": {
-      "brushes": [
-        {
-          "distribution": {
-            "attempts": 4.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/00-trees",
-          "name": "Trees",
-          "settings": {
-            "spacing": 5,
-            "variants": [
-              {
-                "generator": "QUERCUS_ROBUR",
-                "leaves": true,
-                "maxHeight": 11,
-                "minHeight": 7,
-                "palette": "minecraft:oak",
-                "trunkShare": 0.32,
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 0.08,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "LUSH_BANKS"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/01-trees",
-          "name": "Bank acacias",
-          "settings": {
-            "spacing": 5,
-            "variants": [
-              {
-                "generator": "ACACIA_BUCHERI",
-                "leaves": true,
-                "maxHeight": 10,
-                "minHeight": 7,
-                "palette": "minecraft:acacia",
-                "trunkShare": 0.45,
-                "weight": 100
-              }
-            ]
-          },
-          "type": "rtg:trees"
-        },
-        {
-          "distribution": {
-            "attempts": 0.7,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "LUSH_BANKS"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/02-shrubs",
-          "name": "Bank shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:acacia_leaves",
-                "weight": 100,
-                "wood": "minecraft:acacia_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.2,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "SANDY_BANKS"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/03-cactus",
-          "name": "Bank cactus",
-          "settings": {
-            "burial": 0,
-            "maxSize": 3,
-            "minSize": 1,
-            "samples": 4,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:cactus",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:cactus"
-        },
-        {
-          "distribution": {
-            "attempts": 1.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BANKS"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/04-sugar_cane",
-          "name": "Bank cane",
-          "settings": {
-            "burial": 0,
-            "maxSize": 3,
-            "minSize": 1,
-            "samples": 16,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:sugar_cane",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:sugar_cane"
-        },
-        {
-          "distribution": {
-            "attempts": 0.15,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/05-slab_boulders",
-          "name": "Small rock piles",
-          "settings": {
-            "maxHeight": 3,
-            "maxWidth": 4,
-            "minHeight": 2,
-            "minWidth": 2,
-            "palette": [
-              {
-                "block": "minecraft:cobblestone_slab",
-                "weight": 100
-              },
-              {
-                "block": "minecraft:mossy_cobblestone_slab",
-                "weight": 0
-              }
-            ]
-          },
-          "type": "rtg:slab_boulders"
-        },
-        {
-          "distribution": {
-            "attempts": 0.18,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/06-shrubs",
-          "name": "Shrubs",
-          "settings": {
-            "maxDiameter": 5,
-            "maxHeight": 2,
-            "minDiameter": 3,
-            "minHeight": 1,
-            "spacing": 1,
-            "variants": [
-              {
-                "leaves": "minecraft:oak_leaves",
-                "weight": 100,
-                "wood": "minecraft:oak_log"
-              }
-            ]
-          },
-          "type": "rtg:shrubs"
-        },
-        {
-          "distribution": {
-            "attempts": 0.6,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/07-cactus",
-          "name": "Cactus",
-          "settings": {
-            "burial": 0,
-            "maxSize": 3,
-            "minSize": 1,
-            "samples": 6,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:cactus",
-                "weight": 100
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:cactus"
-        },
-        {
-          "distribution": {
-            "attempts": 2.0,
-            "filters": {
-              "ground": [],
-              "maxStep": -1,
-              "maxY": 319,
-              "minY": -64
-            },
-            "patchScale": 80.0,
-            "patchStrength": 0.45,
-            "target": "BIOME"
-          },
-          "enabled": true,
-          "id": "starter-v1/wooded_badlands/08-ground_cover",
-          "name": "Ground Cover",
-          "settings": {
-            "boulderChance": 10,
-            "burial": 0,
-            "maxHeight": 2,
-            "maxSize": 1,
-            "maxWidth": 3,
-            "minHeight": 2,
-            "minSize": 1,
-            "minWidth": 3,
-            "options": {
-              "absorb": false,
-              "attachment": "",
-              "convertSoil": false,
-              "createWater": false,
-              "maxAge": 7,
-              "maxDepth": 32,
-              "minAge": 0,
-              "minAttachment": 1,
-              "minDepth": 1,
-              "searchHeight": 12,
-              "soil": "minecraft:red_sand"
-            },
-            "samples": 12,
-            "spread": 4,
-            "variants": [
-              {
-                "block": "minecraft:dead_bush",
-                "weight": 100
-              },
-              {
-                "block": "minecraft:short_grass",
-                "weight": 50
-              }
-            ],
-            "waterEdge": false
-          },
-          "type": "rtg:ground_cover"
-        }
-      ],
       "depositLimits": {},
       "overrides": {
         "minecraft:patch_dry_grass_badlands": true
       },
       "suppressAll": false,
       "suppressVanilla": true,
-      "vanillaFirst": false
+      "vanillaFirst": false,
+      "variants": [
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 3.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/twisted_junipers",
+              "name": "Twisted Mesa Junipers",
+              "settings": {
+                "spacing": 5,
+                "variants": [
+                  {
+                    "generator": "JUNIPERUS_OSTEOSPERMA",
+                    "leaves": true,
+                    "maxHeight": 11,
+                    "minHeight": 7,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.4,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 2.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/scrub_clumps",
+              "name": "Scrub Juniper Clumps",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 2,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 50,
+                    "wood": "minecraft:oak_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.22,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/weathered_deadfall",
+              "name": "Weathered Juniper Deadfall",
+              "settings": {
+                "maxLength": 5,
+                "minLength": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:oak_log",
+                    "weight": 50
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 3.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 48.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/dry_grasses",
+              "name": "Dry Mesa Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 18,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 90
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 8
+                  },
+                  {
+                    "block": "minecraft:dead_bush",
+                    "weight": 20
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.45,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/exposed_stones",
+              "name": "Exposed Stone Clusters",
+              "settings": {
+                "maxHeight": 2,
+                "maxWidth": 3,
+                "minHeight": 1,
+                "minWidth": 2,
+                "palette": [
+                  {
+                    "block": "minecraft:tuff_slab",
+                    "weight": 75
+                  },
+                  {
+                    "block": "minecraft:cobblestone_slab",
+                    "weight": 25
+                  }
+                ]
+              },
+              "type": "rtg:slab_boulders"
+            },
+            {
+              "distribution": {
+                "attempts": 0.08,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "LUSH_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/01-trees",
+              "name": "Green Riverbank Acacias",
+              "settings": {
+                "spacing": 5,
+                "variants": [
+                  {
+                    "generator": "ACACIA_BUCHERI",
+                    "leaves": true,
+                    "maxHeight": 10,
+                    "minHeight": 7,
+                    "palette": "minecraft:acacia",
+                    "trunkShare": 0.45,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.7,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "LUSH_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/02-shrubs",
+              "name": "Lush Riverbank Scrub",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:acacia_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:acacia_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "SANDY_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/03-cactus",
+              "name": "Sandy Bank Cacti",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 4,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:cactus",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:cactus"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/juniper_mesa/04-sugar_cane",
+              "name": "Waterside Cane",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 16,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:sugar_cane",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:sugar_cane"
+            }
+          ],
+          "id": "rtg:default",
+          "name": "Juniper Mesa",
+          "weight": 50.0
+        },
+        {
+          "brushes": [
+            {
+              "distribution": {
+                "attempts": 0.94,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 88.0,
+                "patchStrength": 0.45,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/ancient_oaks",
+              "name": "Ancient Mesa Oaks",
+              "settings": {
+                "spacing": 7,
+                "variants": [
+                  {
+                    "generator": "QUERCUS_FALCATA",
+                    "leaves": true,
+                    "maxHeight": 19,
+                    "minHeight": 13,
+                    "palette": "minecraft:oak",
+                    "trunkShare": 0.38,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.85,
+                "filters": {
+                  "ground": [],
+                  "maxStep": 1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 88.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/young_oaks",
+              "name": "Young Oak Thickets",
+              "settings": {
+                "spacing": 7,
+                "variants": [
+                  {
+                    "generator": "QUERCUS_ROBUR",
+                    "leaves": true,
+                    "maxHeight": 9,
+                    "minHeight": 7,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.35,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.24,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 72.0,
+                "patchStrength": 0.3,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/standing_relics",
+              "name": "Standing Oak Relics",
+              "settings": {
+                "spacing": 7,
+                "variants": [
+                  {
+                    "generator": "BETULA_PENDULA_SNAG",
+                    "leaves": false,
+                    "maxHeight": 13,
+                    "minHeight": 8,
+                    "palette": "minecraft:oak",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
+                    "trunkShare": 0.5,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 1.7,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 88.0,
+                "patchStrength": 0.6,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/oak_scrub",
+              "name": "Low Oak Scrub",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 2,
+                "variants": [
+                  {
+                    "leaves": "minecraft:oak_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:oak_wood"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.35,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 64.0,
+                "patchStrength": 0.4,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/deadfall",
+              "name": "Sun-bleached Oak Deadfall",
+              "settings": {
+                "maxLength": 5,
+                "minLength": 3,
+                "variants": [
+                  {
+                    "block": "minecraft:oak_log",
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:fallen_trees"
+            },
+            {
+              "distribution": {
+                "attempts": 3.5,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 56.0,
+                "patchStrength": 0.35,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/woodland_floor",
+              "name": "Dry Woodland Grasses",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 16,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:short_grass",
+                    "weight": 100
+                  },
+                  {
+                    "block": "minecraft:tall_grass",
+                    "weight": 10
+                  },
+                  {
+                    "block": "minecraft:dead_bush",
+                    "weight": 12
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:ground_cover"
+            },
+            {
+              "distribution": {
+                "attempts": 0.7,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 2048,
+                  "minY": -2048
+                },
+                "patchScale": 72.0,
+                "patchStrength": 0.5,
+                "target": "BIOME"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/leaf_litter",
+              "name": "Scattered Oak Leaf Litter",
+              "settings": {
+                "burial": 0,
+                "maxSize": 1,
+                "minSize": 1,
+                "samples": 8,
+                "spread": 5,
+                "variants": [
+                  {
+                    "block": "minecraft:leaf_litter",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:leaf_litter"
+            },
+            {
+              "distribution": {
+                "attempts": 0.08,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "LUSH_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/01-trees",
+              "name": "Green Riverbank Acacias",
+              "settings": {
+                "spacing": 5,
+                "variants": [
+                  {
+                    "generator": "ACACIA_BUCHERI",
+                    "leaves": true,
+                    "maxHeight": 10,
+                    "minHeight": 7,
+                    "palette": "minecraft:acacia",
+                    "trunkShare": 0.45,
+                    "weight": 100
+                  }
+                ]
+              },
+              "type": "rtg:trees"
+            },
+            {
+              "distribution": {
+                "attempts": 0.7,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "LUSH_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/02-shrubs",
+              "name": "Lush Riverbank Scrub",
+              "settings": {
+                "maxDiameter": 5,
+                "maxHeight": 2,
+                "minDiameter": 3,
+                "minHeight": 1,
+                "spacing": 1,
+                "variants": [
+                  {
+                    "leaves": "minecraft:acacia_leaves",
+                    "weight": 100,
+                    "wood": "minecraft:acacia_log"
+                  }
+                ]
+              },
+              "type": "rtg:shrubs"
+            },
+            {
+              "distribution": {
+                "attempts": 0.2,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "SANDY_BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/03-cactus",
+              "name": "Sandy Bank Cacti",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 4,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:cactus",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:cactus"
+            },
+            {
+              "distribution": {
+                "attempts": 1.0,
+                "filters": {
+                  "ground": [],
+                  "maxStep": -1,
+                  "maxY": 319,
+                  "minY": -64
+                },
+                "patchScale": 80.0,
+                "patchStrength": 0.45,
+                "target": "BANKS"
+              },
+              "enabled": true,
+              "id": "wooded_badlands/relic_oaklands/04-sugar_cane",
+              "name": "Waterside Cane",
+              "settings": {
+                "burial": 0,
+                "maxSize": 3,
+                "minSize": 1,
+                "samples": 16,
+                "spread": 4,
+                "variants": [
+                  {
+                    "block": "minecraft:sugar_cane",
+                    "weight": 100
+                  }
+                ],
+                "waterEdge": false
+              },
+              "type": "rtg:sugar_cane"
+            }
+          ],
+          "id": "rtg:relic_oaklands",
+          "name": "Relic Oaklands",
+          "weight": 50.0
+        }
+      ]
     }
   },
   "version": 2
