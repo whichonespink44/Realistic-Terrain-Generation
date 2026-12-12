@@ -20,10 +20,9 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 
 import com.whichonespink.rtg.Rtg;
-import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
+import com.whichonespink.rtg.surface.SurfaceTerrain;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
-import com.whichonespink.rtg.terrain.sampling.TerrainQueryCache;
 
 /**
  * Selects layered rock, slope-based rock mixtures and surface cover inside the native surface walk.
@@ -268,8 +267,8 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
         var regional = tuning.regionalEnabled() ? tuning.regional().resolve(palette) : null;
         var styles = regional == null ? null : access.rtg$random().getOrCreateNoise(CoastalCliffStyle.NOISE);
         return new SurfaceRules.SurfaceRule() {
-            private int[] heights;
-            private double[] slopes, shelter, broadSlopes;
+
+            private SurfaceTerrain terrain;
             private int coverSlot = -1;
             private int lastX, lastZ;
             private boolean ready, green, snow, climateSnow;
@@ -298,73 +297,19 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
                 return regional[family.ordinal()][rockSlot];
             }
 
-            private double height(int x, int z) {
-
-                return TerrainQueryCache.height(access.rtg$random().sampler(), x, z);
-            }
-
-            private void prepare() {
-
-                heights = new int[256];
-                slopes = new double[256];
-                var chunk = access.rtg$chunk();
-                for (int z = 0; z < 16; z++) {
-                    for (int x = 0; x < 16; x++) {
-                        heights[z * 16 + x] = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-                    }
-                }
-
-                for (int z = 0; z < 16; z++) {
-                    for (int x = 0; x < 16; x++) {
-                        slopes[z * 16 + x] = LocalSlopeCondition.slope(heights, x, z);
-                    }
-                }
-
-                shelter = new double[4];
-                broadSlopes = new double[4];
-                if (tuning.greenHollowAmount() <= 0 && tuning.treatmentValue() < 2.5) {
-                    return;
-                }
-
-                int bx = access.rtg$x() & ~15, bz = access.rtg$z() & ~15;
-
-                // Twenty bounded nominal samples per active chunk/rule, interpolated between shared corners.
-                for (int iz = 0; iz < 2; iz++) {
-                    for (int ix = 0; ix < 2; ix++) {
-                        int x = bx + ix * 16, z = bz + iz * 16;
-                        double h = height(x, z);
-                        double[] rises = {height(x - 64, z) - h, height(x + 64, z) - h, height(x, z - 64) - h, height(x,
-                            z + 64) - h};
-                        if (tuning.treatmentValue() >= 2.5) {
-
-                            // Shared world-grid corners keep the broad field continuous across chunk edges.
-                            // Signed curvature distinguishes a hollow from a crest. Opposed rises find gullies.
-                            shelter[iz * 2 + ix] = (rises[0] + rises[1] + rises[2] + rises[3]) * .25;
-                            broadSlopes[iz * 2 + ix] = Math.hypot((rises[1] - rises[0]) / 128,
-                                (rises[3] - rises[2]) / 128);
-                            continue;
-                        }
-
-                        java.util.Arrays.sort(rises);
-
-                        // Three directions must rise: avoids greening flat summits and open valley sides.
-                        shelter[iz * 2 + ix] = rises[1];
-                    }
-                }
-            }
-
             public BlockState tryApply(int x, int y, int z) {
 
-                if (heights == null) {
-                    prepare();
+                if (terrain == null) {
+                    terrain = new SurfaceTerrain(access.rtg$chunk(), Heightmap.Types.WORLD_SURFACE_WG,
+                        access.rtg$random().sampler());
                 }
 
-                int index = (z & 15) * 16 + (x & 15), top = heights[index];
+                int top = terrain.local().top(x, z);
                 if (!ready || lastX != x || lastZ != z) {
                     ready = true;
                     lastX = x;
                     lastZ = z;
-                    slope = slopes[index];
+                    slope = terrain.local().slope(x, z);
                     if (styles != null) {
                         regionalSelection = styles.getValue(x, 0, z);
                         regionalFamily = RegionalRockPalettes.family(regionalSelection, 0);
@@ -390,11 +335,11 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
                         broken = noise.getValue(x * 4.1, 103, z * 4.1);
                     }
 
-                    double u = (x & 15) / 16.0, v = (z & 15) / 16.0;
-                    double s = (shelter[0] * (1 - u) + shelter[1] * u) * (1 - v) + (shelter[2] * (1 - u) + shelter[3] * u) * v;
-                    green = tuning.treatmentValue() < 2.5 && tuning.greenHollowAmount() > 0 && slope < .35 && s > 5 && weather > .6 - 1.2 * tuning.greenHollowAmount();
+                    green = tuning.treatmentValue() < 2.5 && tuning.greenHollowAmount() > 0 && slope < .35
+                        && terrain.hollow(x, z) > 5 && weather > .6 - 1.2 * tuning.greenHollowAmount();
                     if (tuning.treatmentValue() >= 2.5) {
-                        double broad = (broadSlopes[0] * (1 - u) + broadSlopes[1] * u) * (1 - v) + (broadSlopes[2] * (1 - u) + broadSlopes[3] * u) * v;
+                        double s = terrain.shelter(x, z);
+                        double broad = terrain.broadSlope(x, z);
                         double edge = noise.getValue(x / tuning.coverPatchScale(), 719, z / tuning.coverPatchScale());
                         if (tuning.screeCover() && access.rtg$biome().is(Biomes.WINDSWEPT_HILLS)) {
                             coverSlot = windsweptHillsMaterial(tuning, slope, broad, s, edge, weather);

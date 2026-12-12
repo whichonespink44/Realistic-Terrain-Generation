@@ -16,10 +16,12 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -29,10 +31,16 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Cover;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Heights;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Strata;
+import com.whichonespink.rtg.surface.TerrainConditions.Condition;
+import com.whichonespink.rtg.surface.TerrainConditions.Direction;
+import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
+import com.whichonespink.rtg.surface.TerrainConditions.Preference;
+import com.whichonespink.rtg.surface.TerrainConditions.Signal;
 import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
@@ -44,15 +52,72 @@ import com.whichonespink.rtg.terrain.TerrainCompilation;
 public final class BiomeSurfaceTest {
 
     @GameTest
+    public void terrainSettings(GameTestHelper test) {
+
+        var range = new Preference(Direction.RANGE, 15, 25, 40.0, 55.0, 3);
+        var slope = new Condition(10.0, null, false, range);
+        var river = new Condition(null, null, false, new Preference(Direction.HIGHER, 0, 1, null, null, 1));
+        var settings = new TerrainConditions(Distribution.NOISE_AND_TERRAIN,
+            Map.of(Signal.LOCAL_SLOPE, slope, Signal.RIVER_INFLUENCE, river), 0, .5);
+        var json = RecipeBook.GSON.toJsonTree(settings);
+        test.assertTrue(settings.equals(RecipeBook.GSON.fromJson(json, TerrainConditions.class)),
+            "Terrain conditions survive a settings round trip");
+        test.assertTrue(settings.needs(Signal.LOCAL_SLOPE) && !settings.needs(Signal.RIVER_INFLUENCE),
+            "At zero influence only hard limits require samples");
+        var terrain = new TerrainConditions(Distribution.TERRAIN, settings.conditions(), 0, .5);
+        test.assertTrue(terrain.needs(Signal.RIVER_INFLUENCE), "Terrain-only scoring ignores noise influence");
+        for (var signal : Signal.values()) {
+            test.assertTrue(!TerrainConditions.noise().needs(signal), "Noise alone requires no terrain samples");
+        }
+
+        boolean rejected = false;
+        try {
+            new TerrainConditions(Distribution.TERRAIN, Map.of(Signal.RIVER_INFLUENCE, slope), .5, .5);
+        }
+        catch (IllegalArgumentException expected) {
+            rejected = true;
+        }
+
+        test.assertTrue(rejected, "River influence rejects slope units");
+        test.succeed();
+    }
+
+    @GameTest
+    public void terrainSnapshot(GameTestHelper test) {
+
+        var chunk = fixture(test, 1);
+        var zero = DensityFunctions.constant(0);
+        var one = DensityFunctions.constant(1);
+        var routing = new RiverRouting(one, zero, one);
+        var sampler = new Climate.Sampler(zero, zero, one, zero, zero, routing, List.of());
+        var terrain = new SurfaceTerrain(chunk, Heightmap.Types.WORLD_SURFACE_WG, sampler);
+        for (int x : new int[]{0, 7, 15}) {
+            test.assertTrue(terrain.sample(Signal.ELEVATION, x, 0, 63) == 17 + x, "Sea-relative ground height");
+            test.assertTrue(terrain.sample(Signal.LOCAL_SLOPE, x, 0, 0) == 45, "Local rise/run converts to degrees");
+            test.assertTrue(terrain.sample(Signal.BROAD_SLOPE, x, 0, 0) == 0, "Flat regional height field");
+            test.assertTrue(terrain.sample(Signal.SHELTER, x, 0, 0) == 0, "Flat land has neutral shelter");
+            test.assertTrue(terrain.sample(Signal.RIVER_INFLUENCE, x, 0, 0) == 1, "Routed river wins over weirdness");
+        }
+
+        var other = new Climate.Sampler(zero, zero, one, zero, zero, one, List.of());
+        var dry = new SurfaceTerrain(chunk, Heightmap.Types.WORLD_SURFACE_WG, other);
+        test.assertTrue(dry.riverInfluence(0, 0) == 0 && terrain.riverInfluence(0, 0) == 1,
+            "Separate snapshots retain their own sampler and river fallback");
+        test.succeed();
+    }
+
+    @GameTest
     public void coverAndStrata(GameTestHelper test) throws Exception {
 
-        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
+            GenerationSettings.completePreset());
         var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
         var manager = new BiomeManager(new FixedBiomes(biome), 0);
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
         var ops = RegistryOps.create(JsonOps.INSTANCE, test.getLevel().registryAccess());
         var base = new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 2);
-        var stone = JsonParser.parseString("{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
+        var stone = JsonParser.parseString(
+            "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
         var normalJson = BaseSurfaceRules.apply(stone, Map.of("minecraft:plains", base), 63).getAsJsonObject();
         var sequence = normalJson.getAsJsonArray("sequence");
         // The fixture provides finished terrain rather than a NoiseChunk preliminary-height cache.
@@ -78,7 +143,8 @@ public final class BiomeSurfaceTest {
                         var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
                         var chunk = fixture(test, slope);
                         var columns = new SurfaceColumns(chunk, random.getOrCreateNoise(Noises.SURFACE));
-                        var rule = new BiomeSurfaceRule(63, new BiomeSurfaceRule.Settings(book.features(), book.base()), normal);
+                        var rule = new BiomeSurfaceRule(63, new BiomeSurfaceRule.Settings(book.features(), book.base()),
+                            normal);
                         var decoded = BiomeSurfaceRule.CODEC.codec().parse(ops,
                             BiomeSurfaceRule.CODEC.codec().encodeStart(ops, rule).getOrThrow()).getOrThrow();
                         random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, decoded,
