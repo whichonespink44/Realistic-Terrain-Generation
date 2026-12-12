@@ -22,6 +22,7 @@ import com.whichonespink.rtg.decoration.helper.DecorationWorldAccess;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
+import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
 import com.whichonespink.rtg.surface.biome.SurfaceBleed;
 
 /**
@@ -84,6 +85,43 @@ public final class SurfaceRuntime {
         };
     }
 
+    static boolean accepts(SurfaceBook.Rule rule, SurfaceTerrain terrain, long seed, int x, int z, int seaLevel) {
+
+        var settings = rule.conditions();
+        if (settings.distribution() == Distribution.NOISE) {
+            return matches(rule, noise(seed, rule, x, z));
+        }
+
+        double suitability = settings.suitability(terrain, x, z, seaLevel);
+        if (suitability < 0) {
+            return false;
+        }
+
+        if (settings.distribution() == Distribution.TERRAIN) {
+            return suitability >= settings.minimumSuitability();
+        }
+
+        double sample = noise(seed, rule, x, z);
+        if (settings.influence() == 0 || suitability == .5) {
+            return matches(rule, sample);
+        }
+
+        // Shift the patch edge, retaining some noise even at full terrain influence.
+        double margin = switch (rule.selection()) {
+            case BELOW -> rule.low() - sample;
+            case ABOVE -> sample - rule.high();
+            case OUTSIDE -> Math.max(rule.low() - sample, sample - rule.high());
+        };
+        double blend = .9 * settings.influence();
+        return (1 - blend) * margin / (1 + rule.detailStrength()) + blend * (suitability - .5) > 0;
+    }
+
+    private static SurfaceTerrain snapshot(WorldGenLevel world, BlockPos origin) {
+
+        return new SurfaceTerrain(world.getChunk(origin), Heightmap.Types.OCEAN_FLOOR_WG,
+            world.getLevel().getChunkSource().randomState().sampler());
+    }
+
     public static void paint(WorldGenLevel world, BlockPos origin, SurfaceBook book) {
 
         paintGround(world, origin, book);
@@ -98,6 +136,7 @@ public final class SurfaceRuntime {
         }
 
         SurfaceColumns columns = null;
+        SurfaceTerrain terrain = null;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 int bx = origin.getX() + x, bz = origin.getZ() + z;
@@ -134,7 +173,11 @@ public final class SurfaceRuntime {
                     var features = book.features().get(biome);
                     if (features != null && features.cover().enabled()) {
                         if (columns == null) {
-                            columns = new SurfaceColumns(world.getChunk(origin),
+                            if (terrain == null) {
+                                terrain = snapshot(world, origin);
+                            }
+
+                            columns = new SurfaceColumns(terrain.local(),
                                 world.getLevel().getChunkSource().randomState().getOrCreateNoise(
                                     Noises.SURFACE));
                         }
@@ -149,7 +192,23 @@ public final class SurfaceRuntime {
                     }
 
                     String material = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                    boolean mixed = paintMix(world, position, book, biome, material);
+                    boolean mixed = false;
+                    for (var rule : book.rules(biome)) {
+                        if (!rule.enabled() || !rule.ground().contains(material)) {
+                            continue;
+                        }
+
+                        if (terrain == null && rule.conditions().distribution() != Distribution.NOISE) {
+                            terrain = snapshot(world, origin);
+                        }
+
+                        if (accepts(rule, terrain, world.getSeed(), bx, bz, world.getSeaLevel())
+                            && paintMix(world, position, rule)) {
+                            mixed = true;
+                            break;
+                        }
+                    }
+
                     if (!mixed && blend != null && state.is(Blocks.GRASS_BLOCK) && y >= world.getSeaLevel() - 1) {
                         paintDryOceanGrass(world, position, book, blend);
                     }
@@ -160,31 +219,21 @@ public final class SurfaceRuntime {
         }
     }
 
-    private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook book, String biome,
-                                    String material) {
+    private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
 
-        for (var rule : book.rules(biome)) {
-            if (!rule.enabled() || !rule.ground().contains(material)
-                || !matches(rule, noise(world.getSeed(), rule, position.getX(), position.getZ()))) {
-                continue;
-            }
-
-            var id = Identifier.parse(rule.block());
-            if (!BuiltInRegistries.BLOCK.containsKey(id)) {
-                continue;
-            }
-
-            var replacement = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
-            if (replacement.getBlock() instanceof FallingBlock && !world.getBlockState(
-                position.below()).isSolidRender()) {
-                continue;
-            }
-
-            world.setBlock(position, replacement, 2);
-            return true;
+        var id = Identifier.parse(rule.block());
+        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+            return false;
         }
 
-        return false;
+        var replacement = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
+        if (replacement.getBlock() instanceof FallingBlock && !world.getBlockState(
+            position.below()).isSolidRender()) {
+            return false;
+        }
+
+        world.setBlock(position, replacement, 2);
+        return true;
     }
 
     private static void paintDryOceanGrass(WorldGenLevel world, BlockPos position, SurfaceBook book,

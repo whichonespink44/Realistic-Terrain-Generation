@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.surface;
 
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -14,8 +15,18 @@ public final class SurfaceColumns {
 
     public SurfaceColumns(ChunkAccess chunk, NormalNoise noise) {
 
+        this(new SurfaceTerrain.Local(chunk, Heightmap.Types.OCEAN_FLOOR_WG), noise);
+    }
+
+    public SurfaceColumns(ChunkAccess chunk, NormalNoise noise, Climate.Sampler sampler) {
+
+        this(new SurfaceTerrain.Local(chunk, Heightmap.Types.OCEAN_FLOOR_WG, sampler), noise);
+    }
+
+    SurfaceColumns(SurfaceTerrain.Local terrain, NormalNoise noise) {
+
+        this.terrain = terrain;
         this.noise = noise;
-        terrain = new SurfaceTerrain.Local(chunk, Heightmap.Types.OCEAN_FLOOR_WG);
     }
 
     public int top(int x, int z) {

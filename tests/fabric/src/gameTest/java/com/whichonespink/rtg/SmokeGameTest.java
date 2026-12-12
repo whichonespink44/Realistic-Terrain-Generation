@@ -68,6 +68,7 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
+import com.whichonespink.rtg.surface.TerrainConditions;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.water.OceanFloorMaterials;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
@@ -275,6 +276,28 @@ public final class SmokeGameTest {
         }
 
         test.assertTrue(painted > 0, "Configured surface material actually reaches eligible ground");
+
+        var limit = new TerrainConditions.Condition(230.0, 230.0, false, null);
+        var terrain = new TerrainConditions(TerrainConditions.Distribution.TERRAIN,
+            Map.of(TerrainConditions.Signal.ELEVATION, limit), .5, .5);
+        var match = rule.terrain(terrain).ground(List.of("minecraft:podzol")).block("minecraft:moss_block");
+        var reject = match.terrain(terrain.with(TerrainConditions.Signal.ELEVATION,
+            new TerrainConditions.Condition(231.0, null, false, null))).block("minecraft:stone");
+        for (String key : entries.keySet()) {
+            entries.put(key, List.of(reject, match, match.block("minecraft:gravel")));
+        }
+
+        SurfaceRuntime.paint(region, position, new SurfaceBook(entries));
+        int moss = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                if (world.getBlockState(position.offset(x, 0, z)).is(Blocks.MOSS_BLOCK)) {
+                    moss++;
+                }
+            }
+        }
+
+        test.assertTrue(moss == painted, "First matching terrain rule replaces eligible ground");
 
         // Exercise the actual native surface builder on a controlled submerged stone shelf.
         var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,

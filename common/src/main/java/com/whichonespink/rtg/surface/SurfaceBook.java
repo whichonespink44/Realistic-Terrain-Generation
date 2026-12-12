@@ -190,7 +190,34 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
     public enum Selection {BELOW, ABOVE, OUTSIDE}
 
     public record Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
-                       double detailStrength, double low, double high, Selection selection) {
+                       double detailStrength, double low, double high, Selection selection, TerrainConditions terrain) {
+
+        public Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
+                    double detailStrength, double low, double high, Selection selection) {
+
+            this(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection, null);
+        }
+
+        public TerrainConditions conditions() {
+
+            return terrain == null ? TerrainConditions.noise() : terrain;
+        }
+
+        public Rule terrain(TerrainConditions value) {
+
+            if (TerrainConditions.noise().equals(value)) {
+                value = null;
+            }
+
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
+                value);
+        }
+
+        public Rule duplicate() {
+
+            return new Rule(UUID.randomUUID().toString(), enabled, block, ground, scale, detailScale,
+                detailStrength, low, high, selection, terrain);
+        }
 
         public Rule {
 
@@ -204,39 +231,56 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
                 net.minecraft.resources.Identifier.parse(g);
             }
 
-            if (ground.size() > 32 || !Double.isFinite(scale) || scale < 4 || scale > 256 || !Double.isFinite(detailScale) || detailScale < 2 || detailScale > 64 || !Double.isFinite(detailStrength) || detailStrength < 0 || detailStrength > 1 || !Double.isFinite(low) || !Double.isFinite(high) || low < -1 || high > 1 || low > high) {
+            if (ground.size() > 32 || !Double.isFinite(scale) || scale < 4 || scale > 256 || !Double.isFinite(
+                detailScale) || detailScale < 2 || detailScale > 64 || !Double.isFinite(
+                detailStrength) || detailStrength < 0 || detailStrength > 1 || !Double.isFinite(
+                low) || !Double.isFinite(high) || low < -1 || high > 1 || low > high) {
                 throw new IllegalArgumentException("Invalid surface noise");
             }
         }
 
         public static Rule forest() {
 
-            return new Rule(UUID.randomUUID().toString(), true, "minecraft:podzol", List.of("minecraft:grass_block", "minecraft:dirt"), 12, 8, 0, -.4, .6, Selection.OUTSIDE);
+            return new Rule(UUID.randomUUID().toString(), true, "minecraft:podzol",
+                List.of("minecraft:grass_block", "minecraft:dirt"), 12, 8, 0, -.4, .6, Selection.OUTSIDE);
         }
 
         public Rule enabled(boolean v) {
 
-            return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection);
+            return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain);
         }
 
         public Rule block(String v) {
 
-            return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection);
+            return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection, terrain);
         }
 
         public Rule ground(List<String> v) {
 
-            return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection);
+            return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection, terrain);
         }
 
         public Rule selection(Selection v) {
 
-            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v);
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v, terrain);
         }
 
         public Rule with(int optionIndex, double value) {
 
-            return new Rule(id, enabled, block, ground, optionIndex == 0 ? value : scale, optionIndex == 1 ? value : detailScale, optionIndex == 2 ? value : detailStrength, optionIndex == 3 ? value : Math.min(low, optionIndex == 4 ? value : high), optionIndex == 4 ? value : Math.max(high, optionIndex == 3 ? value : low), selection);
+            double nextLow = low;
+            double nextHigh = high;
+            if (optionIndex == 3) {
+                nextLow = value;
+                nextHigh = Math.max(value, high);
+            }
+            else if (optionIndex == 4) {
+                nextHigh = value;
+                nextLow = Math.min(low, value);
+            }
+
+            return new Rule(id, enabled, block, ground, optionIndex == 0 ? value : scale,
+                optionIndex == 1 ? value : detailScale, optionIndex == 2 ? value : detailStrength,
+                nextLow, nextHigh, selection, terrain);
         }
     }
 }

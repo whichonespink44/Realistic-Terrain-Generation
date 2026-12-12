@@ -14,6 +14,8 @@ import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.TerrainConditions;
+import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.water.WaterSurfaces;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
@@ -47,6 +49,8 @@ public final class SurfaceEditor {
     private String rockSearch = "";
     private int basePicker;
     private String baseSearch = "";
+    private final MixTerrainEditor terrainEditor;
+    private boolean copyMix;
     private int surfaceRule = -1;
     private boolean rockEditor, surfaceMaterials, surfaceGroundPicker;
     private String surfaceSearch = "";
@@ -55,6 +59,7 @@ public final class SurfaceEditor {
 
         this.session = session;
         this.view = view;
+        terrainEditor = new MixTerrainEditor(view, this::currentTerrain, this::saveTerrain);
         biomeSurfaces = new BiomeSurfaceEditor(session, view);
         cliffPalettes = new CliffPaletteEditor(session, view);
         regionalPalettes = new RegionalPaletteEditor(view, this::closeRegionalPalettes);
@@ -79,6 +84,8 @@ public final class SurfaceEditor {
 
     public void resetNavigation() {
 
+        terrainEditor.reset();
+        copyMix = false;
         biomeSurfaces.reset();
         editingCliffs = false;
         cliffPalettes.resetNavigation();
@@ -103,7 +110,7 @@ public final class SurfaceEditor {
 
     public String ruleRoute() {
 
-        return surfaceRule + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker
+        return surfaceRule + "/" + copyMix + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker
             + "/" + regionalEditor + "/" + regionalPalettes.route()
             + "/" + editingCliffs + "/" + cliffPalettes.route() + "/" + biomeSurfaces.route();
     }
@@ -438,6 +445,130 @@ public final class SurfaceEditor {
         });
     }
 
+    private void noiseControls(SurfaceBook.Rule rule) {
+
+        view.row("Selection: " + rule.selection(), this::cycleSelection);
+        view.note("Cutoffs are noise values. A detail strength of zero disables detail.");
+        noiseSlider(0, "Broad scale", rule.scale(), 4, 256, 12);
+        noiseSlider(1, "Detail scale", rule.detailScale(), 2, 64, 8);
+        noiseSlider(2, "Detail strength", rule.detailStrength(), 0, 1, 0);
+        if (rule.selection() != SurfaceBook.Selection.ABOVE) {
+            noiseSlider(3, "Low cutoff", rule.low(), -1, 1, -.4);
+        }
+
+        if (rule.selection() != SurfaceBook.Selection.BELOW) {
+            noiseSlider(4, "High cutoff", rule.high(), -1, 1, .6);
+        }
+    }
+
+    private void cycleSelection() {
+
+        var rule = currentMixes().get(surfaceRule);
+        var options = SurfaceBook.Selection.values();
+        replaceMix(rule.selection(options[(rule.selection().ordinal() + 1) % options.length]));
+        view.rebuildEditor();
+    }
+
+    private void noiseSlider(int index, String label, double value, double min, double max, double initial) {
+
+        class Slider {
+
+            void set(double amount) {
+
+                replaceMix(currentMixes().get(surfaceRule).with(index, amount));
+            }
+
+            void reset() {
+
+                set(initial);
+            }
+
+            String format(double amount) {
+
+                return String.format(Locale.ROOT, "%.2f", amount);
+            }
+        }
+
+        var slider = new Slider();
+        view.number(label, value, min, max, "Below uses the low cutoff. Above uses the high cutoff. Outside uses both.",
+            slider::set, slider::format, slider::reset);
+    }
+
+    private List<SurfaceBook.Rule> currentMixes() {
+
+        return session.draft().surface().ground().rules(BiomeIds.canonical(view.selectedBiome()));
+    }
+
+    private TerrainConditions currentTerrain() {
+
+        return currentMixes().get(surfaceRule).conditions();
+    }
+
+    private void saveTerrain(TerrainConditions settings) {
+
+        replaceMix(currentMixes().get(surfaceRule).terrain(settings));
+    }
+
+    private void replaceMix(SurfaceBook.Rule rule) {
+
+        var list = new ArrayList<>(currentMixes());
+        list.set(surfaceRule, rule);
+        surfaceRules(list);
+    }
+
+    private void duplicateMix() {
+
+        insertMix(currentMixes().get(surfaceRule), surfaceRule + 1);
+    }
+
+    private void insertMix(SurfaceBook.Rule rule, int index) {
+
+        var list = new ArrayList<>(currentMixes());
+        if (list.size() >= 32) {
+            return;
+        }
+
+        list.add(index, rule.duplicate());
+        surfaceRules(list);
+        surfaceRule = index;
+        copyMix = false;
+        terrainEditor.reset();
+        view.rebuildEditor();
+    }
+
+    private void toggleMixCopy() {
+
+        copyMix = !copyMix;
+        view.rebuildEditor();
+    }
+
+    private void mixSources(String destination) {
+
+        view.row("< Surface", this::toggleMixCopy);
+        view.note("Choose a mix to append an independent copy to " + WorkbenchScreen.name(destination) + ".");
+        var book = session.draft().surface().ground();
+        var sources = new ArrayList<>(book.biomes().keySet());
+        Collections.sort(sources);
+        for (String source : sources) {
+            if (source.equals(destination)) {
+                continue;
+            }
+
+            int index = 0;
+            for (var mix : book.rules(source)) {
+                String label = WorkbenchScreen.name(source) + " / " + (++index) + ". " + mix.block();
+                view.row(label, new Runnable() {
+
+                    @Override
+                    public void run() {
+
+                        insertMix(mix, currentMixes().size());
+                    }
+                });
+            }
+        }
+    }
+
     private void surfaceRules(List<SurfaceBook.Rule> rules) {
 
         session.edit(session.draft().withSurface(session.draft().surface().ground(
@@ -504,6 +635,11 @@ public final class SurfaceEditor {
         String key = BiomeIds.canonical(view.selectedBiome());
         var rules = session.draft().surface().ground().rules(key);
         var rock = session.draft().surface().rocks().get(key);
+        if (copyMix) {
+            mixSources(key);
+            return;
+        }
+
         if (copyShading) {
             shadingCopyPicker(key);
             return;
@@ -528,7 +664,7 @@ public final class SurfaceEditor {
         if (surfaceRule >= 0 && surfaceRule < rules.size()) {
             var rule = rules.get(surfaceRule);
             if (surfaceMaterials || surfaceGroundPicker) {
-                view.row("< Noise rule", () -> {
+                view.row("< Surface mix", () -> {
                     surfaceMaterials = false;
                     surfaceGroundPicker = false;
                     view.rebuildEditor();
@@ -574,6 +710,7 @@ public final class SurfaceEditor {
             }
 
             view.row("< Surface", () -> {
+                terrainEditor.reset();
                 surfaceRule = -1;
                 view.rebuildEditor();
             });
@@ -586,20 +723,9 @@ public final class SurfaceEditor {
                 surfaceSearch = "";
                 view.rebuildEditor();
             });
-            view.row("Selection: " + rule.selection(), () -> {
-                surfaceChange(v -> v.selection(SurfaceBook.Selection.values()[(v.selection().ordinal() + 1) % 3]));
-                view.rebuildEditor();
-            });
-            view.note(
-                "Every eligible column is evaluated. Outside matching patches the existing ground remains. Cutoffs are noise values, not percentages.");
-            String[] labels = {"Broad scale", "Detail scale", "Detail strength", "Low cutoff", "High cutoff"};
-            double[] values = {rule.scale(), rule.detailScale(), rule.detailStrength(), rule.low(), rule.high()}, min = {4, 2, 0, -1, -1}, max = {256, 64, 1, 1, 1}, reset = {12, 8, 0, -.4, .6};
-            for (int i = 0; i < 5; i++) {
-                int index = i;
-                view.number(labels[i], values[i], min[i], max[i],
-                    "Below uses the low cutoff; Above uses the high cutoff; Outside uses both. Detail strength zero disables detail.",
-                    v -> surfaceChange(r -> r.with(index, v)), v -> String.format(Locale.ROOT, "%.2f", v),
-                    () -> surfaceChange(r -> r.with(index, reset[index])));
+            terrainEditor.build();
+            if (rule.conditions().distribution() != Distribution.TERRAIN) {
+                noiseControls(rule);
             }
 
             view.heading("Eligible ground");
@@ -621,12 +747,17 @@ public final class SurfaceEditor {
             });
             view.note(
                 "Up to 32 selected blocks. Empty means no eligible ground. Submerged ground and block entities remain protected.");
+            if (rules.size() < 32) {
+                view.row("Duplicate mix", this::duplicateMix);
+            }
+
             view.row("Move rule up", () -> moveSurface(-1));
             view.row("Move rule down", () -> moveSurface(1));
             view.row("Remove rule", () -> {
                 var list = new ArrayList<>(rules);
                 list.remove(surfaceRule);
                 surfaceRules(list);
+                terrainEditor.reset();
                 surfaceRule = -1;
                 view.rebuildEditor();
             });
@@ -691,7 +822,7 @@ public final class SurfaceEditor {
             surfaceRule = 0;
             view.rebuildEditor();
         });
-        view.row("Add noise patch rule", () -> {
+        view.row("Add surface mix", () -> {
             var list = new ArrayList<>(rules);
             if (list.size() < 32) {
                 list.add(SurfaceBook.Rule.forest());
@@ -701,6 +832,10 @@ public final class SurfaceEditor {
 
             view.rebuildEditor();
         });
+        if (rules.size() < 32) {
+            view.row("Copy mix from another biome...", this::toggleMixCopy);
+        }
+
         view.heading("Ground rules: first match wins");
         for (int i = 0; i < rules.size(); i++) {
             int index = i;

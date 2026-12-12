@@ -15,6 +15,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Noises;
@@ -73,7 +75,10 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
         return new SurfaceRules.SurfaceRule() {
 
             private SurfaceColumns columns;
-            private String lastBiome = "";
+            private ResourceKey<Biome> lastBiome;
+            private BiomeSurfaceSettings features;
+            private BlockState[] layers;
+            private int baseDepth;
             private int lastX;
             private int lastZ;
             private boolean exposed;
@@ -82,18 +87,28 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
             @Override
             public BlockState tryApply(int x, int y, int z) {
 
-                String biome = access.rtg$biome().unwrapKey().orElseThrow().identifier().toString();
-                var features = book.features().get(biome);
+                // A cave can change the biome part-way down a column.
+                var biome = access.rtg$biome().unwrapKey().orElseThrow();
+                boolean changed = biome != lastBiome;
+                if (changed) {
+                    lastBiome = biome;
+                    String id = biome.identifier().toString();
+                    features = book.features().get(id);
+                    if (features != null) {
+                        baseDepth = book.base(id).depth();
+                        layers = beds.get(id);
+                    }
+                }
+
                 if (features == null || !features.cover().enabled() && !features.strata().enabled()) {
                     return delegate.tryApply(x, y, z);
                 }
 
                 if (columns == null) {
-                    columns = new SurfaceColumns(chunk, noise);
+                    columns = new SurfaceColumns(chunk, noise, access.rtg$random().sampler());
                 }
 
-                if (!lastBiome.equals(biome) || x != lastX || z != lastZ) {
-                    lastBiome = biome;
+                if (changed || x != lastX || z != lastZ) {
                     lastX = x;
                     lastZ = z;
                     exposed = columns.exposed(features.cover(), x, z, seaLevel);
@@ -108,7 +123,7 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
                 // Do not extend hillside cover decisions onto detached underground cave floors.
                 int top = columns.top(x, z);
                 boolean connected = access.rtg$stoneDepthAbove() == top - y + 1;
-                int depth = book.base(biome).depth();
+                int depth = baseDepth;
                 if (depth < 0) {
                     depth = access.rtg$surfaceDepth();
                 }
@@ -124,7 +139,6 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
                 }
 
                 if (features.strata().enabled() && features.strata().heights().contains(y, seaLevel)) {
-                    var layers = beds.get(biome);
                     return layers[Math.floorMod(y + offset, layers.length)];
                 }
 
@@ -150,7 +164,8 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
 
         public SurfaceBook.Base base(String biome) {
 
-            return bases.getOrDefault(biome, SurfaceBook.Base.inherit());
+            var base = bases.get(biome);
+            return base != null ? base : SurfaceBook.Base.inherit();
         }
 
         private static Settings decode(Dynamic<?> value) {

@@ -24,10 +24,14 @@ public final class SurfaceTerrain {
     private double[] shelter;
     private double[] hollows;
     private double[] rivers;
+    private double[] valleys;
+    private double[] lakes;
+    private int signalIndex = -1;
+    private TerrainSignals columnSignals;
 
     public SurfaceTerrain(ChunkAccess chunk, Heightmap.Types type, Climate.Sampler sampler) {
 
-        local = new Local(chunk, type);
+        local = new Local(chunk, type, sampler);
         originX = chunk.getPos().getMinBlockX();
         originZ = chunk.getPos().getMinBlockZ();
         this.sampler = sampler;
@@ -46,15 +50,118 @@ public final class SurfaceTerrain {
     public static final class Local {
 
         private final int[] heights = new int[256];
+        private final Climate.Sampler sampler;
+        private int[] anchored;
+        private int[] padded;
         private double[] slopes;
 
         public Local(ChunkAccess chunk, Heightmap.Types type) {
+
+            this(chunk, type, null);
+        }
+
+        public Local(ChunkAccess chunk, Heightmap.Types type, Climate.Sampler sampler) {
+
+            this.sampler = sampler;
 
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     heights[z * 16 + x] = chunk.getHeight(type, x, z);
                 }
             }
+        }
+
+        // Four-block noise cells with a three-block margin around the chunk.
+        private static int[] fieldHeights(Climate.Sampler sampler, int originX, int originZ) {
+
+            double[] grid = new double[49];
+            for (int z = 0; z < 7; z++) {
+                for (int x = 0; x < 7; x++) {
+                    grid[z * 7 + x] = TerrainQueryCache.height(sampler, originX + x * 4 - 4, originZ + z * 4 - 4);
+                }
+            }
+
+            int[] result = new int[22 * 22];
+            for (int z = 0; z < 22; z++) {
+                double dz = ((z + 1) & 3) * .25;
+                int row = ((z + 1) >> 2) * 7;
+                for (int x = 0; x < 22; x++) {
+                    double dx = ((x + 1) & 3) * .25;
+                    int i = row + ((x + 1) >> 2);
+                    double north = grid[i] * (1 - dx) + grid[i + 1] * dx;
+                    double south = grid[i + 7] * (1 - dx) + grid[i + 8] * dx;
+                    result[z * 22 + x] = (int) Math.floor(north * (1 - dz) + south * dz);
+                }
+            }
+
+            return result;
+        }
+
+        private static double centredSlope(int[] grid, int x, int z) {
+
+            int riseX = 0;
+            int riseZ = 0;
+            for (int row = 0; row < 7; row++) {
+                int start = (z + row) * 22 + x;
+                for (int column = 0; column < 7; column++) {
+                    int h = grid[start + column];
+                    riseX += (column - 3) * h;
+                    riseZ += (row - 3) * h;
+                }
+            }
+
+            // Each axis has seven rows of squared offsets summing to 7 * 28.
+            return Math.hypot(riseX / 196.0, riseZ / 196.0);
+        }
+
+        // Use the shared field at the boundary and the measured ground wherever the full window fits.
+        private double sampledSlope(int x, int z) {
+
+            int localX = x & 15;
+            int localZ = z & 15;
+            int edge = Math.min(Math.min(localX, 15 - localX), Math.min(localZ, 15 - localZ));
+            if (edge >= 3 || sampler == null) {
+                return LocalSlopeCondition.slope(heights, localX, localZ);
+            }
+
+            if (padded == null) {
+                padded = fieldHeights(sampler, x & ~15, z & ~15);
+            }
+
+            double field = centredSlope(padded, localX, localZ);
+            if (edge == 0) {
+                return field;
+            }
+
+            if (anchored == null) {
+                anchored = anchoredHeights();
+            }
+
+            // Blend angles over three blocks, then return the rise/run used by surface rules.
+            double ground = centredSlope(anchored, localX, localZ);
+            if (ground == field) {
+                return field;
+            }
+
+            double angle = Math.atan(field);
+            return Math.tan(angle + (Math.atan(ground) - angle) * (edge / 3.0));
+        }
+
+        private int[] anchoredHeights() {
+
+            int[] result = new int[22 * 22];
+            for (int z = 0; z < 22; z++) {
+                int localZ = Math.clamp(z - 3, 0, 15);
+                for (int x = 0; x < 22; x++) {
+                    int localX = Math.clamp(x - 3, 0, 15);
+                    int i = z * 22 + x;
+                    int anchor = (localZ + 3) * 22 + localX + 3;
+                    // Beyond the edge, continue the field's rise from the nearest real height.
+                    result[i] = heights[localZ * 16 + localX] + (padded[i] - padded[anchor]);
+                }
+            }
+
+            return result;
         }
 
         public int top(int x, int z) {
@@ -71,7 +178,7 @@ public final class SurfaceTerrain {
 
             int i = index(x, z);
             if (Double.isNaN(slopes[i])) {
-                slopes[i] = LocalSlopeCondition.slope(heights, x & 15, z & 15);
+                slopes[i] = sampledSlope(x, z);
             }
 
             return slopes[i];
@@ -107,6 +214,8 @@ public final class SurfaceTerrain {
             case BROAD_SLOPE -> Math.toDegrees(Math.atan(broadSlope(x, z)));
             case SHELTER -> shelter(x, z);
             case RIVER_INFLUENCE -> riverInfluence(x, z);
+            case VALLEY_INFLUENCE -> valleyInfluence(x, z);
+            case LAKE_INFLUENCE -> lakeInfluence(x, z);
         };
     }
 
@@ -117,12 +226,54 @@ public final class SurfaceTerrain {
             Arrays.fill(rivers, Double.NaN);
         }
 
-        int i = index(x, z);
-        if (Double.isNaN(rivers[i])) {
-            rivers[i] = TerrainMasks.mask("rivers", TerrainSignals.sample(sampler, x, z));
+        return influence(rivers, "rivers", x, z);
+    }
+
+    public double valleyInfluence(int x, int z) {
+
+        if (valleys == null) {
+            valleys = new double[256];
+            Arrays.fill(valleys, Double.NaN);
         }
 
-        return rivers[i];
+        return influence(valleys, "valleys", x, z);
+    }
+
+    public double lakeInfluence(int x, int z) {
+
+        if (lakes == null) {
+            lakes = new double[256];
+            Arrays.fill(lakes, Double.NaN);
+        }
+
+        int i = index(x, z);
+        if (Double.isNaN(lakes[i])) {
+            lakes[i] = TerrainMasks.lakeStrength(signals(x, z));
+        }
+
+        return lakes[i];
+    }
+
+    private double influence(double[] values, String mask, int x, int z) {
+
+        int i = index(x, z);
+        if (Double.isNaN(values[i])) {
+            values[i] = TerrainMasks.mask(mask, signals(x, z));
+        }
+
+        return values[i];
+    }
+
+    private TerrainSignals signals(int x, int z) {
+
+        // All three freshwater conditions share the current column's climate sample.
+        int i = index(x, z);
+        if (signalIndex != i) {
+            columnSignals = TerrainSignals.sample(sampler, x, z);
+            signalIndex = i;
+        }
+
+        return columnSignals;
     }
 
     private double height(int x, int z) {

@@ -8,15 +8,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 
 import com.whichonespink.rtg.Rtg;
+import com.whichonespink.rtg.surface.SurfaceTerrain;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
 
 /**
- * Tests steepness by fitting a plane to generated heights within the current chunk.
- * The minimum is a rise-to-run ratio, so a value of one corresponds to a 45-degree slope.
- *
- * <p>The first test snapshots the world-surface heightmap and computes all column slopes. Later tests reuse
- * that snapshot. Neighbourhoods are clipped at chunk edges rather than reading adjacent chunks.
- * The shared slope calculation also accepts height arrays supplied by other surface rules.
+ * Tests the local surface gradient as rise over run. A minimum of one corresponds to 45 degrees.
  */
 public record LocalSlopeCondition(double minimum) implements SurfaceRules.ConditionSource {
 
@@ -25,7 +21,9 @@ public record LocalSlopeCondition(double minimum) implements SurfaceRules.Condit
         this(1.0);
     }
 
-    public static final MapCodec<LocalSlopeCondition> CODEC = com.mojang.serialization.Codec.doubleRange(0, 12).optionalFieldOf("minimum", 1.0).xmap(LocalSlopeCondition::new, LocalSlopeCondition::minimum);
+    public static final MapCodec<LocalSlopeCondition> CODEC = com.mojang.serialization.Codec
+        .doubleRange(0, 12).optionalFieldOf("minimum", 1.0)
+        .xmap(LocalSlopeCondition::new, LocalSlopeCondition::minimum);
 
     public static void register() {
 
@@ -38,6 +36,7 @@ public record LocalSlopeCondition(double minimum) implements SurfaceRules.Condit
         return CODEC;
     }
 
+    // Array-only callers have no terrain sampler beyond the supplied chunk.
     public static double slope(int[] heights, int x, int z) {
 
         int x0 = Math.max(0, x - 3), x1 = Math.min(15, x + 3), z0 = Math.max(0, z - 3), z1 = Math.min(15, z + 3);
@@ -60,29 +59,18 @@ public record LocalSlopeCondition(double minimum) implements SurfaceRules.Condit
 
         var access = (SurfaceContextAccessor) (Object) context;
         return new SurfaceRules.Condition() {
-            private double[] slopes;
 
+            private SurfaceTerrain.Local terrain;
+
+            @Override
             public boolean test() {
 
-                if (slopes == null) {
-                    int[] heights = new int[256];
-                    var chunk = access.rtg$chunk();
-                    for (int z = 0; z < 16; z++) {
-                        for (int x = 0; x < 16; x++) {
-                            heights[z * 16 + x] = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
-                        }
-                    }
-
-                    slopes = new double[256];
-                    for (int z = 0; z < 16; z++) {
-                        for (int x = 0; x < 16; x++) {
-                            slopes[z * 16 + x] = slope(heights, x, z);
-                        }
-                    }
+                if (terrain == null) {
+                    terrain = new SurfaceTerrain.Local(access.rtg$chunk(), Heightmap.Types.WORLD_SURFACE_WG,
+                        access.rtg$random().sampler());
                 }
 
-                // Rise/run 1 is 45 degrees. Independent of face orientation and mountain size.
-                return slopes[(access.rtg$z() & 15) * 16 + (access.rtg$x() & 15)] >= minimum;
+                return terrain.slope(access.rtg$x(), access.rtg$z()) >= minimum;
             }
         };
     }

@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.SurfaceRules;
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceSettings;
-import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
+import com.whichonespink.rtg.surface.SurfaceTerrain;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
 
 /**
@@ -86,7 +86,7 @@ public record BadlandsSurfaceRule(int seaLevel, double slopeThreshold, BadlandsS
         var beds = materials.beds();
         return new SurfaceRules.SurfaceRule() {
 
-            private int[] heights;
+            private SurfaceTerrain.Local terrain;
             private int lastX;
             private int lastZ;
             private int top;
@@ -102,21 +102,17 @@ public record BadlandsSurfaceRule(int seaLevel, double slopeThreshold, BadlandsS
                     return null;
                 }
 
-                if (heights == null) {
-                    heights = new int[256];
-                    for (int dz = 0; dz < 16; dz++) {
-                        for (int dx = 0; dx < 16; dx++) {
-                            heights[dz * 16 + dx] = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, dx, dz);
-                        }
-                    }
+                if (terrain == null) {
+                    terrain = new SurfaceTerrain.Local(chunk, Heightmap.Types.OCEAN_FLOOR_WG,
+                        access.rtg$random().sampler());
                 }
 
                 if (!ready || lastX != x || lastZ != z) {
                     ready = true;
                     lastX = x;
                     lastZ = z;
-                    top = heights[(z & 15) * 16 + (x & 15)];
-                    double slope = LocalSlopeCondition.slope(heights, x & 15, z & 15);
+                    top = terrain.top(x, z);
+                    double slope = terrain.slope(x, z);
                     double edge = noise.getValue(x * 3.0, 419, z * 3.0);
                     double mix = noise.getValue(x * 2.0, 127, z * 2.0);
                     covered = slope < slopeThreshold + .12 * edge;
