@@ -198,7 +198,8 @@ public final class HotDryPlacement {
             return choice(HOSTS.select(regional));
         }
 
-        var routing = (RiverRouting) sampler.weirdness();
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Missing seeded hot/dry selection field");
         long region = RegionalChoice.key(routing.woodlands().species().seed() ^ REGION_SALT,
             x, z, regional.temperature(), regional.humidity());
         return choice(HOSTS.select(new SelectionContext(regional, region)));

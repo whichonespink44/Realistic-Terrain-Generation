@@ -103,11 +103,8 @@ public final class UplandTerrainQueries {
             }
         }
 
-        if (!(s.weirdness() instanceof RiverRouting routing) || routing.woodlands() == null) {
-            throw new IllegalStateException("Upland selection requires seeded regional fields");
-        }
-
-        var fields = routing.woodlands();
+        var fields = RiverRouting.requireSeeded(s.weirdness(),
+            "Upland selection requires seeded regional fields").woodlands();
 
         // Different offsets from woodland selection: shared seed-local fields, distinct regional choices.
         double exposure = noise(fields.openness(), x - 47921, z + 31991);

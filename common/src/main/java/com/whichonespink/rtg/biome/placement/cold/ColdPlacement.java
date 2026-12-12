@@ -123,9 +123,8 @@ public final class ColdPlacement {
         }
 
         double ice = 0;
-        if (!(sampler.weirdness() instanceof RiverRouting routing) || routing.woodlands() == null) {
-            throw new IllegalStateException("Missing seeded cold-region fields");
-        }
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Missing seeded cold-region fields");
 
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {

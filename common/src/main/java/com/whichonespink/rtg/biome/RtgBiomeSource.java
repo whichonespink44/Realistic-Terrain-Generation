@@ -4,12 +4,18 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+
 import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -17,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -32,9 +39,12 @@ import com.whichonespink.rtg.compat.wilderwild.WilderWildBiomes;
 import com.whichonespink.rtg.config.CreationSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.definition.MarkerDefinitions;
+import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
+import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
 import com.whichonespink.rtg.terrain.ProfileSignals;
 import com.whichonespink.rtg.terrain.TerrainMasks;
 import com.whichonespink.rtg.terrain.TerrainSignals;
@@ -545,6 +555,26 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         return completeBiomes().possible();
     }
 
+    private static final AtomicBoolean RINGS_LOGGED = new AtomicBoolean();
+    private static final ThreadLocal<ColumnCache> COLUMNS = ThreadLocal.withInitial(ColumnCache::new);
+
+    /**
+     * Stronghold setup submits one search per ring, then the spawn chunk waits until every ring returns.
+     * Each search would otherwise run placement across a wide square before the first chunk can generate.
+     * The ring centre is the position vanilla already uses when that square has no preferred biome.
+     */
+    @Override
+    public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(int x, int y, int z, int searchRadius,
+                                                             Predicate<Holder<Biome>> allowed, RandomSource random,
+                                                             Climate.Sampler sampler) {
+
+        if (RINGS_LOGGED.compareAndSet(false, true)) {
+            Rtg.LOGGER.info("Stronghold rings keep their geometric centres so the spawn chunk can generate");
+        }
+
+        return null;
+    }
+
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
 
@@ -563,16 +593,115 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         }
 
         if (complete()) {
-            int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
-            var choice = choice(sampler, bx, QuartPos.toBlock(y), bz);
-            var biome = completeBiomes().biomes().get(choice.biome());
-            if (biome == null) {
-                throw new IllegalStateException("Unbound RTG placement output " + choice.biome());
-            }
-
-            return biome;
+            return placedColumn(sampler, QuartPos.toBlock(x), QuartPos.toBlock(y), QuartPos.toBlock(z));
         }
 
         return profiles.choose(fallback, x, y, z, sampler);
+    }
+
+    /**
+     * Chunk biome fill asks for every quart of a column, and most of those heights share one result.
+     * Cave depth, the deep-dark cutoff and the river-passage window are the heights that can differ.
+     * Biolith and Wilder Wild cave replacements also follow the exact height, so they stay uncached.
+     */
+    private Holder<Biome> placedColumn(Climate.Sampler sampler, int x, int y, int z) {
+
+        if (BiolithBiomes.ready() || WilderWildBiomes.cavesEnabled()) {
+            return placedBiome(sampler, x, y, z);
+        }
+
+        var cache = COLUMNS.get();
+        if (cache.sampler != sampler) {
+            cache.sampler = sampler;
+            cache.columns.clear();
+        }
+
+        long key = ((long) x << 32) ^ (z & 0xffffffffL);
+        var column = cache.columns.get(key);
+        if (column == null) {
+            if (cache.columns.size() >= 64) {
+                cache.columns.clear();
+            }
+
+            int sea = settings.value().seaLevel();
+            var routing = RiverRouting.find(sampler.weirdness());
+            boolean passage = routing != null && routing.passage().minValue() < 0;
+            column = new Column(placement.surfaceHeight(sampler, x, z), passage, sea);
+            cache.columns.put(key, column);
+        }
+
+        if (column.passage && y > column.sea - 8 && y < column.sea + RiverPassageDensity.MAXIMUM_CLEARANCE) {
+            int index = y - (column.sea - 7);
+            var saved = column.passageBiomes[index];
+            if (saved != null) {
+                return saved;
+            }
+
+            var biome = placedBiome(sampler, x, y, z);
+            column.passageBiomes[index] = biome;
+            return biome;
+        }
+
+        boolean cave = y < column.height - 40 && y < 64;
+        if (cave && y < -20) {
+            if (column.deep == null) {
+                column.deep = placedBiome(sampler, x, y, z);
+            }
+
+            return column.deep;
+        }
+
+        if (cave) {
+            if (column.covered == null) {
+                column.covered = placedBiome(sampler, x, y, z);
+            }
+
+            return column.covered;
+        }
+
+        if (column.surface == null) {
+            column.surface = placedBiome(sampler, x, y, z);
+        }
+
+        return column.surface;
+    }
+
+    private Holder<Biome> placedBiome(Climate.Sampler sampler, int x, int y, int z) {
+
+        var choice = choice(sampler, x, y, z);
+        var biome = completeBiomes().biomes().get(choice.biome());
+        if (biome == null) {
+            throw new IllegalStateException("Unbound RTG placement output " + choice.biome());
+        }
+
+        return biome;
+    }
+
+    private static final class ColumnCache {
+
+        private Climate.Sampler sampler;
+        private final Long2ObjectOpenHashMap<Column> columns = new Long2ObjectOpenHashMap<>();
+    }
+
+    private static final class Column {
+
+        private final double height;
+        private final boolean passage;
+        private final int sea;
+        private final Holder<Biome>[] passageBiomes;
+        private Holder<Biome> surface;
+        private Holder<Biome> covered;
+        private Holder<Biome> deep;
+
+        @SuppressWarnings("unchecked")
+        private Column(double height, boolean passage, int sea) {
+
+            this.height = height;
+            this.passage = passage;
+            this.sea = sea;
+            passageBiomes = passage
+                ? (Holder<Biome>[]) new Holder[RiverPassageDensity.MAXIMUM_CLEARANCE + 7]
+                : null;
+        }
     }
 }
