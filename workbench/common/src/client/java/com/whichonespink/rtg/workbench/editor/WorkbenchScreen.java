@@ -41,7 +41,6 @@ import com.whichonespink.rtg.biome.colour.BiomeColours;
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.platform.RtgPlatform;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter;
 import com.whichonespink.rtg.workbench.WorkbenchClient;
 import com.whichonespink.rtg.workbench.colour.ColourPickerScreen;
@@ -704,6 +703,18 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
         }
 
         y += 6;
+    }
+
+    @Override
+    public void materialRow(String title, boolean enabled, String tooltip, Runnable action) {
+
+        var button = place(new PanelButton(title, x, bodyTop + y, w, action), y);
+        button.active = enabled;
+        if (!tooltip.isEmpty()) {
+            button.setTooltip(Tooltip.create(Component.literal(tooltip)));
+        }
+
+        y += 27;
     }
 
     @Override

@@ -173,7 +173,12 @@ public record BadlandsSurfaceRule(int seaLevel, double slopeThreshold, BadlandsS
         JsonArray rules = new JsonArray();
         for (String biome : new String[]{"minecraft:badlands", "minecraft:eroded_badlands",
             "minecraft:wooded_badlands"}) {
-            if (tuning.ground().features().containsKey(biome)) {
+            var features = tuning.ground().features().get(biome);
+            if (features != null && features.treatment() != null) {
+                continue;
+            }
+
+            if (features != null) {
                 rules.add(authoredBase(biome, sea, tuning.ground().base(biome)));
                 continue;
             }

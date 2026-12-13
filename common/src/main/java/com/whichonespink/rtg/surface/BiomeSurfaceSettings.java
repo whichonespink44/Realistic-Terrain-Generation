@@ -1,10 +1,13 @@
 package com.whichonespink.rtg.surface;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
+
+import net.minecraft.world.level.block.state.BlockState;
 
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.surface.rule.BadlandsStrata;
@@ -12,7 +15,17 @@ import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 /**
  * Independent surface cover and underlying beds for one biome.
  */
-public record BiomeSurfaceSettings(Cover cover, Strata strata) {
+public record BiomeSurfaceSettings(Cover cover, Strata strata, TerrestrialSurface treatment) {
+
+    public BiomeSurfaceSettings(Cover cover, Strata strata) {
+
+        this(cover, strata, null);
+    }
+
+    public BiomeSurfaceSettings treatment(TerrestrialSurface value) {
+
+        return new BiomeSurfaceSettings(cover, strata, value);
+    }
 
     public static final Codec<BiomeSurfaceSettings> CODEC = Codec.PASSTHROUGH.xmap(
         BiomeSurfaceSettings::decode, BiomeSurfaceSettings::encode);
@@ -40,12 +53,12 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata) {
 
     public BiomeSurfaceSettings cover(Cover value) {
 
-        return new BiomeSurfaceSettings(value, strata);
+        return new BiomeSurfaceSettings(value, strata, treatment);
     }
 
     public BiomeSurfaceSettings strata(Strata value) {
 
-        return new BiomeSurfaceSettings(cover, value);
+        return new BiomeSurfaceSettings(cover, value, treatment);
     }
 
     public record Heights(boolean relativeToSea, int minimum, int maximum) {
@@ -69,12 +82,27 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata) {
         }
     }
 
-    public record Cover(boolean enabled, double threshold, double variation, Heights heights) {
+    public record Cover(boolean enabled, double threshold, double variation, Heights heights, Boolean degrees) {
+
+        public Cover(boolean enabled, double threshold, double variation, Heights heights) {
+
+            this(enabled, threshold, variation, heights, null);
+        }
+
+        public Cover angular() {
+
+            if (Boolean.TRUE.equals(degrees)) {
+                return this;
+            }
+
+            double span = Math.atan(threshold + variation) - Math.atan(threshold - variation);
+            return new Cover(enabled, Math.toDegrees(Math.atan(threshold)), Math.toDegrees(span) / 2, heights, true);
+        }
 
         public Cover {
 
-            range(threshold, 0, 3, "slope threshold");
-            range(variation, 0, 1, "slope variation");
+            range(threshold, 0, Boolean.TRUE.equals(degrees) ? 90 : 3, "slope threshold");
+            range(variation, 0, Boolean.TRUE.equals(degrees) ? 90 : 1, "slope variation");
             heights = heights == null ? Heights.defaults() : heights;
         }
 
@@ -85,7 +113,12 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata) {
 
         public boolean exposed(double slope, double noise, int y, int sea) {
 
-            return enabled && heights.contains(y, sea) && slope >= threshold + variation * noise;
+            double limit = threshold + variation * noise;
+            if (Boolean.TRUE.equals(degrees)) {
+                limit = Math.tan(Math.toRadians(Math.clamp(limit, 0, 90)));
+            }
+
+            return enabled && heights.contains(y, sea) && slope >= limit;
         }
     }
 
@@ -109,9 +142,17 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata) {
             return new Strata(false, null, 3, 1 / .22, Heights.defaults());
         }
 
-        public BadlandsStrata.Resolved resolve() {
+        public BlockState[] beds() {
 
-            return new BadlandsStrata(layers, "minecraft:stone", "minecraft:stone").resolve();
+            var beds = new ArrayList<BlockState>();
+            for (var layer : layers) {
+                var state = SurfaceMaterial.resolve(layer.block());
+                for (int i = 0; i < layer.thickness(); i++) {
+                    beds.add(state);
+                }
+            }
+
+            return beds.toArray(new BlockState[0]);
         }
     }
 

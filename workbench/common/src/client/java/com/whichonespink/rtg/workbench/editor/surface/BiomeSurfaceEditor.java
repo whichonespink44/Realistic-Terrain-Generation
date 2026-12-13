@@ -9,7 +9,6 @@ import java.util.TreeSet;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.block.FallingBlock;
 
 import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
@@ -27,10 +26,10 @@ public final class BiomeSurfaceEditor {
     private final WorkbenchEditingSession session;
     private final SurfaceEditorView view;
     private boolean editingStrata;
+    private String pending;
     private boolean copying;
     private int picking = -1;
     private String search = "";
-    private String error = "";
 
     public BiomeSurfaceEditor(WorkbenchEditingSession session, SurfaceEditorView view) {
 
@@ -41,6 +40,7 @@ public final class BiomeSurfaceEditor {
     public void reset() {
 
         editingStrata = false;
+        pending = null;
         copying = false;
         picking = -1;
         search = "";
@@ -74,15 +74,16 @@ public final class BiomeSurfaceEditor {
         view.row("Slope cover: " + (features.cover().enabled() ? "ON" : "OFF"), this::toggleCover);
         if (features.cover().enabled()) {
             var threshold = new NumberControl(0);
-            view.number("Top / filler slope threshold", features.cover().threshold(), 0, 3,
-                "Above this rise/run ratio the normal top, filler and surface mixes stop, exposing stone or strata.",
+            view.number("Top / filler slope threshold (degrees)", features.cover().angular().threshold(), 0, 90,
+                "At or above this angle the normal top, filler and surface mixes stop, exposing stone or strata.",
                 threshold::change, BiomeSurfaceEditor::decimal, threshold::reset);
             var variation = new NumberControl(1);
-            view.number("Slope edge variation", features.cover().variation(), 0, 1,
+            view.number("Slope edge variation (degrees)", features.cover().angular().variation(), 0, 90,
                 "Zero gives a strict cutoff. Higher values soften the edge with small variations.",
                 variation::change, BiomeSurfaceEditor::decimal, variation::reset);
             heightControls(false);
-            view.note("Outside this height range, normal surface cover and mixes continue. Coastal cliffs remain separate.");
+            view.note(
+                "Outside this height range, normal surface cover and mixes continue. Coastal cliffs remain separate.");
         }
 
         view.heading("Strata");
@@ -96,7 +97,7 @@ public final class BiomeSurfaceEditor {
     private void toggleCover() {
 
         var c = current().cover();
-        save(current().cover(new Cover(!c.enabled(), c.threshold(), c.variation(), c.heights())));
+        save(current().cover(new Cover(!c.enabled(), c.threshold(), c.variation(), c.heights(), c.degrees())));
         view.rebuildEditor();
     }
 
@@ -122,9 +123,9 @@ public final class BiomeSurfaceEditor {
     private void closePicker() {
 
         picking = -1;
+        pending = null;
         copying = false;
         search = "";
-        error = "";
         view.rebuildEditor();
     }
 
@@ -144,6 +145,13 @@ public final class BiomeSurfaceEditor {
 
         if (!editingStrata) {
             return false;
+        }
+
+        if (pending != null) {
+            view.note("Replace strata in " + biome() + " with all strata settings from " + pending + "?");
+            view.row("Confirm replacement", this::confirmCopy);
+            view.row("Cancel", this::closePicker);
+            return true;
         }
 
         if (picking >= 0 || copying) {
@@ -221,10 +229,6 @@ public final class BiomeSurfaceEditor {
     private void picker() {
 
         view.row("< Strata", this::closePicker);
-        if (!error.isEmpty()) {
-            view.note(error);
-        }
-
         view.search(search, copying ? "Search biome" : "Search block name or mod:block_id", this::search);
         view.row("Search", view::rebuildEditor);
         String query = search.toLowerCase(Locale.ROOT);
@@ -236,7 +240,8 @@ public final class BiomeSurfaceEditor {
                 }
             }
 
-            view.note("Copies the complete strata settings, including height range and variation; other surface settings stay as they are.");
+            view.note(
+                "Copies the complete strata settings, including height range and variation; other surface settings stay as they are.");
             return;
         }
 
@@ -249,9 +254,10 @@ public final class BiomeSurfaceEditor {
         }
 
         ids.sort(Comparator.naturalOrder());
-        view.note("Strata require stable solid blocks without fluids or block entities. Unsupported selections are not applied.");
+        view.note(
+            "Uses default block states. Hover over unavailable blocks to see why.");
         for (var id : ids) {
-            view.row(BuiltInRegistries.BLOCK.getValue(id).getName().getString() + " / " + id, new BlockChoice(id));
+            view.material(id, new BlockChoice(id));
         }
     }
 
@@ -280,8 +286,8 @@ public final class BiomeSurfaceEditor {
             var c = f.cover();
             var s = f.strata();
             switch (index) {
-                case 0 -> save(f.cover(new Cover(c.enabled(), value, c.variation(), c.heights())));
-                case 1 -> save(f.cover(new Cover(c.enabled(), c.threshold(), value, c.heights())));
+                case 0 -> save(f.cover(new Cover(c.enabled(), value, c.angular().variation(), c.heights(), true)));
+                case 1 -> save(f.cover(new Cover(c.enabled(), c.angular().threshold(), value, c.heights(), true)));
                 case 2 -> save(f.strata(new Strata(s.enabled(), s.layers(), value, s.scale(), s.heights())));
                 case 3 -> save(f.strata(new Strata(s.enabled(), s.layers(), s.strength(), value, s.heights())));
                 default -> throw new IllegalArgumentException("Unknown surface control");
@@ -291,8 +297,8 @@ public final class BiomeSurfaceEditor {
         private void reset() {
 
             change(switch (index) {
-                case 0 -> .5;
-                case 1 -> .12;
+                case 0 -> Cover.defaults().angular().threshold();
+                case 1 -> Cover.defaults().angular().variation();
                 case 2 -> 3;
                 case 3 -> 1 / .22;
                 default -> throw new IllegalArgumentException("Unknown surface control");
@@ -323,11 +329,13 @@ public final class BiomeSurfaceEditor {
             var f = BiomeSurfaceEditor.this.current();
             if (strata) {
                 var s = f.strata();
-                BiomeSurfaceEditor.this.save(f.strata(new Strata(s.enabled(), s.layers(), s.strength(), s.scale(), heights)));
+                BiomeSurfaceEditor.this.save(
+                    f.strata(new Strata(s.enabled(), s.layers(), s.strength(), s.scale(), heights)));
             }
             else {
                 var c = f.cover();
-                BiomeSurfaceEditor.this.save(f.cover(new Cover(c.enabled(), c.threshold(), c.variation(), heights)));
+                BiomeSurfaceEditor.this.save(
+                    f.cover(new Cover(c.enabled(), c.threshold(), c.variation(), heights, c.degrees())));
             }
         }
 
@@ -418,13 +426,19 @@ public final class BiomeSurfaceEditor {
         }
     }
 
+    private void confirmCopy() {
+
+        save(current().strata(session.draft().surface().ground().features(pending).strata()));
+        closePicker();
+    }
+
     private record CopyChoice(String key, BiomeSurfaceEditor editor) implements Runnable {
 
         @Override
         public void run() {
 
-            editor.save(editor.current().strata(editor.session.draft().surface().ground().features(key).strata()));
-            editor.closePicker();
+            editor.pending = key;
+            editor.view.rebuildEditor();
         }
     }
 
@@ -439,14 +453,6 @@ public final class BiomeSurfaceEditor {
 
         @Override
         public void run() {
-
-            var state = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
-            if (!state.isSolidRender() || state.hasBlockEntity() || !state.getFluidState().isEmpty()
-                || state.getBlock() instanceof FallingBlock) {
-                error = "Choose a stable solid block without fluids or block entities for strata.";
-                view.rebuildEditor();
-                return;
-            }
 
             var layers = new ArrayList<>(current().strata().layers());
             layers.set(picking, new BadlandsStrata.Layer(id.toString(), layers.get(picking).thickness()));

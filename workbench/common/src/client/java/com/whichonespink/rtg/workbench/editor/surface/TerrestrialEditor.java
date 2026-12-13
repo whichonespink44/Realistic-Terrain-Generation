@@ -1,0 +1,510 @@
+package com.whichonespink.rtg.workbench.editor.surface;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+
+import com.whichonespink.rtg.biome.BiomeIds;
+import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.SurfaceBook.Rule;
+import com.whichonespink.rtg.surface.TerrestrialSurface;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Options;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Rock;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
+import com.whichonespink.rtg.surface.rock.MountainSnowCover;
+import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
+
+final class TerrestrialEditor {
+
+    private enum Page {MAIN, COPY, ROCK, FILLER, ELIGIBLE}
+
+    private final WorkbenchEditingSession session;
+    private final SurfaceEditorView view;
+    private final Supplier<Rule> rule;
+    private final Consumer<Rule> replace;
+    private final SnowCoverEditor snow;
+    private Page page = Page.MAIN;
+    private SurfaceCopy section;
+    private String source;
+    private String search = "";
+
+    TerrestrialEditor(WorkbenchEditingSession session, SurfaceEditorView view, Supplier<Rule> rule,
+                      Consumer<Rule> replace) {
+
+        this.session = session;
+        this.view = view;
+        this.rule = rule;
+        this.replace = replace;
+        snow = new SnowCoverEditor(view, this::snow, this::saveSnow);
+    }
+
+    void reset() {
+
+        page = Page.MAIN;
+        search = "";
+        source = null;
+        section = null;
+        snow.reset();
+    }
+
+    String route() {
+
+        return page + "/" + section + "/" + source;
+    }
+
+    private String key() {
+
+        return BiomeIds.canonical(view.selectedBiome());
+    }
+
+    private SurfaceBook book() {
+
+        return session.draft().surface().ground();
+    }
+
+    TerrestrialSurface current() {
+
+        return book().features(key()).treatment();
+    }
+
+    private void save(SurfaceBook book) {
+
+        session.edit(session.draft().withSurface(session.draft().surface().ground(book)));
+    }
+
+    private void save(TerrestrialSurface value) {
+
+        save(book().features(key(), book().features(key()).treatment(value)));
+    }
+
+    private Snow snow() {
+
+        return current().snow();
+    }
+
+    private void saveSnow(Snow value) {
+
+        save(current().snow(value));
+    }
+
+    void header() {
+
+        var t = current();
+        view.heading("Terrestrial surface");
+        if (t == null) {
+            view.note("Existing surface rules are active. Choose a mode to switch to the unified controls.");
+            view.row("Use Inherit", this::inherit);
+            view.row("Use Extend", this::extend);
+            view.row("Use Replace", this::replaceSurface);
+        }
+        else {
+            switch (t.mode()) {
+                case INHERIT -> {
+                    view.row("Mode: Inherit (cycle)", this::extend);
+                    view.note("Use the supplied surface unchanged. Stored terrestrial settings are inactive.");
+                }
+                case EXTEND -> {
+                    view.row("Mode: Extend (cycle)", this::replaceSurface);
+                    view.note(
+                        "Keep inherited layers. Surface mixes run before decorations. Rock mixes only affect base stone.");
+                    view.note("Fixed bases, slope cover, strata and snow cover are inactive in Extend.");
+                }
+                case REPLACE -> {
+                    view.row("Mode: Replace (cycle)", this::inherit);
+                    view.note("Inherited top and filler come from the native surface. First matching mix wins.");
+                    var f = book().features(key());
+                    view.note("Slope cover " + state(f.cover().enabled()) + ", rock " + state(t.rock().enabled())
+                        + ", strata " + state(f.strata().enabled()) + ", snow " + state(t.snow().line().enabled()));
+                }
+            }
+        }
+
+        view.row("Copy surface or section...", this::copy);
+    }
+
+    private static String state(boolean enabled) {
+
+        return enabled ? "ON" : "OFF";
+    }
+
+    private void inherit() {
+
+        mode(Mode.INHERIT);
+    }
+
+    private void extend() {
+
+        mode(Mode.EXTEND);
+    }
+
+    private void replaceSurface() {
+
+        mode(Mode.REPLACE);
+    }
+
+    private void mode(Mode mode) {
+
+        var t = current();
+        if (t == null) {
+            var old = session.draft().surface().rocks().get(key());
+            if (old == null && switch (key()) {
+                case "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks",
+                     "minecraft:snowy_slopes", "minecraft:windswept_hills", "minecraft:windswept_forest",
+                     "minecraft:windswept_gravelly_hills" -> true;
+                default -> false;
+            }) {
+                old = session.draft().mountain();
+            }
+
+            var initial = Snow.defaults();
+            if (old != null && old.snowCover() != null) {
+                var line = old.snowCover();
+                if (!old.enabled() || !old.snowCoverEnabled()) {
+                    line = new MountainSnowCover(false, line.coldSnowline(), line.warmSnowline(),
+                        line.coldTemperature(), line.warmTemperature(), line.maximumSlope(), line.edgeVariation(),
+                        line.depth());
+                }
+
+                initial = new Snow(true, false, initial.height(), line, 0, 32, 1, 32, 8, .2, null);
+            }
+
+            t = new TerrestrialSurface(mode, null, initial, false);
+        }
+
+        save(t.mode(mode));
+        view.rebuildEditor();
+    }
+
+    void snowControls() {
+
+        snow.build();
+    }
+
+    boolean rockControls() {
+
+        var t = current();
+        var r = t.rock();
+        view.heading("Rock shading");
+        view.row("Rock shading: " + state(r.enabled()), this::toggleRock);
+        if (!r.enabled()) {
+            return false;
+        }
+
+        if (t.mode() == Mode.REPLACE) {
+            view.row("Base rock: " + (r.base().isEmpty() ? "Inherit underlying rock" : r.base()), this::chooseRock);
+            if (book().features(key()).strata().enabled()) {
+                view.row("Priority: " + (t.rockFirst() ? "Rock shading" : "Strata"), this::priority);
+            }
+        }
+
+        view.number("Rock depth", r.depth(), 1, 64, "Maximum depth from ground level, including the top.",
+            this::rockDepth, TerrestrialEditor::integer, this::defaultRockDepth);
+        return true;
+    }
+
+    private void toggleRock() {
+
+        var r = current().rock();
+        save(current().rock(new Rock(!r.enabled(), r.base(), r.depth(), r.mixes())));
+        view.rebuildEditor();
+    }
+
+    private void priority() {
+
+        var t = current();
+        save(new TerrestrialSurface(t.mode(), t.rock(), t.snow(), !t.rockFirst()));
+        view.rebuildEditor();
+    }
+
+    private static String integer(double value) {
+
+        return Long.toString(Math.round(value));
+    }
+
+    private void rockDepth(double value) {
+
+        var r = current().rock();
+        save(current().rock(new Rock(r.enabled(), r.base(), (int) Math.round(value), r.mixes())));
+    }
+
+    private void defaultRockDepth() {
+
+        rockDepth(Rock.defaults().depth());
+    }
+
+    List<Rule> rocks(String biome) {
+
+        var t = book().features(biome).treatment();
+        return t == null ? List.of() : t.rock().mixes();
+    }
+
+    void rocks(List<Rule> rules) {
+
+        save(current().rock(current().rock().mixes(rules)));
+    }
+
+    Rule create(boolean rock) {
+
+        var mix = Rule.forest();
+        if (rock) {
+            mix = mix.block("minecraft:andesite");
+        }
+
+        if (current() == null) {
+            return mix;
+        }
+
+        var target = current().mode() == Mode.EXTEND ? Target.SELECTED : Target.BASE;
+        return mix.ground(List.of()).options(Options.defaults(target));
+    }
+
+    private Options options() {
+
+        var options = rule.get().options();
+        return options == null ? Options.defaults(Target.SELECTED) : options;
+    }
+
+    private void options(Options options) {
+
+        replace.accept(rule.get().options(options));
+    }
+
+    void mixOptions(boolean rock) {
+
+        var o = options();
+        String target = switch (o.target()) {
+            case BASE -> rock ? "Base rock" : "Biome top block";
+            case SELECTED -> "Selected blocks";
+            case ANY -> "Any eligible surface";
+        };
+        view.row("Target: " + target, this::cycleTarget);
+        if (rock) {
+            return;
+        }
+
+        if (current().mode() == Mode.EXTEND && o.target() == Target.BASE) {
+            String top = book().base(key()).top();
+            view.note(top.isEmpty() ? "No configured top block. This target matches nothing." : "Matches " + top);
+        }
+
+        view.heading("Mix filler");
+        view.row("Filler: " + (o.filler().isEmpty() ? "Inherit" : o.filler()), this::chooseFiller);
+        if (o.depth() < 0) {
+            view.row("Filler depth: Inherit", this::defaultDepth);
+        }
+        else {
+            view.number("Filler depth", o.depth(), 0, 16, "Blocks below the top.", this::depth,
+                TerrestrialEditor::integer, this::defaultDepth);
+            view.row("Inherit filler depth", this::inheritDepth);
+        }
+
+        if (current().mode() == Mode.EXTEND && o.overridesFiller()) {
+            view.row("Additional eligible filler blocks (" + o.eligibleFiller().size() + ")", this::chooseEligible);
+            view.note("Only contiguous dirt and selected blocks can change. The first other material stops the fill.");
+        }
+    }
+
+    private void cycleTarget() {
+
+        var o = options();
+        var next = switch (o.target()) {
+            case BASE -> Target.SELECTED;
+            case SELECTED -> Target.ANY;
+            case ANY -> Target.BASE;
+        };
+        options(new Options(next, o.filler(), o.depth(), o.eligibleFiller()));
+        view.rebuildEditor();
+    }
+
+    private void depth(double value) {
+
+        var o = options();
+        options(new Options(o.target(), o.filler(), (int) Math.round(value), o.eligibleFiller()));
+    }
+
+    private void defaultDepth() {
+
+        depth(3);
+        view.rebuildEditor();
+    }
+
+    private void inheritDepth() {
+
+        depth(-1);
+        view.rebuildEditor();
+    }
+
+    private void chooseRock() {
+
+        open(Page.ROCK);
+    }
+
+    private void chooseFiller() {
+
+        open(Page.FILLER);
+    }
+
+    private void chooseEligible() {
+
+        open(Page.ELIGIBLE);
+    }
+
+    private void copy() {
+
+        open(Page.COPY);
+    }
+
+    private void close() {
+
+        open(Page.MAIN);
+    }
+
+    private void open(Page next) {
+
+        reset();
+        page = next;
+        view.rebuildEditor();
+    }
+
+    private void search(String value) {
+
+        search = value;
+    }
+
+    boolean buildPage() {
+
+        if (page == Page.MAIN) {
+            return false;
+        }
+
+        view.row("< Cancel", this::close);
+        if (page == Page.COPY) {
+            copyPage();
+            return true;
+        }
+
+        if (page != Page.ELIGIBLE) {
+            view.row("Inherit", new Choice(""));
+        }
+
+        view.search(search, "Search name or mod:block_id", this::search);
+        view.row("Search blocks", view::rebuildEditor);
+        String query = search.strip().toLowerCase(Locale.ROOT);
+        for (var id : new TreeSet<>(BuiltInRegistries.BLOCK.keySet())) {
+            String name = BuiltInRegistries.BLOCK.getValue(id).getName().getString();
+            if (id.toString().contains(query) || name.toLowerCase(Locale.ROOT).contains(query)) {
+                var choice = new Choice(id.toString());
+                if (page == Page.ELIGIBLE) {
+                    String mark = options().eligibleFiller().contains(id.toString()) ? "[ON] " : "";
+                    view.row(mark + name + " / " + id, choice);
+                }
+                else {
+                    view.material(id, choice);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private final class Choice implements Runnable {
+
+        private final String id;
+
+        Choice(String id) {
+
+            this.id = id;
+        }
+
+        @Override
+        public void run() {
+
+            if (page == Page.ROCK) {
+                var r = current().rock();
+                save(current().rock(new Rock(r.enabled(), id, r.depth(), r.mixes())));
+            }
+            else {
+                var o = options();
+                if (page == Page.ELIGIBLE) {
+                    var ids = new ArrayList<>(o.eligibleFiller());
+                    if (!ids.remove(id) && ids.size() < 32) {
+                        ids.add(id);
+                    }
+
+                    options(new Options(o.target(), o.filler(), o.depth(), ids));
+                    view.rebuildEditor();
+                    return;
+                }
+
+                options(new Options(o.target(), id, o.depth(), o.eligibleFiller()));
+            }
+
+            close();
+        }
+    }
+
+    private void copyPage() {
+
+        if (source != null) {
+            view.note("Replace " + section.label + " in " + key() + " with settings from " + source + "?");
+            view.note("Water, stepped snow and decorations stay unchanged.");
+            view.row("Confirm replacement", this::confirm);
+            return;
+        }
+
+        if (section == null) {
+            for (var part : SurfaceCopy.values()) {
+                if (current() != null || part == SurfaceCopy.ALL) {
+                    view.row(part.label, new SectionChoice(part, this));
+                }
+            }
+
+            return;
+        }
+
+        view.search(search, "Search biome", this::search);
+        view.row("Search biomes", view::rebuildEditor);
+        var keys = new TreeSet<>(book().features().keySet());
+        keys.addAll(book().base().keySet());
+        keys.addAll(book().biomes().keySet());
+        for (String id : keys) {
+            if (!key().equals(id) && id.contains(search.strip().toLowerCase(Locale.ROOT))
+                && section.available(book().features(id))) {
+                view.row(id, new SourceChoice(id, this));
+            }
+        }
+    }
+
+    private record SectionChoice(SurfaceCopy value, TerrestrialEditor editor) implements Runnable {
+
+        @Override
+        public void run() {
+
+            editor.section = value;
+            editor.view.rebuildEditor();
+        }
+    }
+
+    private record SourceChoice(String value, TerrestrialEditor editor) implements Runnable {
+
+        @Override
+        public void run() {
+
+            editor.source = value;
+            editor.view.rebuildEditor();
+        }
+    }
+
+    private void confirm() {
+
+        save(section.copy(book(), source, key()));
+        close();
+    }
+}

@@ -1,15 +1,17 @@
 package com.whichonespink.rtg.surface;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
@@ -23,6 +25,8 @@ import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
 import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.biome.SurfaceBleed;
 
 /**
@@ -112,8 +116,13 @@ public final class SurfaceRuntime {
             case ABOVE -> sample - rule.high();
             case OUTSIDE -> Math.max(rule.low() - sample, sample - rule.high());
         };
+        return blend(settings, suitability, margin, rule.detailStrength());
+    }
+
+    static boolean blend(TerrainConditions settings, double suitability, double margin, double detailStrength) {
+
         double blend = .9 * settings.influence();
-        return (1 - blend) * margin / (1 + rule.detailStrength()) + blend * (suitability - .5) > 0;
+        return (1 - blend) * margin / (1 + detailStrength) + blend * (suitability - .5) > 0;
     }
 
     private static SurfaceTerrain snapshot(WorldGenLevel world, BlockPos origin) {
@@ -171,7 +180,7 @@ public final class SurfaceRuntime {
 
                     String biome = world.getBiome(position.above()).unwrapKey().orElseThrow().identifier().toString();
                     var features = book.features().get(biome);
-                    if (features != null && features.cover().enabled()) {
+                    if (features != null && features.treatment() == null && features.cover().enabled()) {
                         if (columns == null) {
                             if (terrain == null) {
                                 terrain = snapshot(world, origin);
@@ -188,13 +197,33 @@ public final class SurfaceRuntime {
                     }
 
                     if (blend != null) {
-                        biome = blend.palette(biome, bx, bz);
+                        String palette = blend.palette(biome, bx, bz);
+                        if (!palette.equals(biome)) {
+                            biome = palette;
+                            features = book.features().get(biome);
+                        }
                     }
 
+                    var treatment = features == null ? null : features.treatment();
+                    boolean extend = treatment != null && treatment.mode() == Mode.EXTEND;
                     String material = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
                     boolean mixed = false;
-                    for (var rule : book.rules(biome)) {
-                        if (!rule.enabled() || !rule.ground().contains(material)) {
+                    List<SurfaceBook.Rule> rules = List.of();
+                    if (treatment == null || extend && TerrestrialColumn.safe(state)) {
+                        rules = book.rules(biome);
+                    }
+
+                    for (var rule : rules) {
+                        if (!rule.enabled() || (!extend || rule.target() == Target.SELECTED) && !rule.ground().contains(
+                            material)) {
+                            continue;
+                        }
+
+                        if (extend && rule.target() == Target.BASE && !book.base(biome).top().equals(material)) {
+                            continue;
+                        }
+
+                        if (extend && rule.target() == Target.ANY && !natural(state)) {
                             continue;
                         }
 
@@ -203,7 +232,7 @@ public final class SurfaceRuntime {
                         }
 
                         if (accepts(rule, terrain, world.getSeed(), bx, bz, world.getSeaLevel())
-                            && paintMix(world, position, rule)) {
+                            && (extend ? extend(world, position, rule) : paintMix(world, position, rule))) {
                             mixed = true;
                             break;
                         }
@@ -219,16 +248,62 @@ public final class SurfaceRuntime {
         }
     }
 
-    private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
+    private static boolean natural(BlockState state) {
 
-        var id = Identifier.parse(rule.block());
-        if (!BuiltInRegistries.BLOCK.containsKey(id)) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.TERRACOTTA)
+            || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL) || state.is(Blocks.SNOW_BLOCK);
+    }
+
+    static boolean extend(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
+
+        var support = world.getBlockState(position.below());
+        var surface = SurfaceMaterial.resolve(rule.block());
+        if (!SurfaceMaterial.supported(surface, world, position, world)
+            || !TerrestrialColumn.safe(world.getBlockState(position))) {
             return false;
         }
 
-        var replacement = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
-        if (replacement.getBlock() instanceof FallingBlock && !world.getBlockState(
-            position.below()).isSolidRender()) {
+        var options = rule.options();
+        int span = 0;
+        BlockState filler = null;
+        if (options != null && options.overridesFiller()) {
+            String first = BuiltInRegistries.BLOCK.getKey(support.getBlock()).toString();
+            boolean known = support.is(Blocks.DIRT) || options.eligibleFiller().contains(first);
+            if (known && TerrestrialColumn.safe(support)) {
+                int limit = options.depth() < 0 ? 16 : options.depth();
+                String id = options.filler().isEmpty() ? first : options.filler();
+                filler = SurfaceMaterial.resolve(id);
+                for (int i = 1; i <= limit && position.getY() - i > world.getMinY(); i++) {
+                    var below = position.below(i);
+                    var old = world.getBlockState(below);
+                    String name = BuiltInRegistries.BLOCK.getKey(old.getBlock()).toString();
+                    if (!TerrestrialColumn.safe(old) || !old.is(Blocks.DIRT)
+                        && !options.eligibleFiller().contains(name)) {
+                        break;
+                    }
+
+                    if (!SurfaceMaterial.supported(filler, world, below, world)
+                        || !SurfaceMaterial.supports(i == 1 ? surface : filler, filler, world, below)) {
+                        return false;
+                    }
+
+                    span = i;
+                }
+            }
+        }
+
+        for (int i = span; i > 0; i--) {
+            world.setBlock(position.below(i), filler, 2);
+        }
+
+        world.setBlock(position, surface, 2);
+        return true;
+    }
+
+    private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
+
+        var replacement = SurfaceMaterial.resolve(rule.block());
+        if (!SurfaceMaterial.supported(replacement, world, position, world)) {
             return false;
         }
 

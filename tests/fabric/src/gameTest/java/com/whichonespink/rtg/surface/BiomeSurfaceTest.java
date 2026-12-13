@@ -41,6 +41,14 @@ import com.whichonespink.rtg.surface.TerrainConditions.Direction;
 import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
 import com.whichonespink.rtg.surface.TerrainConditions.Preference;
 import com.whichonespink.rtg.surface.TerrainConditions.Signal;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Options;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Rock;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
+import com.whichonespink.rtg.surface.rock.MountainSnowCover;
+import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
+import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
@@ -245,6 +253,298 @@ public final class BiomeSurfaceTest {
         test.assertTrue(!SurfaceRuntime.accepts(rule, channel, 1, 0, 0, 63) && channel.riverInfluence(0, 0) == 1,
             "A river alone does not trigger lake influence");
         test.assertTrue(fallback.lakeInfluence(0, 0) == 0, "Without lake routing the lake signal is zero");
+        test.succeed();
+    }
+
+    @GameTest
+    public void terrestrialColumnOwnership(GameTestHelper test) throws Exception {
+
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
+            GenerationSettings.completePreset());
+        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var ops = RegistryOps.create(JsonOps.INSTANCE, test.getLevel().registryAccess());
+        var stone = JsonParser.parseString(
+            "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
+        var legacy = JsonParser.parseString(
+            "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:diamond_block\"}}");
+        var base = new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 2);
+        var always = new TerrainConditions(Distribution.TERRAIN, Map.of(), .5, .5);
+        var mix = SurfaceBook.Rule.forest().terrain(always).options(
+            new Options(Target.BASE, "minecraft:clay", 1, List.of()));
+        var rock = new Rock(true, "", 6, List.of(mix.block("minecraft:tuff").options(Options.defaults(Target.BASE))));
+        var beds = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:gold_block", 1)),
+            0, 4, new Heights(false, 84, 88));
+        var cover = new Cover(true, 35, 0, Heights.defaults(), true);
+        var snow = Snow.defaults().line(new MountainSnowCover(true, 88, 88, -.45, .15, 55, 0, 1));
+        snow = new Snow(true, false, 0, snow.line(), 0, 32, 1, 32, 8, 0, null);
+        String id = "minecraft:plains";
+        for (int i = 0; i < 10; i++) {
+            Mode mode = Mode.REPLACE;
+            if (i == 0) {
+                mode = Mode.INHERIT;
+            }
+            else if (i == 1) {
+                mode = Mode.EXTEND;
+            }
+
+            Rock shading = rock;
+            Snow cap = null;
+            if (i == 5 || i == 6) {
+                shading = null;
+                cap = snow;
+                if (i == 6) {
+                    cap = new Snow(false, true, 25, snow.line(), 0, 32, 1, 32, 8, 0, null);
+                }
+            }
+            else if (i == 7) {
+                shading = new Rock(true, "", 6, List.of());
+            }
+            else if (i == 8) {
+                shading = new Rock(true, "minecraft:calcite", 6, List.of());
+            }
+            else if (i == 9) {
+                cap = new Snow(false, false, 88, snow.line(), 0, 32, 0, 32, 8, 0, null);
+            }
+
+            var treatment = new TerrestrialSurface(mode, shading, cap, i == 4 || i == 7 || i == 8);
+            var features = new BiomeSurfaceSettings(i >= 3 ? cover : null, beds, treatment);
+            var book = new SurfaceBook(Map.of(id, List.of(mix, mix.block("minecraft:moss_block"))),
+                null, Map.of(id, base)).features(id, features);
+            var json = BiomeSurfaceRule.route(stone, legacy, 63, book);
+            var rule = SurfaceRules.RuleSource.CODEC.parse(ops, json).getOrThrow();
+            var chunk = fixture(test, 1);
+            var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
+            var expected = switch (i) {
+                case 0 -> Blocks.STONE;
+                case 1, 4 -> Blocks.TUFF;
+                case 2 -> Blocks.PODZOL;
+                case 3, 7, 9 -> Blocks.GOLD_BLOCK;
+                case 8 -> Blocks.CALCITE;
+                default -> Blocks.SNOW_BLOCK;
+            };
+            var actual = chunk.getBlockState(new BlockPos(8, 88, 8));
+            test.assertTrue(actual.is(expected), "Native treatment " + i + " got " + actual + " expected " + expected);
+            if (i == 2) {
+                test.assertTrue(chunk.getBlockState(new BlockPos(8, 87, 8)).is(Blocks.CLAY)
+                    && chunk.getBlockState(new BlockPos(8, 86, 8)).is(Blocks.GOLD_BLOCK), "Winning filler depth");
+            }
+
+            if (i == 3) {
+                test.assertTrue(chunk.getBlockState(new BlockPos(8, 83, 8)).is(Blocks.TUFF), "Rock outside bands");
+            }
+        }
+
+        test.succeed();
+    }
+
+    @GameTest
+    public void translucentSurfaceProposal(GameTestHelper test) throws Exception {
+
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
+            GenerationSettings.completePreset());
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.FROZEN_PEAKS);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        String id = "minecraft:frozen_peaks";
+        var base = new SurfaceBook.Base("minecraft:packed_ice", "minecraft:packed_ice", 8);
+        var snow = Snow.defaults().line(new MountainSnowCover(true, -64, -64, -.45, .15, 40, 0, 3));
+        snow = new Snow(true, false, 190, snow.line(), 0, 32, 1, 32, 8, 0, null);
+        for (var mode : Mode.values()) {
+            var treatment = new TerrestrialSurface(mode, null, snow, false);
+            var settings = new BiomeSurfaceRule.Settings(
+                Map.of(id, new BiomeSurfaceSettings(null, null, treatment)), Map.of(id, base));
+            for (var proposed : List.of(Blocks.ICE, Blocks.WATER, Blocks.BEDROCK, Blocks.CHEST, Blocks.STONE_SLAB)) {
+                var rule = new BiomeSurfaceRule(63, settings, SurfaceRules.state(proposed.defaultBlockState()));
+                var chunk = fixture(test, 0);
+                random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
+                var expected = proposed;
+                if (mode == Mode.REPLACE && proposed == Blocks.ICE) {
+                    expected = Blocks.SNOW_BLOCK;
+                    test.assertTrue(chunk.getBlockState(new BlockPos(8, 77, 8)).is(Blocks.PACKED_ICE),
+                        "The configured filler starts below the snow cap");
+                }
+
+                test.assertTrue(chunk.getBlockState(new BlockPos(8, 80, 8)).is(expected),
+                    mode + " handling of native " + proposed);
+            }
+        }
+
+        test.succeed();
+    }
+
+    @GameTest
+    public void guardedRockShading(GameTestHelper test) {
+
+        var ground = JsonParser.parseString("""
+            {"type":"rtg:surface_material","block":"minecraft:packed_ice"}
+            """);
+        var rock = RockSurfaceSettings.defaults().enabled(true).ground(List.of("minecraft:packed_ice"));
+        var global = RockSurfaceRules.apply(ground, rock).getAsJsonObject();
+        var scoped = RockSurfaceRules.apply(ground, rock, Map.of("minecraft:frozen_peaks", rock)).getAsJsonObject();
+        var local = scoped.getAsJsonArray("sequence").get(0).getAsJsonObject().getAsJsonObject("then_run");
+        for (var rule : List.of(global, local)) {
+            var sequence = rule.getAsJsonArray("sequence");
+            test.assertTrue(sequence != null && sequence.size() == 2 && sequence.get(1).equals(ground),
+                "Shade eligible guarded blocks and keep their placement checks as the fallback");
+        }
+
+        var excluded = rock.ground(List.of("minecraft:tuff"));
+        test.assertTrue(RockSurfaceRules.apply(ground, excluded).equals(ground), "Leave other ground alone");
+        test.succeed();
+    }
+
+    @GameTest
+    public void nativeMaterialPlacement(GameTestHelper test) throws Exception {
+
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var strata = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:gravel", 1)),
+            0, 4, new Heights(false, 60, 78));
+        var treatment = new TerrestrialSurface(Mode.REPLACE, null, null, false);
+        var features = new BiomeSurfaceSettings(null, strata, treatment);
+        var base = new SurfaceBook.Base("minecraft:ice", "minecraft:stone_slab", 1);
+        var settings = new BiomeSurfaceRule.Settings(Map.of("minecraft:plains", features),
+            Map.of("minecraft:plains", base));
+        var rule = new BiomeSurfaceRule(63, settings, SurfaceRules.state(Blocks.STONE.defaultBlockState()));
+        var chunk = fixture(test, 0);
+        random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
+        test.assertTrue(chunk.getBlockState(new BlockPos(8, 80, 8)).is(Blocks.ICE), "Authored ice top");
+        test.assertTrue(chunk.getBlockState(new BlockPos(8, 79, 8)).is(Blocks.STONE_SLAB), "Partial filler");
+        test.assertTrue(chunk.getBlockState(new BlockPos(8, 78, 8)).is(Blocks.GRAVEL), "Supported gravel bed");
+        test.assertTrue(chunk.getBlockState(new BlockPos(8, 60, 8)).is(Blocks.STONE), "Unsupported bed left intact");
+        test.succeed();
+    }
+
+    @GameTest
+    public void inheritedFiller(GameTestHelper test) {
+
+        var world = test.getLevel();
+        var top = test.absolutePos(new BlockPos(0, 5, 0));
+        var mix = SurfaceBook.Rule.forest().block("minecraft:gravel");
+        for (int i = 0; i < 3; i++) {
+            world.setBlock(top, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            for (int depth = 1; depth <= 5; depth++) {
+                var material = depth == 3 ? Blocks.CALCITE : Blocks.DIRT;
+                world.setBlock(top.below(depth), material.defaultBlockState(), 2);
+            }
+
+            var rule = mix;
+            if (i > 0) {
+                List<String> extra = i == 1 ? List.of() : List.of("minecraft:calcite");
+                rule = mix.options(new Options(Target.SELECTED, "minecraft:gravel", 4, extra));
+            }
+
+            test.assertTrue(SurfaceRuntime.extend(world, top, rule), "Eligible top");
+            int count = i * 2;
+            for (int depth = 0; depth <= 5; depth++) {
+                var expected = depth == 3 ? Blocks.CALCITE : Blocks.DIRT;
+                if (depth <= count) {
+                    expected = Blocks.GRAVEL;
+                }
+
+                test.assertTrue(world.getBlockState(top.below(depth)).is(expected), "Filler stop " + i + "/" + depth);
+            }
+        }
+
+        world.setBlock(top, Blocks.BEDROCK.defaultBlockState(), 2);
+        test.assertTrue(!SurfaceRuntime.extend(world, top, mix), "Bedrock is protected");
+        test.succeed();
+    }
+
+    @GameTest
+    public void authoredMaterials(GameTestHelper test) {
+
+        for (String id : List.of("ice", "stone_slab", "glass", "soul_sand", "powder_snow", "oak_leaves",
+            "glowstone", "magma_block", "bedrock", "tnt", "farmland")) {
+            test.assertTrue(SurfaceMaterial.resolve("minecraft:" + id) != null, "Allowed material " + id);
+        }
+
+        for (String id : List.of("air", "void_air", "cave_air", "chest", "water", "lava", "oak_door",
+            "sunflower", "red_bed", "nether_portal", "moving_piston", "piston_head", "structure_void")) {
+            test.assertTrue(SurfaceMaterial.resolve("minecraft:" + id) == null, "Restricted material " + id);
+        }
+
+        test.assertTrue(SurfaceMaterial.resolve("example:absent") == null, "Missing blocks are skipped");
+        var world = test.getLevel();
+        var top = test.absolutePos(new BlockPos(0, 5, 0));
+        var gravel = SurfaceBook.Rule.forest().block("minecraft:gravel");
+        world.setBlock(top, Blocks.STONE.defaultBlockState(), 2);
+        world.setBlock(top.below(), Blocks.AIR.defaultBlockState(), 2);
+        test.assertTrue(!SurfaceRuntime.extend(world, top, gravel), "Unsupported gravel is skipped");
+        world.setBlock(top.below(), Blocks.STONE_SLAB.defaultBlockState(), 2);
+        test.assertTrue(!SurfaceRuntime.extend(world, top, gravel), "Bottom slab cannot support gravel");
+        world.setBlock(top.below(), Blocks.GLASS.defaultBlockState(), 2);
+        test.assertTrue(SurfaceRuntime.extend(world, top, gravel), "Glass supports gravel");
+        var flower = gravel.block("minecraft:poppy");
+        test.assertTrue(!SurfaceRuntime.extend(world, top, flower), "Flower cannot survive on glass");
+        world.setBlock(top.below(), Blocks.DIRT.defaultBlockState(), 2);
+        var hollow = gravel.options(new Options(Target.SELECTED, "minecraft:stone_slab", 1, List.of()));
+        test.assertTrue(!SurfaceRuntime.extend(world, top, hollow) && world.getBlockState(top.below()).is(Blocks.DIRT),
+            "A filler override cannot undermine a gravel top");
+        test.assertTrue(SurfaceRuntime.extend(world, top, flower), "Flower can survive on dirt");
+        world.setBlock(top, Blocks.STONE.defaultBlockState(), 2);
+        test.assertTrue(SurfaceRuntime.extend(world, top, gravel.block("minecraft:ice")), "Ice can be placed");
+        test.assertTrue(!SurfaceRuntime.extend(world, top, gravel), "Existing ice is still protected");
+        var strata = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:ice", 2),
+            new BadlandsStrata.Layer("minecraft:gravel", 1)), 0, 4, Heights.defaults());
+        var beds = strata.beds();
+        test.assertTrue(beds.length == 3 && beds[1].is(Blocks.ICE) && beds[2].is(Blocks.GRAVEL),
+            "Biome strata accept transparent and falling blocks");
+        test.succeed();
+    }
+
+    @GameTest
+    public void terrestrialData(GameTestHelper test) throws Exception {
+
+        var options = new Options(Target.SELECTED, "minecraft:dirt", 2, List.of("example:loam"));
+        var mix = SurfaceBook.Rule.forest().options(options).ground(List.of("example:ash"));
+        var rock = new Rock(true, "", 6, List.of(mix.duplicate()));
+        var treatment = new TerrestrialSurface(Mode.REPLACE, rock, Snow.defaults(), true);
+        var features = new BiomeSurfaceSettings(Cover.defaults().angular(), null, treatment);
+        var book = new SurfaceBook(Map.of("example:caldera", List.of(mix))).features("example:caldera", features);
+        var saved = SurfaceBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow();
+        test.assertTrue(book.equals(SurfaceBook.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow()),
+            "Modded biomes and missing block references survive a round trip");
+        var preset = GenerationSettings.completePreset();
+        var ground = preset.surface().ground().features("minecraft:plains", features)
+            .features("example:caldera", features);
+        TerrainCompilation.compile(test.getLevel().registryAccess(),
+            preset.withSurface(preset.surface().ground(ground)));
+        test.succeed();
+    }
+
+    @GameTest
+    public void snowDistribution(GameTestHelper test) {
+
+        var terrain = new SurfaceTerrain(fixture(test, 0), Heightmap.Types.OCEAN_FLOOR_WG, null);
+        var excluded = new TerrainConditions(Distribution.NOISE_AND_TERRAIN,
+            Map.of(Signal.ELEVATION, new Condition(90.0, null, false, null)), .5, .5);
+        var full = Snow.defaults();
+        test.assertTrue(!TerrestrialColumn.covered(full.terrain(excluded), terrain, 1, 0, 0, 63),
+            "Full coverage respects terrain limits");
+        for (double fraction : new double[]{0, .25, .5, .75, 1}) {
+            var settings = new Snow(false, false, 80, full.line(), 0, 32, fraction, 32, 8, .2, null);
+            int hits = 0;
+            for (int x = -128; x < 128; x++) {
+                for (int z = -128; z < 128; z++) {
+                    if (TerrestrialColumn.covered(settings, terrain, 31, x * 5, z * 5, 63)) {
+                        hits++;
+                    }
+                }
+            }
+
+            double tolerance = fraction == 0 || fraction == 1 ? 0 : .06;
+            test.assertTrue(Math.abs(hits / 65536.0 - fraction) <= tolerance,
+                "Snow coverage " + fraction + ": " + hits);
+        }
+
         test.succeed();
     }
 

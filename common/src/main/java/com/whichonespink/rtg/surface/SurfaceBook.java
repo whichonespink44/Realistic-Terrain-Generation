@@ -27,7 +27,9 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
                           Map<String, Boolean> steppedSnow,
                           Map<String, BiomeSurfaceSettings> features) implements FeatureConfiguration {
 
-    public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class), b -> new Dynamic<>(JsonOps.INSTANCE, RecipeBook.GSON.toJsonTree(b)));
+    public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(
+        d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class),
+        b -> new Dynamic<>(JsonOps.INSTANCE, RecipeBook.GSON.toJsonTree(b)));
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
                        Map<String, Boolean> steppedSnow) {
@@ -95,6 +97,24 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         biomes = Map.copyOf(copy);
     }
 
+    public SurfaceBook legacy() {
+
+        var remaining = new TreeMap<>(features);
+        var bases = new TreeMap<>(base);
+        for (var entry : features.entrySet()) {
+            if (entry.getValue().treatment() != null) {
+                remaining.remove(entry.getKey());
+                bases.remove(entry.getKey());
+            }
+        }
+
+        if (remaining.size() == features.size()) {
+            return this;
+        }
+
+        return new SurfaceBook(biomes, water, bases, steppedSnow, remaining);
+    }
+
     public static SurfaceBook empty() {
 
         return new SurfaceBook(Map.of());
@@ -137,7 +157,8 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
     public boolean steppedSnow(String biome) {
 
-        return steppedSnow.getOrDefault(biome, biome.equals("minecraft:snowy_plains") || biome.equals("minecraft:snowy_slopes"));
+        return steppedSnow.getOrDefault(biome,
+            biome.equals("minecraft:snowy_plains") || biome.equals("minecraft:snowy_slopes"));
     }
 
     public SurfaceBook steppedSnow(String biome, boolean enabled) {
@@ -190,7 +211,25 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
     public enum Selection {BELOW, ABOVE, OUTSIDE}
 
     public record Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
-                       double detailStrength, double low, double high, Selection selection, TerrainConditions terrain) {
+                       double detailStrength, double low, double high, Selection selection, TerrainConditions terrain,
+                       TerrestrialSurface.Options options) {
+
+        public Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
+                    double detailStrength, double low, double high, Selection selection, TerrainConditions terrain) {
+
+            this(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain, null);
+        }
+
+        public Rule options(TerrestrialSurface.Options value) {
+
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
+                terrain, value);
+        }
+
+        public TerrestrialSurface.Target target() {
+
+            return options == null ? TerrestrialSurface.Target.SELECTED : options.target();
+        }
 
         public Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
                     double detailStrength, double low, double high, Selection selection) {
@@ -210,13 +249,13 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             }
 
             return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
-                value);
+                value, options);
         }
 
         public Rule duplicate() {
 
             return new Rule(UUID.randomUUID().toString(), enabled, block, ground, scale, detailScale,
-                detailStrength, low, high, selection, terrain);
+                detailStrength, low, high, selection, terrain, options);
         }
 
         public Rule {
@@ -247,22 +286,26 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         public Rule enabled(boolean v) {
 
-            return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain);
+            return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain,
+                options);
         }
 
         public Rule block(String v) {
 
-            return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection, terrain);
+            return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection, terrain,
+                options);
         }
 
         public Rule ground(List<String> v) {
 
-            return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection, terrain);
+            return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection, terrain,
+                options);
         }
 
         public Rule selection(Selection v) {
 
-            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v, terrain);
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v, terrain,
+                options);
         }
 
         public Rule with(int optionIndex, double value) {
@@ -280,7 +323,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
             return new Rule(id, enabled, block, ground, optionIndex == 0 ? value : scale,
                 optionIndex == 1 ? value : detailScale, optionIndex == 2 ? value : detailStrength,
-                nextLow, nextHigh, selection, terrain);
+                nextLow, nextHigh, selection, terrain, options);
         }
     }
 }

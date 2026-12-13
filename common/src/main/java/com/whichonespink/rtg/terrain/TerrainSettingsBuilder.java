@@ -138,24 +138,29 @@ public final class TerrainSettingsBuilder {
             GrovePowderSnowRules.apply(settings.getAsJsonObject("surface_rule"));
         }
 
+        var inheritedSurface = settings.get("surface_rule");
+        var legacy = tuning.surface().ground().legacy();
         if (tuning.complete()) {
             settings.add("surface_rule", BadlandsSurfaceRule.apply(settings.get("surface_rule"),
                 settings.get("sea_level").getAsInt(), tuning.surface()));
         }
 
         settings.add("surface_rule",
-            BaseSurfaceRules.apply(settings.get("surface_rule"), tuning.surface().ground().base(),
+            BaseSurfaceRules.apply(settings.get("surface_rule"), legacy.base(),
                 settings.get("sea_level").getAsInt()));
         settings.add("surface_rule", BiomeSurfaceRule.wrap(settings.get("surface_rule"),
-            settings.get("sea_level").getAsInt(), tuning.surface().ground()));
+            settings.get("sea_level").getAsInt(), legacy));
         if (tuning.complete()) {
             settings.add("surface_rule",
                 RockSurfaceRules.apply(settings.get("surface_rule"), tuning.mountain(), tuning.surface().rocks()));
         }
 
+        settings.add("surface_rule", BiomeSurfaceRule.route(inheritedSurface, settings.get("surface_rule"),
+            settings.get("sea_level").getAsInt(), tuning.surface().ground()));
         if (tuning.complete()) {
             settings.add("surface_rule",
-                OceanSurfaceRule.apply(settings.get("surface_rule"), settings.get("sea_level").getAsInt(), tuning.surface().oceanMaterials()));
+                OceanSurfaceRule.apply(settings.get("surface_rule"), settings.get("sea_level").getAsInt(),
+                    tuning.surface().oceanMaterials()));
         }
 
         if (tuning.complete() && CoastalCliffs.enabled()

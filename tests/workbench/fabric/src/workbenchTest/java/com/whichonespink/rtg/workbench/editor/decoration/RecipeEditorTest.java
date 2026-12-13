@@ -584,7 +584,8 @@ public final class RecipeEditorTest {
             check(f.editor.brush().attempts() == (socotra ? 19.2 / 6400 : 8), "Attempt reset conversion");
             f.row("1. " + TreeNames.label(tree));
             f.build();
-            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
+            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.VANILLA_MANGROVE
+                || tree == TreeType.SALIX_MYRTILLOIDES;
             check(f.view.numbers.containsKey("Minimum size") == !fixed, "Generator size control visibility");
             check(f.view.numbers.containsKey("Minimum root height") == tree.rootedOptions(), "Root controls");
             check(f.view.numbers.containsKey("Foliage amount") == tree.slenderOptions(), "Birch controls");

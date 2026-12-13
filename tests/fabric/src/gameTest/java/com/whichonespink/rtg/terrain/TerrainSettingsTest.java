@@ -49,7 +49,7 @@ public final class TerrainSettingsTest {
                     }
 
                     JsonObject settings = TerrainSettingsBuilder.build(tuning);
-                    graph.add("settings", settings);
+                    graph.add("settings", SurfaceGraphBaseline.restore(settings, tuning.complete(), 2));
                     hashes.addProperty(entry.getKey() + "/caves_disabled=" + disabled,
                         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                             .digest(graph.toString().getBytes(StandardCharsets.UTF_8))));

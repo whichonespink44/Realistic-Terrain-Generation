@@ -9,6 +9,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
@@ -321,6 +322,14 @@ public final class WorkbenchEditorsTest {
 
     private static void surface() {
 
+        var picker = new View();
+        for (String name : List.of("ice", "gravel", "stone_slab", "powder_snow", "chest", "air", "water")) {
+            picker.material(Identifier.parse("minecraft:" + name), picker::clear);
+        }
+
+        check(picker.rows.size() == 4 && picker.warnings == 4 && picker.restricted == 3,
+            "Surface pickers distinguish warnings and restrictions");
+
         WorkbenchEditingSession session = session();
         View view = new View();
         view.biome = "forest";
@@ -376,7 +385,7 @@ public final class WorkbenchEditorsTest {
         editor.resetNavigation();
         view.clear();
         editor.buildBiome();
-        view.rows.get("Add noise patch rule").run();
+        view.rows.get("Add surface mix").run();
         view.clear();
         editor.buildBiome();
         view.rows.get("Move rule up").run();
@@ -417,7 +426,8 @@ public final class WorkbenchEditorsTest {
         check(!session.draft().surface().ground().water().bedOverrides().containsKey(key),
             "Water inheritance removes only the treatment override");
         check(editor.pickerRoute().equals("false/null/-1/0/0/-1")
-            && editor.ruleRoute().equals(new SurfaceEditor(session, view).ruleRoute()), "Navigation reset preserves route encoding");
+                && editor.ruleRoute().equals(new SurfaceEditor(session, view).ruleRoute()),
+            "Navigation reset preserves route encoding");
         view.clear();
         editor.buildBiome();
         view.rows.get("Copy from...").run();
@@ -479,11 +489,12 @@ public final class WorkbenchEditorsTest {
         }
 
         var strata = session.draft().surface().ground().features("minecraft:badlands").strata();
-        view.numbers.get("Top / filler slope threshold").change.accept(1.2);
+        view.numbers.get("Top / filler slope threshold (degrees)").change.accept(1.2);
         check(session.draft().surface().ground().features("minecraft:badlands").cover().threshold() == 1.2,
             "Biome slope threshold edit");
-        view.numbers.get("Top / filler slope threshold").reset.run();
-        check(session.draft().surface().ground().features("minecraft:badlands").cover().threshold() == .5,
+        view.numbers.get("Top / filler slope threshold (degrees)").reset.run();
+        check(session.draft().surface().ground().features("minecraft:badlands").cover().threshold() == Math.toDegrees(
+                Math.atan(.5)),
             "Biome slope threshold reset");
         check(session.draft().surface().ground().features("minecraft:badlands").strata().equals(strata),
             "Slope cover edits preserve independent strata settings");
@@ -498,10 +509,62 @@ public final class WorkbenchEditorsTest {
         view.rows.get("Inherit entire base surface").run();
         check(session.draft().surface().ground().base(key).equals(SurfaceBook.Base.inherit()),
             "Base inheritance restores the entire base surface");
+        click(view, editor, "Use Replace");
+        click(view, editor, "Rock shading: OFF");
+        click(view, editor, "Add rock mix");
+        click(view, editor, "Duplicate mix");
+        var rocks = session.draft().surface().ground().features(key).treatment().rock().mixes();
+        check(rocks.size() == 2 && !rocks.get(0).id().equals(rocks.get(1).id()), "Independent rock mix copies");
+        click(view, editor, "Move rule up");
+        check(session.draft().surface().ground().features(key).treatment().rock().mixes().getFirst().equals(
+                rocks.getLast()),
+            "Rock ordering retains identity");
+        click(view, editor, "< Surface");
+        click(view, editor, "Snow cover: OFF");
+        view.clear();
+        editor.buildBiome();
+        check(!view.numbers.containsKey("Slope variation scale"), "Inactive slope variation hides its scale");
+        view.numbers.get("Slope variation (degrees)").change.accept(6);
+        view.numbers.get("Coverage (%)").change.accept(95);
+        view.clear();
+        editor.buildBiome();
+        check(view.numbers.containsKey("Slope variation scale") && view.numbers.containsKey("Patch scale"),
+            "Active snow variation exposes both scales");
+        var forest = session.draft().surface().ground().features(key);
+        check(forest.treatment().snow().coverage() == .95 && forest.treatment().snow().variation() == 6,
+            "Sliders preserve adjacent edits");
+        view.biome = "plains";
+        editor.resetNavigation();
+        var before = session.draft();
+        click(view, editor, "Copy surface or section...");
+        click(view, editor, "Whole terrestrial surface");
+        click(view, editor, key);
+        click(view, editor, "< Cancel");
+        check(session.draft().equals(before), "Cancelling a copy leaves the destination intact");
+        click(view, editor, "Copy surface or section...");
+        click(view, editor, "Whole terrestrial surface");
+        click(view, editor, key);
+        click(view, editor, "Confirm replacement");
+        var copied = session.draft().surface().ground().features("minecraft:plains").treatment();
+        check(copied.snow().equals(forest.treatment().snow())
+            && !copied.rock().mixes().getFirst().id().equals(rocks.getLast().id()), "Independent terrestrial copy");
+        click(view, editor, "Mode: Replace (cycle)");
+        click(view, editor, "Mode: Inherit (cycle)");
+        click(view, editor, "Add surface mix");
+        var added = session.draft().surface().ground().rules("minecraft:plains").getLast();
+        check(added.ground().isEmpty() && added.target().name().equals("SELECTED"), "Extend starts narrowly");
         check(session.applied().equals(GenerationSettings.defaults()),
             "Surface edits leave applied settings unchanged");
         check(session.draft().withSurface(original.surface()).equals(original),
             "Surface edits preserve terrain, colours, recipes and world authoring settings");
+    }
+
+    private static void click(View view, SurfaceEditor editor, String label) {
+
+        view.clear();
+        editor.buildBiome();
+        check(view.rows.containsKey(label), "Missing surface control " + label);
+        view.rows.get(label).run();
     }
 
     private record NumberControl(double min, double max, DoubleConsumer change, Runnable reset) {
@@ -513,6 +576,7 @@ public final class WorkbenchEditorsTest {
         final Map<String, Runnable> rows = new LinkedHashMap<>();
         final Map<String, NumberControl> numbers = new LinkedHashMap<>();
         int remembers, rebuilds, previews;
+        int warnings, restricted;
         String biome;
         String searchText;
         Consumer<String> searchChange;
@@ -524,6 +588,20 @@ public final class WorkbenchEditorsTest {
 
             rows.clear();
             numbers.clear();
+        }
+
+        @Override
+        public void materialRow(String title, boolean enabled, String tooltip, Runnable action) {
+
+            if (enabled) {
+                row(title, action);
+                if (!tooltip.isEmpty()) {
+                    warnings++;
+                }
+            }
+            else if (!tooltip.isEmpty()) {
+                restricted++;
+            }
         }
 
         @Override

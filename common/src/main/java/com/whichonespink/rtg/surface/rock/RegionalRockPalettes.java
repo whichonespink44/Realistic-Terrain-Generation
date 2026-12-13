@@ -3,9 +3,10 @@ package com.whichonespink.rtg.surface.rock;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
+
+import com.whichonespink.rtg.surface.SurfaceMaterial;
 
 /**
  * Optional regional replacements for rock roles; soil and snow cover keep their authored materials.
@@ -86,9 +87,9 @@ public record RegionalRockPalettes(boolean enabled, List<String> dark) {
             var states = normal.clone();
             var blocks = palette(family);
             for (int slot = 0; slot < blocks.size(); slot++) {
-                var id = Identifier.parse(blocks.get(slot));
-                if (BuiltInRegistries.BLOCK.containsKey(id)) {
-                    states[slot] = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
+                var state = SurfaceMaterial.resolve(blocks.get(slot));
+                if (state != null) {
+                    states[slot] = state;
                 }
             }
 

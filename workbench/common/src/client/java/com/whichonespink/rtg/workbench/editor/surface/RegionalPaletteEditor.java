@@ -130,14 +130,14 @@ final class RegionalPaletteEditor {
         view.row("< " + label(family) + " rock palette", this::closePicker);
         view.search(search, "Search block name or mod:block_id", this::search);
         view.row("Search blocks", view::rebuildEditor);
-        view.note("All registered blocks; default states and normal block behaviour apply.");
+        view.note("Uses default block states. Hover over unavailable blocks to see why.");
         String query = search.trim().toLowerCase(Locale.ROOT);
         var ids = new ArrayList<>(BuiltInRegistries.BLOCK.keySet());
         ids.sort(Comparator.comparing(Identifier::toString));
         for (var id : ids) {
             String name = BuiltInRegistries.BLOCK.getValue(id).getName().getString();
             if (id.toString().contains(query) || name.toLowerCase(Locale.ROOT).contains(query)) {
-                view.row(name + " / " + id, new BlockChoice(id.toString()));
+                view.material(id, new BlockChoice(id.toString()));
             }
         }
     }

@@ -92,6 +92,21 @@ public final class RockSurfaceRules {
         return tuning.ground().contains("minecraft:stone") ? sequence(rewriteWith(original, mix, tuning), mix) : rewriteWith(original, mix, tuning);
     }
 
+    private static boolean eligibleGround(JsonObject rule, RockSurfaceSettings tuning) {
+
+        if (!rule.has("type")) {
+            return false;
+        }
+
+        String type = rule.get("type").getAsString();
+        if (type.equals("rtg:surface_material")) {
+            return tuning.ground().contains(rule.get("block").getAsString());
+        }
+
+        return type.equals("minecraft:block")
+            && tuning.ground().contains(rule.getAsJsonObject("result_state").get("Name").getAsString());
+    }
+
     private static JsonElement rewriteWith(JsonElement element, JsonElement mix, RockSurfaceSettings tuning) {
 
         if (element.isJsonArray()) {
@@ -108,7 +123,7 @@ public final class RockSurfaceRules {
         }
 
         var json = element.getAsJsonObject();
-        if (json.has("type") && json.get("type").getAsString().equals("minecraft:block") && tuning.ground().contains(json.getAsJsonObject("result_state").get("Name").getAsString())) {
+        if (eligibleGround(json, tuning)) {
             return sequence(mix.deepCopy(), json.deepCopy());
         }
 
@@ -194,7 +209,7 @@ public final class RockSurfaceRules {
         }
 
         var json = value.getAsJsonObject();
-        if (json.has("type") && json.get("type").getAsString().equals("minecraft:block") && tuning.ground().contains(json.getAsJsonObject("result_state").get("Name").getAsString())) {
+        if (eligibleGround(json, tuning)) {
             return sequence(mix(tuning), json.deepCopy());
         }
 

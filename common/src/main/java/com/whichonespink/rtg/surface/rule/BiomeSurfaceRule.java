@@ -1,6 +1,8 @@
 package com.whichonespink.rtg.surface.rule;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 
 import com.google.gson.JsonElement;
@@ -27,13 +29,22 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceColumns;
+import com.whichonespink.rtg.surface.SurfaceMaterial;
+import com.whichonespink.rtg.surface.TerrestrialColumn;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
 
 /**
- * Applies opt-in cover limits and beds around the normal biome surface.
+ * Delegates untouched biomes and selects one terrestrial treatment per connected surface column.
  */
-public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSource normal)
+public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSource normal,
+                               Optional<SurfaceRules.RuleSource> fallback)
     implements SurfaceRules.RuleSource {
+
+    public BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSource normal) {
+
+        this(seaLevel, book, normal, Optional.empty());
+    }
 
     public static final MapCodec<BiomeSurfaceRule> CODEC = RecordCodecBuilder.mapCodec(BiomeSurfaceRule::fields);
 
@@ -43,13 +54,15 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
         return instance.group(
             Codec.INT.fieldOf("sea_level").forGetter(BiomeSurfaceRule::seaLevel),
             Settings.CODEC.fieldOf("settings").forGetter(BiomeSurfaceRule::book),
-            SurfaceRules.RuleSource.CODEC.fieldOf("normal").forGetter(BiomeSurfaceRule::normal)
+            SurfaceRules.RuleSource.CODEC.fieldOf("normal").forGetter(BiomeSurfaceRule::normal),
+            SurfaceRules.RuleSource.CODEC.optionalFieldOf("fallback").forGetter(BiomeSurfaceRule::fallback)
         ).apply(instance, BiomeSurfaceRule::new);
     }
 
     public static void register() {
 
         Registry.register(BuiltInRegistries.MATERIAL_RULE, Rtg.id("biome_surface"), CODEC);
+        Registry.register(BuiltInRegistries.MATERIAL_RULE, Rtg.id("surface_material"), SurfaceMaterialRule.CODEC);
     }
 
     @Override
@@ -65,24 +78,45 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
         var chunk = access.rtg$chunk();
         var noise = access.rtg$random().getOrCreateNoise(Noises.SURFACE);
         var delegate = normal.apply(context);
-        var beds = new TreeMap<String, BlockState[]>();
-        for (var entry : book.features().entrySet()) {
-            if (entry.getValue().strata().enabled()) {
-                beds.put(entry.getKey(), entry.getValue().strata().resolve().beds());
-            }
-        }
+        var other = fallback.isPresent() ? fallback.get().apply(context) : delegate;
 
         return new SurfaceRules.SurfaceRule() {
 
+            private final BlockPos.MutableBlockPos bedPos = new BlockPos.MutableBlockPos();
             private SurfaceColumns columns;
+            private TerrestrialColumn column;
+            private SurfaceBook.Base base;
+            private List<SurfaceBook.Rule> mixes;
             private ResourceKey<Biome> lastBiome;
             private BiomeSurfaceSettings features;
+            private Map<String, BlockState[]> beds;
             private BlockState[] layers;
             private int baseDepth;
             private int lastX;
             private int lastZ;
             private boolean exposed;
             private int offset;
+
+            private BlockState[] layersFor(String id) {
+
+                var treatment = features.treatment();
+                if (!features.strata().enabled() || treatment != null && treatment.mode() != Mode.REPLACE) {
+                    return null;
+                }
+
+                // Resolve only the strata encountered in this chunk.
+                if (beds == null) {
+                    beds = new TreeMap<>();
+                }
+
+                var layersForBiome = beds.get(id);
+                if (layersForBiome == null) {
+                    layersForBiome = features.strata().beds();
+                    beds.put(id, layersForBiome);
+                }
+
+                return layersForBiome;
+            }
 
             @Override
             public BlockState tryApply(int x, int y, int z) {
@@ -95,13 +129,43 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
                     String id = biome.identifier().toString();
                     features = book.features().get(id);
                     if (features != null) {
-                        baseDepth = book.base(id).depth();
-                        layers = beds.get(id);
+                        base = book.base(id);
+                        baseDepth = base.depth();
+                        if (book.mixes() != null) {
+                            mixes = book.mixes().getOrDefault(id, List.of());
+                        }
+                        else {
+                            mixes = List.of();
+                        }
+
+                        layers = layersFor(id);
                     }
                 }
 
+                if (features != null && features.treatment() != null) {
+                    var state = delegate.tryApply(x, y, z);
+                    var treatment = features.treatment();
+                    if (treatment.mode() == Mode.INHERIT
+                        || treatment.mode() == Mode.EXTEND && !treatment.rock().enabled()) {
+                        return state;
+                    }
+
+                    if (column == null) {
+                        column = new TerrestrialColumn(access, seaLevel);
+                        changed = true;
+                    }
+
+                    if (changed || x != lastX || z != lastZ) {
+                        lastX = x;
+                        lastZ = z;
+                        column.begin(x, z, y, features, base, mixes, state);
+                    }
+
+                    return column.paint(y, features, layers, state);
+                }
+
                 if (features == null || !features.cover().enabled() && !features.strata().enabled()) {
-                    return delegate.tryApply(x, y, z);
+                    return other.tryApply(x, y, z);
                 }
 
                 if (columns == null) {
@@ -139,7 +203,12 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
                 }
 
                 if (features.strata().enabled() && features.strata().heights().contains(y, seaLevel)) {
-                    return layers[Math.floorMod(y + offset, layers.length)];
+                    var bed = layers[Math.floorMod(y + offset, layers.length)];
+                    if (SurfaceMaterial.supported(bed, chunk, bedPos.set(x, y, z), SurfaceMaterial.REGION.get())) {
+                        return bed;
+                    }
+
+                    return normalState;
                 }
 
                 if (!covered && access.rtg$stoneDepthAbove() <= depth + 1) {
@@ -152,7 +221,13 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
         };
     }
 
-    public record Settings(Map<String, BiomeSurfaceSettings> features, Map<String, SurfaceBook.Base> bases) {
+    public record Settings(Map<String, BiomeSurfaceSettings> features, Map<String, SurfaceBook.Base> bases,
+                           Map<String, List<SurfaceBook.Rule>> mixes) {
+
+        public Settings(Map<String, BiomeSurfaceSettings> features, Map<String, SurfaceBook.Base> bases) {
+
+            this(features, bases, null);
+        }
 
         public static final Codec<Settings> CODEC = Codec.PASSTHROUGH.xmap(Settings::decode, Settings::encode);
 
@@ -160,6 +235,9 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
 
             features = Map.copyOf(features);
             bases = Map.copyOf(bases);
+            if (mixes != null) {
+                mixes = new SurfaceBook(mixes).biomes();
+            }
         }
 
         public SurfaceBook.Base base(String biome) {
@@ -190,12 +268,47 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
             bases.put(biome, book.base(biome));
         }
 
-        var payload = new Settings(book.features(), bases);
+        var mixes = new TreeMap<String, List<SurfaceBook.Rule>>();
+        for (var entry : book.features().entrySet()) {
+            var treatment = entry.getValue().treatment();
+            if (treatment != null && treatment.mode() == Mode.REPLACE) {
+                mixes.put(entry.getKey(), book.rules(entry.getKey()));
+            }
+        }
+
+        var payload = new Settings(book.features(), bases, mixes.isEmpty() ? null : mixes);
         var result = new JsonObject();
         result.addProperty("type", "rtg:biome_surface");
         result.addProperty("sea_level", sea);
         result.add("settings", RecipeBook.GSON.toJsonTree(payload));
         result.add("normal", normal);
+        return result;
+    }
+
+    // Separate branches prevent a null native result from falling through to a legacy override.
+    public static JsonElement route(JsonElement original, JsonElement legacy, int sea, SurfaceBook book) {
+
+        var active = new TreeMap<String, BiomeSurfaceSettings>();
+        for (var entry : book.features().entrySet()) {
+            if (entry.getValue().treatment() != null) {
+                var f = entry.getValue();
+                var t = f.treatment();
+                if (t.mode() == Mode.EXTEND && (f.cover().enabled() || f.strata().enabled()
+                    || t.snow().line().enabled() || !t.rock().base().isEmpty())) {
+                    Rtg.LOGGER.warn("Extend preserves native cover, strata, snow and base rock in {}", entry.getKey());
+                }
+
+                active.put(entry.getKey(), f);
+            }
+        }
+
+        if (active.isEmpty()) {
+            return legacy;
+        }
+
+        var scoped = new SurfaceBook(book.biomes(), null, book.base(), null, active);
+        var result = wrap(original, sea, scoped).getAsJsonObject();
+        result.add("fallback", legacy);
         return result;
     }
 }

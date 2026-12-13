@@ -2,6 +2,7 @@ package com.whichonespink.rtg.terrain.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
@@ -12,6 +13,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 import com.whichonespink.rtg.generation.noise.ResolvedNoiseSettings;
+import com.whichonespink.rtg.surface.SurfaceSeed;
 import com.whichonespink.rtg.terrain.noise.OpenSimplexDensity;
 
 /**
@@ -26,7 +28,16 @@ import com.whichonespink.rtg.terrain.noise.OpenSimplexDensity;
  * isolated terrain sampling, including Workbench previews.
  */
 @Mixin(RandomState.class)
-public abstract class OpenSimplexSeedMixin {
+public abstract class OpenSimplexSeedMixin implements SurfaceSeed {
+
+    @Unique
+    private long rtg$worldSeed;
+
+    @Override
+    public long rtg$surfaceSeed() {
+
+        return rtg$worldSeed;
+    }
 
     @ModifyVariable(method = "create(Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/core/HolderGetter;J)Lnet/minecraft/world/level/levelgen/RandomState;", at = @At("HEAD"), argsOnly = true)
     private static HolderGetter<NormalNoise.NoiseParameters> rtg$resolvedNoiseLookup(
@@ -41,6 +52,7 @@ public abstract class OpenSimplexSeedMixin {
     private NoiseRouter rtg$seedOpenSimplex(NoiseRouter router, NoiseGeneratorSettings settings,
                                             HolderGetter<NormalNoise.NoiseParameters> noises, long seed) {
 
+        rtg$worldSeed = seed;
         return OpenSimplexDensity.bind(router, seed);
     }
 }

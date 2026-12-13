@@ -8,9 +8,9 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 
 import com.whichonespink.rtg.Rtg;
+import com.whichonespink.rtg.surface.SurfaceMaterial;
 import com.whichonespink.rtg.surface.SurfaceTerrain;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -73,12 +74,10 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
         // Block registration is complete by the first surface application.
         result = new BlockState[10];
         for (int i = 0; i < result.length; i++) {
-            var id = Identifier.parse(tuning.material(i));
-            if (!BuiltInRegistries.BLOCK.containsKey(id)) {
-                id = Identifier.parse(RockSurfaceSettings.DEFAULT_MATERIALS.get(i));
+            result[i] = SurfaceMaterial.resolve(tuning.material(i));
+            if (result[i] == null) {
+                result[i] = SurfaceMaterial.resolve(RockSurfaceSettings.DEFAULT_MATERIALS.get(i));
             }
-
-            result[i] = BuiltInRegistries.BLOCK.getValue(id).defaultBlockState();
         }
 
         materials = result;
@@ -264,10 +263,12 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
         var access = (SurfaceContextAccessor) (Object) context;
         var noise = access.rtg$random().getOrCreateNoise(Noises.SURFACE);
         var palette = materials();
+        var region = SurfaceMaterial.REGION.get();
         var regional = tuning.regionalEnabled() ? tuning.regional().resolve(palette) : null;
         var styles = regional == null ? null : access.rtg$random().getOrCreateNoise(CoastalCliffStyle.NOISE);
         return new SurfaceRules.SurfaceRule() {
 
+            private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             private SurfaceTerrain terrain;
             private int coverSlot = -1;
             private int lastX, lastZ;
@@ -298,6 +299,12 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
             }
 
             public BlockState tryApply(int x, int y, int z) {
+
+                var state = select(x, y, z);
+                return SurfaceMaterial.supported(state, access.rtg$chunk(), pos.set(x, y, z), region) ? state : null;
+            }
+
+            private BlockState select(int x, int y, int z) {
 
                 if (terrain == null) {
                     terrain = new SurfaceTerrain(access.rtg$chunk(), Heightmap.Types.WORLD_SURFACE_WG,

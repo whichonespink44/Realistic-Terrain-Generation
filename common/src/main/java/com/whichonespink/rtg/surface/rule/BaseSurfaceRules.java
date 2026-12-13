@@ -77,10 +77,8 @@ public final class BaseSurfaceRules {
     private static JsonElement block(String id) {
 
         var json = new JsonObject();
-        json.addProperty("type", "minecraft:block");
-        var state = new JsonObject();
-        state.addProperty("Name", id);
-        json.add("result_state", state);
+        json.addProperty("type", "rtg:surface_material");
+        json.addProperty("block", id);
         return json;
     }
 
