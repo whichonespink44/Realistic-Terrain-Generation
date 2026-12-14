@@ -31,9 +31,9 @@ final class PlacementDefinitionCompilerTest {
         var baseline = new PlacementDefinitionBuilder(PlacementDefinitionCompilerTest::absent).build();
         var documents = baseline.documents();
         check(baseline.fingerprint().equals(
-            "dfb2aa2e49469acae3a4df2fdaab7d782c6fe0c50ceb3c66e55aac23aafea8fc"), "Exact baseline fingerprint");
+            "399ae084ac50743b4b31281f5628847e980c69c3713f249a3f74094e832d2957"), "Exact baseline fingerprint");
         check(digest(documents.toString()).equals(
-            "c11dc47bcd8096ae11d7460e36d1220ada6735250a4b6332ead9df523a2c5557"), "Exact documents baseline");
+            "a6b37bbc598a066e5835408bc96f3f750505d1e6803d0e6ddda3ce39814cc5f1"), "Exact documents baseline");
         check(digest(baseline.biomeIds().toString()).equals(
             "3f9416455e7f5bafdec4c55dd78cda7574c8e16c5c6db7cdd594548d10debeb0"), "Exact IDs baseline");
         var compiled = PlacementDefinitions.compile(new View(documents));
@@ -74,7 +74,7 @@ final class PlacementDefinitionCompilerTest {
         check(baseline.withExclusions(Set.of(), "minecraft:desert") == baseline,
             "Empty exclusions retain existing identity and fallback");
         check(excluded.fingerprint().equals(
-            "dfb7f0338a3bb58601054249bfd48342a442bb114e7dccd151148af2fc0100d5"), "Exact exclusions baseline");
+            "910dddb67cb03dc6f5f5f56e7e176615a24a9471940706b4ddae10b70cb205dd"), "Exact exclusions baseline");
 
         var invalid = new LinkedHashMap<>(baseline.documents());
         invalid.remove(key("biome_relationships"));

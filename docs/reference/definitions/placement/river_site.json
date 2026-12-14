@@ -14,7 +14,7 @@
     },
     {
       "operator": "gt",
-      "signal": "continentalness",
+      "signal": "continentality",
       "value": -0.02
     }
   ]

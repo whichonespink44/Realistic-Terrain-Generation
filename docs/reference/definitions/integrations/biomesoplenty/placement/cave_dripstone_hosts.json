@@ -9,7 +9,7 @@
           "when": [
             {
               "operator": "ge",
-              "signal": "continentalness",
+              "signal": "continentality",
               "value": 0.50
             }
           ]
