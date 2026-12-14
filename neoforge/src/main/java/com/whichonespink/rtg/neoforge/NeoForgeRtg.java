@@ -17,7 +17,6 @@ public final class NeoForgeRtg {
     public NeoForgeRtg(IEventBus bus) {
 
         bus.addListener(this::register);
-        bus.addListener(NeoForgeBuiltinPackRegistration::addPacks);
         bus.addListener(NeoForgeColourNetworking::registerHandlers);
         bus.addListener(NeoForgeGenerationNetworking::registerHandlers);
     }

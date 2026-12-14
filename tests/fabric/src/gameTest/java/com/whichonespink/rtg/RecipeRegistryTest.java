@@ -68,38 +68,33 @@ public final class RecipeRegistryTest {
 
         test.assertTrue(!GenerationIdentity.rtg(unkeyed), "Unkeyed noise generators are not RTG");
 
-        for (String identity : List.of("rtg:terrain", "rtg:baseline_v1/terrain")) {
-            var holder = settings.getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse(identity)));
-            var source = new RtgBiomeSource(fallback, holder, biomes);
-            var generator = new NoiseBasedChunkGenerator(source, holder);
-            test.assertTrue(GenerationIdentity.rtg(generator), "Recognised RTG generator: " + identity);
-            String key = "rtg:decoration_recipe";
-            if (identity.contains("baseline_v1")) {
-                key = "rtg:baseline_v1/decoration_recipe";
-            }
+        String identity = "rtg:baseline_v1/terrain";
+        var holder = settings.getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse(identity)));
+        var source = new RtgBiomeSource(fallback, holder, biomes);
+        var generator = new NoiseBasedChunkGenerator(source, holder);
+        test.assertTrue(GenerationIdentity.rtg(generator), "Recognised RTG generator: " + identity);
+        String key = "rtg:baseline_v1/decoration_recipe";
+        List<String> expectedReads = List.of("registryAccess", "lookupOrThrow", key);
+        world.result = Optional.of(recipeHolder);
+        world.reads.clear();
+        test.assertTrue(RecipeRegistry.book(world.level, generator) == recipeHolder.value().config(),
+            "Registry lookup returns the existing recipe book for " + identity);
+        test.assertTrue(world.reads.equals(expectedReads), "Exact registry lookup path for " + identity);
+        world.result = Optional.empty();
+        world.reads.clear();
+        test.assertTrue(RecipeRegistry.book(world.level, generator).biomes().isEmpty(), "Missing entry is empty");
+        test.assertTrue(world.reads.equals(expectedReads), "Missing entries do not trigger another lookup");
+        world.result = Optional.of(wrongHolder);
+        world.reads.clear();
+        test.assertTrue(RecipeRegistry.book(world.level, generator).biomes().isEmpty(), "Wrong config type is empty");
+        test.assertTrue(world.reads.equals(expectedReads), "Wrong config types do not trigger another lookup");
 
-            List<String> expectedReads = List.of("registryAccess", "lookupOrThrow", key);
-            world.result = Optional.of(recipeHolder);
-            world.reads.clear();
-            test.assertTrue(RecipeRegistry.book(world.level, generator) == recipeHolder.value().config(),
-                "Registry lookup returns the existing recipe book for " + identity);
-            test.assertTrue(world.reads.equals(expectedReads), "Exact registry lookup path for " + identity);
-            world.result = Optional.empty();
-            world.reads.clear();
-            test.assertTrue(RecipeRegistry.book(world.level, generator).biomes().isEmpty(), "Missing entry is empty");
-            test.assertTrue(world.reads.equals(expectedReads), "Missing entries do not trigger another lookup");
-            world.result = Optional.of(wrongHolder);
-            world.reads.clear();
-            test.assertTrue(RecipeRegistry.book(world.level, generator).biomes().isEmpty(), "Wrong config type is empty");
-            test.assertTrue(world.reads.equals(expectedReads), "Wrong config types do not trigger another lookup");
-
-            var bound = new RecipeBook(1, Map.of("minecraft:plains", BiomeRecipe.empty()));
-            ((RtgBiomeSource) generator.getBiomeSource()).bindAuthoring(
-                GenerationSettings.completePreset().withDecorations(bound));
-            world.reads.clear();
-            test.assertTrue(RecipeRegistry.book(world.level, generator) == bound && world.reads.isEmpty(),
-                "Bound world settings take precedence without reading the registry");
-        }
+        var bound = new RecipeBook(1, Map.of("minecraft:plains", BiomeRecipe.empty()));
+        ((RtgBiomeSource) generator.getBiomeSource()).bindAuthoring(
+            GenerationSettings.completePreset().withDecorations(bound));
+        world.reads.clear();
+        test.assertTrue(RecipeRegistry.book(world.level, generator) == bound && world.reads.isEmpty(),
+            "Bound world settings take precedence without reading the registry");
 
         test.succeed();
     }

@@ -15,7 +15,7 @@ import com.whichonespink.rtg.biome.mixin.BiomeColoursAccessor;
  *
  * <p>WorldGenerationSetup applies these overrides for bundled complete-terrain worlds. The listed
  * biomes receive a warmer base temperature while keeping their precipitation flag, temperature modifier
- * and downfall. Workbench uses the same biome list and temperature when writing its terrain pack.
+ * and downfall.
  *
  * <p>The accessor updates the Biome objects in the supplied registry. It doesn't clone them or change
  * the climate noise used to select biomes. Any consumer of those same registered objects sees the override.

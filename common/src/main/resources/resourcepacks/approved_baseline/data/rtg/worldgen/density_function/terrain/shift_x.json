@@ -1,7 +1,0 @@
-{
-  "type": "rtg:exact_horizontal_cache",
-  "argument": {
-    "type": "minecraft:shift_a",
-    "argument": "minecraft:offset"
-  }
-}

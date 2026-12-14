@@ -59,33 +59,31 @@ public final class GenerationSettingsTest {
                 "Retired forest data is ignored without changing other authored settings");
         }
 
-        for (String resource : new String[]{"/data/rtg/baseline_v1/approved_settings.json",
-            "/resourcepacks/approved_baseline/data/rtg/approved_settings.json"}) {
-            try (var input = GenerationSettingsTest.class.getResourceAsStream(resource)) {
-                if (input == null) {
-                    throw new AssertionError("Missing approved settings: " + resource);
-                }
-
-                JsonObject saved = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8))
-                    .getAsJsonObject();
-                GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
-                test.assertTrue(saved.get("profile").equals(json.toJsonTree(loaded.profile())),
-                    "Approved terrain profile survives loading");
-                JsonObject loadedCoast = json.toJsonTree(loaded.coast()).getAsJsonObject();
-                loadedCoast.remove("cliffs");
-                loadedCoast.remove("palettes");
-                test.assertTrue(saved.get("coast").equals(loadedCoast), "Approved coast settings survive loading");
-                test.assertTrue(loaded.coast().cliffs().equals(GenerationSettings.CliffHeights.defaults()),
-                    "Approved settings receive the default cliff range");
-
-                // Compare loaded sections after their existing default normalization.
-                RecipeBook recipes = json.fromJson(saved.get("decorations"), RecipeBook.class);
-                test.assertTrue(json.toJsonTree(recipes).equals(json.toJsonTree(loaded.decorations())),
-                    "Approved biome recipes survive loading");
-                BiomeColourSettings colours = json.fromJson(saved.get("colours"), BiomeColourSettings.class);
-                test.assertTrue(json.toJsonTree(colours).equals(json.toJsonTree(loaded.colours())),
-                    "Approved colours survive loading");
+        String resource = "/data/rtg/baseline_v1/approved_settings.json";
+        try (var input = GenerationSettingsTest.class.getResourceAsStream(resource)) {
+            if (input == null) {
+                throw new AssertionError("Missing approved settings: " + resource);
             }
+
+            JsonObject saved = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+            GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
+            test.assertTrue(saved.get("profile").equals(json.toJsonTree(loaded.profile())),
+                "Approved terrain profile survives loading");
+            JsonObject loadedCoast = json.toJsonTree(loaded.coast()).getAsJsonObject();
+            loadedCoast.remove("cliffs");
+            loadedCoast.remove("palettes");
+            test.assertTrue(saved.get("coast").equals(loadedCoast), "Approved coast settings survive loading");
+            test.assertTrue(loaded.coast().cliffs().equals(GenerationSettings.CliffHeights.defaults()),
+                "Approved settings receive the default cliff range");
+
+            // Compare loaded sections after their existing default normalization.
+            RecipeBook recipes = json.fromJson(saved.get("decorations"), RecipeBook.class);
+            test.assertTrue(json.toJsonTree(recipes).equals(json.toJsonTree(loaded.decorations())),
+                "Approved biome recipes survive loading");
+            BiomeColourSettings colours = json.fromJson(saved.get("colours"), BiomeColourSettings.class);
+            test.assertTrue(json.toJsonTree(colours).equals(json.toJsonTree(loaded.colours())),
+                "Approved colours survive loading");
         }
 
         var original = GenerationSettings.completePreset();

@@ -50,7 +50,7 @@ public final class ResolvedBiomesTest {
         var extra = registry.getOrThrow(Biomes.BASALT_DELTAS);
         var fallback = new FixedBiomeSource(extra);
         var settings = Holder.Reference.createStandAlone(new HolderOwner<NoiseGeneratorSettings>() {
-        }, ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:terrain")));
+        }, ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:baseline_v1/terrain")));
         var source = new RtgBiomeSource(fallback, settings);
         test.assertTrue(source.possibleBiomes().equals(fallback.possibleBiomes()),
             "Early possible biomes use the fallback without reading unbound settings");

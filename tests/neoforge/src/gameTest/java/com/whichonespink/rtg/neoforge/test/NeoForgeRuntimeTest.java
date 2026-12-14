@@ -22,6 +22,7 @@ import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import com.whichonespink.rtg.biome.RtgBiomeSource;
+import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.biome.placement.definition.PlacementIntegration;
 import com.whichonespink.rtg.decoration.nativefeature.NativeFeatureAccess;
 import com.whichonespink.rtg.definition.NativeFeatureDefinitions.Attachment;
@@ -77,12 +78,12 @@ public final class NeoForgeRuntimeTest {
         check(contributors.getFirst().getEntrypoint() ==
                 RtgContributors.discover("rtg-placement", PlacementIntegration.class).getFirst().getEntrypoint(),
             "contributor instance reuse");
-        check(server.getPackRepository().getAvailableIds().contains("rtg:approved_baseline"), "saved pack ID");
-        var baseline = server.getPackRepository().getPack("rtg:approved_baseline");
-        check(!baseline.isRequired() && !baseline.getPackSource().shouldAddAutomatically(), "baseline stays opt-in");
+        check(!server.getPackRepository().getAvailableIds().contains("rtg:approved_baseline"),
+            "Retired baseline pack is absent");
         NeoForgeServerCheckRun.start("Feature order and seed indexes");
         var generator = server.overworld().getChunkSource().getGenerator();
         check(generator.getBiomeSource() instanceof RtgBiomeSource, "RTG generator loaded");
+        check(GenerationIdentity.rtg(generator), "Versioned terrain settings loaded");
         var access = (NativeFeatureAccess) generator;
         var before = access.rtg$featureOrder();
         generator.refreshFeaturesPerStep();

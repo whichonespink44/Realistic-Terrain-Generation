@@ -59,7 +59,7 @@ public final class WorldSettingsTest {
         FILE.write(root.resolve("rtg/resolved-authoring.json"), cached);
         check(WorldSettingsSnapshot.applied(root).equals(cached), "Offline resolved cache wins");
 
-        var liveGenerator = generator(test, false);
+        var liveGenerator = generator(test);
         var liveSource = (RtgBiomeSource) liveGenerator.getBiomeSource();
         liveSource.bindAuthoring(legacy);
         check(WorldSettingsSnapshot.applied(null, liveGenerator) == legacy,
@@ -77,54 +77,48 @@ public final class WorldSettingsTest {
             PackSource.WORLD, Optional.empty());
         try (var resources = new MultiPackResourceManager(PackType.SERVER_DATA,
             List.of(new PathPackResources(location, pack)))) {
-            for (boolean baseline : new boolean[]{false, true}) {
-                var generator = generator(test, baseline);
-                var source = (RtgBiomeSource) generator.getBiomeSource();
-                var choices = new CreationSettings(1.25, 1.5, .2, .75);
-                source.creation(choices);
-                Path world = Files.createTempDirectory(parent, "world-");
-                FILE.write(world.resolve("rtg/resolved-authoring.json"), cached);
-                var expected = baseline ? bundled : approved;
-                var initial = WorldSettingsBaseline.baseline(world, resources, generator);
-                check(initial.equals(expected.withWorld(choices.apply(expected.world()))),
-                    "Approved resource identity and selected creation values; offline cache ignored");
-                check(CREATION.read(world.resolve("rtg/creation.json")).equals(initial.world()),
-                    "Creation values persisted");
-                check(source.creation() == choices, "Selected creation settings retained");
-                check(Files.exists(world.resolve("rtg/generation-id")) == baseline, "Marker only for baseline");
-                if (baseline) {
-                    check(Files.readString(world.resolve("rtg/generation-id")).equals("baseline_v1"),
-                        "Exact generation identity");
-                }
+            var generator = generator(test);
+            var source = (RtgBiomeSource) generator.getBiomeSource();
+            var choices = new CreationSettings(1.25, 1.5, .2, .75);
+            source.creation(choices);
+            Path world = Files.createTempDirectory(parent, "world-");
+            FILE.write(world.resolve("rtg/resolved-authoring.json"), cached);
+            var initial = WorldSettingsBaseline.baseline(world, resources, generator);
+            check(initial.equals(bundled.withWorld(choices.apply(bundled.world()))),
+                "Approved resource identity and selected creation values; offline cache ignored");
+            check(CREATION.read(world.resolve("rtg/creation.json")).equals(initial.world()),
+                "Creation values persisted");
+            check(source.creation() == choices, "Selected creation settings retained");
+            check(Files.readString(world.resolve("rtg/generation-id")).equals("baseline_v1"),
+                "Exact generation identity");
 
-                byte[] creation = Files.readAllBytes(world.resolve("rtg/creation.json"));
-                source.creation(new CreationSettings(2, 2, -.2, 2));
-                check(WorldSettingsBaseline.baseline(world, resources, generator).equals(initial),
-                    "Existing creation values override changed selections");
-                check(Arrays.equals(creation, Files.readAllBytes(world.resolve("rtg/creation.json"))),
-                    "Existing creation file is not rewritten");
-                check(!WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, expected.world()),
-                    "Unchanged approved world values need no compilation");
-                check(WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, initial.world()),
-                    "Changed creation values require compilation");
-                FILE.write(world.resolve("rtg-workbench/terrain.json"), legacy);
-                check(WorldSettingsBaseline.baseline(world, resources, generator).equals(legacy),
-                    "Legacy settings override approved resources and creation values");
-                check(!WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, legacy.world()),
-                    "Compilation comparison uses legacy settings first");
-                check(WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, expected.world()),
-                    "Different legacy world values require compilation");
-                Path legacyOnly = Files.createTempDirectory(parent, "legacy-");
-                FILE.write(legacyOnly.resolve("rtg-workbench/terrain.json"), legacy);
-                check(WorldSettingsBaseline.baseline(legacyOnly, resources, generator).equals(legacy),
-                    "Legacy path works without creation state");
-                check(!Files.exists(legacyOnly.resolve("rtg/creation.json")),
-                    "Legacy worlds do not initialise creation settings");
-            }
+            byte[] creation = Files.readAllBytes(world.resolve("rtg/creation.json"));
+            source.creation(new CreationSettings(2, 2, -.2, 2));
+            check(WorldSettingsBaseline.baseline(world, resources, generator).equals(initial),
+                "Existing creation values override changed selections");
+            check(Arrays.equals(creation, Files.readAllBytes(world.resolve("rtg/creation.json"))),
+                "Existing creation file is not rewritten");
+            check(!WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, bundled.world()),
+                "Unchanged approved world values need no compilation");
+            check(WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, initial.world()),
+                "Changed creation values require compilation");
+            FILE.write(world.resolve("rtg-workbench/terrain.json"), legacy);
+            check(WorldSettingsBaseline.baseline(world, resources, generator).equals(legacy),
+                "Legacy settings override approved resources and creation values");
+            check(!WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, legacy.world()),
+                "Compilation comparison uses legacy settings first");
+            check(WorldSettingsBaseline.needsCreationCompilation(world, resources, generator, bundled.world()),
+                "Different legacy world values require compilation");
+            Path legacyOnly = Files.createTempDirectory(parent, "legacy-");
+            FILE.write(legacyOnly.resolve("rtg-workbench/terrain.json"), legacy);
+            check(WorldSettingsBaseline.baseline(legacyOnly, resources, generator).equals(legacy),
+                "Legacy path works without creation state");
+            check(!Files.exists(legacyOnly.resolve("rtg/creation.json")),
+                "Legacy worlds do not initialise creation settings");
         }
 
         try (var resources = new MultiPackResourceManager(PackType.SERVER_DATA, List.of())) {
-            var generator = generator(test, false);
+            var generator = generator(test);
             Path empty = Files.createTempDirectory(parent, "missing-resource-");
             var defaults = GenerationSettings.completePreset();
             var result = WorldSettingsBaseline.baseline(empty, resources, generator);
@@ -140,12 +134,12 @@ public final class WorldSettingsTest {
         }
     }
 
-    private static NoiseBasedChunkGenerator generator(GameTestHelper test, boolean baseline) throws Exception {
+    private static NoiseBasedChunkGenerator generator(GameTestHelper test) throws Exception {
 
         var registry = test.getLevel().registryAccess();
         var settings = registry.lookupOrThrow(Registries.NOISE_SETTINGS)
             .getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
-        String id = baseline ? "rtg:baseline_v1/terrain" : "rtg:terrain";
+        String id = "rtg:baseline_v1/terrain";
         var holder = Holder.Reference.createStandAlone(new HolderOwner<NoiseGeneratorSettings>() {
         }, ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse(id)));
         var bind = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);

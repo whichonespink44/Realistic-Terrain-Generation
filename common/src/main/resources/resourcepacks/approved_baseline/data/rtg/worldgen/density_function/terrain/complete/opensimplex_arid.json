@@ -1,9 +1,0 @@
-{
-  "type": "rtg:exact_horizontal_cache",
-  "argument": {
-    "type": "rtg:opensimplex2s",
-    "scale": 192.0,
-    "octaves": 3,
-    "salt": 353601274885
-  }
-}

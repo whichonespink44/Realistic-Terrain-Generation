@@ -1,18 +1,14 @@
 package com.whichonespink.rtg.workbench;
 
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
-
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import net.fabricmc.loader.impl.launch.FabricLauncher;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 
+import com.whichonespink.rtg.biome.BiomeClimateOverrides;
 import com.whichonespink.rtg.test.CheckReport;
 import com.whichonespink.rtg.workbench.colour.LiveColourInputTest;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSessionTest;
@@ -23,14 +19,11 @@ import com.whichonespink.rtg.workbench.editor.decoration.RecipeEditorTest;
 import com.whichonespink.rtg.workbench.map.DecorationMapOverlayTest;
 import com.whichonespink.rtg.workbench.nursery.TreePresetLibraryTest;
 import com.whichonespink.rtg.workbench.settings.WorkbenchSettingsMirrorTest;
-import com.whichonespink.rtg.workbench.world.WorkbenchDataPack;
 
 /**
  * Runs the standalone Workbench checks and verifies biome climate overrides.
  *
- * <p>Vanilla biome resource fixtures confirm that supported overrides change only temperature
- * and leave shared input JSON untouched. The entry point then runs pack, terrain-control,
- * regeneration and editor checks. It doesn't launch the client or open a test world.</p>
+ * No client or test world is required.
  */
 public final class WorkbenchClimateTest {
 
@@ -64,43 +57,16 @@ public final class WorkbenchClimateTest {
         CheckReport report = new CheckReport("Workbench climate and editors",
             Path.of(System.getProperty("rtg.tests.html", "build/reports/workbench-climate/index.html")),
             Path.of(System.getProperty("rtg.tests.xml", "build/test-results/workbench-climate/TEST.xml")),
-            List.of("Biome climate fixtures", "Unsupported biome validation", "Settings mirroring", "Pack export",
+            List.of("Biome climate fixtures", "Settings mirroring", "Pack export",
                 "Terrain controls", "World regeneration", "Editing session", "Editor controls", "Colour editor",
                 "Tree preset library", "Recipe editor", "Regional scouting overlay", "Inherited decoration editors"));
         try {
             report.start("Biome climate fixtures");
-            for (String name : List.of("windswept_hills", "windswept_gravelly_hills", "windswept_forest",
-                "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "stony_shore")) {
-                JsonObject vanilla;
-                try (var input = WorkbenchClimateTest.class.getResourceAsStream(
-                    "/data/minecraft/worldgen/biome/" + name + ".json")) {
-                    if (input == null) {
-                        throw new AssertionError("Missing vanilla fixture: " + name);
-                    }
-
-                    vanilla = JsonParser.parseString(new String(input.readAllBytes(), StandardCharsets.UTF_8))
-                        .getAsJsonObject();
-                }
-
-                var expected = vanilla.deepCopy();
-                expected.addProperty("temperature", .5);
-                var actual = override(name);
-                check(actual.equals(expected), "Only temperature changes: " + name);
-                actual.remove("temperature");
-                check(override(name).equals(expected), "Calls do not mutate shared JSON: " + name);
-            }
-
-            report.passed();
-
-            report.start("Unsupported biome validation");
-            try {
-                override("plains");
-                throw new AssertionError("Unsupported biome accepted");
-            }
-            catch (IllegalArgumentException expected) {
-                check(expected.getMessage().equals("Not a climate override: plains"), "Validation message retained");
-            }
-
+            check(BiomeClimateOverrides.TEMPERATE_UPLANDS.equals(List.of(
+                "windswept_hills", "windswept_gravelly_hills", "windswept_forest",
+                "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "stony_shore")),
+                "Only temperate uplands receive the runtime adjustment");
+            check(BiomeClimateOverrides.TEMPERATE_TEMPERATURE == .5, "Upland temperature");
             report.passed();
 
             report.start("Settings mirroring");
@@ -156,22 +122,6 @@ public final class WorkbenchClimateTest {
         }
 
         System.out.println("Workbench climate, pack and regeneration checks passed");
-    }
-
-    private static JsonObject override(String name) throws Exception {
-
-        var method = WorkbenchDataPack.class.getDeclaredMethod("climateOverride", String.class);
-        method.setAccessible(true);
-        try {
-            return (JsonObject) method.invoke(null, name);
-        }
-        catch (InvocationTargetException exception) {
-            if (exception.getCause() instanceof Exception cause) {
-                throw cause;
-            }
-
-            throw exception;
-        }
     }
 
     private static void check(boolean condition, String message) {

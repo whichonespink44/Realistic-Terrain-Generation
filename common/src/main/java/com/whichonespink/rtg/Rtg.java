@@ -12,7 +12,6 @@ import com.whichonespink.rtg.config.network.GenerationProtocol;
 import com.whichonespink.rtg.decoration.custom.CustomDecorationRegistry;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
 import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
-import com.whichonespink.rtg.generation.ApprovedBaseline;
 import com.whichonespink.rtg.generation.GenerationRuntime;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 
@@ -38,7 +37,6 @@ public final class Rtg {
         WorldgenConfig.load();
         PlacementDefinitions.baseline();
         TerraBlenderSurfaces.register();
-        ApprovedBaseline.register();
         GenerationRuntime.register();
         Icebergs.register();
         RecipeRegistry.register();

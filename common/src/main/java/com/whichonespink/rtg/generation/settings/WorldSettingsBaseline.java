@@ -46,14 +46,12 @@ public final class WorldSettingsBaseline {
     public static GenerationSettings baseline(Path root, ResourceManager resources, ChunkGenerator generator) throws IOException {
 
         Path path = root.resolve("rtg-workbench/terrain.json");
-        boolean bundled = GenerationIdentity.bundled(generator);
         GenerationSettings tuning;
         if (Files.exists(path)) {
             tuning = FILE.read(path);
         }
         else {
-            var resource = resources.getResource(Rtg.id(
-                bundled ? "baseline_v1/approved_settings.json" : "approved_settings.json"));
+            var resource = resources.getResource(Rtg.id("baseline_v1/approved_settings.json"));
             tuning = GenerationSettings.completePreset();
             if (resource.isPresent()) {
                 try (var reader = resource.get().openAsReader()) {
@@ -84,7 +82,7 @@ public final class WorldSettingsBaseline {
             }
         }
 
-        if (bundled) {
+        if (GenerationIdentity.rtg(generator)) {
             Path marker = root.resolve("rtg/generation-id");
             Files.createDirectories(marker.getParent());
             Files.writeString(marker, "baseline_v1");
@@ -108,8 +106,7 @@ public final class WorldSettingsBaseline {
             return !FILE.read(legacy).world().equals(selected);
         }
 
-        var resource = resources.getResource(Rtg.id(GenerationIdentity.bundled(generator)
-            ? "baseline_v1/approved_settings.json" : "approved_settings.json"));
+        var resource = resources.getResource(Rtg.id("baseline_v1/approved_settings.json"));
         if (resource.isEmpty()) {
             return !WorldLayoutSettings.defaults().equals(selected);
         }
