@@ -51,8 +51,9 @@ public final class WorldSettingsTest {
         Files.createDirectories(parent);
         Path root = Files.createTempDirectory(parent, "precedence-");
         var legacy = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "forest"));
-        var cached = GenerationSettings.defaults().withWorld(new WorldLayoutSettings(true, "desert"));
-        check(WorldSettingsSnapshot.applied(root).equals(GenerationSettings.defaults()), "Empty offline defaults");
+        var cached = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "desert"));
+        check(WorldSettingsSnapshot.applied(root).equals(GenerationSettings.completePreset()),
+            "Empty offline defaults");
         FILE.write(root.resolve("rtg-workbench/terrain.json"), legacy);
         check(WorldSettingsSnapshot.applied(root).equals(legacy), "Offline legacy fallback");
         FILE.write(root.resolve("rtg/resolved-authoring.json"), cached);
@@ -69,7 +70,7 @@ public final class WorldSettingsTest {
 
         Path pack = root.resolve("pack");
         var approved = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "plains"));
-        var bundled = GenerationSettings.defaults().withWorld(new WorldLayoutSettings(true, "birch_forest"));
+        var bundled = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "birch_forest"));
         FILE.write(pack.resolve("data/rtg/approved_settings.json"), approved);
         FILE.write(pack.resolve("data/rtg/baseline_v1/approved_settings.json"), bundled);
         var location = new PackLocationInfo("settings-check", Component.literal("settings-check"),
@@ -125,7 +126,7 @@ public final class WorldSettingsTest {
         try (var resources = new MultiPackResourceManager(PackType.SERVER_DATA, List.of())) {
             var generator = generator(test, false);
             Path empty = Files.createTempDirectory(parent, "missing-resource-");
-            var defaults = GenerationSettings.defaults();
+            var defaults = GenerationSettings.completePreset();
             var result = WorldSettingsBaseline.baseline(empty, resources, generator);
             var choices = WorldgenConfig.current().worldCreation();
             check(result.equals(defaults.withWorld(choices.apply(defaults.world()))),

@@ -79,7 +79,7 @@ public final class WorkbenchEditorsTest {
         view.numbers.get("Climate / region breadth").change.accept(2.75);
         check(session.draft().equals(before.withWorld(before.world().withClimateBreadth(2.75))), "Climate edit");
         before = session.draft();
-        view.numbers.get("Continentality spread").change.accept(10);
+        view.numbers.get("continentality spread").change.accept(10);
         check(session.draft().equals(before.withWorld(before.world().withContinentalBreadth(2))), "Spread conversion");
         before = session.draft();
         view.numbers.get("Landward adjustment").change.accept(3);
@@ -116,16 +116,20 @@ public final class WorkbenchEditorsTest {
         TerrainEditor editor = new TerrainEditor(session, view);
         editor.build();
         var controlDefs = WorkbenchTerrainControls.forSettings(session.draft());
-        check(view.numbers.size() == controlDefs.length, "Terrain control count");
-        for (int position = 0; position < controlDefs.length; position++) {
-            var controlDef = controlDefs[position];
+        check(view.numbers.size() == controlDefs.length + 2, "Terrain controls and both cliff heights");
+        check(view.numbers.containsKey("Minimum cliff height") && view.numbers.containsKey("Maximum cliff height"),
+            "Both cliff height controls are present");
+
+        var applied = session.applied();
+        for (var controlDef : controlDefs) {
             NumberControl control = view.numbers.get(controlDef.label);
-            check(control.min == controlDef.minimum()
-                && control.max == controlDef.maximum(), "Terrain slider bounds");
+            check(control != null && control.min == controlDef.minimum()
+                && control.max == controlDef.maximum(), "Terrain slider bounds for " + controlDef.label);
             GenerationSettings before = session.draft();
             control.change.accept(control.max);
+            check(session.dirty() && session.applied() == applied, "Only the draft changes for " + controlDef.label);
             check(session.draft().equals(controlDef.edit(before, control.max)),
-                "Terrain callback");
+                "Terrain callback for " + controlDef.label);
             before = session.draft();
             control.reset.run();
             check(session.draft().equals(controlDef.edit(before,

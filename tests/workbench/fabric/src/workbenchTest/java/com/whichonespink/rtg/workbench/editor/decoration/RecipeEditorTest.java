@@ -172,7 +172,7 @@ public final class RecipeEditorTest {
             "Enable all restores brushes without changing their settings");
         check(f.session.draft().withDecorations(f.original.decorations()).equals(f.original),
             "Recipe actions preserve every other authoring group");
-        check(f.session.applied().equals(GenerationSettings.defaults()),
+        check(f.session.applied().equals(GenerationSettings.completePreset()),
             "Recipe edits leave applied settings unchanged");
         f.action("Add brush");
         f.build();
@@ -268,7 +268,7 @@ public final class RecipeEditorTest {
         f.row("Add empty variant");
         check(f.recipe().variants().size() == 2 && f.recipe().variants().get(1).brushes().isEmpty(),
             "New variant has independent empty recipe");
-        check(f.session.applied().equals(GenerationSettings.defaults()),
+        check(f.session.applied().equals(GenerationSettings.completePreset()),
             "Variant editing leaves applied snapshot alone");
     }
 
@@ -380,7 +380,8 @@ public final class RecipeEditorTest {
             check(model.variant().equals(before), "Invalid detail edit preserves draft");
         }
 
-        for (TreeType tree : List.of(TreeType.VANILLA_MEGA_JUNGLE, TreeType.SALIX_MYRTILLOIDES)) {
+        for (TreeType tree : List.of(TreeType.VANILLA_MEGA_JUNGLE, TreeType.VANILLA_MANGROVE,
+            TreeType.SALIX_MYRTILLOIDES)) {
             check(new TreeDetailModel(TreeBrushSettings.Variant.defaults(tree)).controls().isEmpty(),
                 "Fixed generators do not expose ineffective shape controls: " + tree);
         }
@@ -584,8 +585,10 @@ public final class RecipeEditorTest {
             check(f.editor.brush().attempts() == (socotra ? 19.2 / 6400 : 8), "Attempt reset conversion");
             f.row("1. " + TreeNames.label(tree));
             f.build();
-            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
-            check(f.view.numbers.containsKey("Minimum size") == !fixed, "Generator size control visibility");
+            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.VANILLA_MANGROVE
+                || tree == TreeType.SALIX_MYRTILLOIDES;
+            check(f.view.numbers.containsKey("Minimum size") == !fixed
+                && f.view.numbers.containsKey("Maximum size") == !fixed, "Size control visibility for " + tree);
             check(f.view.numbers.containsKey("Minimum root height") == tree.rootedOptions(), "Root controls");
             check(f.view.numbers.containsKey("Foliage amount") == tree.slenderOptions(), "Birch controls");
             check(f.view.numbers.containsKey("Lean amount") == (tree == TreeType.SLENDER_BIRCH_LEANING_LEAFIER),
@@ -1848,7 +1851,7 @@ public final class RecipeEditorTest {
                 @Override
                 public GenerationSettings applied() {
 
-                    return GenerationSettings.defaults();
+                    return GenerationSettings.completePreset();
                 }
             });
         }

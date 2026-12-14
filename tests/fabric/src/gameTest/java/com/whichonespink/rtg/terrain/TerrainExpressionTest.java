@@ -119,12 +119,18 @@ public final class TerrainExpressionTest {
 
         result.add("masks", masks);
         GenerationSettings complete = GenerationSettings.completePreset();
-        GenerationSettings[] variants = {complete, complete.withSimplex(complete.simplex().withAridRegions(true)),
-            complete.withSimplex(complete.simplex().disabled()),
+        var recommended = SimplexTuning.recommended();
+        GenerationSettings[] variants = {
+            complete,
+            complete.withSimplex(recommended),
+            complete.withSimplex(recommended.disabled()),
             complete.withWorld(complete.world().withOrganisedLand(true).withContinentalBreadth(1.5)
                 .withLandBias(.1).withRiverSpread(.5).withClimateBreadth(1.5)),
-            GenerationSettings.defaults(), GenerationSettings.rollingHills(), GenerationSettings.profilesPreset(),
-            GenerationSettings.customTerrainPreset()};
+            complete.withElevation(.12),
+            complete.withFactor(1.3),
+            complete.withProfile(complete.profile().withScale(.7)),
+            complete.withCoast(complete.coast().withOceanFloor(18))
+        };
         JsonArray graphs = new JsonArray();
         for (GenerationSettings tuning : variants) {
             JsonObject graph = new JsonObject();

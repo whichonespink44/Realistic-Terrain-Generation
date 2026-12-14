@@ -292,7 +292,7 @@ public final class RiverPassageTest {
                                 sampler.humidity(),
                                 sampler.continentalness(), sampler.erosion(), sampler.depth(), routing, List.of());
                             String expected = temperature < 0 ? "frozen_river" : "river";
-                            test.assertTrue(placement.choose(climate, x, 64, z, false).biome().equals(expected),
+                            test.assertTrue(placement.choose(climate, x, 64, z).biome().equals(expected),
                                 "Tunnel freshwater follows existing cold policy");
                         }
 

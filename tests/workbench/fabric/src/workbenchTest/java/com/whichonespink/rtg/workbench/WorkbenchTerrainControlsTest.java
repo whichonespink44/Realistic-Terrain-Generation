@@ -40,12 +40,9 @@ final class WorkbenchTerrainControlsTest {
             approved = json.fromJson(new InputStreamReader(input, StandardCharsets.UTF_8), GenerationSettings.class);
         }
 
-        GenerationSettings[] presets = { GenerationSettings.rollingHills(), GenerationSettings.completePreset(), approved };
-        int[] counts = { 12, 12 };
-        for (int iPreset = 0; iPreset < presets.length; iPreset++) {
-            GenerationSettings settings = presets[iPreset];
+        for (GenerationSettings settings : new GenerationSettings[]{GenerationSettings.completePreset(), approved}) {
             var controlDefs = WorkbenchTerrainControls.forSettings(settings);
-            check(controlDefs.length == counts[iPreset], "Visible control count");
+            check(controlDefs.length == paths.length, "Visible control count");
 
             for (int i = 0; i < paths.length; i++) {
                 var controlDef = controlDefs[i];
@@ -67,9 +64,11 @@ final class WorkbenchTerrainControlsTest {
 
             for (double adjustment : new double[] { -8, 0, 12.5, 20 }) {
                 check(settings.withOceanDepthAdjustment(adjustment).equals(
-                    WorkbenchTerrainControls.ControlDef.OCEAN_FLOOR.edit(settings, 30 - adjustment)), "Ocean depth uses the same height setting");
+                    WorkbenchTerrainControls.ControlDef.OCEAN_FLOOR.edit(settings, 30 - adjustment)),
+                    "Ocean depth uses the same height setting");
                 check(settings.withShelfDepthAdjustment(adjustment).equals(
-                    WorkbenchTerrainControls.ControlDef.SHELF_HEIGHT.edit(settings, 54 - adjustment)), "Shelf depth uses the same height setting");
+                    WorkbenchTerrainControls.ControlDef.SHELF_HEIGHT.edit(settings, 54 - adjustment)),
+                    "Shelf depth uses the same height setting");
             }
 
             var layout = settings.world().withLandBias(.17).withClimateBreadth(1.3).withContinentalBreadth(1.7);

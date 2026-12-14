@@ -99,7 +99,7 @@ public final class WorkbenchEditingSessionTest {
         WorkbenchEditingSession session = fixture.session();
         session.load(fixture);
         check(!session.needsLoad() && !session.dirty() && session.readable(), "Initial load");
-        session.edit(GenerationSettings.rollingHills());
+        session.edit(GenerationSettings.completePreset().withElevation(.1));
         fixture.now = 700_000_000L;
         session.autosave();
         check(fixture.writes == 0, "Exact delay boundary doesn't save");
@@ -120,9 +120,9 @@ public final class WorkbenchEditingSessionTest {
             "Saving doesn't change the applied snapshot");
         session.save();
         check(fixture.writes == 2, "Clean save doesn't write");
-        session.edit(GenerationSettings.defaults());
+        session.edit(GenerationSettings.completePreset());
         fixture.now += 600_000_000L;
-        session.edit(GenerationSettings.rollingHills());
+        session.edit(GenerationSettings.completePreset().withElevation(.1));
         fixture.now += 600_000_000L;
         session.autosave();
         check(fixture.writes == 2, "A later edit restarts the delay");
@@ -130,7 +130,7 @@ public final class WorkbenchEditingSessionTest {
         check(session.save() && session.error().isEmpty(), "Explicit save clears error");
         session.returning();
         check(session.needsLoad(), "Child-screen return requests reload");
-        fixture.draft = GenerationSettings.profilesPreset();
+        fixture.draft = GenerationSettings.completePreset().withFactor(1.2);
         session.load(fixture);
         check(session.draft() == fixture.draft && !session.needsLoad(), "Return reloads saved draft");
     }
@@ -142,9 +142,9 @@ public final class WorkbenchEditingSessionTest {
         fixture.failRead = true;
         session.load(fixture);
         check(!session.readable() && session.error().equals("read unavailable"), "Read failure disables saving");
-        check(session.draft().equals(GenerationSettings.defaults()) && session.applied().equals(session.draft()),
+        check(session.draft().equals(GenerationSettings.completePreset()) && session.applied().equals(session.draft()),
             "Unreadable settings use display defaults");
-        session.edit(GenerationSettings.rollingHills());
+        session.edit(GenerationSettings.completePreset().withElevation(.1));
         check(!session.save() && fixture.writes == 0, "Display defaults never overwrite unreadable settings");
         fixture.now = 800_000_000L;
         session.autosave();
@@ -191,7 +191,7 @@ public final class WorkbenchEditingSessionTest {
         WorkbenchEditingSession session = fixture.session();
         session.load(fixture);
         GenerationSettings before = session.draft();
-        GenerationSettings preset = GenerationSettings.rollingHills();
+        GenerationSettings preset = GenerationSettings.completePreset().withElevation(.1);
         session.preset(preset);
         GenerationSettings expected = preset.withSurface(before.surface()).withMountain(before.mountain())
             .withColours(before.colours()).withDecorations(before.decorations()).withWorld(before.world());
@@ -208,8 +208,8 @@ public final class WorkbenchEditingSessionTest {
         long now, savedSeed;
         int writes;
         boolean failWrite, failRead;
-        GenerationSettings draft = GenerationSettings.defaults();
-        GenerationSettings applied = GenerationSettings.defaults();
+        GenerationSettings draft = GenerationSettings.completePreset();
+        GenerationSettings applied = GenerationSettings.completePreset();
         GenerationSettings saved;
 
         WorkbenchEditingSession session() {

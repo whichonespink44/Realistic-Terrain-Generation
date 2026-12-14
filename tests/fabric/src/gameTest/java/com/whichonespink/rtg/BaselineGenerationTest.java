@@ -33,7 +33,7 @@ public final class BaselineGenerationTest {
                 GenerationSettings.class);
         }
 
-        test.assertTrue(tuning.complete(), "Fixture uses the complete approved baseline");
+        test.assertTrue(tuning.simplex().enabledCount() > 0, "Approved baseline uses authored terrain profiles");
         var adapter = new AuthoringDefinitions(tuning, test.getLevel().registryAccess(), false);
         var snapshot = new DefinitionSnapshot(adapter.documents());
         var compiled = adapter.resolve(snapshot).compilation();

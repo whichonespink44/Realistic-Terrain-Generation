@@ -78,7 +78,7 @@ public final class TerrainEditor {
         for (int i = 0; i < controlDefs.length; i++) {
             var controlDef = controlDefs[i];
             view.number(controlDef.label, controlDef.value(session.draft()), controlDef.minimum(), controlDef.maximum(),
-                controlDef.helpMessage, v -> controlDef.edit(session.draft(), v),
+                controlDef.helpMessage, v -> session.edit(controlDef.edit(session.draft(), v)),
                 v -> String.format(Locale.ROOT, "%.2f", v),
                 () -> session.edit(controlDef.edit(session.draft(), controlDef.value(GenerationSettings.completePreset()))));
         }

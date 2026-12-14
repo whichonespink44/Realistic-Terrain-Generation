@@ -82,18 +82,19 @@ public final class WorkbenchClimateTest {
                         .getAsJsonObject();
                 }
 
-                check(override(name, false).equals(vanilla), "Original vanilla JSON: " + name);
                 var expected = vanilla.deepCopy();
                 expected.addProperty("temperature", .5);
-                check(override(name, true).equals(expected), "Only temperature changes: " + name);
-                check(override(name, false).equals(vanilla), "Calls do not mutate shared JSON: " + name);
+                var actual = override(name);
+                check(actual.equals(expected), "Only temperature changes: " + name);
+                actual.remove("temperature");
+                check(override(name).equals(expected), "Calls do not mutate shared JSON: " + name);
             }
 
             report.passed();
 
             report.start("Unsupported biome validation");
             try {
-                override("plains", true);
+                override("plains");
                 throw new AssertionError("Unsupported biome accepted");
             }
             catch (IllegalArgumentException expected) {
@@ -157,12 +158,12 @@ public final class WorkbenchClimateTest {
         System.out.println("Workbench climate, pack and regeneration checks passed");
     }
 
-    private static JsonObject override(String name, boolean complete) throws Exception {
+    private static JsonObject override(String name) throws Exception {
 
-        var method = WorkbenchDataPack.class.getDeclaredMethod("climateOverride", String.class, boolean.class);
+        var method = WorkbenchDataPack.class.getDeclaredMethod("climateOverride", String.class);
         method.setAccessible(true);
         try {
-            return (JsonObject) method.invoke(null, name, complete);
+            return (JsonObject) method.invoke(null, name);
         }
         catch (InvocationTargetException exception) {
             if (exception.getCause() instanceof Exception cause) {

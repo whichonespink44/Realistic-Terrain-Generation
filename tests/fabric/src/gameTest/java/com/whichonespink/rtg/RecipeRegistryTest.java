@@ -94,7 +94,8 @@ public final class RecipeRegistryTest {
             test.assertTrue(world.reads.equals(expectedReads), "Wrong config types do not trigger another lookup");
 
             var bound = new RecipeBook(1, Map.of("minecraft:plains", BiomeRecipe.empty()));
-            ((RtgBiomeSource) generator.getBiomeSource()).bindAuthoring(GenerationSettings.defaults().withDecorations(bound));
+            ((RtgBiomeSource) generator.getBiomeSource()).bindAuthoring(
+                GenerationSettings.completePreset().withDecorations(bound));
             world.reads.clear();
             test.assertTrue(RecipeRegistry.book(world.level, generator) == bound && world.reads.isEmpty(),
                 "Bound world settings take precedence without reading the registry");
