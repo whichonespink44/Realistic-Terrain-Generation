@@ -15,8 +15,10 @@ import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
-import com.whichonespink.rtg.surface.TerrainConditions;
+import com.whichonespink.rtg.surface.SurfacePalette.Entry;
+import com.whichonespink.rtg.surface.SurfacePalette;
 import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
+import com.whichonespink.rtg.surface.TerrainConditions;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
@@ -54,6 +56,9 @@ public final class SurfaceEditor {
     private String baseSearch = "";
     private final MixTerrainEditor terrainEditor;
     private final TerrestrialEditor terrestrial;
+    private static final int PRIMARY = -1;
+    private static final int ADD_MATERIAL = -2;
+    private int paletteIndex = PRIMARY;
     private boolean rockMix;
     private boolean copyMix;
     private int surfaceRule = -1;
@@ -91,6 +96,7 @@ public final class SurfaceEditor {
     public void resetNavigation() {
 
         terrainEditor.reset();
+        paletteIndex = PRIMARY;
         copyMix = false;
         biomeSurfaces.reset();
         terrestrial.reset();
@@ -118,7 +124,7 @@ public final class SurfaceEditor {
 
     public String ruleRoute() {
 
-        return terrestrial.route() + "/" + rockMix + "/" + surfaceRule + "/" + copyMix + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker
+        return terrestrial.route() + "/" + rockMix + "/" + surfaceRule + "/" + copyMix + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker + "/" + paletteIndex
             + "/" + regionalEditor + "/" + regionalPalettes.route()
             + "/" + editingCliffs + "/" + cliffPalettes.route() + "/" + biomeSurfaces.route();
     }
@@ -666,6 +672,145 @@ public final class SurfaceEditor {
         }
     }
 
+    private void pickMaterial(int index) {
+
+        paletteIndex = index;
+        surfaceMaterials = true;
+        surfaceSearch = "";
+        view.rebuildEditor();
+    }
+
+    private void addMaterial() {
+
+        pickMaterial(ADD_MATERIAL);
+    }
+
+    private SurfaceBook.Rule selectedMaterial(SurfaceBook.Rule rule, String block) {
+
+        if (paletteIndex == PRIMARY) {
+            return rule.block(block);
+        }
+
+        var palette = rule.palette();
+        if (palette == null) {
+            return rule.palette(new SurfacePalette(75, 5, List.of(new Entry(block, 25))));
+        }
+
+        var entries = new ArrayList<>(palette.alternatives());
+        if (paletteIndex == ADD_MATERIAL) {
+            entries.add(new Entry(block, 25));
+        }
+        else {
+            entries.set(paletteIndex, new Entry(block, entries.get(paletteIndex).weight()));
+        }
+
+        return rule.palette(new SurfacePalette(palette.primaryWeight(), palette.scale(), entries));
+    }
+
+    private void paletteControls(SurfaceBook.Rule rule) {
+
+        var palette = rule.palette();
+        var primary = new PaletteRow(PRIMARY);
+        view.row("Material: " + rule.block(), primary::select);
+        if (palette != null) {
+            view.note("Weights are relative. Larger scales group a material into broader patches within this mix.");
+            primary.weightControl(palette.primaryWeight());
+            for (int i = 0; i < palette.alternatives().size(); i++) {
+                var entry = palette.alternatives().get(i);
+                var row = new PaletteRow(i);
+                view.row("Material: " + entry.block(), row::select);
+                row.weightControl(entry.weight());
+                view.row("Remove " + entry.block(), row::remove);
+            }
+
+            view.number("Material scale", palette.scale(), 1, 256,
+                "Changes the pattern inside the mix without moving its edges.",
+                this::materialScale, SurfaceEditor::formatScale, this::resetMaterialScale);
+        }
+
+        if (palette == null || palette.alternatives().size() < SurfacePalette.MAX_ALTERNATIVES) {
+            view.row("+ Add material", this::addMaterial);
+        }
+    }
+
+    private static String formatScale(double value) {
+
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    private void materialScale(double scale) {
+
+        var rule = currentRule();
+        var p = rule.palette();
+        replaceMix(rule.palette(new SurfacePalette(p.primaryWeight(), scale, p.alternatives())));
+    }
+
+    private void resetMaterialScale() {
+
+        materialScale(5);
+    }
+
+    private final class PaletteRow {
+
+        private final int index;
+
+        private PaletteRow(int index) {
+
+            this.index = index;
+        }
+
+        private void select() {
+
+            pickMaterial(index);
+        }
+
+        private void remove() {
+
+            var rule = currentRule();
+            var p = rule.palette();
+            var entries = new ArrayList<>(p.alternatives());
+            entries.remove(index);
+            SurfacePalette next = null;
+            if (!entries.isEmpty()) {
+                next = new SurfacePalette(p.primaryWeight(), p.scale(), entries);
+            }
+
+            replaceMix(rule.palette(next));
+            view.rebuildEditor();
+        }
+
+        private void weightControl(int weight) {
+
+            view.number("Material weight", weight, 1, 100, "75 and 25 give an approximate three-to-one split.",
+                this::weight, this::formatWeight, this::resetWeight);
+        }
+
+        private String formatWeight(double value) {
+
+            return Long.toString(Math.round(value));
+        }
+
+        private void resetWeight() {
+
+            weight(index == PRIMARY ? 75 : 25);
+        }
+
+        private void weight(double value) {
+
+            var rule = currentRule();
+            var p = rule.palette();
+            int weight = (int) Math.round(value);
+            if (index == PRIMARY) {
+                replaceMix(rule.palette(new SurfacePalette(weight, p.scale(), p.alternatives())));
+                return;
+            }
+
+            var entries = new ArrayList<>(p.alternatives());
+            entries.set(index, new Entry(entries.get(index).block(), weight));
+            replaceMix(rule.palette(new SurfacePalette(p.primaryWeight(), p.scale(), entries)));
+        }
+    }
+
     private record MixChoice(SurfaceEditor editor, String block, boolean filter) implements Runnable {
 
         @Override
@@ -682,7 +827,7 @@ public final class SurfaceEditor {
         private SurfaceBook.Rule change(SurfaceBook.Rule rule) {
 
             if (!filter) {
-                return rule.block(block);
+                return editor.selectedMaterial(rule, block);
             }
 
             var ground = new ArrayList<>(rule.ground());
@@ -774,11 +919,7 @@ public final class SurfaceEditor {
                 surfaceChange(v -> v.enabled(!v.enabled()));
                 view.rebuildEditor();
             });
-            view.row("Material: " + rule.block(), () -> {
-                surfaceMaterials = true;
-                surfaceSearch = "";
-                view.rebuildEditor();
-            });
+            paletteControls(rule);
             terrainEditor.build();
             if (rule.conditions().distribution() != Distribution.TERRAIN) {
                 noiseControls(rule);

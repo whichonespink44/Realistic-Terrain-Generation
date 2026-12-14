@@ -212,7 +212,26 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
     public record Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
                        double detailStrength, double low, double high, Selection selection, TerrainConditions terrain,
-                       TerrestrialSurface.Options options) {
+                       TerrestrialSurface.Options options, SurfacePalette palette) {
+
+        public Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
+                    double detailStrength, double low, double high, Selection selection, TerrainConditions terrain,
+                    TerrestrialSurface.Options options) {
+
+            this(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain,
+                options, null);
+        }
+
+        public Rule palette(SurfacePalette value) {
+
+            return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
+                terrain, options, value);
+        }
+
+        public String material(long seed, int x, int z) {
+
+            return palette == null ? block : palette.choose(seed, id, block, x, z);
+        }
 
         public Rule(String id, boolean enabled, String block, List<String> ground, double scale, double detailScale,
                     double detailStrength, double low, double high, Selection selection, TerrainConditions terrain) {
@@ -223,7 +242,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         public Rule options(TerrestrialSurface.Options value) {
 
             return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
-                terrain, value);
+                terrain, value, palette);
         }
 
         public TerrestrialSurface.Target target() {
@@ -249,13 +268,13 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             }
 
             return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, selection,
-                value, options);
+                value, options, palette);
         }
 
         public Rule duplicate() {
 
             return new Rule(UUID.randomUUID().toString(), enabled, block, ground, scale, detailScale,
-                detailStrength, low, high, selection, terrain, options);
+                detailStrength, low, high, selection, terrain, options, palette);
         }
 
         public Rule {
@@ -287,25 +306,25 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         public Rule enabled(boolean v) {
 
             return new Rule(id, v, block, ground, scale, detailScale, detailStrength, low, high, selection, terrain,
-                options);
+                options, palette);
         }
 
         public Rule block(String v) {
 
             return new Rule(id, enabled, v, ground, scale, detailScale, detailStrength, low, high, selection, terrain,
-                options);
+                options, palette);
         }
 
         public Rule ground(List<String> v) {
 
             return new Rule(id, enabled, block, v, scale, detailScale, detailStrength, low, high, selection, terrain,
-                options);
+                options, palette);
         }
 
         public Rule selection(Selection v) {
 
             return new Rule(id, enabled, block, ground, scale, detailScale, detailStrength, low, high, v, terrain,
-                options);
+                options, palette);
         }
 
         public Rule with(int optionIndex, double value) {
@@ -323,7 +342,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
             return new Rule(id, enabled, block, ground, optionIndex == 0 ? value : scale,
                 optionIndex == 1 ? value : detailScale, optionIndex == 2 ? value : detailStrength,
-                nextLow, nextHigh, selection, terrain, options);
+                nextLow, nextHigh, selection, terrain, options, palette);
         }
     }
 }

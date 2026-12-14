@@ -148,6 +148,46 @@ public final class BiomeSurfaceTest {
     }
 
     @GameTest
+    public void materialPalettes(GameTestHelper test) {
+
+        var original = new SurfaceBook.Rule("rtg:test/turf", true, "minecraft:coarse_dirt", List.of(),
+            40, 8.8, .13, -1, .47, SurfaceBook.Selection.ABOVE);
+        var palette = new SurfacePalette(75, 5, List.of(new SurfacePalette.Entry("minecraft:rooted_dirt", 25)));
+        var mix = original.palette(palette);
+        var copy = mix.duplicate().with(0, 30).enabled(false).options(Options.defaults(Target.BASE));
+        test.assertTrue(copy.palette().equals(palette) && !copy.id().equals(mix.id()), "Copied mix lost its palette");
+        test.assertTrue(mix.palette(null).equals(original), "Removing the last alternative restores the original");
+        var book = new SurfaceBook(Map.of("minecraft:plains", List.of(mix)));
+        var json = SurfaceBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow();
+        test.assertTrue(SurfaceBook.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().equals(book),
+            "Material palette failed to round trip");
+
+        int rooted = 0;
+        int changes = 0;
+        for (int x = -128; x < 128; x++) {
+            for (int z = -128; z < 128; z++) {
+                String block = mix.material(42, x, z);
+                if (!block.equals(original.block())) {
+                    rooted++;
+                }
+
+                if (!block.equals(mix.material(42, x + 1, z))) {
+                    changes++;
+                }
+
+                if (SurfaceRuntime.accepts(original, null, 42, x, z, 63)
+                    != SurfaceRuntime.accepts(mix, null, 42, x, z, 63)) {
+                    throw new AssertionError("Material choice moved a patch boundary");
+                }
+            }
+        }
+
+        test.assertTrue(rooted > 14000 && rooted < 19000, "Unexpected rooted dirt share " + rooted);
+        test.assertTrue(changes > 0 && changes < 20000, "Expected coherent material patches");
+        test.succeed();
+    }
+
+    @GameTest
     public void terrainSettings(GameTestHelper test) {
 
         var range = new Preference(Direction.RANGE, 15, 25, 40.0, 55.0, 3);
@@ -199,6 +239,7 @@ public final class BiomeSurfaceTest {
         }
 
         var other = new Climate.Sampler(zero, zero, one, zero, zero, one, List.of());
+
         // The fixture rises by one block per X while the sampled field is flat.
         for (int distance = 0; distance <= 3; distance++) {
             double expected = distance * 15.0;
@@ -562,6 +603,7 @@ public final class BiomeSurfaceTest {
             "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
         var normalJson = BaseSurfaceRules.apply(stone, Map.of("minecraft:plains", base), 63).getAsJsonObject();
         var sequence = normalJson.getAsJsonArray("sequence");
+
         // The fixture provides finished terrain rather than a NoiseChunk preliminary-height cache.
         sequence.set(0, sequence.get(0).getAsJsonObject().get("then_run"));
         var normal = SurfaceRules.RuleSource.CODEC.parse(ops, normalJson).getOrThrow();

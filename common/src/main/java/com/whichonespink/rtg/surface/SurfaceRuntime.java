@@ -257,7 +257,7 @@ public final class SurfaceRuntime {
     static boolean extend(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
 
         var support = world.getBlockState(position.below());
-        var surface = SurfaceMaterial.resolve(rule.block());
+        var surface = SurfaceMaterial.resolve(rule.material(world.getSeed(), position.getX(), position.getZ()));
         if (!SurfaceMaterial.supported(surface, world, position, world)
             || !TerrestrialColumn.safe(world.getBlockState(position))) {
             return false;
@@ -302,7 +302,7 @@ public final class SurfaceRuntime {
 
     private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
 
-        var replacement = SurfaceMaterial.resolve(rule.block());
+        var replacement = SurfaceMaterial.resolve(rule.material(world.getSeed(), position.getX(), position.getZ()));
         if (!SurfaceMaterial.supported(replacement, world, position, world)) {
             return false;
         }

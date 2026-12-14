@@ -41,6 +41,7 @@ public final class TerrestrialColumn {
     private int x, z, top, fillerDepth, snowDepth, offset;
     private BlockState surface, filler, rock;
     private int evaluated, accepted;
+    private String[] rockMaterials;
     private boolean dry;
 
     public TerrestrialColumn(SurfaceContextAccessor access, int sea) {
@@ -131,7 +132,7 @@ public final class TerrestrialColumn {
                 continue;
             }
 
-            var replacement = material(rule.block(), top);
+            var replacement = material(rule.material(seed, x, z), top);
             if (replacement == null) {
                 continue;
             }
@@ -174,6 +175,7 @@ public final class TerrestrialColumn {
         var treatment = features.treatment();
         var shading = treatment.rock();
         boolean extend = treatment.mode() == Mode.EXTEND;
+
         // The native proposal can be translucent, like ice. The actual substrate still has to pass safe().
         if (normal != null && !safe(normal)) {
             if (extend || !unprotected(normal)
@@ -240,11 +242,19 @@ public final class TerrestrialColumn {
 
                     if (SurfaceRuntime.accepts(rule, rockTerrain, seed, x, z, sea)) {
                         accepted |= bit;
+                        if (rule.palette() != null) {
+                            if (rockMaterials == null) {
+                                rockMaterials = new String[Integer.SIZE];
+                            }
+
+                            rockMaterials[i] = rule.material(seed, x, z);
+                        }
                     }
                 }
 
                 if ((accepted & bit) != 0) {
-                    var result = material(rule.block(), y);
+                    String id = rule.palette() == null ? rule.block() : rockMaterials[i];
+                    var result = material(id, y);
                     if (result != null) {
                         return result;
                     }
