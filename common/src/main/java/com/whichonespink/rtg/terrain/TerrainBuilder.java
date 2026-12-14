@@ -112,17 +112,7 @@ public final class TerrainBuilder {
 
     public static void install(Map<String, JsonElement> map, GenerationSettings tuning) throws java.io.IOException {
 
-        // Broaden the shared land/ocean field independently of climate regions and rivers.
-        // Retain Minecraft's small-scale coordinate warp, as with climate breadth.
-        if (tuning.world().organisedLand()) {
-            installContinents(map, tuning.world().continentalBreadth());
-        }
-        else if (tuning.world().continentalBreadth() != 1) {
-            var continents = map.get("base/continents").deepCopy().getAsJsonObject();
-            var noise = continents.getAsJsonObject("argument");
-            noise.addProperty("xz_scale", noise.get("xz_scale").getAsDouble() / tuning.world().continentalBreadth());
-            map.put("base/continents", continents);
-        }
+        installContinents(map, tuning.world().continentalBreadth());
 
         // Offset the shared field, not its frequency. Both router sampling and terrain
         // expressions resolve this resource, so shore geometry and biome eligibility agree.

@@ -124,7 +124,7 @@ public final class TerrainExpressionTest {
             complete,
             complete.withSimplex(recommended),
             complete.withSimplex(recommended.disabled()),
-            complete.withWorld(complete.world().withOrganisedLand(true).withContinentalBreadth(1.5)
+            complete.withWorld(complete.world().withContinentalBreadth(1.5)
                 .withLandBias(.1).withRiverSpread(.5).withClimateBreadth(1.5)),
             complete.withElevation(.12),
             complete.withFactor(1.3),

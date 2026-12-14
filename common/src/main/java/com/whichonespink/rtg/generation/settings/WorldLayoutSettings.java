@@ -8,34 +8,21 @@ import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
  * to an exponential breadth by riverBreadth().
  *
  * <p>The constructor validates ranges and accepts only biome names in the placement catalogue.
- * Missing breadth fields from older data become neutral multipliers. Update methods return new values,
- * and organisedLand is retained alongside the layout controls for consumers that use it.
+ * Missing breadth fields from older data become neutral multipliers.
  */
 public record WorldLayoutSettings(boolean singleBiome, String biome, double climateBreadth, double landBias,
-                                  double continentalBreadth, double riverSpread, boolean organisedLand,
+                                  double continentalBreadth, double riverSpread,
                                   UndergroundRiverSettings undergroundRivers) {
 
-    public WorldLayoutSettings(boolean singleBiome, String biome, double climateBreadth, double landBias,
-                               double continentalBreadth, double riverSpread, boolean organisedLand) {
+    public WorldLayoutSettings(boolean singleBiome, String biome) {
 
-        this(singleBiome, biome, climateBreadth, landBias, continentalBreadth, riverSpread, organisedLand,
-            UndergroundRiverSettings.defaults());
+        this(singleBiome, biome, 1, 0, 1, 0, UndergroundRiverSettings.defaults());
     }
 
     public WorldLayoutSettings withUndergroundRivers(UndergroundRiverSettings value) {
 
         return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, continentalBreadth,
-            riverSpread, organisedLand, value);
-    }
-
-    public WorldLayoutSettings(boolean singleBiome, String biome) {
-
-        this(singleBiome, biome, 1, 0, 1, 0, false);
-    }
-
-    public WorldLayoutSettings withOrganisedLand(boolean value) {
-
-        return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, continentalBreadth, riverSpread, value, undergroundRivers);
+            riverSpread, value);
     }
 
     public static double breadth(double adjustment) {
@@ -60,23 +47,26 @@ public record WorldLayoutSettings(boolean singleBiome, String biome, double clim
 
     public WorldLayoutSettings withRiverSpread(double value) {
 
-        return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, continentalBreadth, value, organisedLand, undergroundRivers);
+        return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, continentalBreadth, value,
+            undergroundRivers);
     }
 
     public WorldLayoutSettings withContinentalBreadth(double value) {
 
-        return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, value, riverSpread, organisedLand, undergroundRivers);
+        return new WorldLayoutSettings(singleBiome, biome, climateBreadth, landBias, value, riverSpread,
+            undergroundRivers);
     }
 
     public WorldLayoutSettings withClimateBreadth(double value) {
 
-        return new WorldLayoutSettings(singleBiome, biome, value, landBias, continentalBreadth, riverSpread, organisedLand, undergroundRivers);
+        return new WorldLayoutSettings(singleBiome, biome, value, landBias, continentalBreadth, riverSpread,
+            undergroundRivers);
     }
 
     public WorldLayoutSettings withLandBias(double value) {
 
         return new WorldLayoutSettings(singleBiome, biome, climateBreadth, value, continentalBreadth, riverSpread,
-            organisedLand, undergroundRivers);
+            undergroundRivers);
     }
 
     public WorldLayoutSettings {

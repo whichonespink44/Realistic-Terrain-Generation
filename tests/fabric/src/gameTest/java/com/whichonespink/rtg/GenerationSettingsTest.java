@@ -1,5 +1,6 @@
 package com.whichonespink.rtg;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
+import com.whichonespink.rtg.terrain.TerrainFunctions;
 
 /**
  * Checks generation settings schemas, terrain profiles and snapshot round trips.
@@ -68,6 +70,7 @@ public final class GenerationSettingsTest {
             JsonObject saved = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8))
                 .getAsJsonObject();
             GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
+            checkContinents(test, loaded, defaults);
             test.assertTrue(saved.get("profile").equals(json.toJsonTree(loaded.profile())),
                 "Approved terrain profile survives loading");
             JsonObject loadedCoast = json.toJsonTree(loaded.coast()).getAsJsonObject();
@@ -219,6 +222,26 @@ public final class GenerationSettingsTest {
                 }
 
                 test.assertTrue(rejected, "Invalid rock setting rejected with runtime diagnostic");
+            }
+        }
+    }
+
+    private static void checkContinents(GameTestHelper test, GenerationSettings approved,
+                                        GenerationSettings defaults) throws IOException {
+
+        var authored = TerrainFunctions.build(approved);
+        var fallback = TerrainFunctions.build(defaults);
+        String folder = "/data/rtg/worldgen/density_function/baseline_v1/terrain/";
+        for (String name : Set.of("base/continents", "complete/landmass", "complete/coast_detail")) {
+            try (var input = GenerationSettingsTest.class.getResourceAsStream(folder + name + ".json")) {
+                if (input == null) {
+                    throw new AssertionError("Missing approved function " + name);
+                }
+
+                String json = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                var expected = JsonParser.parseString(json.replace("rtg:baseline_v1/terrain/", "rtg:terrain/"));
+                test.assertTrue(expected.equals(authored.get(name)), "Approved continental function " + name);
+                test.assertTrue(expected.equals(fallback.get(name)), "Default continental function " + name);
             }
         }
     }

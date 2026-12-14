@@ -188,7 +188,6 @@ public final class ScreenshotDiagnostics {
             data.addProperty("climate_region_breadth", applied.world().climateBreadth());
             data.addProperty("continentality_land_bias", applied.world().landBias());
             data.addProperty("continentality_breadth", applied.world().continentalBreadth());
-            data.addProperty("organised_landmasses", applied.world().organisedLand());
             data.addProperty("ocean_basin_depth_adjustment", applied.oceanDepthAdjustment());
             data.addProperty("ocean_shelf_depth_adjustment", applied.shelfDepthAdjustment());
             data.addProperty("landward_adjustment", applied.world().landAdjustment());
