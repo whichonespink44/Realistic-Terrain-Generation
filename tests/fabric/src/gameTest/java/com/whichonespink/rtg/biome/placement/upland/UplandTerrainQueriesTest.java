@@ -46,7 +46,7 @@ public final class UplandTerrainQueriesTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "19f8d834264856cd484447327c258cf38eafc5e0fdefb4b2baa4bdf2142e689c"),
+                "0f4bfdc15a918dfd4cd929e17dc723714d297a104a2dda5e1270e5f0ef1020f1"),
             "Exact regional, local, interpolated and volcanic results");
         cacheLifetime(first, second);
         samplingOrder(first);

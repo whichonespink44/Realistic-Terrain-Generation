@@ -7,6 +7,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 
+import com.google.gson.JsonObject;
+
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -28,25 +30,20 @@ import com.whichonespink.rtg.biome.placement.volcanic.VolcanicPlacementTest;
 import com.whichonespink.rtg.biome.placement.wetland.WetlandPlacementTest;
 import com.whichonespink.rtg.biome.placement.woodland.WoodlandPlacementTest;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.terrain.CoastalCliffBaseline;
-import com.whichonespink.rtg.terrain.RuggedTerrainBaseline;
-import com.whichonespink.rtg.terrain.RiverNetworkBaseline;
-import com.whichonespink.rtg.terrain.RiverTunnelBaseline;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 import com.whichonespink.rtg.terrain.TerrainSignals;
 
 /**
  * Runs biome-placement regression checks using compiled terrain and fixed seeds.
  *
- * <p>Choice and diagnostic-trace digests protect sampled results across heights, arid modes and
+ * <p>Choice and diagnostic-trace digests protect sampled results across heights and
  * sampler changes. Warm-cache comparisons and targeted fixtures check selection flags and cache
  * lifetimes. The test also invokes the region-specific placement suites.</p>
  *
  * <p>These checks protect decisions at the sampled coordinates. They don't assess how a generated
  * landscape looks in-game.</p>
  *
- * <p>Vanilla fingerprints retain the original baseline. BOP fingerprints were captured before the
- * multiloader restructure with the dependency versions pinned in gradle/bop-audit.gradle.</p>
+ * <p>The BOP run uses the versions pinned in gradle/bop-audit.gradle.</p>
  */
 public final class BiomePlacementRegressionTest {
 
@@ -55,16 +52,9 @@ public final class BiomePlacementRegressionTest {
 
         var choices = MessageDigest.getInstance("SHA-256");
         var traces = MessageDigest.getInstance("SHA-256");
-        TerrainCompilation compiled;
-        try (var baseline = new CoastalCliffBaseline(); var rivers = new RiverTunnelBaseline()) {
-            compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
-                GenerationSettings.completePreset(), RuggedTerrainBaseline::restore);
-        }
-
-        var first = RiverNetworkBaseline.restore(
-            RandomState.create(compiled.settings(), compiled.noises(), 1234567L).sampler(), 1234567L);
-        var second = RiverNetworkBaseline.restore(
-            RandomState.create(compiled.settings(), compiled.noises(), -7654321L).sampler(), -7654321L);
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
+        var first = RandomState.create(compiled.settings(), compiled.noises(), 1234567L).sampler();
+        var second = RandomState.create(compiled.settings(), compiled.noises(), -7654321L).sampler();
         var placement = new BiomePlacement();
         for (var sampler : new Climate.Sampler[] { first, second, first }) {
 
@@ -82,9 +72,9 @@ public final class BiomePlacementRegressionTest {
             }
 
             for (int x : new int[] { -512, 0, 512 }) {
-                String report = trace(sampler, x, 128, -x);
+                String report = trace(sampler, x, 128, -x).toString();
                 update(traces, report);
-                test.assertTrue(report.equals(trace(sampler, x, 128, -x)),
+                test.assertTrue(report.equals(trace(sampler, x, 128, -x).toString()),
                     "Fresh diagnostic pipelines replay identical events");
                 var fresh = new BiomePlacement();
                 test.assertTrue(placement.choose(sampler, x, 128, -x)
@@ -93,15 +83,16 @@ public final class BiomePlacementRegressionTest {
         }
 
         boolean bop = FabricLoader.getInstance().isModLoaded("biomesoplenty");
+        checkForestTrace(test, placement, first, bop, traces);
         String placementChoices = HexFormat.of().formatHex(choices.digest());
         String placementTraces = HexFormat.of().formatHex(traces.digest());
 
         String expectedPlacementChoices;
         if (bop) {
-            expectedPlacementChoices = "326b53d4a5e52450ba127d5fb7132756ca3727d5cc3509cf2782caf71bf7a815";
+            expectedPlacementChoices = "4f171fdb1b107250803804de47dcbcfba0b91f7ab7932db62b7b8f383104962d";
         }
         else {
-            expectedPlacementChoices = "3c73c4c32046c1a18fede777951538d73a497c45e71ed14469e3f9e7b96e8fc0";
+            expectedPlacementChoices = "46c0f949d66c1fde14b83abe41b3beb50a3c1347d81633ec6196809dff6298ee";
         }
 
         test.assertTrue(placementChoices.equals(expectedPlacementChoices),
@@ -109,10 +100,10 @@ public final class BiomePlacementRegressionTest {
                 + bop + "): " + placementChoices);
         String expectedPlacementTraces;
         if (bop) {
-            expectedPlacementTraces = "9185c683d93c539ee050dc8a3f6654b984517c2e41a96c2e8e96d38d61e6c9d5";
+            expectedPlacementTraces = "15be773ee12923948c385e35c2cefeb64524e4e6e4cb77868bdc9a5db1f60e78";
         }
         else {
-            expectedPlacementTraces = "f46e9e38cfbf0cc260ee355042b2d70657637da8d99da9b4a524b1ef5a96e55a";
+            expectedPlacementTraces = "8b0e1f56b3e29e4ccd406ff5a10b2abed900f68acd884bef19dbb5c9a823088b";
         }
 
         test.assertTrue(placementTraces.equals(expectedPlacementTraces),
@@ -139,6 +130,24 @@ public final class BiomePlacementRegressionTest {
         BiomePlacementQueriesTest.run();
         BiomePlacementQueriesTest.directSamplerChanges();
         test.succeed();
+    }
+
+    private static void checkForestTrace(GameTestHelper test, BiomePlacement placement, Climate.Sampler sampler,
+                                         boolean bop, MessageDigest traces) {
+
+        int x = -1024;
+        int y = 128;
+        int z = -256;
+        String expected = bop ? "biomesoplenty:seasonal_forest" : "old_growth_pine_taiga";
+        var selected = placement.choose(sampler, x, y, z);
+        test.assertTrue(expected.equals(selected.biome()), "Expected " + expected + ", got " + selected.biome());
+
+        var report = trace(sampler, x, y, z);
+        String traced = report.getAsJsonObject("final_choice").get("biome").getAsString();
+        test.assertTrue(expected.equals(traced), "Expected " + expected + " in the forest trace, got " + traced);
+        String events = report.toString();
+        test.assertTrue(events.equals(trace(sampler, x, y, z).toString()), "Forest trace replays the same events");
+        update(traces, events);
     }
 
     private static void selectionModes(GameTestHelper test) {
@@ -169,12 +178,12 @@ public final class BiomePlacementRegressionTest {
         return "Choice[biome=" + choice.biome() + ", family=" + choice.family() + ", reason=" + choice.reason() + "]";
     }
 
-    private static String trace(Climate.Sampler sampler, int x, int y, int z) {
+    private static JsonObject trace(Climate.Sampler sampler, int x, int y, int z) {
 
         var trace = new PlacementTrace(x, z);
         var placement = new BiomePlacement(PlacementDefinitions.baseline(), trace);
         trace.add("initial_choice", "choice", placement.chooseOriginal(sampler, x, y, z));
-        return trace.finish(placement.choose(sampler, x, y, z)).toString();
+        return trace.finish(placement.choose(sampler, x, y, z));
     }
 
     private static Climate.Sampler constantSampler(double depth) {

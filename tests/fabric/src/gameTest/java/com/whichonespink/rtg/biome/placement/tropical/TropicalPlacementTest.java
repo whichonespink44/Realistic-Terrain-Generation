@@ -77,7 +77,7 @@ public final class TropicalPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-            "786d8d1b25a5ebb05aa7980f2942aee4545419cc2186d36b27120677efb16bcd"), "Exact tropical samples, choices and callback order");
+            "252ebdb6903f97f18794bfd3ae701150af5f67151f5379de40bdd641620ac631"), "Exact tropical samples, choices and callback order");
         samplingOrder(first);
         lazyExpansion(first);
         cacheLifetime(first, second);

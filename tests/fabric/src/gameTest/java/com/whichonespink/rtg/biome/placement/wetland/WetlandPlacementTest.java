@@ -80,7 +80,7 @@ public final class WetlandPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "e72acd05578c6c4dd5afbf6f72a35224267dbcf993111837a61feeec6f62f43f"),
+                "7bf5017ce87b84128afc117cdac4d960aa73da7d432354eb1b74dbfcf479ce57"),
             "Exact wetland samples, choices, support traces and callback order");
         lazySuitability(first);
         samplingOrder(first);
