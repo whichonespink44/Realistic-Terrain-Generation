@@ -12,7 +12,7 @@ import com.whichonespink.rtg.config.WorldGenerationPolicies;
 
 /**
  * Defines which generation calls qualify for RTG's protection policies.
- * Active means a complete-mode RTG biome source. Natural feature calls also require an overworld
+ * An RTG biome source opts a generator into protection. Natural feature calls also require an overworld
  * WorldGenRegion, while natural structure checks use the dimension recorded by the structure scope.
  *
  * <p>The closeable structure scope restores the previous thread-local dimension. This distinguishes normal

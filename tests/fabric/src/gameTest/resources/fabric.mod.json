@@ -46,6 +46,7 @@
       "com.whichonespink.rtg.BrushExecutorTest",
       "com.whichonespink.rtg.ChunkDecorationContextTest",
       "com.whichonespink.rtg.NativeFeaturePolicyTest",
+      "com.whichonespink.rtg.GeneratorOwnershipTest",
       "com.whichonespink.rtg.RecipeRegistryTest",
       "com.whichonespink.rtg.biome.ResolvedBiomesTest",
       "com.whichonespink.rtg.biome.BiomeClimateOverridesTest",

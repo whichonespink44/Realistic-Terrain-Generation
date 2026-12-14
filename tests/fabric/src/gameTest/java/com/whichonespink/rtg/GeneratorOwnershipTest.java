@@ -1,0 +1,98 @@
+package com.whichonespink.rtg;
+
+import java.util.List;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+
+import com.whichonespink.rtg.biome.RtgBiomeSource;
+import com.whichonespink.rtg.generation.protection.GenerationProtection;
+import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
+import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
+
+public final class GeneratorOwnershipTest {
+
+    @GameTest
+    public void generatorOwnership(GameTestHelper test) throws Exception {
+
+        var access = test.getLevel().registryAccess();
+        var settings = access.lookupOrThrow(Registries.NOISE_SETTINGS);
+        var original = new FixedBiomeSource(access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        for (String id : List.of("overworld", "amplified", "large_biomes", "nether", "end", "caves", "floating_islands")) {
+            var key = ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace(id));
+            checkUnchanged(test, original, settings.getOrThrow(key), id);
+        }
+
+        var vanilla = settings.getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        checkUnchanged(test, original, Holder.direct(vanilla), "Direct settings");
+        var custom = unbound(Identifier.parse("example:custom"));
+        test.assertTrue(RtgBiomeSource.select(original, custom) == original, "Unbound custom settings");
+        var bind = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
+        bind.setAccessible(true);
+        bind.invoke(custom, vanilla);
+        checkUnchanged(test, original, custom, "Bound custom settings");
+
+        var id = Rtg.id("baseline_v1/terrain");
+        test.assertTrue(RtgBiomeSource.select(original, unbound(id)) instanceof RtgBiomeSource,
+            "RTG settings select placement before binding");
+        var registered = settings.getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, id));
+        var generator = new NoiseBasedChunkGenerator(original, registered);
+        test.assertTrue(generator.getBiomeSource() instanceof RtgBiomeSource && GenerationProtection.active(generator),
+            "Registered RTG settings opt into placement and protection");
+
+        var direct = Holder.direct(registered.value());
+        var explicit = new RtgBiomeSource(original, direct);
+        var temporary = new NoiseBasedChunkGenerator(explicit, direct);
+        test.assertTrue(temporary.getBiomeSource() == explicit && GenerationProtection.active(temporary),
+            "Direct settings retain an explicit RTG source");
+        test.succeed();
+    }
+
+    private static Holder.Reference<NoiseGeneratorSettings> unbound(Identifier id) {
+
+        return Holder.Reference.createStandAlone(new HolderOwner<NoiseGeneratorSettings>() {
+
+        }, ResourceKey.create(Registries.NOISE_SETTINGS, id));
+    }
+
+    private static void checkUnchanged(GameTestHelper test, BiomeSource original,
+                                       Holder<NoiseGeneratorSettings> settings, String label) {
+
+        var generator = new NoiseBasedChunkGenerator(original, settings);
+        test.assertTrue(generator.getBiomeSource() == original, label + " keeps its original biome source");
+        test.assertTrue(!GenerationProtection.active(generator), label + " bypasses RTG protection");
+    }
+
+    @GameTest
+    public void previewOwnership(GameTestHelper test) throws Exception {
+
+        var access = test.getLevel().registryAccess();
+        var biomes = access.lookupOrThrow(Registries.BIOME);
+        var original = new FixedBiomeSource(biomes.getOrThrow(Biomes.PLAINS));
+        var key = ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("baseline_v1/terrain"));
+        var holder = access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(key);
+        var preview = new TerrainSampler(access, original, 42L, holder.value());
+        test.assertTrue(preview.generator().getBiomeSource() instanceof RtgBiomeSource,
+            "Preview with direct noise settings uses RTG placement");
+
+        var live = new RtgBiomeSource(original, holder, biomes);
+        live.applyWorldSettings(new WorldLayoutSettings(true, "forest"));
+        var tuning = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "desert"));
+        var forced = new TerrainSampler(access, live, 42L, tuning);
+        test.assertTrue(forced.biome(0, 64, 0).equals("minecraft:desert"), "Preview uses the selected biome");
+        test.assertTrue("minecraft:forest".equals(live.forcedBiome()), "Preview leaves live biome selection intact");
+        test.succeed();
+    }
+}

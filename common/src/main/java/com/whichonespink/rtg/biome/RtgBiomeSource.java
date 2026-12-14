@@ -290,6 +290,8 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             this.definitions = p.definitions;
             this.authoring = p.authoring;
             this.creation = p.creation;
+            this.addonCreation = p.addonCreation;
+            this.forcedBiome = p.forcedBiome;
             this.placement = new BiomePlacement(definitions, null);
         }
     }
@@ -313,26 +315,20 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
 
     public static BiomeSource select(BiomeSource source, Holder<NoiseGeneratorSettings> settings) {
 
-        var unwrapped = source instanceof RtgBiomeSource biomeSource ? biomeSource.fallback : source;
-
-        // Registry holders can be unbound while world presets decode. Defer all value reads.
-        boolean rtg = GenerationIdentity.rtg(settings);
-        if (rtg || settings.isBound() || (source instanceof RtgBiomeSource p && p.forcedBiome != null)) {
-            var result = new RtgBiomeSource(unwrapped, settings);
-            if (source instanceof RtgBiomeSource p) {
-                result.forcedBiome = p.forcedBiome;
-                result.registry = p.registry;
-                result.definitions = p.definitions;
-                result.authoring = p.authoring;
-                result.creation = p.creation;
-                result.addonCreation = p.addonCreation;
-                result.placement = new BiomePlacement(p.definitions, null);
+        // World presets can decode before the registry has bound the settings value.
+        if (source instanceof RtgBiomeSource existing) {
+            if (existing.settings == settings) {
+                return existing;
             }
 
-            return result;
+            return new RtgBiomeSource(existing, settings);
         }
 
-        return unwrapped;
+        if (GenerationIdentity.rtg(settings)) {
+            return new RtgBiomeSource(source, settings);
+        }
+
+        return source;
     }
 
     private final com.whichonespink.rtg.surface.biome.SurfaceBiomeCache surfaceBiomes = new com.whichonespink.rtg.surface.biome.SurfaceBiomeCache();
