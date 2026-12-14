@@ -1,8 +1,6 @@
 package com.whichonespink.rtg.generation.noise;
 
 import java.lang.reflect.Field;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import net.minecraft.core.BlockPos;
@@ -36,7 +34,8 @@ public final class HorizontalCacheTest {
             collisions(chunk);
         }
 
-        for (int i = 0; i <= 8192; i++) {
+        int entries = capacity(ExactHorizontalCache.class);
+        for (int i = 0; i <= entries; i++) {
             Leaf leaf = new Leaf(i);
             var cache = new ExactHorizontalCache(leaf);
             same(leaf.value(13, -7), cache.compute(point(13, 0, -7)));
@@ -118,39 +117,51 @@ public final class HorizontalCacheTest {
         check(failing.calls == 2, "Failed result is not cached");
     }
 
-    private static void collisions(boolean chunk) throws Exception {
+    private static int capacity(Class<?> type) throws ReflectiveOperationException {
+
+        var entries = type.getDeclaredField("CACHE_ENTRIES");
+        entries.setAccessible(true);
+        return entries.getInt(null);
+    }
+
+    private static void collisions(boolean chunk) throws ReflectiveOperationException {
 
         Leaf leaf = new Leaf(5);
         DensityFunction cache = cache(leaf, chunk);
-        int first = 0;
-        int second = 16;
-        if (!chunk) {
-            long identity = (long) field(cache, "identity");
-            Map<Integer, Integer> slots = new HashMap<>();
-            boolean found = false;
-            for (int x = 0; x <= 8192; x++) {
-                long key = (long) x << 32;
-                long hash = key ^ (identity * 0x9e3779b97f4a7c15L);
-                hash = (hash ^ (hash >>> 33)) * 0xff51afd7ed558ccdL;
-                hash = (hash ^ (hash >>> 33)) * 0xc4ceb9fe1a85ec53L;
-                int slot = (int) (hash ^ (hash >>> 33)) & 8191;
-                Integer previous = slots.putIfAbsent(slot, x);
-                if (previous != null) {
-                    first = previous;
-                    second = x;
-                    found = true;
-                    break;
-                }
-            }
+        int entries = capacity(cache.getClass());
 
-            check(found, "Fixture forces a worker-table collision");
-        }
-
-        for (int x : new int[]{first, second, first}) {
+        // One more distinct column than slots guarantees eviction without reproducing the hash.
+        for (int x = 0; x <= entries; x++) {
             same(leaf.value(x, 0), cache.compute(point(x, 0, 0)));
         }
 
-        check(leaf.calls == 3, "Collisions evict and recompute without returning another coordinate's value");
+        check(leaf.calls == entries + 1, "Every distinct column reaches the source once");
+        int first = -1;
+        for (int x = 0; x <= entries; x++) {
+            int before = leaf.calls;
+            same(leaf.value(x, 0), cache.compute(point(x, 0, 0)));
+            if (leaf.calls > before) {
+                first = x;
+                break;
+            }
+        }
+
+        check(first >= 0, "At least one column was evicted");
+        for (int second = first + 1; second <= entries; second++) {
+            same(leaf.value(second, 0), cache.compute(point(second, 0, 0)));
+            int before = leaf.calls;
+            same(leaf.value(first, 0), cache.compute(point(first, 0, 0)));
+            if (leaf.calls == before) {
+                continue;
+            }
+
+            same(leaf.value(second, 0), cache.compute(point(second, 0, 0)));
+            same(leaf.value(first, 0), cache.compute(point(first, 0, 0)));
+            check(leaf.calls == before + 3, "Colliding columns evict each other and recompute exactly once");
+            return;
+        }
+
+        throw new AssertionError("Could not reproduce the column collision");
     }
 
     private static void workerIsolation() throws Exception {
