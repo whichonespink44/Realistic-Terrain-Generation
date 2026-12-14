@@ -6,8 +6,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.levelgen.RandomState;
 
 import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
+import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 
 /**
@@ -26,7 +28,11 @@ final class ProfileBiomeSelectionTest {
         test.assertTrue(selected instanceof RtgBiomeSource, "Bundled terrain selects the RTG biome source");
         var source = (RtgBiomeSource) selected;
         source.bindPlacement(PlacementDefinitions.baseline(), registry);
-        var sampler = level.getChunkSource().randomState().sampler();
+
+        var noises = level.registryAccess().lookupOrThrow(Registries.NOISE);
+        var sampler = RandomState.create(settings.value(), noises, 1234567L).sampler();
+        test.assertTrue(sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null,
+            "Bundled terrain seeds woodland fields for biome selection");
 
         for (int x : new int[]{-513, -1, 0, 3, 4, 1027}) {
             int z = 31 - x;
