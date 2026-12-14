@@ -248,8 +248,7 @@ public final class RockSurfaceRules {
         rule = when("{\"type\":\"minecraft:y_above\",\"anchor\":{\"absolute\":" + tuning.minimumAltitude() + "},\"surface_depth_multiplier\":0,\"add_stone_depth\":false}", rule);
         rule = when("""
             {"type":"minecraft:biome","biome_is":["minecraft:stony_peaks","minecraft:jagged_peaks",
-            "minecraft:frozen_peaks","minecraft:snowy_slopes","minecraft:windswept_hills",
-            "minecraft:windswept_gravelly_hills","minecraft:windswept_forest"]}
+            "minecraft:frozen_peaks","minecraft:snowy_slopes"]}
             """, rule);
         return when("{\"type\":\"minecraft:above_preliminary_surface\"}", rule);
     }

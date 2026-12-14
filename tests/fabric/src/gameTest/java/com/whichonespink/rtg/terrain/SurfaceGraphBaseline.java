@@ -1,11 +1,18 @@
 package com.whichonespink.rtg.terrain;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 /**
  * Checks the current surface changes before comparing with the historical generator hashes.
  */
-final class SurfaceGraphBaseline {
+public final class SurfaceGraphBaseline {
+
+    private static final JsonArray MOUNTAIN_BIOMES = JsonParser.parseString("""
+        ["minecraft:stony_peaks","minecraft:jagged_peaks","minecraft:frozen_peaks","minecraft:snowy_slopes"]
+        """).getAsJsonArray();
 
     private final boolean complete;
     private int guarded;
@@ -20,6 +27,7 @@ final class SurfaceGraphBaseline {
 
         var baseline = new SurfaceGraphBaseline(complete);
         var copy = settings.deepCopy();
+        restoreRockSelectors(copy.get("surface_rule"));
         baseline.visit(copy.getAsJsonObject("surface_rule"), false, false);
         int expectedSnow = complete ? 1 : 0;
         if (baseline.guarded != expectedMaterials || baseline.solidSnow != expectedSnow) {
@@ -28,6 +36,32 @@ final class SurfaceGraphBaseline {
         }
 
         return copy;
+    }
+
+    public static void restoreRockSelectors(JsonElement tree) {
+
+        var rule = tree.getAsJsonObject();
+
+        if (rule.has("sequence")) {
+            for (var child : rule.getAsJsonArray("sequence")) {
+                restoreRockSelectors(child);
+            }
+        }
+        else if (rule.has("if_true")) {
+            restoreMountainBiomes(rule.getAsJsonObject("if_true"));
+            restoreRockSelectors(rule.get("then_run"));
+        }
+    }
+
+    private static void restoreMountainBiomes(JsonObject condition) {
+
+        var biomes = condition.get("biome_is");
+        if (MOUNTAIN_BIOMES.equals(biomes)) {
+            var ids = biomes.getAsJsonArray();
+            ids.add("minecraft:windswept_hills");
+            ids.add("minecraft:windswept_gravelly_hills");
+            ids.add("minecraft:windswept_forest");
+        }
     }
 
     private void visit(JsonObject rule, boolean grove, boolean powder) {

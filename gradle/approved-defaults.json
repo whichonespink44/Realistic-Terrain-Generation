@@ -175,6 +175,6 @@
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/escarpment.json": "40f0b04bcb0487f02353688aae66eec48295b3802f5bc79af811fe7d3b553d73",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/slope_folds.json": "5b6fe8987fd443596e3c2e6227c82fedd3f765568ed63e944ae59575e434b309",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/uplands.json": "57e13824bb3e618776828d2c63312f72bf31dbd2f1488ff41244afa706b5148c",
-    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "a32f84df9ddd3397773fb63b99e19462caddcfa556762430702cbc1821b95e4b"
+    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "3f84e4ef0d988e3937c00f937671838c7ec7e7864aa0e2dff600f05de0704cd1"
   }
 }

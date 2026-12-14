@@ -11,7 +11,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -203,55 +202,6 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
         return margin >= -2 ? 8 : 9;
     }
 
-    static int windsweptHillsMaterial(RockSurfaceSettings tuning, double slope, double broadSlope,
-                                      double shelter, double edge, double weather) {
-
-        return windsweptMixMaterial(tuning, slope, broadSlope, shelter, edge, weather, 0);
-    }
-
-    static int windsweptGravellyHillsMaterial(RockSurfaceSettings tuning, double slope, double broadSlope,
-                                              double shelter, double edge, double weather) {
-
-        return windsweptMixMaterial(tuning, slope, broadSlope, shelter, edge, weather, -.06);
-    }
-
-    private static int windsweptMixMaterial(RockSurfaceSettings tuning, double slope, double broadSlope,
-                                            double shelter, double edge, double weather, double mixOffset) {
-
-        double angle = Math.toDegrees(Math.atan(slope));
-        double limit = tuning.coverMaximumSlopeDegrees();
-        if (angle > limit + 6 * edge) {
-            return -1;
-        }
-
-        // Grass is the foundation; coherent patches can cross both gentle and intermediate slopes.
-        double broadAngle = Math.toDegrees(Math.atan(broadSlope));
-        double coverAngle = angle + .25 * Math.clamp(broadAngle - angle, -12, 12);
-        double gentle = Math.min(14, limit - 1);
-        double exposure = Math.clamp((coverAngle - gentle) / (limit - gentle), 0, 1);
-        exposure = exposure * exposure * (3 - 2 * exposure);
-        double sheltered = Math.clamp(shelter / 12, -1, 1) * tuning.coverShelterInfluence();
-        double threshold = .22 - .20 * exposure + .4 * (tuning.coverBias() - .3) + .04 * sheltered + mixOffset;
-        double patch = Math.clamp(.8 * weather + .2 * edge, -1, 1);
-        return patch > threshold ? 9 : 8;
-    }
-
-    static int windsweptForestMaterial(RockSurfaceSettings tuning, double slope, double broadSlope,
-                                       double shelter, double edge, double weather) {
-
-        double angle = Math.toDegrees(Math.atan(slope));
-        double limit = tuning.coverMaximumSlopeDegrees();
-        double exposure = Math.clamp((angle - (limit - 14)) / 12, 0, 1);
-        exposure = exposure * exposure * (3 - 2 * exposure);
-        // The existing broad cover field varies the transition only on steep banks.
-        double boundary = .5 + .35 * Math.clamp(edge, -1, 1);
-        if (exposure > boundary) {
-            return -1;
-        }
-
-        return slopeCoverMaterial(tuning, slope, broadSlope, shelter, edge, weather);
-    }
-
     private static double preference(double angle, double centre, double spread) {
 
         double v = Math.max(0, 1 - Math.abs(angle - centre) / spread);
@@ -348,16 +298,7 @@ public final class RockSurfaceRule implements SurfaceRules.RuleSource {
                         double s = terrain.shelter(x, z);
                         double broad = terrain.broadSlope(x, z);
                         double edge = noise.getValue(x / tuning.coverPatchScale(), 719, z / tuning.coverPatchScale());
-                        if (tuning.screeCover() && access.rtg$biome().is(Biomes.WINDSWEPT_HILLS)) {
-                            coverSlot = windsweptHillsMaterial(tuning, slope, broad, s, edge, weather);
-                        }
-                        else if (tuning.screeCover() && access.rtg$biome().is(Biomes.WINDSWEPT_GRAVELLY_HILLS)) {
-                            coverSlot = windsweptGravellyHillsMaterial(tuning, slope, broad, s, edge, weather);
-                        }
-                        else if (tuning.woodlandFloor() && access.rtg$biome().is(Biomes.WINDSWEPT_FOREST)) {
-                            coverSlot = windsweptForestMaterial(tuning, slope, broad, s, edge, weather);
-                        }
-                        else if (tuning.screeCover() || tuning.woodlandFloor()) {
+                        if (tuning.screeCover() || tuning.woodlandFloor()) {
                             coverSlot = slopeCoverMaterial(tuning, slope, broad, s, edge, weather);
                         }
                         else if (tuning.hillsideCover()) {

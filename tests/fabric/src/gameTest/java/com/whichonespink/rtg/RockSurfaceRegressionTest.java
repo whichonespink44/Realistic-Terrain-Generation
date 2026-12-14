@@ -14,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRule;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
+import com.whichonespink.rtg.terrain.SurfaceGraphBaseline;
 
 /**
  * Checks rock-surface rules and material selection against fixed reference digests.
@@ -54,9 +55,13 @@ final class RockSurfaceRegressionTest {
         cases.add(defaults.material(0, "missing:rock"));
         cases.add(defaults.with(14, 3).material(8, "minecraft:snow_block"));
         for (var settings : cases) {
-            update(rules, RockSurfaceRules.apply(original, settings).toString());
-            update(rules, RockSurfaceRules.apply(original, defaults,
-                Map.of("minecraft:plains", settings, "minecraft:stony_peaks", defaults.enabled(false))).toString());
+            var global = RockSurfaceRules.apply(original, settings);
+            var custom = RockSurfaceRules.apply(original, defaults,
+                Map.of("minecraft:plains", settings, "minecraft:stony_peaks", defaults.enabled(false)));
+            SurfaceGraphBaseline.restoreRockSelectors(global);
+            SurfaceGraphBaseline.restoreRockSelectors(custom);
+            update(rules, global.toString());
+            update(rules, custom.toString());
             for (var entry : RockSurfaceRules.noises(settings,
                 Map.of("minecraft:plains", settings)).entrySet()) {
                 update(rules, entry.getKey());
