@@ -115,8 +115,17 @@ Editing that comment doesn't change any optimisation. Generation-changing contro
 | `-Drtg.disableTemporaryWrapperTableReuse=true` | Disables reuse of cleared temporary wrapper tables between preparations. Temporary lookup release remains separate. |
 | `-Drtg.disableChunkDensityCache=true` | Disables chunk-local horizontal density caches and the runtime adapters gated by them (direct splines, constant chains and scratch addition). |
 | `-Drtg.disableDirectSplines=true` | Disables direct runtime spline adapters. Spline preparation reuse remains active. |
-| `-Drtg.disableConstantChains=true` | Disables flattened constant arithmetic chains while retaining other density adapters. |
+| `-Drtg.disableConstantChains=true` | Preserves native evaluation order for constant additions and multiplications while retaining other density adapters. |
 | `-Drtg.disableDensityScratchReuse=true` | Disables temporary-array reuse for native density batch additions. |
+
+RTG applies density graph mapping to routers that reference `rtg:terrain/complete/region` or
+`rtg:baseline_v1/terrain/complete/region` in the erosion slot. This includes packs that keep that
+reference and customise other parts of the router. Other routers use Minecraft's own traversal.
+
+RTG folds consecutive constant additions and multiplications into a single scale and offset.
+Floating-point rounding can change whether a density just above or below zero produces solid
+terrain. To investigate a custom density rule, restart with `-Drtg.disableConstantChains=true`
+and compare freshly generated chunks at the same coordinates and seed.
 
 ### Structures and ores
 

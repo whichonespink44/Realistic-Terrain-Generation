@@ -9,9 +9,9 @@ import net.minecraft.world.level.levelgen.DensityFunctions;
 /**
  * Evaluates consecutive native constant additions and multiplications without recursive wrappers.
  *
- * <p>DensityGraphMapper builds this runtime adapter from MulOrAdd nodes. Constants are applied from
- * the innermost operation outwards in their original order. They aren't folded together, since that
- * could change floating-point results.
+ * <p>DensityGraphMapper builds this runtime adapter from MulOrAdd nodes. It folds the constants
+ * into a scale and offset, so each sample needs one multiplication and one addition. Rounding
+ * can differ from native evaluation, especially when terms cancel near zero.
  *
  * <p>The outer node's bounds and mapping child are retained so later visitors still see the native
  * mapping structure. This adapter isn't a serialized density type.
@@ -28,7 +28,8 @@ public final class ConstantChainDensity implements DensityFunction {
     private final DensityFunctions.MulOrAdd.Type mappingType;
 
     private ConstantChainDensity(DensityFunctions.MulOrAdd source, DensityFunction input,
-                                 double mul, double add, double mappingConstant, DensityFunctions.MulOrAdd.Type mappingType) {
+                                 double mul, double add, double mappingConstant,
+                                 DensityFunctions.MulOrAdd.Type mappingType) {
 
         // Preserve visitor identity without retaining the outer native arithmetic node.
         mappingChild = source.input();
@@ -51,6 +52,7 @@ public final class ConstantChainDensity implements DensityFunction {
         double mul = 1.0;
         double add = 0.0;
         DensityFunction input;
+
         switch (outer.input()) {
             case null -> throw new NullPointerException();
             case ConstantChainDensity chain -> {
@@ -63,6 +65,7 @@ public final class ConstantChainDensity implements DensityFunction {
                     case MUL -> mul = inner.argument();
                     case ADD -> add = inner.argument();
                 }
+
                 input = inner.input();
             }
             default -> {
@@ -72,14 +75,13 @@ public final class ConstantChainDensity implements DensityFunction {
 
         double outerConstant = outer.argument();
         DensityFunctions.MulOrAdd.Type outerType = outer.specificType();
+
         switch (outerType) {
             case MUL -> {
                 mul *= outerConstant;
                 add *= outerConstant;
             }
-            case ADD -> {
-                add += outerConstant;
-            }
+            case ADD -> add += outerConstant;
         }
 
         return new ConstantChainDensity(outer, input, mul, add, outerConstant, outerType);
@@ -126,17 +128,21 @@ public final class ConstantChainDensity implements DensityFunction {
     }
 
     @Override
-    public boolean equals(Object o) {
+    public boolean equals(Object other) {
 
-        if (o == null || getClass() != o.getClass()) return false;
-        ConstantChainDensity that = (ConstantChainDensity) o;
-        return Double.compare(mappingConstant, that.mappingConstant) == 0 && Objects.equals(mappingChild, that.mappingChild) && mappingType == that.mappingType;
+        return other instanceof ConstantChainDensity chain
+            && Double.compare(mappingConstant, chain.mappingConstant) == 0
+            && Objects.equals(mappingChild, chain.mappingChild)
+            && mappingType == chain.mappingType;
     }
 
     @Override
     public int hashCode() {
 
-        return Objects.hash(mappingChild, mappingConstant, mappingType);
+        // Match Objects.hash without boxing the constant or allocating a varargs array.
+        int hash = 31 + Objects.hashCode(mappingChild);
+        hash = 31 * hash + Double.hashCode(mappingConstant);
+        return 31 * hash + Objects.hashCode(mappingType);
     }
 
     @Override

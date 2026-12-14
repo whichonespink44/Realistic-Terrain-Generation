@@ -28,7 +28,7 @@
     "-Drtg.disableDensityPreparationReuse=true": "Disables sharing prepared density mapping results between operations within a sampler. The mapping mixin remains installed.",
     "-Drtg.disableChunkDensityCache=true": "Disables chunk-local horizontal density caches and the runtime adapters gated by them (direct splines, constant chains and scratch addition).",
     "-Drtg.disableDirectSplines=true": "Disables direct runtime spline adapters. Spline preparation reuse remains active.",
-    "-Drtg.disableConstantChains=true": "Disables flattened constant arithmetic chains while retaining other density adapters.",
+    "-Drtg.disableConstantChains=true": "Preserves native evaluation order for constant additions and multiplications while retaining other density adapters.",
     "-Drtg.disableDensityScratchReuse=true": "Disables temporary-array reuse for native density batch additions.",
     "-Drtg.disableRiverColumnCache=true": "Disables exact river-column reuse in RTG aquifer handling. The aquifer mixin remains installed.",
     "-Drtg.disableDensityTableReuse=true": "Disables reuse of cleared density-mapping preparation tables. Mapping results are still computed normally.",

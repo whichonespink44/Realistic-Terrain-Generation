@@ -2,19 +2,32 @@ package com.whichonespink.rtg;
 
 import java.util.List;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
 
 import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
@@ -23,6 +36,56 @@ import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
 
 public final class GeneratorOwnershipTest {
+
+    @GameTest
+    public void densityOwnership(GameTestHelper test) {
+
+        var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
+        var vanilla = registry.getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var key = ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("baseline_v1/terrain"));
+        var rtg = registry.getOrThrow(key).value();
+        checkBoundary(test, vanilla, Blocks.AIR);
+
+        boolean disabled = Boolean.getBoolean("rtg.disableDensityGraphMapping")
+            || Boolean.getBoolean("rtg.disableChunkDensityCache") || Boolean.getBoolean("rtg.disableConstantChains");
+        checkBoundary(test, rtg, disabled ? Blocks.AIR : Blocks.STONE);
+        test.succeed();
+    }
+
+    private static void checkBoundary(GameTestHelper test, NoiseGeneratorSettings template, Block expected) {
+
+        var level = test.getLevel();
+        var access = level.registryAccess();
+        var ops = RegistryOps.create(JsonOps.INSTANCE, access);
+        var codec = NoiseGeneratorSettings.DIRECT_CODEC;
+        var json = codec.encodeStart(ops, template).getOrThrow().getAsJsonObject();
+        json.addProperty("aquifers_enabled", false);
+        json.addProperty("ore_veins_enabled", false);
+
+        // At Y80 native (0.5 + 0.2) - 0.7 is zero. Folding the additions makes it positive.
+        var density = JsonParser.parseString("""
+            {"type":"minecraft:add","argument1":-0.7,
+             "argument2":{"type":"minecraft:add","argument1":0.2,
+               "argument2":{"type":"minecraft:y_clamped_gradient","from_y":0,"to_y":160,"from_value":1,"to_value":0}}}
+            """);
+        json.getAsJsonObject("noise_router").add("final_density", density);
+        var settings = codec.parse(ops, json).getOrThrow();
+        var source = new FixedBiomeSource(access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        var generator = new NoiseBasedChunkGenerator(source, Holder.direct(settings));
+        var random = RandomState.create(settings, access.lookupOrThrow(Registries.NOISE), 1234567L);
+        var pos = new ChunkPos(-174, 92);
+        var chunk = new ProtoChunk(pos, UpgradeData.EMPTY, level, PalettedContainerFactory.create(access), null);
+        var future = generator.fillFromNoise(Blender.empty(), random, level.structureManager(), chunk);
+        level.getServer().managedBlock(future::isDone);
+        future.join();
+
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                var block = new BlockPos(pos.getMinBlockX() + x, 80, pos.getMinBlockZ() + z);
+                test.assertTrue(chunk.getBlockState(block).is(expected), "Expected " + expected + " at " + block);
+            }
+        }
+    }
 
     @GameTest
     public void generatorOwnership(GameTestHelper test) throws Exception {
