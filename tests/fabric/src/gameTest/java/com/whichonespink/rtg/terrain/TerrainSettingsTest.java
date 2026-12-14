@@ -3,8 +3,6 @@ package com.whichonespink.rtg.terrain;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.gson.JsonObject;
@@ -31,49 +29,37 @@ public final class TerrainSettingsTest {
     @GameTest
     public void preservedGeneratorSettings(GameTestHelper test) throws Exception {
 
-        String cliffs = System.getProperty("rtg.disableCoastalCliffs");
-        System.setProperty("rtg.disableCoastalCliffs", "true");
+        var tuning = authoredSettings();
         String previous = System.getProperty("rtg.disableMountainCaves");
         JsonObject hashes = new JsonObject();
-        try (var rivers = new RiverTunnelBaseline()) {
+        try {
             for (boolean disabled : new boolean[]{false, true}) {
                 System.setProperty("rtg.disableMountainCaves", Boolean.toString(disabled));
-                for (var entry : variants().entrySet()) {
-                    GenerationSettings tuning = entry.getValue();
-                    JsonObject graph = new JsonObject();
-                    var functions = TerrainFunctions.build(tuning);
-                    RuggedTerrainBaseline.restore(functions);
-                    for (var function : new TreeMap<>(functions).entrySet()) {
-                        graph.add(function.getKey(), function.getValue());
-                    }
+                JsonObject graph = new JsonObject();
+                var functions = TerrainFunctions.build(tuning);
 
-                    JsonObject settings = TerrainSettingsBuilder.build(tuning);
-                    graph.add("settings", settings);
-                    hashes.addProperty(entry.getKey() + "/caves_disabled=" + disabled,
-                        HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                            .digest(graph.toString().getBytes(StandardCharsets.UTF_8))));
-                    settings.addProperty("sea_level", -100);
-                    test.assertTrue(TerrainSettingsBuilder.build(tuning).get("sea_level").getAsInt() != -100,
-                        "Settings builds do not share mutable templates");
-                    var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), tuning,
-                        RuggedTerrainBaseline::restore);
-                    var random = RandomState.create(compiled.settings(), compiled.noises(), 1234567L);
-                    for (int i = 0; i < 8; i++) {
-                        var point = new DensityFunction.SinglePointContext(i * 137 - 500, i * 40 - 64, i * -89);
-                        test.assertTrue(Double.isFinite(random.router().finalDensity().compute(point)),
-                            "Authored settings compile and sample");
-                    }
+                for (var function : new TreeMap<>(functions).entrySet()) {
+                    graph.add(function.getKey(), function.getValue());
+                }
+
+                JsonObject settings = TerrainSettingsBuilder.build(tuning);
+                graph.add("settings", settings);
+                hashes.addProperty("complete/caves_disabled=" + disabled,
+                    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                        .digest(graph.toString().getBytes(StandardCharsets.UTF_8))));
+                settings.addProperty("sea_level", -100);
+                test.assertTrue(TerrainSettingsBuilder.build(tuning).get("sea_level").getAsInt() != -100,
+                    "Settings builds do not share mutable templates");
+                var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), tuning);
+                var random = RandomState.create(compiled.settings(), compiled.noises(), 1234567L);
+                for (int i = 0; i < 8; i++) {
+                    var point = new DensityFunction.SinglePointContext(i * 137 - 500, i * 40 - 64, i * -89);
+                    test.assertTrue(Double.isFinite(random.router().finalDensity().compute(point)),
+                        "Authored settings compile and sample");
                 }
             }
         }
         finally {
-            if (cliffs == null) {
-                System.clearProperty("rtg.disableCoastalCliffs");
-            }
-            else {
-                System.setProperty("rtg.disableCoastalCliffs", cliffs);
-            }
-
             if (previous == null) {
                 System.clearProperty("rtg.disableMountainCaves");
             }
@@ -90,8 +76,9 @@ public final class TerrainSettingsTest {
             JsonObject expected = JsonParser.parseString(new String(input.readAllBytes(),
                 StandardCharsets.UTF_8)).getAsJsonObject();
             test.assertTrue(hashes.size() == 2, "The complete terrain graph is checked with caves on and off");
+            test.assertTrue(expected.keySet().equals(hashes.keySet()), "Terrain settings baseline coverage");
             for (String key : hashes.keySet()) {
-                test.assertTrue(expected.has(key) && hashes.get(key).equals(expected.get(key)),
+                test.assertTrue(hashes.get(key).equals(expected.get(key)),
                     "Generator settings and function graphs remain unchanged for " + key);
             }
         }
@@ -99,16 +86,13 @@ public final class TerrainSettingsTest {
         test.succeed();
     }
 
-    private static Map<String, GenerationSettings> variants() {
+    private static GenerationSettings authoredSettings() {
 
-        var variants = new LinkedHashMap<String, GenerationSettings>();
         var defaults = GenerationSettings.completePreset();
         var coast = new GenerationSettings.CoastSettings(18, 49, -.23, .27);
         var tuning = defaults.withElevation(.12).withFactor(1.3).withCoast(coast);
         var ground = tuning.surface().ground().base("minecraft:grove",
             new SurfaceBook.Base("minecraft:podzol", "minecraft:dirt", 3));
-        variants.put("complete", tuning.withSurface(tuning.surface().ground(ground)));
-
-        return variants;
+        return tuning.withSurface(tuning.surface().ground(ground));
     }
 }
