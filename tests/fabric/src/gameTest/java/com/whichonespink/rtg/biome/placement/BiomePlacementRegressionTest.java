@@ -92,7 +92,7 @@ public final class BiomePlacementRegressionTest {
             expectedPlacementChoices = "4f171fdb1b107250803804de47dcbcfba0b91f7ab7932db62b7b8f383104962d";
         }
         else {
-            expectedPlacementChoices = "46c0f949d66c1fde14b83abe41b3beb50a3c1347d81633ec6196809dff6298ee";
+            expectedPlacementChoices = "b6276dfe22c641b2d9f4a9b23d71dbb7c9b6b37dbf3625941c5a4f84bdc4f2a9";
         }
 
         test.assertTrue(placementChoices.equals(expectedPlacementChoices),

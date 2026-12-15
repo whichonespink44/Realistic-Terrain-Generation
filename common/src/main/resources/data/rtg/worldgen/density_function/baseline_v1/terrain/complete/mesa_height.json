@@ -110,7 +110,7 @@
                   "argument1": {
                     "type": "minecraft:mul",
                     "argument1": 0.55,
-                    "argument2": "rtg:baseline_v1/terrain/base/ridges"
+                    "argument2": "rtg:baseline_v1/terrain/complete/mesa_ridges"
                   },
                   "argument2": {
                     "type": "minecraft:mul",

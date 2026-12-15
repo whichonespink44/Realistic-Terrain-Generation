@@ -516,12 +516,18 @@ public final class TerrainBuilder {
     private static TerrainExpression mesaTerrain(Map<String, JsonElement> map, GenerationSettings tuning,
                                                  double relief) {
 
+        // Keep the spacing of mesa walls and upper shelves independent of the wider terrain ridges.
+        var mesaRidges = map.get("base/ridges").deepCopy().getAsJsonObject();
+        mesaRidges.getAsJsonObject("argument").addProperty("xz_scale", .25);
+        map.put("complete/mesa_ridges", mesaRidges);
+        TerrainExpression mesaRidge = ref("rtg:terrain/complete/mesa_ridges");
         TerrainExpression plateau = simplexNoise(map, tuning, PLATEAUS);
 
         // The plateau field leaves open basins even away from rivers. Along a river,
         // both walls follow its broad corridor, with locally varying setbacks.
         TerrainExpression upland = add(plateau, constant(.16));
-        TerrainExpression setback = add(constant(-.58), add(mul(constant(.30), plateau), mul(constant(.16), W)));
+        TerrainExpression setback = add(constant(-.58),
+            add(mul(constant(.30), plateau), mul(constant(.16), mesaRidge)));
         TerrainExpression corridor = add(mul(constant(1.05), ref("rtg:terrain/complete/river_shoulder")), setback);
         TerrainExpression cut = smin(upland, corridor, .25);
         TerrainExpression position = stored(map, "mesa_position", blend(cut, upland, MOUNTAIN));
@@ -536,7 +542,8 @@ public final class TerrainBuilder {
         // Retain a substantial bench on both flanks while varying its width and rise.
         TerrainExpression shelfRoom = smooth(-.35, .35, flank);
         TerrainExpression bench = smooth(-.27, -.15, opening);
-        TerrainExpression upperPosition = add(opening, add(mul(constant(.55), W), mul(constant(-.16), flank)));
+        TerrainExpression upperPosition = add(opening,
+            add(mul(constant(.55), mesaRidge), mul(constant(-.16), flank)));
         TerrainExpression rim = smooth(.03, .16, upperPosition);
         TerrainExpression midRise = add(constant(1.18), mul(constant(.64), shelfRoom));
         TerrainExpression tiers = add(mul(midRise, bench), mul(add(constant(4.30), mul(constant(-1), midRise)), rim));
