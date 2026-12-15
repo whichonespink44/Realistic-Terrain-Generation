@@ -73,7 +73,8 @@ public final class CavePlacement {
             // Vertical queries in the same column reuse the region key, not the selected biome.
             if (sampler != nextSampler || x != blockX || z != blockZ) {
                 long seed = 0;
-                if (nextSampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null) {
+                var routing = RiverRouting.find(nextSampler.weirdness());
+                if (routing != null && routing.woodlands() != null) {
                     seed = routing.woodlands().species().seed();
                 }
 

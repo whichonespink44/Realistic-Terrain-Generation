@@ -10,6 +10,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
 import com.whichonespink.rtg.generation.noise.RiverRouting;
+import com.whichonespink.rtg.generation.noise.WoodlandFields;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 
 /**
@@ -30,8 +31,10 @@ final class ProfileBiomeSelectionTest {
         source.bindPlacement(PlacementDefinitions.baseline(), registry);
 
         var noises = level.registryAccess().lookupOrThrow(Registries.NOISE);
-        var sampler = RandomState.create(settings.value(), noises, 1234567L).sampler();
-        test.assertTrue(sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null,
+        long seed = 1234567L;
+        var sampler = RandomState.create(settings.value(), noises, seed).sampler();
+        var routing = RiverRouting.find(sampler.weirdness());
+        test.assertTrue(routing != null && WoodlandFields.seeded(seed).equals(routing.woodlands()),
             "Bundled terrain seeds woodland fields for biome selection");
 
         for (int x : new int[]{-513, -1, 0, 3, 4, 1027}) {

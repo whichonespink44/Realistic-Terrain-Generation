@@ -46,7 +46,8 @@ public abstract class CarvingContextMixin implements CarvingProtection {
         boolean ravines = GenerationProtection.active(generator)
             && WorldGenerationPolicies.get(generator).protectSurfaceFromRavines();
         rtg$protection = new CarverSurfaceProtection(enabled, ravines, random);
-        if (GenerationProtection.active(generator) && random.sampler().weirdness() instanceof RiverRouting routing) {
+        var routing = RiverRouting.find(random.sampler().weirdness());
+        if (GenerationProtection.active(generator) && routing != null) {
             rtg$riverBed = new RiverBedSupport(routing, random.sampler().depth(),
                 generator.generatorSettings().value().seaLevel(), true);
         }

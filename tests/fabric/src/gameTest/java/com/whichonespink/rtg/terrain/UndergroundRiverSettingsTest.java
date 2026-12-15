@@ -61,7 +61,8 @@ public final class UndergroundRiverSettingsTest {
             test.assertTrue(!on.equals(off), "The switch changes the generator graph");
             var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), disabled);
             var sampler = RandomState.create(compiled.settings(), compiled.noises(), 1234).sampler();
-            test.assertTrue(sampler.weirdness() instanceof RiverRouting routing
+            var routing = RiverRouting.find(sampler.weirdness());
+            test.assertTrue(routing != null
                     && routing.passage().minValue() >= 0 && routing.passageWater().minValue() >= 0,
                 "Disabled routing removes carving, water and downstream eligibility");
             System.setProperty("rtg.disableRiverTunnels", "true");

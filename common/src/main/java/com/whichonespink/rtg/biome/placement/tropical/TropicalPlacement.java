@@ -160,7 +160,8 @@ public final class TropicalPlacement {
             return HOSTS.select(regional).runtimeBiome();
         }
 
-        var routing = (RiverRouting) sampler.weirdness();
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Missing seeded tropical selection field");
         long region = RegionalChoice.key(routing.woodlands().species().seed() ^ REGION_SALT,
             x, z, regional.species(), regional.humidity());
         return HOSTS.select(new SelectionContext(regional, region)).runtimeBiome();

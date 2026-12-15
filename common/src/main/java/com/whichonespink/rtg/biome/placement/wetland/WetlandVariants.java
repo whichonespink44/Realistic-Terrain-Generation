@@ -55,7 +55,8 @@ final class WetlandVariants {
 
         long region = 0;
         if (COMPETITION) {
-            var routing = (RiverRouting) sampler.weirdness();
+            var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+                "Missing seeded wetland selection field");
             region = RegionalChoice.key(routing.woodlands().species().seed() ^ REGION_SALT,
                 x, z, context.temperature(), context.humidity());
         }
@@ -133,7 +134,8 @@ final class WetlandVariants {
             Context boundary = boundaryContext(contexts[4], interior);
 
             // Retain the centre's competition region while softening marginal eligibility.
-            var routing = (RiverRouting) sampler.weirdness();
+            var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+                "Missing seeded wetland selection field");
             Context localContext = contexts[4];
             long region = RegionalChoice.key(routing.woodlands().species().seed() ^ REGION_SALT,
                 x, z, localContext.temperature(), localContext.humidity());

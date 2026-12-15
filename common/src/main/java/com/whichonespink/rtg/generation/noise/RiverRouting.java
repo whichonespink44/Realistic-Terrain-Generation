@@ -1,5 +1,8 @@
 package com.whichonespink.rtg.generation.noise;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -19,7 +22,9 @@ import com.whichonespink.rtg.Rtg;
  * this wrapper to identify the authored water fields.
  *
  * <p>The codec stores the density functions. Woodland fields are runtime state seeded when the router
- * is bound, and mapChildren preserves those fields while mapping the density children.
+ * is bound, and mapChildren preserves those fields while mapping the density children. C2ME's density
+ * compiler replaces the live sampler function with a compiled wrapper, so callers recover this router
+ * through {@link #find} instead of an exact type check.
  */
 public record RiverRouting(DensityFunction original, DensityFunction river, DensityFunction lake, DensityFunction marsh,
                            WoodlandFields woodlands, DensityFunction passage,
@@ -50,6 +55,109 @@ public record RiverRouting(DensityFunction original, DensityFunction river, Dens
     public RiverRouting seeded(long seed) {
 
         return new RiverRouting(original, river, lake, marsh, WoodlandFields.seeded(seed), passage, passageWater);
+    }
+
+    /**
+     * Returns the seeded router carried by a climate function.
+     *
+     * <p>The function may be this router, a vanilla marker or cache around it, or C2ME's compiled
+     * density function. The compiled function keeps the original router as its blending fallback.
+     * The search is bounded and returns null when no router is present.
+     */
+    public static RiverRouting find(DensityFunction function) {
+
+        for (int depth = 0; depth < 8 && function != null; depth++) {
+            if (function instanceof RiverRouting routing) {
+                return routing;
+            }
+
+            if (function instanceof DensityFunctions.MarkerOrMarked marked) {
+                DensityFunction wrapped = marked.wrapped();
+                if (wrapped == function) {
+                    return null;
+                }
+
+                function = wrapped;
+                continue;
+            }
+
+            DensityFunction fallback = CompiledDensity.unwrap(function);
+            if (fallback == null || fallback == function) {
+                return null;
+            }
+
+            function = fallback;
+        }
+
+        return null;
+    }
+
+    /**
+     * Returns a router whose woodland fields were seeded with the world, or throws when the climate
+     * function doesn't carry one.
+     */
+    public static RiverRouting requireSeeded(DensityFunction function, String message) {
+
+        var routing = find(function);
+        if (routing == null || routing.woodlands() == null) {
+            throw new IllegalStateException(message);
+        }
+
+        return routing;
+    }
+
+    /**
+     * Returns the density function C2ME compiled, or null when the function is not a compiled wrapper.
+     */
+    static DensityFunction compiledOriginal(DensityFunction function) {
+
+        return CompiledDensity.unwrap(function);
+    }
+
+    /**
+     * Reads the original density function retained by C2ME's compiled wrapper. Absent when that mod
+     * isn't loaded.
+     */
+    private static final class CompiledDensity {
+
+        private static final Class<?> TYPE;
+        private static final MethodHandle FALLBACK;
+
+        static {
+            Class<?> type = null;
+            MethodHandle fallback = null;
+            try {
+                type = Class.forName("com.ishland.c2me.opts.dfc.common.gen.jvm.AbstractCompiledDensityFunction");
+                var method = type.getDeclaredMethod("getFallback");
+                method.setAccessible(true);
+                fallback = MethodHandles.lookup().unreflect(method);
+            }
+            catch (ClassNotFoundException exception) {
+                type = null;
+                fallback = null;
+            }
+            catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(
+                    "C2ME's density compiler is present, but RTG cannot read its compiled functions", exception);
+            }
+
+            TYPE = type;
+            FALLBACK = fallback;
+        }
+
+        private static DensityFunction unwrap(DensityFunction function) {
+
+            if (TYPE == null || !TYPE.isInstance(function)) {
+                return null;
+            }
+
+            try {
+                return (DensityFunction) FALLBACK.invoke(function);
+            }
+            catch (Throwable exception) {
+                throw new IllegalStateException("Cannot unwrap a C2ME compiled density function", exception);
+            }
+        }
     }
 
     public static final MapCodec<RiverRouting> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(

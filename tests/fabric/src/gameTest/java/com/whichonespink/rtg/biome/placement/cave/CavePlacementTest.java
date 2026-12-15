@@ -131,11 +131,12 @@ public final class CavePlacementTest {
 
     private static long seed(Climate.Sampler sampler) {
 
-        if (sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null) {
-            return routing.woodlands().species().seed();
+        if (sampler.weirdness() instanceof Unsampled) {
+            return 0;
         }
 
-        return 0;
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(), "Missing cave placement seed");
+        return routing.woodlands().species().seed();
     }
 
     private static PlacementContext context(CavePlacement placement) throws Exception {

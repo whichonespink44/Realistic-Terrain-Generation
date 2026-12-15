@@ -66,7 +66,8 @@ final class IslandPlacement {
 
     private static long seed(Climate.Sampler sampler) {
 
-        if (sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null) {
+        var routing = RiverRouting.find(sampler.weirdness());
+        if (routing != null && routing.woodlands() != null) {
             return routing.woodlands().species().seed();
         }
 

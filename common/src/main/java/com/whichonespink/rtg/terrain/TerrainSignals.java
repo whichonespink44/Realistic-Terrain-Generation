@@ -38,12 +38,10 @@ public record TerrainSignals(double c, double e, double t, double h, double w, d
         double temperature = sampler.temperature().compute(p);
         double humidity = sampler.humidity().compute(p);
         double river = weirdness;
-        if (sampler.weirdness() instanceof RiverRouting routing) {
-            river = routing.river().compute(p);
-        }
-
         double lake = 0;
-        if (sampler.weirdness() instanceof RiverRouting routing) {
+        var routing = RiverRouting.find(sampler.weirdness());
+        if (routing != null) {
+            river = routing.river().compute(p);
             lake = routing.lake().compute(p);
         }
 

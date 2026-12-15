@@ -70,9 +70,8 @@ public final class ClimateBoundary {
             return cache.offsets[slot];
         }
 
-        if (!(sampler.weirdness() instanceof RiverRouting routing) || routing.woodlands() == null) {
-            throw new IllegalStateException("Climate boundary requires seeded woodland fields");
-        }
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(),
+            "Climate boundary requires seeded woodland fields");
 
         // Reuse a seeded field at a roughly 550-block scale, separate from species selection.
         double noise = routing.woodlands().species().compute(

@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -310,7 +311,10 @@ public final class SmokeGameTest {
 
         Heightmap.primeHeightmaps(world.getChunkAt(position), Set.of(Heightmap.Types.OCEAN_FLOOR_WG,
             Heightmap.Types.WORLD_SURFACE_WG));
-        generator.buildSurface(region, world.structureManager(), random, world.getChunkAt(position));
+        // Blending expects a generation-stage chunk. Keep writes visible on the test shelf.
+        var surfaceChunk = new ImposterProtoChunk(world.getChunkAt(position), true);
+        var surfaceRegion = region(world, position, surfaceChunk);
+        generator.buildSurface(surfaceRegion, world.structureManager(), random, surfaceChunk);
         var shelf = world.getBlockState(position.offset(4, 0, 4));
         test.assertTrue(shelf.is(Blocks.SAND) || shelf.is(Blocks.SANDSTONE),
             "Native ocean rules paint the shelf: " + shelf);
@@ -702,6 +706,11 @@ public final class SmokeGameTest {
 
     private static WorldGenRegion region(ServerLevel world, BlockPos position) {
 
+        return region(world, position, world.getChunkAt(position));
+    }
+
+    private static WorldGenRegion region(ServerLevel world, BlockPos position, ChunkAccess centre) {
+
         int cx = position.getX() >> 4, cz = position.getZ() >> 4;
         var cache = net.minecraft.util.StaticCache2D.<GenerationChunkHolder>create(cx, cz, 8, (x,
                                                                                                z) -> new GenerationChunkHolder(new ChunkPos(x, z)) {
@@ -725,10 +734,10 @@ public final class SmokeGameTest {
                     throw new AssertionError("Decoration escaped fixture");
                 }
 
-                return world.getChunk(x, z);
+                return x == cx && z == cz ? centre : world.getChunk(x, z);
             }
         });
         return new WorldGenRegion(world, cache, ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES),
-            world.getChunk(cx, cz));
+            centre);
     }
 }

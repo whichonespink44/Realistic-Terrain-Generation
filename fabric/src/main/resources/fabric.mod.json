@@ -56,9 +56,18 @@
     "rtg-native-noise.mixins.json",
     "rtg-surface-optimization.mixins.json",
     "rtg-ore-optimization.mixins.json",
-    "mixins/rtg-snow-lighting.mixins.json",
-    "mixins/rtg-sodium-snow-lighting.mixins.json",
-    "mixins/rtg-indigo-snow-lighting.mixins.json"
+    {
+      "config": "mixins/rtg-snow-lighting.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mixins/rtg-sodium-snow-lighting.mixins.json",
+      "environment": "client"
+    },
+    {
+      "config": "mixins/rtg-indigo-snow-lighting.mixins.json",
+      "environment": "client"
+    }
   ],
   "accessWidener": "rtg-generation.accesswidener",
   "suggests": {
