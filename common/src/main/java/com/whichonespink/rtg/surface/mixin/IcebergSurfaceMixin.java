@@ -11,7 +11,7 @@ import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
 
 /**
  * Suppresses vanilla's frozen-ocean surface extension when the iceberg policy requests it.
- * IcebergSurfaceScopeMixin supplies the thread-local flag that limits cancellation to complete-mode RTG
+ * IcebergSurfaceScopeMixin supplies the thread-local flag that limits cancellation to RTG
  * surface builds. Outside that scope, or with suppression disabled, the original extension runs.
  */
 @Mixin(SurfaceSystem.class)

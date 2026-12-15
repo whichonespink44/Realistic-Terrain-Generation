@@ -1,6 +1,6 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "86a94266368f95289fa17ebdf3404d368768aaeb4c6e51ab74747b333251a8ab",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "65db7298c8afe15e91c565f48b84c685760b6ba89d20736a0b055afaa97b83fd",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "5743f466838b0e2a73ee2db37f3f727d6543e66d54cd5d6f50fccfb847eb4216",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "01fe15aa74c3998e1237673fa5e254ee1ac844e5fceaa5d6018dd1d27e119754",

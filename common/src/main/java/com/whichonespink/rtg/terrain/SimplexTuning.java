@@ -14,9 +14,6 @@ import java.util.TreeMap;
  * <p>Lowland settings occupy the four top-level numeric fields. Other families are stored by ID in the
  * profiles map, and a missing entry means that family's shape is disabled. The constructor copies the
  * map and validates its entries. The with methods return new settings rather than modifying this instance.
- *
- * <p>The aridRegions flag selects the shared arid-region layout independently of individual shape
- * strengths. Setting every shape's strength to zero doesn't clear that flag.
  */
 public record SimplexTuning(double strength, double scale, double relief, int octaves, Map<String, Shape> profiles) {
 

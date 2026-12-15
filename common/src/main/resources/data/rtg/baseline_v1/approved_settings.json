@@ -513,8 +513,7 @@
         "relief": 12.0,
         "octaves": 3
       }
-    },
-    "aridRegions": true
+    }
   },
   "decorations": {
     "version": 2,
@@ -24712,8 +24711,7 @@
     "climateBreadth": 1.0,
     "landBias": 0.0,
     "continentalBreadth": 1.0,
-    "riverSpread": 0.0,
-    "organisedLand": true
+    "riverSpread": 0.0
   },
   "surface": {
     "rocks": {

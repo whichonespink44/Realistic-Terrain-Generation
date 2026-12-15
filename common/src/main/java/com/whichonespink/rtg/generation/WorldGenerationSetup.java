@@ -18,7 +18,7 @@ import com.whichonespink.rtg.platform.RtgServerLifecycle;
  * Only noise-based generators with recognised RTG settings and an RtgBiomeSource enter this callback.
  *
  * <p>WorldSettingsSnapshot supplies live authoring settings when already bound, or startup baseline settings
- * otherwise. Complete-mode bundled worlds also receive the biome climate overrides. Settings read failures
+ * otherwise. Bundled RTG worlds also receive the biome climate overrides. Settings read failures
  * abort setup rather than allowing generation to continue with an unintended layout.
  */
 public final class WorldGenerationSetup {
