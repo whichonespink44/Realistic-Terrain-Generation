@@ -37,10 +37,10 @@ public final class WetlandPlacementTest {
 
         var digest = MessageDigest.getInstance("SHA-256");
         var placement = new WetlandPlacement();
-        for (var sampler : new Climate.Sampler[]{first, second, first}) {
-            for (int x : new int[]{-129, -65, -64, -1, 0, 1, 63, 64, 129}) {
-                for (int z : new int[]{-193, -1, 0, 65, 192}) {
-                    for (String name : new String[]{"node", "context"}) {
+        for (var sampler : new Climate.Sampler[] { first, second, first }) {
+            for (int x : new int[] { -129, -65, -64, -1, 0, 1, 63, 64, 129 }) {
+                for (int z : new int[] { -193, -1, 0, 65, 192 }) {
+                    for (String name : new String[] { "node", "context" }) {
                         Object sample = query(placement, name, sampler, x, z);
                         for (var component : sample.getClass().getRecordComponents()) {
                             var accessor = component.getAccessor();
@@ -55,11 +55,11 @@ public final class WetlandPlacementTest {
             }
         }
 
-        for (boolean competition : new boolean[]{false, true}) {
+        for (boolean competition : new boolean[] { false, true }) {
             var definitions = definitions(competition, "[]");
-            for (var sampler : new Climate.Sampler[]{first, second}) {
-                for (int x : new int[]{-65, 0, 4096}) {
-                    for (String mode : new String[]{"wetland", "ocean", "tropical", "mixed"}) {
+            for (var sampler : new Climate.Sampler[] { first, second }) {
+                for (int x : new int[] { -65, 0, 4096 }) {
+                    for (String mode : new String[] { "wetland", "ocean", "tropical", "mixed" }) {
                         var trace = new PlacementTrace(x, -x);
                         var fixture = new Neighbours(mode);
                         placement = new WetlandPlacement(definitions, trace);
@@ -80,7 +80,7 @@ public final class WetlandPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "e72acd05578c6c4dd5afbf6f72a35224267dbcf993111837a61feeec6f62f43f"),
+                "7bf5017ce87b84128afc117cdac4d960aa73da7d432354eb1b74dbfcf479ce57"),
             "Exact wetland samples, choices, support traces and callback order");
         lazySuitability(first);
         samplingOrder(first);
@@ -101,7 +101,7 @@ public final class WetlandPlacementTest {
             """));
         var definitions = PlacementDefinitions.compile(new View(documents));
         var digest = MessageDigest.getInstance("SHA-256");
-        for (String mode : new String[]{"centre", "promotion", "strip", "insufficient", "boundary", "tie"}) {
+        for (String mode : new String[] { "centre", "promotion", "strip", "insufficient", "boundary", "tie" }) {
             Context[] contexts = new Context[9];
             Context cool = new Context(.21, .4, 68, .1, .5, .2);
             Context warm = new Context(.3, .4, 68, .1, .5, .2);
@@ -129,7 +129,7 @@ public final class WetlandPlacementTest {
                 }
             }
             else if (mode.equals("tie")) {
-                contexts = new Context[]{warm, warm, null, warm, cool, null, null, cool, cool};
+                contexts = new Context[] { warm, warm, null, warm, cool, null, null, cool, cool };
             }
 
             var trace = new PlacementTrace(-1, 65);
@@ -148,7 +148,7 @@ public final class WetlandPlacementTest {
         var boundary = WetlandVariants.class.getDeclaredMethod("boundaryContext", Context.class, Context.class);
         boundary.setAccessible(true);
         Context centre = new Context(.2, .3, 68, .1, .5, .2);
-        for (double difference : new double[]{-100, -.01, 0, .01, 100}) {
+        for (double difference : new double[] { -100, -.01, 0, .01, 100 }) {
             Context interior = new Context(.2 + difference, .3 + difference, 68 + difference,
                 .1 + difference, .5 + difference, .2 + difference);
             Context result = (Context) boundary.invoke(null, centre, interior);
@@ -165,7 +165,7 @@ public final class WetlandPlacementTest {
 
     private static void lazySuitability(Climate.Sampler source) throws Exception {
 
-        for (double height : new double[]{57, 78}) {
+        for (double height : new double[] { 57, 78 }) {
             var calls = new ArrayList<String>();
             var sampler = probeSampler(source, height, calls);
             var placement = new WetlandPlacement();
@@ -204,15 +204,15 @@ public final class WetlandPlacementTest {
         var calls = new ArrayList<String>();
         var sampler = new Climate.Sampler(new Probe("temperature", source.temperature(), calls),
             new Probe("humidity", source.humidity(), calls),
-            new Probe("continentalness", source.continentalness(), calls),
+            new Probe("continentality", source.continentalness(), calls),
             new Probe("erosion", source.erosion(), calls), new Probe("depth", source.depth(), calls),
             source.weirdness(), List.of());
         var placement = new WetlandPlacement();
         query(placement, "node", sampler, -17, 33);
         var expected = new ArrayList<String>();
         expected.add("depth:-17:33");
-        for (int[] point : new int[][]{{-17, 33}, {-81, 33}, {47, 33}, {-17, -31}, {-17, 97}}) {
-            for (String name : new String[]{"continentalness", "erosion", "temperature", "humidity"}) {
+        for (int[] point : new int[][] { { -17, 33 }, { -81, 33 }, { 47, 33 }, { -17, -31 }, { -17, 97 } }) {
+            for (String name : new String[] { "continentality", "erosion", "temperature", "humidity" }) {
                 expected.add(name + ":" + point[0] + ":" + point[1]);
             }
 

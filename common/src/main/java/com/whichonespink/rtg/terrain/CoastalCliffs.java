@@ -46,9 +46,14 @@ public final class CoastalCliffs {
         }
 
         TerrainExpression original = blend(sea, inland, land);
+
         double span = landAt - oceanAt;
-        TerrainExpression coastal = mul(smooth(oceanAt, oceanAt + span * .03, signal("c")),
-            inv(smooth(landAt - span * .15, landAt, signal("c"))));
+
+        // 1 around coastlines down to 0 elsewhere
+        TerrainExpression coastal = mul(
+            smooth(oceanAt, oceanAt + span * 0.15, signal("c")),
+            inv(smooth(landAt - span * .2, landAt, signal("c")))
+        );
 
         return new TerrainExpression("coastal_cliff", seaLevel, null, original, mul(ELIGIBILITY, coastal), 0, cliffs);
     }

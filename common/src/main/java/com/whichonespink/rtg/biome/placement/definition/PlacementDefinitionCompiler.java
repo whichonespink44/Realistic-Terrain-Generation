@@ -40,7 +40,7 @@ import com.whichonespink.rtg.biome.placement.upland.UplandContinuityDefinition;
  */
 final class PlacementDefinitionCompiler {
 
-    private enum Kind {CATALOGUE, GATE, TREE, ENCLAVE, RELATIONSHIPS, COAST, OWNERSHIP, CONTINUITY}
+    private enum Kind { CATALOGUE, GATE, TREE, ENCLAVE, RELATIONSHIPS, COAST, OWNERSHIP, CONTINUITY }
 
     private record Spec(String name, Kind kind, Set<String> signals) {
 
@@ -60,28 +60,28 @@ final class PlacementDefinitionCompiler {
         spec("cold_ice_site", Kind.GATE, "slope local_height cold_region_membership openness maturity"),
         spec("cold_steep_lowland", Kind.GATE, "temperature cold_support slope regional_height"),
         spec("freshwater_variants", Kind.CATALOGUE,
-            "temperature continentalness local_height river_influence lake_influence"),
+            "temperature continentality local_height river_influence lake_influence"),
         spec("hot_dry_hosts", Kind.CATALOGUE,
             "temperature humidity regional_height slope mesa_influence plateau_influence erosion"),
         spec("hot_dry_steep_fallback", Kind.CATALOGUE,
             "temperature humidity regional_height slope mesa_influence plateau_influence erosion"),
         spec("initial_land_routing", Kind.TREE,
-            "temperature humidity weirdness erosion local_height mountain_influence cold_region_membership arid_regions_enabled arid_province mesa_influence plateau_influence rugged_influence lowland_influence"),
+            "temperature humidity weirdness erosion local_height mountain_influence cold_region_membership arid_province mesa_influence plateau_influence rugged_influence lowland_influence"),
         spec("initial_wetland_site", Kind.GATE, "wetland_influence local_height temperature"),
         spec("initial_wetland_variants", Kind.CATALOGUE, "wetland_influence local_height temperature"),
         spec("island_hosts", Kind.CATALOGUE, "temperature"),
         spec("volcanic_provinces", Kind.CATALOGUE, ""),
         spec("beach_hosts", Kind.CATALOGUE, "temperature humidity"),
-        spec("cave_lush_hosts", Kind.CATALOGUE, "humidity continentalness"),
-        spec("cave_dripstone_hosts", Kind.CATALOGUE, "humidity continentalness"),
+        spec("cave_lush_hosts", Kind.CATALOGUE, "humidity continentality"),
+        spec("cave_dripstone_hosts", Kind.CATALOGUE, "humidity continentality"),
         spec("island_biomes", Kind.CATALOGUE, "island_influence local_height"),
         spec("island_site", Kind.GATE, "island_influence local_height"),
         spec("lake_site", Kind.GATE,
-            "temperature continentalness local_height river_influence lake_influence wetland_influence"),
+            "temperature continentality local_height river_influence lake_influence wetland_influence"),
         spec("mountain_ownership", Kind.OWNERSHIP, ""),
         spec("ocean_basins", Kind.CATALOGUE, "temperature erosion mountain_influence steep_coast"),
         spec("ocean_shelves", Kind.CATALOGUE, "temperature erosion mountain_influence steep_coast"),
-        spec("river_site", Kind.GATE, "temperature continentalness local_height river_influence lake_influence"),
+        spec("river_site", Kind.GATE, "temperature continentality local_height river_influence lake_influence"),
         spec("shore_variants", Kind.CATALOGUE, "temperature erosion mountain_influence steep_coast"),
         spec("tropical_expansion", Kind.GATE, "temperature humidity slope species local_temperature local_humidity"),
         spec("tropical_hosts", Kind.CATALOGUE, "temperature humidity slope species"),

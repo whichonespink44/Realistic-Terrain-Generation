@@ -1,5 +1,6 @@
 package com.whichonespink.rtg;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -20,9 +21,10 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
+import com.whichonespink.rtg.terrain.TerrainFunctions;
 
 /**
- * Checks generation settings schemas, presets and snapshot round trips.
+ * Checks generation settings schemas, terrain profiles and snapshot round trips.
  *
  * <p>Covers older snapshot input and the boundaries between settings groups, including preservation of recipes
  * and colours. Also runs the fixed rock-surface checks used to detect changes to material selection.
@@ -35,12 +37,11 @@ public final class GenerationSettingsTest {
         Gson json = new Gson();
         test.assertTrue(!BuiltInRegistries.FEATURE.containsKey(Identifier.fromNamespaceAndPath("rtg", "forest_experiment")),
             "Retired forest feature is no longer registered");
-        for (GenerationSettings preset : new GenerationSettings[]{GenerationSettings.defaults(), GenerationSettings.rollingHills(),
-            GenerationSettings.customTerrainPreset(), GenerationSettings.profilesPreset(), GenerationSettings.completePreset()}) {
+        var defaults = GenerationSettings.completePreset();
+        for (var preset : new GenerationSettings[]{defaults, defaults.withElevation(.1).withFactor(1.2)}) {
             JsonObject saved = json.toJsonTree(preset).getAsJsonObject();
-            test.assertTrue(saved.keySet().equals(Set.of("elevation", "factor", "jaggedness", "hills",
-                "customTerrain", "coast", "profiles", "profile", "complete", "mountain", "colours",
-                "simplex", "decorations", "world", "surface")), "Serialized terrain field names");
+            test.assertTrue(saved.keySet().equals(Set.of("elevation", "factor", "coast", "profile", "mountain",
+                "colours", "simplex", "decorations", "world", "surface")), "Serialized terrain field names");
             JsonObject coast = saved.getAsJsonObject("coast");
             coast.addProperty("oceanFloor", 18);
             coast.addProperty("shelfHeight", 49);
@@ -49,9 +50,7 @@ public final class GenerationSettingsTest {
             GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
             test.assertTrue(loaded.coast().equals(new GenerationSettings.CoastSettings(18, 49, -.23, .27)),
                 "Custom coast values survive loading");
-            test.assertTrue(loaded.customTerrain() == preset.customTerrain()
-                    && loaded.profiles() == preset.profiles() && loaded.complete() == preset.complete(),
-                "Terrain mode survives loading");
+            test.assertTrue(loaded.profile().equals(preset.profile()), "Terrain profile survives loading");
             test.assertTrue(saved.equals(json.toJsonTree(loaded)), "All authored fields round-trip");
             JsonObject oldSnapshot = saved.deepCopy();
             JsonObject retired = new JsonObject();
@@ -62,33 +61,32 @@ public final class GenerationSettingsTest {
                 "Retired forest data is ignored without changing other authored settings");
         }
 
-        for (String resource : new String[]{"/data/rtg/baseline_v1/approved_settings.json",
-            "/resourcepacks/approved_baseline/data/rtg/approved_settings.json"}) {
-            try (var input = GenerationSettingsTest.class.getResourceAsStream(resource)) {
-                if (input == null) {
-                    throw new AssertionError("Missing approved settings: " + resource);
-                }
-
-                JsonObject saved = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8))
-                    .getAsJsonObject();
-                GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
-                test.assertTrue(loaded.customTerrain() && loaded.profiles() && loaded.complete(),
-                    "Approved terrain mode remains enabled");
-                JsonObject loadedCoast = json.toJsonTree(loaded.coast()).getAsJsonObject();
-                loadedCoast.remove("cliffs");
-                loadedCoast.remove("palettes");
-                test.assertTrue(saved.get("coast").equals(loadedCoast), "Approved coast settings survive loading");
-                test.assertTrue(loaded.coast().cliffs().equals(GenerationSettings.CliffHeights.defaults()),
-                    "Approved settings receive the default cliff range");
-
-                // Compare loaded sections after their existing default normalization.
-                RecipeBook recipes = json.fromJson(saved.get("decorations"), RecipeBook.class);
-                test.assertTrue(json.toJsonTree(recipes).equals(json.toJsonTree(loaded.decorations())),
-                    "Approved biome recipes survive loading");
-                BiomeColourSettings colours = json.fromJson(saved.get("colours"), BiomeColourSettings.class);
-                test.assertTrue(json.toJsonTree(colours).equals(json.toJsonTree(loaded.colours())),
-                    "Approved colours survive loading");
+        String resource = "/data/rtg/baseline_v1/approved_settings.json";
+        try (var input = GenerationSettingsTest.class.getResourceAsStream(resource)) {
+            if (input == null) {
+                throw new AssertionError("Missing approved settings: " + resource);
             }
+
+            JsonObject saved = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+            GenerationSettings loaded = json.fromJson(saved, GenerationSettings.class);
+            checkContinents(test, loaded, defaults);
+            test.assertTrue(saved.get("profile").equals(json.toJsonTree(loaded.profile())),
+                "Approved terrain profile survives loading");
+            JsonObject loadedCoast = json.toJsonTree(loaded.coast()).getAsJsonObject();
+            loadedCoast.remove("cliffs");
+            loadedCoast.remove("palettes");
+            test.assertTrue(saved.get("coast").equals(loadedCoast), "Approved coast settings survive loading");
+            test.assertTrue(loaded.coast().cliffs().equals(GenerationSettings.CliffHeights.defaults()),
+                "Approved settings receive the default cliff range");
+
+            // Compare loaded sections after their existing default normalization.
+            RecipeBook recipes = json.fromJson(saved.get("decorations"), RecipeBook.class);
+            test.assertTrue(json.toJsonTree(recipes).equals(json.toJsonTree(loaded.decorations())),
+                "Approved biome recipes survive loading");
+            BiomeColourSettings colours = json.fromJson(saved.get("colours"), BiomeColourSettings.class);
+            test.assertTrue(json.toJsonTree(colours).equals(json.toJsonTree(loaded.colours())),
+                "Approved colours survive loading");
         }
 
         var original = GenerationSettings.completePreset();
@@ -130,12 +128,11 @@ public final class GenerationSettingsTest {
 
     private static void settingsBoundaries(GameTestHelper test, Gson json) {
 
-        String[] paths = {"elevation", "factor", "jaggedness", "hills.strength", "hills.scale",
-            "hills.height", "hills.relief", "hills.inlandFull", "hills.coastSmoothing", "hills.coastElevation",
-            "coast.oceanFloor", "coast.shelfHeight", "coast.oceanAt", "coast.landAt", "profile.plainsHeight",
-            "profile.plainsRelief", "profile.mountainHeight", "profile.mountainRelief", "profile.scale"};
-        double[] minima = {-.2, .5, 0, 0, .5, 75, 0, .05, 0, 0, -30, 14, -.4, .02, 68, 0, 140, 20, .3};
-        double[] maxima = {.2, 2, 2, 1, 3, 140, 60, .5, 1, 1, 50, 62, -.12, .5, 100, 16, 210, 85, 1.5};
+        String[] paths = {"elevation", "factor", "coast.oceanFloor", "coast.shelfHeight", "coast.oceanAt",
+            "coast.landAt", "profile.plainsHeight", "profile.plainsRelief", "profile.mountainHeight",
+            "profile.mountainRelief", "profile.scale"};
+        double[] minima = {-.2, .5, -30, 14, -.4, .02, 68, 0, 140, 20, .3};
+        double[] maxima = {.2, 2, 50, 62, -.12, .5, 100, 16, 210, 85, 1.5};
         for (int i = 0; i < paths.length; i++) {
             for (double value : new double[]{minima[i], maxima[i], Math.nextDown(minima[i]),
                 Math.nextUp(maxima[i]), Double.NaN, Double.POSITIVE_INFINITY}) {
@@ -166,25 +163,19 @@ public final class GenerationSettingsTest {
         JsonObject minimal = new JsonObject();
         minimal.addProperty("elevation", 0);
         minimal.addProperty("factor", 1);
-        minimal.addProperty("jaggedness", 1);
-        test.assertTrue(json.fromJson(minimal, GenerationSettings.class).equals(GenerationSettings.defaults()),
+        test.assertTrue(json.fromJson(minimal, GenerationSettings.class).equals(GenerationSettings.completePreset()),
             "Missing sections retain defaults");
         JsonObject world = new JsonObject();
         test.assertTrue(json.fromJson(world, WorldLayoutSettings.class)
             .equals(WorldLayoutSettings.defaults()), "Missing world fields retain defaults");
-        for (String field : new String[]{"complete", "profiles"}) {
-            JsonObject invalid = minimal.deepCopy();
-            invalid.addProperty(field, true);
-            boolean rejected = false;
-            try {
-                json.fromJson(invalid, GenerationSettings.class);
-            }
-            catch (RuntimeException exception) {
-                rejected = true;
-            }
-
-            test.assertTrue(rejected, "Invalid mode combination is rejected");
-        }
+        JsonObject legacy = minimal.deepCopy();
+        legacy.addProperty("complete", false);
+        legacy.addProperty("profiles", true);
+        legacy.addProperty("customTerrain", false);
+        legacy.addProperty("jaggedness", .7);
+        legacy.add("hills", new JsonObject());
+        test.assertTrue(json.fromJson(legacy, GenerationSettings.class).equals(GenerationSettings.completePreset()),
+            "Retired mode fields do not change the active terrain settings");
     }
 
     private static void rockSurfaceSettings(GameTestHelper test, Gson json) {
@@ -231,6 +222,26 @@ public final class GenerationSettingsTest {
                 }
 
                 test.assertTrue(rejected, "Invalid rock setting rejected with runtime diagnostic");
+            }
+        }
+    }
+
+    private static void checkContinents(GameTestHelper test, GenerationSettings approved,
+                                        GenerationSettings defaults) throws IOException {
+
+        var authored = TerrainFunctions.build(approved);
+        var fallback = TerrainFunctions.build(defaults);
+        String folder = "/data/rtg/worldgen/density_function/baseline_v1/terrain/";
+        for (String name : Set.of("base/continents", "complete/landmass", "complete/coast_detail")) {
+            try (var input = GenerationSettingsTest.class.getResourceAsStream(folder + name + ".json")) {
+                if (input == null) {
+                    throw new AssertionError("Missing approved function " + name);
+                }
+
+                String json = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                var expected = JsonParser.parseString(json.replace("rtg:baseline_v1/terrain/", "rtg:terrain/"));
+                test.assertTrue(expected.equals(authored.get(name)), "Approved continental function " + name);
+                test.assertTrue(expected.equals(fallback.get(name)), "Default continental function " + name);
             }
         }
     }

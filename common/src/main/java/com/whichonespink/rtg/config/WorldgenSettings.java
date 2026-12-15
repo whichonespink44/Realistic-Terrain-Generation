@@ -22,7 +22,21 @@ import com.whichonespink.rtg.config.json5.Json5Document;
 public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAzaleaMarker,
                                CreationSettings worldCreation, BiomeExclusions biomeExclusions,
                                FeaturePolicies featurePolicies, StructurePolicies structures,
-                               ExposurePolicies exposure, boolean protectSurfaceFromRavines) {
+                               ExposurePolicies exposure, boolean protectSurfaceFromRavines,
+                               DecorationRegionSettings regionalDecoration) {
+
+    public WorldgenSettings {
+
+        regionalDecoration = regionalDecoration == null ? DecorationRegionSettings.defaults() : regionalDecoration;
+    }
+
+    public WorldgenSettings(boolean tree, boolean marker, CreationSettings creation, BiomeExclusions exclusions,
+                            FeaturePolicies features, StructurePolicies structures, ExposurePolicies exposure,
+                            boolean ravines) {
+
+        this(tree, marker, creation, exclusions, features, structures, exposure, ravines,
+            DecorationRegionSettings.defaults());
+    }
 
     public WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAzaleaMarker,
                             CreationSettings worldCreation, BiomeExclusions biomeExclusions,
@@ -46,6 +60,11 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
                 land_ocean_balance: 0.0,
                 river_spacing: 1.0,
                 underground_rivers: true,
+            },
+            regional_decoration: {
+                size: 1.0,
+                blending: 0.2,
+                biomes: {},
             },
             biome_exclusions: {
                 excluded: [],
@@ -200,6 +219,12 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
             "Restrict initial Jagged Peaks and Frozen Peaks snow to snow-block ground. Weather and player-placed snow are unaffected.");
         help.put("features.suppress_vanilla_icebergs",
             "Suppress native icebergs and blue ice. False can generate native icebergs alongside RTG iceberg brushes.");
+        help.put("regional_decoration.size",
+            "Decoration region size relative to biome region size: 0.125 to 16, default 1.0.");
+        help.put("regional_decoration.blending",
+            "Boundary blending proportion: 0 to 0.4, default 0.2. Pure region cores are retained.");
+        help.put("regional_decoration.biomes",
+            "Optional biome ID objects containing size and/or blending. Omitted values inherit the global setting.");
         return help;
     }
 
@@ -219,7 +244,8 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
             features.bool("suppress_azalea_marker", false), CreationSettings.read(values.section("world_creation")),
             BiomeExclusions.read(values.section("biome_exclusions")), FeaturePolicies.read(features),
             StructurePolicies.read(values.section("structures")), ExposurePolicies.read(features),
-            features.bool("protect_surface_from_ravines", true));
+            features.bool("protect_surface_from_ravines", true),
+            DecorationRegionSettings.read(values.section("regional_decoration")));
         return values.result(settings);
     }
 }

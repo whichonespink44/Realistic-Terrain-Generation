@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:cache_2d",
+  "type": "rtg:exact_horizontal_cache",
   "argument": {
     "type": "minecraft:mul",
     "argument1": 1.0,
@@ -28,7 +28,7 @@
         "argument2": {
           "type": "minecraft:spline",
           "spline": {
-            "coordinate": "rtg:baseline_v1/terrain/overworld/continents",
+            "coordinate": "rtg:baseline_v1/terrain/base/continents",
             "points": [
               {
                 "location": -0.1,

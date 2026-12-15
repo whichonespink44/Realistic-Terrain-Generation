@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.whichonespink.rtg.client.lighting",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "SodiumSnowAmbientOcclusionMixin"
+  ],
+  "plugin": "com.whichonespink.rtg.client.lighting.OptionalSnowLightingPlugin"
+}

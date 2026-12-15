@@ -1,1 +1,20 @@
-["base_3d_noise", "caves/entrances", "caves/noodle", "caves/pillars", "caves/spaghetti_2d", "caves/spaghetti_2d_thickness_modulator", "caves/spaghetti_roughness_function", "caves/surface_protection", "continents", "contour_detail", "depth", "erosion", "factor", "jaggedness", "offset", "ridges", "ridges_folded", "roughness", "slope_folds", "sloped_cheese", "uplift"]
+[
+  "caves/entrances",
+  "caves/noodle",
+  "caves/pillars",
+  "caves/spaghetti_2d",
+  "caves/spaghetti_2d_thickness_modulator",
+  "caves/spaghetti_roughness_function",
+  "caves/surface_protection",
+  "contour_detail",
+  "depth",
+  "erosion",
+  "ridges",
+  "ridges_folded",
+  "slope_folds",
+  "sloped_cheese",
+  "uplift",
+  "shift_x",
+  "shift_z",
+  "y"
+]

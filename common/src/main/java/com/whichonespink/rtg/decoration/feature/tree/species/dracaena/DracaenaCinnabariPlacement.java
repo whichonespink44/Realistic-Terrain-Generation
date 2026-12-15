@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
@@ -40,6 +41,11 @@ public final class DracaenaCinnabariPlacement {
     private static final int CELL = 128;
     private static final int REACH = 40;
 
+    public static int anchorReach() {
+
+        return REACH;
+    }
+
     public static boolean handles(Brush brush) {
 
         if (!brush.type().equals("rtg:trees") || brush.target() != BrushTarget.BIOME) {
@@ -57,17 +63,28 @@ public final class DracaenaCinnabariPlacement {
             return;
         }
 
+        var frame = ChunkDecorationContext.CURRENT.get();
+        var regional = frame == null ? null : frame.regionalPlacement;
         int ox = Math.floorDiv(chunkOrigin.getX(), 16) * 16;
         int oz = Math.floorDiv(chunkOrigin.getZ(), 16) * 16;
         var generator = world.getLevel().getChunkSource().getGenerator();
         var noise = world.getLevel().getChunkSource().randomState();
         for (int gx = Math.floorDiv(ox - REACH, CELL); gx <= Math.floorDiv(ox + 15 + REACH, CELL); gx++) {
             for (int gz = Math.floorDiv(oz - REACH, CELL); gz <= Math.floorDiv(oz + 15 + REACH, CELL); gz++) {
-                Random random = new Random(GenerationSeed.derive(world.getSeed(), biome + "/" + brush.id(), gx, gz));
+                long seed = GenerationSeed.derive(world.getSeed(), biome + "/" + brush.id(), gx, gz);
+                if (regional != null) {
+                    seed = regional.seed("socotra-site", gx, gz);
+                }
+
+                Random random = new Random(seed);
                 int x = gx * CELL + CELL / 2 + random.nextInt(49) - 24;
                 int z = gz * CELL + CELL / 2 + random.nextInt(49) - 24;
                 if (x + REACH < ox || x - REACH > ox + 15 || z + REACH < oz || z - REACH > oz + 15
                     || random.nextDouble() >= Math.min(1, brush.attempts() * 64)) {
+                    continue;
+                }
+
+                if (regional != null && !regional.accepts(x, z, 0)) {
                     continue;
                 }
 

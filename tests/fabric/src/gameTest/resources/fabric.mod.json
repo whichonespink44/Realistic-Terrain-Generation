@@ -6,6 +6,12 @@
   "entrypoints": {
     "fabric-gametest": [
       "com.whichonespink.rtg.SmokeGameTest",
+      "com.whichonespink.rtg.TreeRootBarkTest",
+      "com.whichonespink.rtg.SnowCoverageTest",
+      "com.whichonespink.rtg.GiantMushroomsTest",
+      "com.whichonespink.rtg.SavannaLandscapesTest",
+      "com.whichonespink.rtg.PaleGardenDecorationTest",
+      "com.whichonespink.rtg.PowderSnowDepositsTest",
       "com.whichonespink.rtg.BaselineGenerationTest",
       "com.whichonespink.rtg.biome.colour.ServerBiomeColoursTest",
       "com.whichonespink.rtg.PlatformServicesTest",
@@ -18,6 +24,7 @@
       "com.whichonespink.rtg.decoration.helper.UndergroundRiverFacesTest",
       "com.whichonespink.rtg.decoration.helper.RiverTunnelLightingTest",
       "com.whichonespink.rtg.surface.CoastalCliffSurfaceTest",
+      "com.whichonespink.rtg.surface.BiomeSurfaceTest",
       "com.whichonespink.rtg.surface.rock.WindsweptCoverTest",
       "com.whichonespink.rtg.surface.rock.RegionalRockPaletteTest",
       "com.whichonespink.rtg.terrain.NativeNoiseCacheTest",
@@ -40,6 +47,7 @@
       "com.whichonespink.rtg.BrushExecutorTest",
       "com.whichonespink.rtg.ChunkDecorationContextTest",
       "com.whichonespink.rtg.NativeFeaturePolicyTest",
+      "com.whichonespink.rtg.GeneratorOwnershipTest",
       "com.whichonespink.rtg.RecipeRegistryTest",
       "com.whichonespink.rtg.biome.ResolvedBiomesTest",
       "com.whichonespink.rtg.biome.BiomeClimateOverridesTest",
@@ -57,7 +65,8 @@
       "com.whichonespink.rtg.CavePlacementGameTest",
       "com.whichonespink.rtg.biome.placement.BiomePlacementRegressionTest",
       "com.whichonespink.rtg.MountainCavesGameTest",
-      "com.whichonespink.rtg.biome.BiolithBridgeTest"
+      "com.whichonespink.rtg.biome.BiolithBridgeTest",
+      "com.whichonespink.rtg.BambooBrushTest"
     ],
     "fabric-client-gametest": [
       "com.whichonespink.rtg.SmokeClientTest"

@@ -45,6 +45,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
     private int wheelRow;
     private double wheelHue, wheelSaturation, wheelBrightness;
     private EditBox wheelHex;
+    private String hexError = "";
     private BrightnessSlider brightnessSlider;
     private double[] hsl = {0, 0, 0};
     private int hslRgb = -1;
@@ -285,17 +286,10 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         rowButton("Colour controls: " + CONTROL_NAMES[controlMode] + " (switch)", this::switchControls);
         var hex = new EditBox(font, 16, row, 252, 20,
             Component.literal(tab == 3 ? "Secondary tint #RRGGBB" : "Colour #RRGGBB"));
-        hex.setMaxLength(7);
+        hex.setMaxLength(32);
         hex.setValue(String.format(Locale.ROOT, "#%06X", colour()));
-        hex.setResponder(v -> {
-            if (!updatingHex && v.matches("#[0-9a-fA-F]{6}")) {
-                setColour(Integer.parseInt(v.substring(1), 16));
-                syncHsl();
-                syncWheel();
-                rgbSliders.forEach(RgbSlider::sync);
-                hslSliders.forEach(HslSlider::sync);
-            }
-        });
+        hexError = "";
+        hex.setResponder(this::editHex);
         addRow(hex);
         wheelHex = hex;
         if (controlMode == 0) {
@@ -343,10 +337,60 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         }
 
         slider("Panel opacity", opacity, .15, .95, v -> opacity = v);
-        button("Save", 16, panelHeight - 40, 80, session::save);
+        button("Save", 16, panelHeight - 40, 80, this::save);
         button("Cancel", 102, panelHeight - 40, 80, LiveColourOverlay::cancel);
         button("Hide / F8", 188, panelHeight - 40, 80, LiveColourOverlay::hide);
         position();
+    }
+
+    static Integer parseHex(String text) {
+
+        String value = text.strip();
+        if (value.startsWith("#")) {
+            value = value.substring(1);
+        }
+
+        if (!value.matches("[0-9a-fA-F]{6}")) {
+            return null;
+        }
+
+        return Integer.parseInt(value, 16);
+    }
+
+    private void editHex(String text) {
+
+        Integer rgb = parseHex(text);
+        if (rgb == null) {
+            hexError = "Enter six hex digits, e.g. #BFB755";
+            return;
+        }
+
+        hexError = "";
+        if (updatingHex) {
+            return;
+        }
+
+        setColour(rgb);
+        syncHsl();
+        syncWheel();
+        for (RgbSlider slider : rgbSliders) {
+            slider.sync();
+        }
+
+        for (HslSlider slider : hslSliders) {
+            slider.sync();
+        }
+    }
+
+    private void save() {
+
+        if (parseHex(wheelHex.getValue()) == null) {
+            hexError = "Enter six hex digits before saving";
+            setFocused(wheelHex);
+            return;
+        }
+
+        session.save();
     }
 
     private void switchControls() {
@@ -713,8 +757,12 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         g.fill(250, 12, 268, 22, 0xff000000 | colour());
         String name = session.selected.replace("minecraft:", "");
         g.text(font, font.plainSubstrByWidth(name, 250), 16, 24, 0xffb9d69b, false);
-        g.text(font, font.plainSubstrByWidth(
-                session.error.isEmpty() ? colourSource() : session.error, 250), 16,
+        String status = session.error.isEmpty() ? colourSource() : session.error;
+        if (!hexError.isEmpty()) {
+            status = hexError;
+        }
+
+        g.text(font, font.plainSubstrByWidth(status, 250), 16,
             panelHeight - 13, 0xffeff2e7, false);
         drawWheel(g);
         super.extractRenderState(g, mx, my, dt);

@@ -1,7 +1,5 @@
 package com.whichonespink.rtg.surface;
 
-import com.whichonespink.rtg.surface.water.WaterSurfaces;
-
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -14,6 +12,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.surface.water.WaterSurfaces;
 
 /**
  * Stores per-biome ground mixes, base top and filler overrides, water treatments and stepped-snow choices.
@@ -25,9 +24,28 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
  * seeds, so changing an ID changes the pattern even when its controls stay the same.
  */
 public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
-                          Map<String, Boolean> steppedSnow) implements FeatureConfiguration {
+                          Map<String, Boolean> steppedSnow,
+                          Map<String, BiomeSurfaceSettings> features) implements FeatureConfiguration {
 
     public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class), b -> new Dynamic<>(JsonOps.INSTANCE, RecipeBook.GSON.toJsonTree(b)));
+
+    public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
+                       Map<String, Boolean> steppedSnow) {
+
+        this(biomes, water, base, steppedSnow, null);
+    }
+
+    public BiomeSurfaceSettings features(String biome) {
+
+        return features.getOrDefault(biome, BiomeSurfaceSettings.defaults());
+    }
+
+    public SurfaceBook features(String biome, BiomeSurfaceSettings value) {
+
+        var copy = new TreeMap<>(features);
+        copy.put(biome, value);
+        return new SurfaceBook(biomes, water, base, steppedSnow, copy);
+    }
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base) {
 
@@ -45,6 +63,11 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
     }
 
     public SurfaceBook {
+
+        features = features == null ? Map.of() : Map.copyOf(features);
+        for (String key : features.keySet()) {
+            net.minecraft.resources.Identifier.parse(key);
+        }
 
         steppedSnow = steppedSnow == null ? Map.of() : Map.copyOf(steppedSnow);
         for (String k : steppedSnow.keySet()) {
@@ -86,12 +109,12 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(biomes);
         m.put(biome, rules);
-        return new SurfaceBook(m, water, base, steppedSnow);
+        return new SurfaceBook(m, water, base, steppedSnow, features);
     }
 
     public SurfaceBook water(WaterSurfaces v) {
 
-        return new SurfaceBook(biomes, v, base, steppedSnow);
+        return new SurfaceBook(biomes, v, base, steppedSnow, features);
     }
 
     public Base base(String biome) {
@@ -109,7 +132,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             m.put(biome, value);
         }
 
-        return new SurfaceBook(biomes, water, m, steppedSnow);
+        return new SurfaceBook(biomes, water, m, steppedSnow, features);
     }
 
     public boolean steppedSnow(String biome) {
@@ -121,7 +144,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(steppedSnow);
         m.put(biome, enabled);
-        return new SurfaceBook(biomes, water, base, m);
+        return new SurfaceBook(biomes, water, base, m, features);
     }
 
     public record Base(String top, String filler, int depth) {

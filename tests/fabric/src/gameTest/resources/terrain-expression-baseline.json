@@ -44,7 +44,7 @@
     ]
   },
   "signal_c": {
-    "json": "\"rtg:terrain/overworld/continents\"",
+    "json": "\"rtg:terrain/base/continents\"",
     "evaluated": [
       "3fbeb851eb851eb8",
       "3fbeb851eb851eb8",
@@ -132,7 +132,7 @@
     ]
   },
   "signal_w": {
-    "json": "\"rtg:terrain/overworld/ridges\"",
+    "json": "\"rtg:terrain/base/ridges\"",
     "evaluated": [
       "bfe8f5c28f5c28f6",
       "bfe8f5c28f5c28f6",
@@ -195,28 +195,6 @@
       "bfbc28f5c28f5c29",
       "bfbc28f5c28f5c29",
       "bfbc28f5c28f5c29"
-    ]
-  },
-  "signal_unknown": {
-    "json": "\"rtg:terrain/overworld/ridges\"",
-    "evaluated": [
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6",
-      "bfe8f5c28f5c28f6"
     ]
   },
   "add": {
@@ -304,6 +282,72 @@
       "4008000000000000",
       "7ff8000000000000",
       "4008000000000000",
+      "7ff0000000000000"
+    ]
+  },
+  "smooth_min": {
+    "json": "{\"type\":\"rtg:smooth_min\",\"left\":\"rtg:terrain/complete/region\",\"right\":0.0,\"factor\":0.5}",
+    "evaluated": [
+      "c000000000000000",
+      "bfe4cccccccccccd",
+      "bfd2000000000001",
+      "bfd2000000000000",
+      "bfd2000000000000",
+      "bfc0000000000000",
+      "bfc0000000000000",
+      "bfb9eb851eb851ec",
+      "bf747ae147ae1478",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "7ff8000000000000",
+      "fff0000000000000",
+      "0"
+    ]
+  },
+  "smooth_max": {
+    "json": "{\"type\":\"rtg:smooth_max\",\"left\":\"rtg:terrain/complete/region\",\"right\":0.0,\"factor\":0.5}",
+    "evaluated": [
+      "0",
+      "0",
+      "3f9ffffffffffffc",
+      "3fa0000000000000",
+      "3fa0000000000000",
+      "3fc0000000000000",
+      "3fc0000000000000",
+      "3fc35c28f5c28f5c",
+      "3fd9eb851eb851ec",
+      "3fe7ffffffffffff",
+      "3fe8000000000000",
+      "3fe8000000000001",
+      "3ff0000000000000",
+      "4000000000000000",
+      "7ff8000000000000",
+      "0",
+      "7ff0000000000000"
+    ]
+  },
+  "smooth_abs": {
+    "json": "{\"type\":\"rtg:smooth_abs\",\"input\":\"rtg:terrain/complete/region\",\"factor\":0.5}",
+    "evaluated": [
+      "4000000000000000",
+      "3fe4cccccccccccd",
+      "3fd0000000000001",
+      "3fd0000000000000",
+      "3fcfffffffffffff",
+      "3fc0000000000000",
+      "3fc0000000000000",
+      "3fc0a3d70a3d70a4",
+      "3fd999999999999a",
+      "3fe7ffffffffffff",
+      "3fe8000000000000",
+      "3fe8000000000001",
+      "3ff0000000000000",
+      "4000000000000000",
+      "7ff8000000000000",
+      "7ff0000000000000",
       "7ff0000000000000"
     ]
   },
@@ -1642,14 +1686,14 @@
     }
   },
   "graphs": [
-    "6cd9ecf6d3ea93e8e9dcf1c50845a84b072a84bcca9898934d667e96c571e5bb",
-    "6c1e98d738f9b2955c69cd98f681967db1fee63f3b16547e87aac97058914936",
-    "6cd9ecf6d3ea93e8e9dcf1c50845a84b072a84bcca9898934d667e96c571e5bb",
-    "bf8c54c894b5b6dfda2abf08ba831512f98319924ae1b6f48633b59bf2703c02",
-    "e4f76d39484790ac7b8c78663f061db4b899ae782ba465d59475898e741fbdc4",
-    "ccb1d00200d0c82611297501260e00ca3cfe6f714cba6dbd0625e53bab0b2fd4",
-    "e771149b64707e217d3bab5c58c086f28421a168143cc7a8b3fe99a83d717e3b",
-    "250ff7a9c9ccf89388b3d5575783d070719312c6a46690a6d488c892f29a0e7d"
+    "1fabdf7d16e39e972339958a9cfb6aabdb690a983a4abca3fe3d8095a4b6a7a4",
+    "d90b0b29ce6b224b3f3b2ad6b88e6cf2cf5a983f33d26bf3d1268a775a9d06c8",
+    "481a06fcdcb8a4bf4940848da3145d0c157d7ad431c2bc14ea2c8b38648b5025",
+    "7f83c2b8afa3c75fb3c651046e557c1b2b75505ab4ee0d6e6f63d4d735dec73f",
+    "7294348ab06e19e283844651c0973182d5fe58098e9c939033c1497f2f4a242a",
+    "81984903d8a403cd5bd829562fcd8070ddfae780eeebc926833b29f75f9e9115",
+    "18e1d7ed434d90b9d9be2f2882b7ca7aa19a8d45daca106cb8c502195966e10d",
+    "241744e39e54d95f59a7ebe0cc070ca6a8b79c0a1e12e23233534dd60a33935f"
   ],
   "invalid_bound": "java.lang.NumberFormatException"
 }

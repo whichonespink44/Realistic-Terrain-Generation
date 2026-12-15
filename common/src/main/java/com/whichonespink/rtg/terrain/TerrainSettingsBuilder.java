@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.terrain;
 
 import java.io.IOException;
+import java.util.Set;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -12,9 +13,13 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
+import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
+import com.whichonespink.rtg.surface.rule.GrovePowderSnowRules;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
 import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
+
+import static com.whichonespink.rtg.terrain.TerrainResources.assignIn;
 
 /**
  * Builds the noise-generator settings that connect RTG's terrain functions to Minecraft's generator.
@@ -46,114 +51,75 @@ public final class TerrainSettingsBuilder {
     public static JsonObject build(GenerationSettings tuning, boolean protectCaveEntrances) throws IOException {
 
         var settings = TerrainResources.read("noise-settings");
-        if (tuning.customTerrain()) {
-            var router = settings.getAsJsonObject("noise_router");
-            for (var entry : TerrainResources.read("base/router").entrySet()) {
-                router.add(entry.getKey(), entry.getValue());
-            }
+        var router = settings.getAsJsonObject("noise_router");
+        assignIn(router, TerrainResources.read("base/router"));
 
-            router.addProperty("depth", "rtg:terrain/experiment/base_climate_depth");
-        }
+        router.addProperty("erosion", "rtg:terrain/complete/region");
+        router.addProperty("depth", "rtg:terrain/base/depth");
 
-        if (tuning.hills().strength() > 0 && !tuning.customTerrain()) {
-            settings.getAsJsonObject("noise_router").addProperty("depth", "rtg:terrain/experiment/climate_depth");
-        }
-
-        if (tuning.profiles()) {
-            var router = settings.getAsJsonObject("noise_router");
-            String erosion = "rtg:terrain/experiment/profile_signal";
-            if (tuning.complete()) {
-                if (tuning.simplex().aridRegions()) {
-                    erosion = "rtg:terrain/complete/arid_region";
-                }
-                else {
-                    erosion = "rtg:terrain/complete/region";
-                }
-            }
-
-            router.addProperty("erosion", erosion);
-            router.addProperty("depth", "rtg:terrain/base/depth");
-        }
-
-        if (tuning.complete()) {
-            var router = settings.getAsJsonObject("noise_router");
-
-            // Complete terrain owns its summit heights. The inherited Y240-256 fade
-            // otherwise flattens peaks long before the actual world ceiling.
-            int top = settings.getAsJsonObject("noise").get("min_y").getAsInt()
-                + settings.getAsJsonObject("noise").get("height").getAsInt();
-            moveUpperFade(router, top - 32, top - 8);
-
-            // Keep the lower graph intact; select the world's upper cave policy outside interpolation.
-            var finalDensity = router.get("final_density").deepCopy();
-            var noCaves = withoutNoiseCaves(finalDensity.getAsJsonObject().get("argument1"));
-            var limited = new JsonObject();
-            limited.addProperty("type", "minecraft:range_choice");
-            limited.addProperty("input", "rtg:terrain/y");
-            limited.addProperty("min_inclusive", GenerationProtection.MAX_CAVE_Y + 1);
-            limited.addProperty("max_exclusive", 1000000);
-            if (MountainCaves.enabled()) {
-                if (protectCaveEntrances) {
-                    limited.addProperty("when_in_range", "rtg:terrain/complete/caves/protected");
-                }
-                else {
-                    limited.add("when_in_range", finalDensity.getAsJsonObject().get("argument1").deepCopy());
-                }
+        // Keep the lower graph intact; select the world's upper cave policy.
+        var finalDensity = router.get("final_density").deepCopy();
+        var noCaves = withoutNoiseCaves(finalDensity.getAsJsonObject().get("argument1"));
+        var limited = new JsonObject();
+        limited.addProperty("type", "minecraft:range_choice");
+        limited.addProperty("input", "rtg:terrain/base/y");
+        limited.addProperty("min_inclusive", GenerationProtection.MAX_CAVE_Y + 1);
+        limited.addProperty("max_exclusive", 1000000);
+        if (MountainCaves.enabled()) {
+            if (protectCaveEntrances) {
+                limited.addProperty("when_in_range", "rtg:terrain/complete/caves/protected");
             }
             else {
-                limited.add("when_in_range", noCaves);
+                limited.add("when_in_range", finalDensity.getAsJsonObject().get("argument1").deepCopy());
             }
+        }
+        else {
+            limited.add("when_in_range", noCaves);
+        }
 
+        if (RiverPassageDensity.enabled() && tuning.world().undergroundRivers().enabled()) {
+            limited.add("when_in_range", passageMinimum(limited.get("when_in_range")));
+            var lower = finalDensity.getAsJsonObject();
+            lower.add("argument2", passageMinimum(lower.get("argument2")));
+        }
+
+        limited.add("when_out_of_range", finalDensity);
+        router.add("final_density", limited);
+
+        router.addProperty("temperature", "rtg:terrain/complete/temperature");
+        router.addProperty("vegetation", "rtg:terrain/complete/humidity");
+        {
+            var routing = new JsonObject();
+            routing.addProperty("type", "rtg:river_routing");
+            routing.addProperty("original", "rtg:terrain/base/ridges");
+            routing.addProperty("river", "rtg:terrain/complete/river_signal");
+            routing.addProperty("lake", "rtg:terrain/complete/lake_noise");
+            routing.addProperty("marsh", "rtg:terrain/complete/swamp_influence");
             if (RiverPassageDensity.enabled() && tuning.world().undergroundRivers().enabled()) {
-                limited.add("when_in_range", passageMinimum(limited.get("when_in_range")));
-                var lower = finalDensity.getAsJsonObject();
-                lower.add("argument2", passageMinimum(lower.get("argument2")));
+                routing.addProperty("passage", "rtg:terrain/complete/river_passage");
+                routing.addProperty("passage_water", "rtg:terrain/complete/river_passage_water");
             }
 
-            limited.add("when_out_of_range", finalDensity);
-            router.add("final_density", limited);
-            router.addProperty("temperature", "rtg:terrain/complete/temperature");
-            router.addProperty("vegetation", "rtg:terrain/complete/humidity");
-            {
-                var routing = new JsonObject();
-                routing.addProperty("type", "rtg:river_routing");
-                routing.addProperty("original", "rtg:terrain/overworld/ridges");
-                routing.addProperty("river", "rtg:terrain/complete/river_signal");
-                routing.addProperty("lake", "rtg:terrain/complete/lake_noise");
-                routing.addProperty("marsh", "rtg:terrain/complete/swamp_influence");
-                if (RiverPassageDensity.enabled() && tuning.world().undergroundRivers().enabled()) {
-                    routing.addProperty("passage", "rtg:terrain/complete/river_passage");
-                    routing.addProperty("passage_water", "rtg:terrain/complete/river_passage_water");
-                }
-
-                router.add("ridges", routing);
-            }
-
+            router.add("ridges", routing);
         }
 
-        if (tuning.complete()) {
-            applySurfaceDefaults(settings.getAsJsonObject("surface_rule"), false);
-        }
-
-        if (tuning.complete()) {
-            settings.add("surface_rule", BadlandsSurfaceRule.apply(settings.get("surface_rule"),
-                settings.get("sea_level").getAsInt(), tuning.surface()));
-        }
+        applySurfaceDefaults(settings.getAsJsonObject("surface_rule"), false);
+        GrovePowderSnowRules.apply(settings.getAsJsonObject("surface_rule"));
+        settings.add("surface_rule", BadlandsSurfaceRule.apply(settings.get("surface_rule"),
+            settings.get("sea_level").getAsInt(), tuning.surface()));
 
         settings.add("surface_rule",
             BaseSurfaceRules.apply(settings.get("surface_rule"), tuning.surface().ground().base(),
                 settings.get("sea_level").getAsInt()));
-        if (tuning.complete()) {
-            settings.add("surface_rule",
-                RockSurfaceRules.apply(settings.get("surface_rule"), tuning.mountain(), tuning.surface().rocks()));
-        }
+        settings.add("surface_rule", BiomeSurfaceRule.wrap(settings.get("surface_rule"),
+            settings.get("sea_level").getAsInt(), tuning.surface().ground()));
+        settings.add("surface_rule",
+            RockSurfaceRules.apply(settings.get("surface_rule"), tuning.mountain(), tuning.surface().rocks()));
 
-        if (tuning.complete()) {
-            settings.add("surface_rule",
-                OceanSurfaceRule.apply(settings.get("surface_rule"), settings.get("sea_level").getAsInt(), tuning.surface().oceanMaterials()));
-        }
+        settings.add("surface_rule",
+            OceanSurfaceRule.apply(settings.get("surface_rule"), settings.get("sea_level").getAsInt(), tuning.surface().oceanMaterials()));
 
-        if (tuning.complete() && CoastalCliffs.enabled()
+        if (CoastalCliffs.enabled()
             && tuning.coast().cliffs().surfaces() == GenerationSettings.CliffSurface.STYLED) {
             settings.add("surface_rule", CoastalCliffSurfaceRule.prepend(settings.get("surface_rule"),
                 settings.get("sea_level").getAsInt(), tuning.coast()));
@@ -189,7 +155,7 @@ public final class TerrainSettingsBuilder {
 
         var obj = value.getAsJsonObject();
         if (obj.has("type") && obj.get("type").getAsString().equals("minecraft:range_choice")
-            && obj.has("input") && obj.get("input").toString().contains("rtg:terrain/base/sloped_cheese")) {
+            && obj.has("input") && TerrainResources.containsAnyString(obj.get("input"), Set.of("rtg:terrain/base/sloped_cheese"))) {
             return obj.get("input").deepCopy();
         }
 
@@ -199,37 +165,6 @@ public final class TerrainSettingsBuilder {
         }
 
         return out;
-    }
-
-    /**
-     * Adjust both final and preliminary density consistently, preserving other gradients.
-     */
-    private static void moveUpperFade(JsonElement value, int start, int end) {
-
-        if (value.isJsonArray()) {
-            for (var child : value.getAsJsonArray()) {
-                moveUpperFade(child, start, end);
-            }
-
-            return;
-        }
-
-        if (!value.isJsonObject()) {
-            return;
-        }
-
-        var obj = value.getAsJsonObject();
-        if (obj.has("type") && obj.get("type").getAsString().equals("minecraft:y_clamped_gradient")
-            && obj.get("from_y").getAsInt() == 240 && obj.get("to_y").getAsInt() == 256
-            && obj.get("from_value").getAsDouble() == 1 && obj.get("to_value").getAsDouble() == 0) {
-            obj.addProperty("from_y", start);
-            obj.addProperty("to_y", end);
-            return;
-        }
-
-        for (var child : obj.entrySet()) {
-            moveUpperFade(child.getValue(), start, end);
-        }
     }
 
     private static void applySurfaceDefaults(JsonObject rule, boolean filler) {

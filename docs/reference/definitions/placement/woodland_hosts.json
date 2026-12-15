@@ -191,7 +191,7 @@
         {
           "operator": "gt",
           "signal": "maturity",
-          "value": 0.22
+          "value": 0.18
         }
       ]
     },
@@ -281,7 +281,7 @@
             {
               "operator": "gt",
               "signal": "maturity",
-              "value": 0.25
+              "value": 0.16
             }
           ]
         },

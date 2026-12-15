@@ -1,9 +1,10 @@
 package com.whichonespink.rtg.surface.rule;
 
+import java.util.Map;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 
 import com.whichonespink.rtg.Rtg;
+import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceSettings;
 import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
@@ -138,11 +140,48 @@ public record BadlandsSurfaceRule(int seaLevel, double slopeThreshold, BadlandsS
         };
     }
 
+    private static JsonElement authoredBase(String biome, int sea,
+                                            SurfaceBook.Base base) {
+
+        var stone = new JsonObject();
+        stone.addProperty("type", "minecraft:block");
+        var state = new JsonObject();
+        state.addProperty("Name", "minecraft:stone");
+        stone.add("result_state", state);
+        var normal = BaseSurfaceRules.apply(stone, Map.of(biome, base), sea);
+        var condition = new JsonObject();
+        condition.addProperty("type", "minecraft:biome");
+        var biomes = new JsonArray();
+        biomes.add(biome);
+        condition.add("biome_is", biomes);
+        var range = new JsonObject();
+        range.addProperty("type", "minecraft:y_above");
+        var anchor = new JsonObject();
+        anchor.addProperty("absolute", sea);
+        range.add("anchor", anchor);
+        range.addProperty("surface_depth_multiplier", 0);
+        range.addProperty("add_stone_depth", false);
+        var bounded = new JsonObject();
+        bounded.addProperty("type", "minecraft:condition");
+        bounded.add("if_true", range);
+        bounded.add("then_run", normal);
+        var scoped = new JsonObject();
+        scoped.addProperty("type", "minecraft:condition");
+        scoped.add("if_true", condition);
+        scoped.add("then_run", bounded);
+        return scoped;
+    }
+
     public static JsonElement apply(JsonElement original, int sea, SurfaceSettings tuning) {
 
         JsonArray rules = new JsonArray();
         for (String biome : new String[]{"minecraft:badlands", "minecraft:eroded_badlands",
             "minecraft:wooded_badlands"}) {
+            if (tuning.ground().features().containsKey(biome)) {
+                rules.add(authoredBase(biome, sea, tuning.ground().base(biome)));
+                continue;
+            }
+
             JsonArray biomes = new JsonArray();
             biomes.add(biome);
             JsonObject condition = new JsonObject();

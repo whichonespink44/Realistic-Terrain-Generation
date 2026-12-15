@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:cache_2d",
+  "type": "rtg:exact_horizontal_cache",
   "argument": {
     "type": "minecraft:add",
     "argument1": {
@@ -16,7 +16,7 @@
               "coordinate": "rtg:baseline_v1/terrain/complete/river_shoulder",
               "points": [
                 {
-                  "location": 0.45,
+                  "location": 0.25,
                   "value": 0,
                   "derivative": 0
                 },
@@ -40,7 +40,7 @@
           "coordinate": "rtg:baseline_v1/terrain/complete/river_shoulder",
           "points": [
             {
-              "location": 0.45,
+              "location": 0.25,
               "value": 0,
               "derivative": 0
             },
@@ -53,9 +53,9 @@
         }
       },
       "argument2": {
-        "type": "minecraft:min",
-        "argument1": "rtg:baseline_v1/terrain/complete/mesa_position",
-        "argument2": {
+        "type": "rtg:smooth_min",
+        "left": "rtg:baseline_v1/terrain/complete/mesa_position",
+        "right": {
           "type": "minecraft:add",
           "argument1": -0.46,
           "argument2": {
@@ -64,8 +64,9 @@
               "type": "minecraft:mul",
               "argument1": 3.5,
               "argument2": {
-                "type": "minecraft:abs",
-                "argument": "rtg:baseline_v1/terrain/complete/opensimplex_uplands"
+                "type": "rtg:smooth_abs",
+                "input": "rtg:baseline_v1/terrain/complete/opensimplex_uplands",
+                "factor": 0.085
               }
             },
             "argument2": {
@@ -74,7 +75,8 @@
               "argument2": "rtg:baseline_v1/terrain/complete/opensimplex_plateaus"
             }
           }
-        }
+        },
+        "factor": 0.25
       }
     }
   }

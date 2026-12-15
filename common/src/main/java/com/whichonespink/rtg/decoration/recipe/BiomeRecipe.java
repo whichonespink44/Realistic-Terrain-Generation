@@ -1,29 +1,47 @@
 package com.whichonespink.rtg.decoration.recipe;
 
+import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import com.google.gson.annotations.JsonAdapter;
+
 import net.minecraft.resources.Identifier;
 
 import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.region.DecorationRegions;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.nativefeature.VanillaDecorationBaseline;
 
 /**
- * Stores one biome's brush list, native-feature policy and deposit limits.
+ * Stores a biome's independent decoration variants and shared native-feature policy and deposit limits.
  *
  * <p>Collections are copied on construction, brush ids must be unique, and a recipe can contain at most
- * 64 brushes. Editing methods return new recipes. Changing the bulk suppression mode clears individual
+ * 64 brushes per variant. Legacy recipes retain their original JSON shape. Editing methods return new recipes. Changing the bulk suppression mode clears individual
  * vegetation/local-feature overrides, while vanillaFirst selects which decoration phase runs the brushes.
  *
  * <p>Native-feature policy applies to vegetation and the audited local-modification features. Explicit
  * overrides take precedence within that scope. VanillaDecorationBaseline identifies the original features
  * by biome and id rather than treating every minecraft feature as part of the baseline.
  */
+@JsonAdapter(BiomeRecipe.Adapter.class)
 public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<String, Boolean> overrides,
-                          List<Brush> brushes, Map<String, OreDeposits.Limit> depositLimits, boolean vanillaFirst) {
+                          List<Brush> brushes, Map<String, OreDeposits.Limit> depositLimits, boolean vanillaFirst,
+                          List<DecorationVariant> variants) {
+
+    public BiomeRecipe(boolean vanilla, boolean all, Map<String, Boolean> overrides, List<Brush> brushes,
+                       Map<String, OreDeposits.Limit> limits, boolean vanillaFirst) {
+
+        this(vanilla, all, overrides, brushes, limits, vanillaFirst, null);
+    }
 
     public BiomeRecipe(boolean vanilla, boolean all, Map<String, Boolean> overrides, List<Brush> brushes,
                        Map<String, OreDeposits.Limit> limits) {
@@ -44,13 +62,41 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         }
 
         overrides = overrides == null ? Map.of() : Map.copyOf(overrides);
-        brushes = brushes == null ? List.of() : List.copyOf(brushes);
-        if (brushes.size() > 64) {
+        if (variants != null) {
+            variants = List.copyOf(variants);
+            if (variants.isEmpty() || variants.size() > DecorationRegions.MAX_VARIANTS) {
+                throw new IllegalArgumentException("Expected 1 to " + DecorationRegions.MAX_VARIANTS + " variants");
+            }
+
+            if (brushes != null && !brushes.isEmpty()) {
+                throw new IllegalArgumentException("Use either legacy brushes or variants, not both");
+            }
+
+            var variantIds = new HashSet<String>();
+            boolean eligible = false;
+            for (DecorationVariant variant : variants) {
+                if (!variantIds.add(variant.id())) {
+                    throw new IllegalArgumentException("Duplicate variant ID " + variant.id());
+                }
+
+                eligible |= variant.weight() > 0;
+            }
+
+            if (!eligible) {
+                throw new IllegalArgumentException("At least one variant must have positive weight");
+            }
+
+            brushes = null;
+        }
+        else {
+            brushes = brushes == null ? List.of() : List.copyOf(brushes);
+        }
+        if (brushes != null && brushes.size() > 64) {
             throw new IllegalArgumentException("Maximum 64 brushes per biome");
         }
 
         var ids = new HashSet<String>();
-        for (var b : brushes) {
+        for (var b : brushes == null ? List.<Brush>of() : brushes) {
             if (!ids.add(b.id())) {
                 throw new IllegalArgumentException("Duplicate brush ID");
             }
@@ -67,12 +113,12 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
             m.put(id, value);
         }
 
-        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, brushes, m, vanillaFirst);
+        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, brushes, m, vanillaFirst, variants);
     }
 
     public BiomeRecipe vanillaFirst(boolean value) {
 
-        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, brushes, depositLimits, value);
+        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, brushes, depositLimits, value, variants);
     }
 
     public static BiomeRecipe empty() {
@@ -109,19 +155,55 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
             }
         }
 
-        return new BiomeRecipe(vanilla, all, retained, brushes, depositLimits, vanillaFirst);
+        return new BiomeRecipe(vanilla, all, retained, brushes, depositLimits, vanillaFirst, variants);
     }
 
     public BiomeRecipe toggle(String id, boolean enabled) {
 
         var m = new TreeMap<>(overrides);
         m.put(id, enabled);
-        return new BiomeRecipe(suppressVanilla, suppressAll, m, brushes, depositLimits, vanillaFirst);
+        return new BiomeRecipe(suppressVanilla, suppressAll, m, brushes, depositLimits, vanillaFirst, variants);
     }
 
     public BiomeRecipe brushes(List<Brush> b) {
 
-        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, b, depositLimits, vanillaFirst);
+        if (variants == null) {
+            return new BiomeRecipe(suppressVanilla, suppressAll, overrides, b, depositLimits, vanillaFirst);
+        }
+
+        var replacement = new ArrayList<>(variants);
+        replacement.set(0, replacement.getFirst().brushes(b));
+        return variants(replacement);
+    }
+
+    public boolean hasExplicitVariants() {
+
+        return variants != null;
+    }
+
+    public List<DecorationVariant> variants() {
+
+        if (variants == null) {
+            return List.of(new DecorationVariant("rtg:default", "Default", 1, brushes));
+        }
+
+        return variants;
+    }
+
+    // Legacy callers address the first variant; variant-aware callers select by ID.
+    public List<Brush> brushes() {
+
+        if (variants == null) {
+            return brushes;
+        }
+
+        return variants.getFirst().brushes();
+    }
+
+    public BiomeRecipe variants(List<DecorationVariant> replacement) {
+
+        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, null, depositLimits,
+            vanillaFirst, List.copyOf(replacement));
     }
 
     public static List<String> surfaceStructures(String biome) {
@@ -145,4 +227,29 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
 
         return step == 9 || step == 2 || step == 4;
     }
+
+    private record Saved(boolean suppressVanilla, boolean suppressAll, Map<String, Boolean> overrides,
+                         List<Brush> brushes, Map<String, OreDeposits.Limit> depositLimits, boolean vanillaFirst,
+                         List<DecorationVariant> variants) {
+
+    }
+
+    public static final class Adapter implements JsonSerializer<BiomeRecipe>, JsonDeserializer<BiomeRecipe> {
+
+        @Override
+        public JsonElement serialize(BiomeRecipe value, Type type, JsonSerializationContext context) {
+
+            return context.serialize(new Saved(value.suppressVanilla, value.suppressAll, value.overrides,
+                value.brushes, value.depositLimits, value.vanillaFirst, value.variants));
+        }
+
+        @Override
+        public BiomeRecipe deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
+
+            Saved value = context.deserialize(json, Saved.class);
+            return new BiomeRecipe(value.suppressVanilla, value.suppressAll, value.overrides,
+                value.brushes, value.depositLimits, value.vanillaFirst, value.variants);
+        }
+    }
+
 }

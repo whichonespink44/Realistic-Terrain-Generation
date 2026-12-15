@@ -25,7 +25,8 @@ import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
  * <p>The session starts from source settings and pending edits and retains original client biome effects
  * for cancellation. Edits refresh client tint and render caches without regenerating chunks.</p>
  *
- * <p>Keeping edits updates the in-memory editor state. Apply in Workbench saves source defaults
+ * <p>Keeping edits updates the in-memory editor state and retains the displayed colours.
+ * Apply in Workbench saves source defaults
  * and reloads the world.</p>
  */
 final class LiveColourSession {
@@ -160,7 +161,8 @@ final class LiveColourSession {
         try {
             GenerationSettings current = GenerationSettingsStore.read(seed, server);
             GenerationSettingsStore.save(seed, merge(current));
-            cancel();
+            flush();
+            BiomeColourClient.acceptPreview();
             LiveColourOverlay.finish();
         }
         catch (Exception exception) {

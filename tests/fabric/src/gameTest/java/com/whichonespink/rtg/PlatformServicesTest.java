@@ -2,7 +2,9 @@ package com.whichonespink.rtg;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
@@ -144,10 +146,12 @@ public final class PlatformServicesTest implements ModInitializer {
         test.assertTrue(lazy.getEntrypoint() == 1 && lazy.getEntrypoint() == 2,
             "Handle delegates each request without adding a cache");
         var packs = test.getLevel().getServer().getPackRepository();
-        test.assertTrue(packs.getAvailableIds().contains("rtg:approved_baseline"),
-            "Approved baseline remains available");
-        test.assertTrue(!packs.getPack("rtg:approved_baseline").isRequired(),
-            "Approved baseline remains optional even when the test world selects it");
+        test.assertTrue(!packs.getAvailableIds().contains("rtg:approved_baseline"),
+            "Retired baseline pack is absent");
+        var settings = test.getLevel().registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
+        settings.getOrThrow(ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("baseline_v1/terrain")));
+        test.assertTrue(settings.get(ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("terrain"))).isEmpty(),
+            "Retired noise settings are absent");
         test.succeed();
     }
 

@@ -252,41 +252,50 @@ final class TreeBrushEditor {
                 treePalettePicker = true;
                 view.rebuildEditor();
             });
-            if (tree != TreeType.VANILLA_MEGA_JUNGLE) {
+            if (!tree.nativeFeature()) {
                 view.row("Wood block: " + (v.woodBlock() == null ? "Palette default" : v.woodBlock()), () -> {
                     view.remember();
                     treeMaterialPicker = 1;
                     treeMaterialSearch = "";
                     view.rebuildEditor();
                 });
-                view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()), () -> {
-                    view.remember();
-                    treeMaterialPicker = 2;
-                    treeMaterialSearch = "";
-                    view.rebuildEditor();
-                });
+                if (tree.hasFoliage()) {
+                    view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()), () -> {
+                        view.remember();
+                        treeMaterialPicker = 2;
+                        treeMaterialSearch = "";
+                        view.rebuildEditor();
+                    });
+                }
             }
 
             view.number("Selection weight", v.weight(), 0, 100,
                 "Relative choice per attempt; larger trees can fail more often.",
                 value -> treeVariant(old -> old.weight(value)), value -> "" + (int) Math.round(value),
                 () -> treeVariant(old -> old.weight(50)));
-            boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
-            if (tree == TreeType.VANILLA_MEGA_JUNGLE) {
+            boolean fixed = tree.nativeFeature() || tree == TreeType.SALIX_MYRTILLOIDES;
+            if (tree.nativeFeature()) {
                 view.note(
-                    "Registered mega_jungle_tree owns sizes, materials, leaves and vines; RTG controls attempts, weight, spacing and ground filters.");
+                    "The registered vanilla feature owns size, materials, foliage and decorators; RTG controls attempts, weight, spacing and ground filters.");
             }
 
             if (!fixed) {
-                view.number("Minimum size", v.minHeight(), tree.rootedOptions() ? 5 : 7, 48,
+                int minimumSize = tree.rootedOptions() ? 5 : 7;
+                int maximumSize = 48;
+                if (tree.mushroom()) {
+                    minimumSize = 3;
+                    maximumSize = 16;
+                }
+
+                view.number("Minimum size", v.minHeight(), minimumSize, maximumSize,
                     "Generator size input; some crowns extend beyond this height.",
                     value -> treeVariant(old -> old.minHeight(value)), value -> "" + (int) Math.round(value),
                     () -> treeVariant(old -> old.minHeight(tree.rootedOptions() && old.roots() != null ? 5 : tree.min)));
-                view.number("Maximum size", v.maxHeight(), tree.rootedOptions() ? 5 : 7, 48,
+                view.number("Maximum size", v.maxHeight(), minimumSize, maximumSize,
                     "Tree is never cut off to enforce this input.", value -> treeVariant(old -> old.maxHeight(value)),
                     value -> "" + (int) Math.round(value),
                     () -> treeVariant(old -> old.maxHeight(tree.rootedOptions() && old.roots() != null ? 8 : tree.max)));
-                if ((!tree.rootedOptions() || v.roots() == null)) {
+                if (!tree.mushroom() && (!tree.rootedOptions() || v.roots() == null)) {
                     view.number("Trunk proportion", v.trunkShare(), .2, tree.maxTrunkShare(),
                         "Same shape control as the Nursery. Rooted designs use this for root spread.",
                         value -> treeVariant(old -> old.trunkShare(value)),
@@ -346,7 +355,7 @@ final class TreeBrushEditor {
                 view.note("Size controls curved trunk length; fronds retain their fixed design.");
             }
 
-            if (tree != TreeType.VANILLA_MEGA_JUNGLE) {
+            if (!tree.nativeFeature() && tree.hasFoliage()) {
                 view.row(v.leaves() ? "Leaves: ON" : "Leaves: OFF", () -> {
                     treeVariant(old -> old.leaves(!old.leaves()));
                     view.rebuildEditor();

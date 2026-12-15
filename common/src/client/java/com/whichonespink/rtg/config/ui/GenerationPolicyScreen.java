@@ -24,6 +24,7 @@ import com.whichonespink.rtg.client.gui.AdminScreen;
 import com.whichonespink.rtg.client.gui.AdminTheme;
 import com.whichonespink.rtg.config.ConfigSetting;
 import com.whichonespink.rtg.config.ConfigSettings;
+import com.whichonespink.rtg.config.DecorationRegionSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.config.GenerationPreset;
 import com.whichonespink.rtg.config.network.ClientGenerationNetworking;
@@ -180,7 +181,19 @@ public final class GenerationPolicyScreen extends AdminScreen implements ConfigP
                 }
             }
 
-            int top = reviewing ? 58 : 108;
+            boolean regionalChanged = !original.regionalDecoration().equals(draft.regionalDecoration());
+            if (!reviewing || regionalChanged) {
+                var regional = action(Component.translatable("rtg.regional.title"), this::regional,
+                    left, reviewing ? 58 : 108, body);
+                regional.active = !waiting;
+                regional.setTooltip(Tooltip.create(Component.translatable("rtg.regional.help")));
+            }
+
+            int top = 134;
+            if (reviewing) {
+                top = regionalChanged ? 84 : 58;
+            }
+
             int capacity = Math.max(1, (height - top - 96) / 26);
             pages = Math.max(1, (rows.size() + capacity - 1) / capacity);
             page = Math.min(page, pages - 1);
@@ -218,6 +231,27 @@ public final class GenerationPolicyScreen extends AdminScreen implements ConfigP
 
         action(Component.translatable(reviewing ? "gui.back" : "gui.done"), this::back,
             width / 2 + 2, height - 28, (body - 4) / 2);
+    }
+
+    private void regional(Button button) {
+
+        if (reviewing) {
+            var text = Component.translatable("rtg.regional.title").append("\n")
+                .append(original.regionalDecoration().toJson().toString()).append("\n -> \n")
+                .append(draft.regionalDecoration().toJson().toString());
+            minecraft.setScreenAndShow(new ConfigDetailsScreen(this, text));
+        }
+        else {
+            minecraft.setScreenAndShow(new RegionalDecorationScreen(this, draft.regionalDecoration(),
+                editable ? this::regionalChanged : null));
+        }
+    }
+
+    private void regionalChanged(DecorationRegionSettings settings) {
+
+        JsonObject values = draft.toJson();
+        values.add("regional_decoration", settings.toJson());
+        setDraft(values);
     }
 
     private static String topic(ConfigSetting setting) {

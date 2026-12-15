@@ -125,7 +125,7 @@ public class TreeQuercusFalcata extends TreeGenerator {
         }
 
         for (int i = -1; i < h; i++) {
-            this.placeTrunkBlock(world, new BlockPos(x, y + i, z), this.generateFlag);
+            world.putRoot(new BlockPos(x, y + i, z), logBlock);
         }
     }
 

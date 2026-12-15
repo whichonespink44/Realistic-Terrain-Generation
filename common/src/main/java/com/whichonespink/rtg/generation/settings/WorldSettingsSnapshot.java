@@ -32,7 +32,7 @@ public final class WorldSettingsSnapshot {
         }
 
         Path path = root.resolve("rtg-workbench/terrain.json");
-        return Files.exists(path) ? FILE.read(path) : GenerationSettings.defaults();
+        return Files.exists(path) ? FILE.read(path) : GenerationSettings.completePreset();
     }
 
     /**

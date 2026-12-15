@@ -172,7 +172,7 @@
         {
           "signal": "maturity",
           "operator": "gt",
-          "value": 0.22
+          "value": 0.18
         }
       ],
       "candidates": [
@@ -291,7 +291,7 @@
             {
               "signal": "maturity",
               "operator": "gt",
-              "value": 0.25
+              "value": 0.16
             }
           ]
         },

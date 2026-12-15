@@ -162,7 +162,7 @@ public class TreePinusMonticola extends TreeGenerator {
                     break;
                 }
 
-                this.placeTrunkBlock(world, new BlockPos(x + pos[t * 2], sh, z + pos[t * 2 + 1]), this.generateFlag);
+                world.putRoot(new BlockPos(x + pos[t * 2], sh, z + pos[t * 2 + 1]), logBlock);
                 sh--;
             }
         }

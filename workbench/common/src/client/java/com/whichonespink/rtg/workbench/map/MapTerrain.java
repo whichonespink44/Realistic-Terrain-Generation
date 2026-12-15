@@ -56,12 +56,10 @@ public final class MapTerrain {
 
         String biome = sampler.biome(x, slice.y(), z);
 
-        // Match the quart-grid column used by the biome selector, reusing its horizontal cache.
-        int bx = Math.floorDiv(x, 4) * 4, bz = Math.floorDiv(z, 4) * 4;
         var climate = sampler.random().sampler();
         float height = (float) (128 + 128 * climate.depth().compute(
-            new DensityFunction.SinglePointContext(bx, 128, bz)));
-        var s = TerrainSignals.sample(climate, bx, bz);
+            new DensityFunction.SinglePointContext(x, 128, z)));
+        var s = TerrainSignals.sample(climate, x, z);
         double[] weights = new double[Family.values().length];
         weights[Family.UPLANDS.ordinal()] = 1;
         double steep = .65 * smooth(.50, .80, Math.abs(s.w()));
@@ -71,15 +69,13 @@ public final class MapTerrain {
         blend(weights, Family.ARID, TerrainMasks.mask("arid", s));
         blend(weights, Family.MOUNTAINS,
             lerp(1 - smooth(-.65, -.12, s.e()), TerrainMasks.mask("mountains", s), steep));
-        if (tuning.simplex().aridRegions()) {
-            double arid = TerrainMasks.aridProvince(s), mesa = TerrainMasks.aridMesa(s);
-            for (int i = 0; i < weights.length; i++) {
-                weights[i] *= 1 - arid;
-            }
 
-            weights[Family.PLATEAUS.ordinal()] += arid * mesa;
-            weights[Family.ARID.ordinal()] += arid * (1 - mesa);
+        double arid = TerrainMasks.aridProvince(s), mesa = TerrainMasks.aridMesa(s);
+        for (int i = 0; i < weights.length; i++) {
+            weights[i] *= 1 - arid;
         }
+        weights[Family.PLATEAUS.ordinal()] += arid * mesa;
+        weights[Family.ARID.ordinal()] += arid * (1 - mesa);
 
         blend(weights, Family.WETLANDS, TerrainMasks.mask("wetlands", s));
         blend(weights, Family.RIVERS, TerrainMasks.mask("rivers", s));

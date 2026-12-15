@@ -89,7 +89,7 @@ final class WorldRegenerationTest {
         for (boolean nursery : List.of(false, true)) {
             var request = new WorldRegeneration.Request("Test world", "C:/test/world", -123456789L,
                 -19, 23, 0, -300.25, 123.5, 375.75, -89.5f, 36.25f,
-                nursery ? null : GenerationSettings.defaults(), nursery ? NurserySettings.defaults() : null);
+                nursery ? null : GenerationSettings.completePreset(), nursery ? NurserySettings.defaults() : null);
             var journal = new WorldRegeneration.Journal(2, "FAILED", request, "Example failure");
             var tree = gson.toJsonTree(journal).getAsJsonObject();
             check(tree.keySet().equals(Set.of("version", "phase", "request", "error")), "Journal field names");

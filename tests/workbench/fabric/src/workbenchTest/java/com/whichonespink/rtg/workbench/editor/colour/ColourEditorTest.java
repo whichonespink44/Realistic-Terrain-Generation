@@ -83,7 +83,8 @@ public final class ColourEditorTest {
                 && !f.session.draft().colours().grassVariation().biomes().containsKey("example:marsh"),
             "Biome reset removes colours and grass variation together");
         check(f.session.draft().withColours(original.colours()).equals(original), "Other authoring groups stay unchanged");
-        check(f.session.applied().equals(GenerationSettings.defaults()), "Colour edits don't change applied settings");
+        check(f.session.applied().equals(GenerationSettings.completePreset()),
+            "Colour edits don't change applied settings");
     }
 
     private static void modesAndSwatches() {
@@ -227,7 +228,7 @@ public final class ColourEditorTest {
                 @Override
                 public GenerationSettings applied() {
 
-                    return GenerationSettings.defaults();
+                    return GenerationSettings.completePreset();
                 }
             });
         }

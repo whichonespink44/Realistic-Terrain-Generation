@@ -89,7 +89,7 @@ public final class VolcanicPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "b9bd527b0935ef597843c2b0adcbb469dca12c1faafd179bcda35ee533cd1faa"),
+                "ad4a94dd5f971711a5824a988a3a4709ead9cd3bb79977ce860653d9b151db02"),
             "Exact volcanic anchor arrays, placement boundaries, choices and retained identity");
         provinceDraws(first, second);
         searchAndCaches(first, second);

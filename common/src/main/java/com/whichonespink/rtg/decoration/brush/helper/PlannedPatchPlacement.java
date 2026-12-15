@@ -37,12 +37,18 @@ public final class PlannedPatchPlacement {
     public static boolean place(WorldGenLevel world, BlockPos origin, String biome, Brush brush,
                                 Random random, boolean aquatic, Planner planner) {
 
+        return place(world, origin, biome, brush, random, aquatic, planner, null);
+    }
+
+    public static boolean place(WorldGenLevel world, BlockPos origin, String biome, Brush brush,
+                                Random random, boolean aquatic, Planner planner, GroundRule extraGround) {
+
         var settings = brush.settings(PatchSettings.class);
         boolean changed = false;
         for (int i = 0; i < settings.samples(); i++) {
             int x = origin.getX() + random.nextInt(settings.spread() * 2 + 1) - settings.spread(),
                 z = origin.getZ() + random.nextInt(settings.spread() * 2 + 1) - settings.spread();
-            var position = ground(world, x, z, aquatic);
+            var position = ground(world, x, z, aquatic, brush, extraGround);
             if (position == null || !BrushPlacementRules.placement(world, position, biome)
                 || !brush.distribution().filters().allows(world, position)) {
                 continue;
@@ -114,7 +120,8 @@ public final class PlannedPatchPlacement {
             || blockState.is(Blocks.STONE) || blockState.is(Blocks.MUD) || blockState.is(Blocks.FARMLAND);
     }
 
-    private static BlockPos ground(WorldGenLevel world, int x, int z, boolean aquatic) {
+    private static BlockPos ground(WorldGenLevel world, int x, int z, boolean aquatic, Brush brush,
+                                   GroundRule extraGround) {
 
         if (!DecorationWorldAccess.safe(world, new BlockPos(x, 64, z))) {
             return null;
@@ -128,7 +135,7 @@ public final class PlannedPatchPlacement {
             }
 
             var blockState = world.getBlockState(position);
-            if (natural(blockState)) {
+            if (natural(blockState) || (extraGround != null && extraGround.accepts(world, position, brush, blockState))) {
                 return position.above();
             }
 
@@ -149,6 +156,11 @@ public final class PlannedPatchPlacement {
         }
 
         return null;
+    }
+
+    public interface GroundRule {
+
+        boolean accepts(WorldGenLevel world, BlockPos position, Brush brush, BlockState state);
     }
 
     public interface Planner {

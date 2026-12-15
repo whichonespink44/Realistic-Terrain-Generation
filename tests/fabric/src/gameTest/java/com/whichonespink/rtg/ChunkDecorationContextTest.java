@@ -69,7 +69,7 @@ public final class ChunkDecorationContextTest {
 
         var registries = test.getLevel().registryAccess();
         var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(
-            ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:terrain")));
+            ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:baseline_v1/terrain")));
         var biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
         var generator = new NoiseBasedChunkGenerator(new FixedBiomeSource(biome), settings);
         Method wrapper = wrapper(ChunkGenerator.class, "rtg$recipe");

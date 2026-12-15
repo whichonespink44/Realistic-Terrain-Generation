@@ -54,10 +54,11 @@ public record TreeBrushSettings(int spacing, List<Variant> variants) {
 
             slender = slender == null ? BetulaPubescensSettings.defaults() : slender;
             if (generator == null || palette == null || palette.isBlank() || weight < 0 || weight > 100 || minHeight < minimumHeight(generator)
-                || maxHeight > 48 || minHeight > maxHeight || !Double.isFinite(trunkShare) || trunkShare < .2 || trunkShare > generator.maxTrunkShare()) {
+                || maxHeight > (generator.mushroom() ? 16 : 48) || minHeight > maxHeight || !Double.isFinite(trunkShare) || trunkShare < .2 || trunkShare > generator.maxTrunkShare()) {
                 throw new IllegalArgumentException("Invalid tree variant");
             }
 
+            leaves = leaves && generator.hasFoliage();
             net.minecraft.resources.Identifier.parse(palette);
             if (woodBlock != null) {
                 net.minecraft.resources.Identifier.parse(woodBlock);
@@ -69,6 +70,10 @@ public record TreeBrushSettings(int spacing, List<Variant> variants) {
         }
 
         private static int minimumHeight(TreeType generator) {
+
+            if (generator.mushroom()) {
+                return 3;
+            }
 
             if (generator.rootedOptions()) {
                 return 5;

@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.DecorationEngine;
+import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 
@@ -42,10 +43,12 @@ public class DecorationGeneratorMixin {
         var book = RecipeRegistry.book(level, (ChunkGenerator) (Object) this);
         var previous = ChunkDecorationContext.CURRENT.get();
         var frame = new ChunkDecorationContext(book, level, chunk.getPos().getWorldPosition());
+        frame.structures = structures;
         ChunkDecorationContext.CURRENT.set(frame);
         try {
             original.call(level, chunk, structures);
             DecorationEngine.decorate(frame);
+            SnowCoverage.finish(frame, chunk, structures);
         }
         finally {
             if (previous == null) {

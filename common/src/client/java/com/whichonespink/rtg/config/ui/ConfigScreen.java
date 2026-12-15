@@ -210,7 +210,24 @@ public final class ConfigScreen extends AdminScreen implements ConfigPanel {
         entries.add(
             new ConfigNavigation.Item("presets", Component.translatable("rtg.generation.presets"), this::presets));
         entries.add(new ConfigNavigation.Item("exclusions", label("biomes"), this::openBiomes));
+        entries.add(new ConfigNavigation.Item("regional", Component.translatable("rtg.regional.title"),
+            this::regional));
         return entries;
+    }
+
+    private void regional(Button button) {
+
+        if (!session.generationEditable()) {
+            return;
+        }
+
+        try {
+            minecraft.setScreenAndShow(new RegionalDecorationScreen(this, session.regionalDecoration(),
+                session::regionalDecoration));
+        }
+        catch (IOException exception) {
+            minecraft.setScreenAndShow(new ErrorScreen(this, exception.getMessage()));
+        }
     }
 
     void home(Button button) {

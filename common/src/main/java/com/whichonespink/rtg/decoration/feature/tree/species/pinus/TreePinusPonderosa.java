@@ -168,7 +168,7 @@ public class TreePinusPonderosa extends TreeGenerator {
         int h = (int) Math.ceil(this.trunkSize / 4f);
         h = h + rand.nextInt(h * 2);
         for (int i = -1; i < h; i++) {
-            this.placeLogBlock(world, new BlockPos(x, y + i, z), this.trunkLog, this.generateFlag);
+            world.putRoot(new BlockPos(x, y + i, z), this.trunkLog);
         }
     }
 

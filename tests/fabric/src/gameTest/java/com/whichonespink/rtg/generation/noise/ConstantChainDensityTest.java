@@ -2,6 +2,7 @@ package com.whichonespink.rtg.generation.noise;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -11,11 +12,7 @@ import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 /**
- * Checks constant-chain adaptation against native density arithmetic.
- *
- * <p>Fixtures compare exact floating-point results and remapping behaviour, including chains that
- * should remain unadapted. Visitor checks protect child identity and evaluation structure rather
- * than treating mathematically equivalent arithmetic as interchangeable.</p>
+ * Checks folded evaluation, native bounds and immediate-child remapping.
  */
 public final class ConstantChainDensityTest {
 
@@ -35,9 +32,20 @@ public final class ConstantChainDensityTest {
             {0.1, 0.3, -0.2, -0.7, 1.1, 0.125}};
         boolean[][] products = {{false, false, true, true, false, true}, {false, true, false, true},
             {true, false, true, false, true, false}};
+        // Each pair is the expected scale and offset after another operation.
+        double[][][] coefficients = {
+            {{1, 0}, {0.3, 0}, {-0.6, -0.0}, {-0.6, 0.2}, {-0.6 * 3, 0.2 * 3}},
+            {{-1, 0}, {-1, 0}, {-2, 0}},
+            {{0.1, 0.3}, {0.1 * -0.2, 0.3 * -0.2}, {0.1 * -0.2, 0.3 * -0.2 - 0.7},
+                {0.1 * -0.2 * 1.1, (0.3 * -0.2 - 0.7) * 1.1},
+                {0.1 * -0.2 * 1.1, (0.3 * -0.2 - 0.7) * 1.1 + 0.125}}
+        };
+
         for (int sequence = 0; sequence < sequences.length; sequence++) {
             DensityFunction nativeChain = leaf;
             DensityFunction adapted = leaf;
+            DensityFunction expected = leaf;
+
             for (int i = 0; i < sequences[sequence].length; i++) {
                 DensityFunction previousNative = nativeChain;
                 DensityFunction previousAdapted = adapted;
@@ -45,11 +53,21 @@ public final class ConstantChainDensityTest {
                 DensityFunction source = operation(adapted, products[sequence][i], sequences[sequence][i]);
                 adapted = ConstantChainDensity.adapt(source);
                 check((adapted instanceof ConstantChainDensity) == (i > 0), "Chain extension at " + i);
-                compare(nativeChain, adapted);
-                compare(previousNative, previousAdapted);
-                if (i > 0) {
-                    remapping(source, adapted);
+                compare(previousNative, previousAdapted, expected);
+                if (i == 0) {
+                    expected = nativeChain;
                 }
+                else {
+                    var pair = coefficients[sequence][i - 1];
+                    expected = new Folded(leaf, pair[0], pair[1]);
+                    remapping(source, adapted, expected);
+                    var outer = (DensityFunctions.MulOrAdd) source;
+                    int hash = Objects.hash(previousAdapted, outer.argument(), outer.specificType());
+                    check(adapted.hashCode() == hash, "Hash preserves mapping identity");
+                    check(adapted.equals(ConstantChainDensity.adapt(source)), "Equivalent wrappers compare equal");
+                }
+
+                compare(nativeChain, adapted, expected);
             }
 
             check(ConstantChainDensity.adapt(adapted) == adapted, "Already adapted node remains unchanged");
@@ -57,7 +75,7 @@ public final class ConstantChainDensityTest {
                 adapted.codec();
                 throw new AssertionError("Runtime chain must not be serialized");
             }
-            catch (UnsupportedOperationException expected) {
+            catch (UnsupportedOperationException unsupportedCodec) {
 
                 // Runtime adapters never become saved density resources.
             }
@@ -75,11 +93,14 @@ public final class ConstantChainDensityTest {
         test.succeed();
     }
 
-    private static void remapping(DensityFunction source, DensityFunction adapted) {
+    private static void remapping(DensityFunction source, DensityFunction adapted, DensityFunction expected) {
 
-        DensityFunction child = ((DensityFunctions.MulOrAdd) source).input();
+        var outer = (DensityFunctions.MulOrAdd) source;
+        DensityFunction child = outer.input();
+        var inner = operation(new Leaf(-3), true, -2);
+        var nested = operation(inner, false, 7);
         for (DensityFunction replacement : new DensityFunction[]{child, new Leaf(10), DensityFunctions.constant(7),
-            operation(operation(new Leaf(-3), true, -2), false, 7)}) {
+            nested}) {
             var nativeVisitor = new ReplacingVisitor(replacement);
             var adaptedVisitor = new ReplacingVisitor(replacement);
             DensityFunction nativeMapped = source.mapChildren(nativeVisitor);
@@ -88,7 +109,21 @@ public final class ConstantChainDensityTest {
                 "Remapping visits the immediate child once");
             check(nativeVisitor.visited.getFirst() == child && adaptedVisitor.visited.getFirst() == child,
                 "Remapping preserves immediate-child identity");
-            compare(nativeMapped, adaptedMapped);
+            DensityFunction reference = nativeMapped;
+            if (replacement == child) {
+                reference = expected;
+            }
+            else if (replacement == nested) {
+                double constant = outer.argument();
+                if (outer.specificType() == DensityFunctions.MulOrAdd.Type.MUL) {
+                    reference = new Folded(inner, constant, 7 * constant);
+                }
+                else {
+                    reference = new Folded(inner, 1, 7 + constant);
+                }
+            }
+
+            compare(nativeMapped, adaptedMapped, reference);
         }
     }
 
@@ -108,10 +143,10 @@ public final class ConstantChainDensityTest {
         return function;
     }
 
-    private static void compare(DensityFunction expected, DensityFunction actual) {
+    private static void compare(DensityFunction bounds, DensityFunction actual, DensityFunction expected) {
 
-        same(expected.minValue(), actual.minValue(), "Minimum bound");
-        same(expected.maxValue(), actual.maxValue(), "Maximum bound");
+        same(bounds.minValue(), actual.minValue(), "Minimum bound");
+        same(bounds.maxValue(), actual.maxValue(), "Maximum bound");
         var samples = new Samples();
         double[] expectedBatch = new double[VALUES.length];
         double[] actualBatch = new double[VALUES.length];
@@ -134,6 +169,34 @@ public final class ConstantChainDensityTest {
 
         if (!condition) {
             throw new AssertionError(message);
+        }
+    }
+
+    private record Folded(DensityFunction input, double scale,
+                          double offset) implements DensityFunction.SimpleFunction {
+
+        @Override
+        public double compute(FunctionContext context) {
+
+            return input.compute(context) * scale + offset;
+        }
+
+        @Override
+        public double minValue() {
+
+            return Double.NEGATIVE_INFINITY;
+        }
+
+        @Override
+        public double maxValue() {
+
+            return Double.POSITIVE_INFINITY;
+        }
+
+        @Override
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+
+            throw new UnsupportedOperationException("Test input");
         }
     }
 

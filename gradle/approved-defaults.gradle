@@ -19,6 +19,17 @@ tasks.register('verifyApprovedDefaults') {
                 throw new GradleException("Approved resource drifted: $name. See README.md, Building.")
             }
         }
+        // Retired functions can survive regeneration and still be loaded from the mod JAR.
+        def terrain = 'common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain'
+        def unexpected = rootProject.fileTree(terrain).matching { include '**/*.json' }.files
+            .collect { rootProject.relativePath(it).replace('\\', '/') }
+            .findAll { !manifest.files.containsKey(it) }
+            .sort()
+        if (!unexpected.isEmpty()) {
+            throw new GradleException("Unlisted RTG terrain functions. Review or regenerate defaults before building:\n" +
+                unexpected.join('\n'))
+        }
+
         def snapshot = parser.parse(rootProject.file('common/src/main/resources/data/rtg/baseline_v1/approved_settings.json'))
         def configs = [decoration_recipe: snapshot.decorations, surface_rules: snapshot.surface.ground,
                        grass_colour_variation: snapshot.colours.grassVariation]

@@ -81,6 +81,16 @@
         "scale": 48.0,
         "softness": 1.0,
         "strength": 0.35
+      },
+      "minecraft:wooded_badlands": {
+        "balance": 0.5,
+        "colour": "#A0AD57",
+        "enabled": false,
+        "irregularity": 0.0,
+        "patternSeed": 0,
+        "scale": 48.0,
+        "softness": 1.0,
+        "strength": 0.35
       }
     }
   }

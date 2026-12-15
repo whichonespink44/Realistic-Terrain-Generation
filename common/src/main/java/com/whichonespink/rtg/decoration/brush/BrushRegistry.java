@@ -9,15 +9,16 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.function.Supplier;
 
-import com.google.gson.JsonObject;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
+
+import com.google.gson.JsonObject;
 
 import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.UnderwaterSettings;
 import com.whichonespink.rtg.decoration.feature.aquaticvegetation.AquaticVegetation;
 import com.whichonespink.rtg.decoration.feature.aquaticvegetation.RiverSeagrass;
+import com.whichonespink.rtg.decoration.feature.bamboo.Bamboo;
 import com.whichonespink.rtg.decoration.feature.boulder.Boulders;
 import com.whichonespink.rtg.decoration.feature.boulder.RiverStones;
 import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulderSettings;
@@ -34,12 +35,18 @@ import com.whichonespink.rtg.decoration.feature.flower.Flowers;
 import com.whichonespink.rtg.decoration.feature.groundcover.GroundCover;
 import com.whichonespink.rtg.decoration.feature.iceberg.IcebergSettings;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
+import com.whichonespink.rtg.decoration.feature.kopje.Kopjes;
+import com.whichonespink.rtg.decoration.feature.kopje.RocksideVegetation;
 import com.whichonespink.rtg.decoration.feature.leaflitter.LeafLitter;
+import com.whichonespink.rtg.decoration.feature.moss.HangingMoss;
+import com.whichonespink.rtg.decoration.feature.mushroom.GiantMushrooms;
 import com.whichonespink.rtg.decoration.feature.mushroom.Mushrooms;
 import com.whichonespink.rtg.decoration.feature.pumpkin.Pumpkins;
 import com.whichonespink.rtg.decoration.feature.riverdebris.RiverDebris;
 import com.whichonespink.rtg.decoration.feature.shrub.ShrubSettings;
 import com.whichonespink.rtg.decoration.feature.shrub.Shrubs;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowSettings;
 import com.whichonespink.rtg.decoration.feature.snow.SnowLayers;
 import com.whichonespink.rtg.decoration.feature.sponge.Sponges;
 import com.whichonespink.rtg.decoration.feature.submergedlog.SubmergedLogs;
@@ -86,6 +93,8 @@ public final class BrushRegistry {
     private static final Map<String, Placer> PLACERS = new HashMap<>();
 
     static {
+        add(new Entry(Bamboo.ID, Bamboo.NAME, Family.PATCH, Bamboo::create,
+            Bamboo::place, PatchSettings.class, Bamboo::materials));
         add(new Entry(SubmergedRocks.ID, SubmergedRocks.NAME, Family.UNDERWATER, SubmergedRocks::create,
             SubmergedRocks::place, UnderwaterSettings.class, List::of));
         add(new Entry(RiverStones.ID, RiverStones.NAME, Family.UNDERWATER, RiverStones::create,
@@ -100,6 +109,8 @@ public final class BrushRegistry {
             RiverSeagrass::place, UnderwaterSettings.class, List::of));
         add(new Entry("rtg:icebergs", "Icebergs", Family.OTHER, IcebergSettings::brush,
             Icebergs::place, IcebergSettings.class, List::of));
+        add(new Entry(PowderSnowDeposits.ID, "Powder Snow Deposits", Family.OTHER, PowderSnowDeposits::create,
+            PowderSnowDeposits::place, PowderSnowSettings.class, List::of));
         add(new Entry(SlabBoulders.ID, "Slab Boulders", Family.OTHER, SlabBoulders::create,
             SlabBoulders::place, SlabBoulderSettings.class, List::of));
         add(new Entry("rtg:fallen_trees", "Fallen Trees", Family.OTHER, FallenTrees::create,
@@ -108,10 +119,20 @@ public final class BrushRegistry {
             Shrubs::place, ShrubSettings.class, List::of));
         add(new Entry("rtg:trees", "Trees", Family.OTHER, TreePlacement::create,
             TreePlacement::place, TreeBrushSettings.class, List::of));
+        add(new Entry(Kopjes.ID, "Kopje Outcrops", Family.PATCH, Kopjes::create,
+            Kopjes::place, PatchSettings.class, Kopjes::materials));
+        add(new Entry("rtg:rockside_trees", "Rockside Trees", Family.OTHER, RocksideVegetation::trees,
+            RocksideVegetation::trees, TreeBrushSettings.class, List::of));
+        add(new Entry("rtg:rockside_shrubs", "Rockside Shrubs", Family.OTHER, RocksideVegetation::shrubs,
+            RocksideVegetation::shrubs, ShrubSettings.class, List::of));
         add(new Entry(GroundCover.ID, GroundCover.NAME, Family.PATCH, GroundCover::create,
             GroundCover::place, PatchSettings.class, GroundCover::materials));
         add(new Entry(Flowers.ID, Flowers.NAME, Family.PATCH, Flowers::create,
             Flowers::place, PatchSettings.class, Flowers::materials));
+        add(new Entry(HangingMoss.ID, HangingMoss.NAME, Family.PATCH, HangingMoss::create,
+            HangingMoss::place, PatchSettings.class, HangingMoss::materials));
+        add(new Entry(GiantMushrooms.ID, GiantMushrooms.NAME, Family.PATCH, GiantMushrooms::create,
+            GiantMushrooms::place, PatchSettings.class, GiantMushrooms::materials));
         add(new Entry(Mushrooms.ID, Mushrooms.NAME, Family.PATCH, Mushrooms::create,
             Mushrooms::place, PatchSettings.class, Mushrooms::materials));
         add(new Entry(LeafLitter.ID, LeafLitter.NAME, Family.PATCH, LeafLitter::create,

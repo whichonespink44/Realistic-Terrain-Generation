@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 
 import com.whichonespink.rtg.decoration.feature.tree.helper.TreeCanvas;
@@ -21,17 +22,22 @@ import com.whichonespink.rtg.decoration.feature.tree.species.betula.BetulaPubesc
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPapyrifera;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendula;
+import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendulaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPubescens;
 import com.whichonespink.rtg.decoration.feature.tree.species.ceiba.TreeCeibaPentandra;
 import com.whichonespink.rtg.decoration.feature.tree.species.ceiba.TreeCeibaRosea;
 import com.whichonespink.rtg.decoration.feature.tree.species.cocos.TreeCocosNucifera;
 import com.whichonespink.rtg.decoration.feature.tree.species.cupressus.TreeCupressusSempervirens;
 import com.whichonespink.rtg.decoration.feature.tree.species.dracaena.TreeDracaenaCinnabari;
+import com.whichonespink.rtg.decoration.feature.tree.species.fungus.TreeGiantMushroom;
+import com.whichonespink.rtg.decoration.feature.tree.species.juniperus.TreeJuniperusOsteosperma;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaPungens;
 import com.whichonespink.rtg.decoration.feature.tree.species.picea.TreePiceaSitchensis;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusMonticola;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosa;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusSylvestris;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAccolade;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusAmanogawa;
 import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusKanzan;
@@ -39,8 +45,14 @@ import com.whichonespink.rtg.decoration.feature.tree.species.prunus.TreePrunusKi
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusFalcata;
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusNigra;
 import com.whichonespink.rtg.decoration.feature.tree.species.quercus.TreeQuercusRobur;
+import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.TreeMangrove;
 import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.TreeRhizophoraMucronata;
+import com.whichonespink.rtg.decoration.feature.tree.species.rhizophora.VanillaMangrove;
 import com.whichonespink.rtg.decoration.feature.tree.species.salix.TreeSalixMyrtilloides;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeAdansoniaDigitata;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeBrachystegiaSpiciformis;
+import com.whichonespink.rtg.decoration.feature.tree.species.savanna.TreeQualeaGrandiflora;
+import com.whichonespink.rtg.decoration.feature.tree.species.shorea.TreeShorea;
 
 /**
  * Defines selectable tree presets and prepares their generators for brushes and the nursery.
@@ -86,10 +98,17 @@ public enum TreeType {
     COCOS_NUCIFERA("Cocos nucifera / coconut palm", "minecraft:jungle", 14, 18, .5, TreeCocosNucifera::new),
     SALIX_MYRTILLOIDES("Salix myrtilloides / swamp willow", "minecraft:oak", 13, 13, .32,
         TreeSalixMyrtilloides::new),
+    VANILLA_MANGROVE("Vanilla mangrove / registered feature", "minecraft:mangrove", 7, 14, .32, null),
+    RHIZOPHORA_THICKET("Rhizophora mucronata / raised thicket mangrove", "minecraft:mangrove", 13, 19, .25,
+        TreeMangrove::thicket),
+    RHIZOPHORA_SPREADING("Rhizophora mucronata / spreading glade mangrove", "minecraft:mangrove", 9, 13, .3,
+        TreeMangrove::spreading),
     RHIZOPHORA_MUCRONATA("Rhizophora mucronata / Asiatic mangrove", "minecraft:mangrove", 12, 22, .2,
         TreeRhizophoraMucronata::new),
     BETULA_PAPYRIFERA("Betula papyrifera / paper birch", "minecraft:birch", 14, 30, .3, TreeBetulaPapyrifera::new),
     PINUS_NIGRA("Pinus nigra / Austrian pine", "minecraft:spruce", 25, 37, .6, TreePinusNigra::new),
+    PINUS_SYLVESTRIS("Pinus sylvestris / weathered Scots pine", "minecraft:spruce", 8, 13, .45,
+        TreePinusSylvestris::new),
     PINUS_MONTICOLA("Pinus monticola / mountain pine", "minecraft:spruce", 7, 15, .25, TreePinusMonticola::new),
     PICEA_PUNGENS("Picea pungens / Colorado spruce", "minecraft:spruce", 8, 24, .3, TreePiceaPungens::new),
     PRUNUS_ACCOLADE("Prunus Accolade / airy cherry", "minecraft:cherry", 8, 12, .30,
@@ -99,7 +118,22 @@ public enum TreeType {
     PRUNUS_KANZAN("Prunus Kanzan / spreading cherry", "minecraft:cherry", 9, 14, .30,
         TreePrunusKanzan::new),
     PRUNUS_KIKU_SHIDARE_ZAKURA("Prunus Kiku-shidare-zakura / weeping cherry", "minecraft:cherry", 7, 10, .35,
-        TreePrunusKikuShidareZakura::new);
+        TreePrunusKikuShidareZakura::new),
+    BETULA_PENDULA_SNAG("Betula pendula / broken snag", "minecraft:birch", 9, 16, .5,
+        TreeBetulaPendulaSnag::new),
+    PINUS_PONDEROSA_SNAG("Pinus ponderosa / broken pine snag", "minecraft:spruce", 10, 20, .35,
+        TreePinusPonderosaSnag::new),
+    GIANT_BROWN_MUSHROOM("Giant brown mushroom / flat cap", "rtg:mushroom_brown", 4, 7, .32,
+        () -> new TreeGiantMushroom(false)),
+    GIANT_RED_MUSHROOM("Giant red mushroom / domed cap", "rtg:mushroom_red", 4, 7, .32,
+        () -> new TreeGiantMushroom(true)),
+    JUNIPERUS_OSTEOSPERMA("Juniperus osteosperma / twisted mesa juniper", "minecraft:spruce", 7, 11, .4,
+        TreeJuniperusOsteosperma::new),
+    ADANSONIA_DIGITATA("Adansonia digitata / baobab", "minecraft:acacia", 14, 23, .55, TreeAdansoniaDigitata::new),
+    QUALEA_GRANDIFLORA("Qualea grandiflora / crooked cerrado tree", "minecraft:oak", 8, 12, .4, TreeQualeaGrandiflora::new),
+    BRACHYSTEGIA_SPICIFORMIS("Brachystegia spiciformis / miombo tree", "minecraft:oak", 12, 18, .45, TreeBrachystegiaSpiciformis::new),
+    SHOREA_EMERGENT("Shorea / rainforest emergent", "minecraft:jungle", 28, 38, .60, TreeShorea::new),
+    SHOREA_UNDERSTOREY("Shorea / young canopy tree", "minecraft:jungle", 11, 18, .38, TreeShorea::new);
     public final String label, palette;
     public final int min, max;
     public final double defaultTrunkShare;
@@ -164,12 +198,34 @@ public enum TreeType {
 
         return (this == SOCOTRA && state.is(Blocks.MYCELIUM)) || TreeWorldAccess.soil(state)
             || (this == COCOS_NUCIFERA && state.is(net.minecraft.tags.BlockTags.SAND))
-            || (this == RHIZOPHORA_MUCRONATA && state.is(Blocks.MUD));
+            || (this == RHIZOPHORA_MUCRONATA && state.is(Blocks.MUD))
+            || ((mangroveShape() || this == VANILLA_MANGROVE)
+            && (state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS)));
+    }
+
+    public boolean nativeFeature() {
+
+        return this == VANILLA_MEGA_JUNGLE || this == VANILLA_MANGROVE;
+    }
+
+    public boolean mangroveShape() {
+
+        return this == RHIZOPHORA_THICKET || this == RHIZOPHORA_SPREADING;
+    }
+
+    public boolean mushroom() {
+
+        return this == GIANT_BROWN_MUSHROOM || this == GIANT_RED_MUSHROOM;
     }
 
     public boolean cherry() {
 
         return this == PRUNUS_ACCOLADE || this == PRUNUS_AMANOGAWA || this == PRUNUS_KANZAN || this == PRUNUS_KIKU_SHIDARE_ZAKURA;
+    }
+
+    public boolean hasFoliage() {
+
+        return this != BETULA_PENDULA_SNAG && this != PINUS_PONDEROSA_SNAG;
     }
 
     public boolean slenderOptions() {
@@ -193,6 +249,10 @@ public enum TreeType {
     }
 
     public int nurseryRadius(int height, double share) {
+
+        if (mushroom()) {
+            return 4;
+        }
 
         if (this == SOCOTRA) {
             return (int) Math.ceil(height * .70) + 3;
@@ -310,6 +370,10 @@ public enum TreeType {
             return TreeBertholletiaExcelsa.generate(world, origin, random);
         }
 
+        if (this == VANILLA_MANGROVE) {
+            return VanillaMangrove.generate(world, origin, random);
+        }
+
         if (!acceptsGround(TreeWorldAccess.state(world, origin.below()))) {
             return new Result(false, "Unsuitable soil", 0);
         }
@@ -344,7 +408,10 @@ public enum TreeType {
             return new Result(false, "Unavailable or unsuitable tree material", 0);
         }
 
-        boolean barkThroughout = cherry() || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
+        boolean barkThroughout = mangroveShape() || this == SHOREA_EMERGENT || this == SHOREA_UNDERSTOREY
+            || this == JUNIPERUS_OSTEOSPERMA || this == PINUS_SYLVESTRIS || this == ADANSONIA_DIGITATA
+            || this == QUALEA_GRANDIFLORA || this == BRACHYSTEGIA_SPICIFORMIS || cherry()
+            || this == SLENDER_BIRCH_SPIRE_LEAFIER || this == SLENDER_BIRCH_LEANING_LEAFIER;
         var timber = (barkThroughout ? palette.wood() : palette.log()).defaultBlockState();
         tree.setLogBlock(timber).setBranchBlock(timber).setLeavesBlock(palette.leaves());
         if (cherry()) {
@@ -358,12 +425,21 @@ public enum TreeType {
             tree.setCrownSize(Math.min(height - 3, Math.max(3, height - trunk)));
         }
 
+        if (mushroom()) {
+            tree.setTrunkSize(height);
+            tree.setCrownSize(0);
+            tree.setNoLeaves(!leavesEnabled);
+        }
+
         int depth;
         if (this == RHIZOPHORA_MUCRONATA) {
             depth = 14;
         }
         else if (ceiba()) {
             depth = 8;
+        }
+        else if (mangroveShape()) {
+            depth = 4;
         }
         else {
             depth = 3;
@@ -407,7 +483,15 @@ public enum TreeType {
             canvas.trimUnsupportedLeaves();
         }
 
-        canvas.coverExposedBaseEnds(palette.log(), palette.wood(), trunk);
+        if (!mushroom()) {
+            canvas.coverExposedBaseEnds(palette.log(), palette.wood(), trunk);
+        }
+
+        if (leavesEnabled && palette.log() == Blocks.PALE_OAK_LOG && woodBlock == null
+            && world.getBiome(origin).is(Biomes.PALE_GARDEN)) {
+            canvas.addCreakingHeart(random);
+        }
+
         if (canvas.commit()) {
             return new Result(true, "Generated", canvas.size());
         }

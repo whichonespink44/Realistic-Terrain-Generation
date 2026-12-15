@@ -1,7 +1,6 @@
 package com.whichonespink.rtg.forge;
 
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -22,7 +21,6 @@ public final class ForgeRtg {
     public ForgeRtg(FMLJavaModLoadingContext context) {
 
         RegisterEvent.getBus(context.getModBusGroup()).addListener(this::register);
-        AddPackFindersEvent.BUS.addListener(ForgeBuiltinPackRegistration::addPacks);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ForgeRtgClient.register(context);
         }

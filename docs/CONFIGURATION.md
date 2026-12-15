@@ -100,3 +100,38 @@ For a normal configuration option:
 6. Check invalid input, missing values, preservation of unrelated content and the relevant save or reload path. Validate both loaders when lifecycle, platform or networking behaviour is involved.
 
 Keep defaults and validation aligned across the loader, editor metadata and runtime consumers. Generated config help is the detailed setting reference, so avoid maintaining a second exhaustive catalogue of values in this guide.
+
+## Regional decoration
+
+Open **Regional decoration** in the generation settings for new-world defaults or Current World.
+The controls change distribution, not the contents or relative weights of authored variants.
+Current-world editing retains the normal owner/operator permissions and review/save flow.
+
+- **Region size:** multiplier from 0.125 to 16, default 1. Larger values produce broader territories.
+  Nominal spacing is 1024 blocks multiplied by the world's biome region size and this setting.
+  Regions are independent per biome; their boundaries need not follow physical biome boundaries.
+- **Blending:** proportion from 0 to 0.4, default 0.2. Larger values broaden mixtures near boundaries;
+  the cap retains unmixed cores. Zero produces abrupt variant ownership changes.
+- **Biome overrides:** size and blending inherit independently from the global values. Removing an
+  override restores inheritance. A biome without multiple eligible variants has nothing to blend.
+
+For file configuration, use `regional_decoration` in `config/rtg/worldgen.json5` for future-world
+defaults, or `<world>/rtg/generation.json5` for an existing world's saved policies:
+
+```json
+{
+  "regional_decoration": {
+    "size": 1.0,
+    "blending": 0.2,
+    "biomes": {
+      "minecraft:forest": { "size": 0.5, "blending": 0.3 },
+      "minecraft:birch_forest": { "blending": 0.1 }
+    }
+  }
+}
+```
+
+Merge this section into the appropriate existing document; do not replace its other settings.
+Saved current-world changes take effect after reopening/restarting, and only newly generated chunks
+receive the new decorations. Existing vegetation is not rewritten. Changing region geometry, weights
+or variant identities can change future assignments; use disposable worlds for authoring comparisons.

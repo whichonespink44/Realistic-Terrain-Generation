@@ -115,3 +115,41 @@ The `:common:verifyDefaultsRegeneration` check also rebuilds an untouched copy o
 and requires the first run to leave every resource and manifest byte unchanged. This catches stale
 checked-in exports that checksum verification alone cannot detect. After changing generation builders,
 regenerate and review their outputs together before committing.
+
+## Regional decoration variants
+
+In **Decorations > Recipe > Variants**, select the variant whose brushes you want to edit.
+Each variant has an independent ordered brush list. Add an empty variant, duplicate an existing one,
+rename it, or copy brushes from another biome/variant. Copying into a non-empty recipe and deleting
+variants require confirmation. Native-feature controls and generation order remain shared by the biome.
+
+**Assignment weight** is relative, not a percentage of land area. The slider spans 0-100; weights of
+70 and 30 give those relative chances when regions choose their owners. Zero excludes a variant,
+but at least one must have positive weight. Names are display labels; stable IDs identify variants.
+The selected variant is remembered per biome in the profile's `config/rtg/workbench/view.json`,
+including across Apply & Reload. If it has been removed, the editor selects the first remaining variant.
+
+To author one variant in isolation, set its weight positive and the others to zero, then use
+**Apply & Reload** in a disposable world. A single eligible variant decorates the whole biome;
+regional variants also work in single-biome RTG worlds. Restore the intended weights before testing
+transitions or sharing the authored defaults. These weights are saved recipe data, not preview switches.
+Apply alone does not replace decorations in existing chunks.
+
+In the **Biome Map > Variants** tab, choose the biome to inspect. Solid colours indicate pure areas;
+blended colours indicate mixtures. Hover for region identity and local variant proportions. The legend
+pages through larger variant sets. This is a prediction from applied settings, not a scan of existing
+vegetation, and unapplied recipe edits are not shown. Existing chunks can differ.
+
+Region size and blending are player generation settings, described in [configuration](CONFIGURATION.md#regional-decoration).
+They do not change the authored brushes or assignment weights. This first implementation varies
+RTG recipe decorations only; it does not regionally select surface rules or inherited native features.
+
+## Layer Cover snow coverage
+
+Layer Cover has two modes. **Scattered patches** retains the original attempts, scatter and layer-thickness controls. **Coverage** checks every column of the current chunk once after decoration and adds one snow layer to eligible empty ground, including beneath leaves. It preserves existing snow thickness, plants and occupied blocks, and stops ground searches at solid roofs, timber and rocks. Structure-piece bounds are protected.
+
+**Snow coverage** ranges from 0 (none) to 1 (all eligible positions). Intermediate values select a smooth noise pattern; the value is not an exact area percentage. **Coverage patch scale** controls the size of snowy and bare patches in blocks. Larger values create broader patches. Coverage uses the brush's existing patch seed, including regional variant identity.
+
+Coverage mode ignores attempts, scatter, patch strength and layer-thickness controls; these settings are retained when switching back. Biome and regional selection, placement filters, bank targets and water-edge restrictions remain active. A positive snow material weight is required. The brush runs after vegetation so plants placed later in the recipe are also preserved. Ground must pass the biome's normal snow eligibility and block survival checks.
+
+Coverage changes initial generation only. Vanilla weather and exposed-ground snowfall remain unchanged, so a skipped position in a clearing can still receive vanilla snow. Existing chunks are not revisited. Other snow mods may require additional compatibility testing.

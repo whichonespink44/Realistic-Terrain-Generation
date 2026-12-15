@@ -1,0 +1,10 @@
+// Compile optional renderer hooks without installing or bundling Sodium.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeModule 'maven.modrinth', 'sodium' }
+    }
+}
+dependencies {
+    compileOnly('maven.modrinth:sodium:mc26.2-0.9.1-fabric') { transitive = false }
+}

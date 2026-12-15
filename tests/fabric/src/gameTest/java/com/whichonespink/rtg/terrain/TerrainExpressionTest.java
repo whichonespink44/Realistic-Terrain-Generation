@@ -29,10 +29,8 @@ public final class TerrainExpressionTest {
     @GameTest
     public void preservedExpressions(GameTestHelper test) throws Exception {
 
-        JsonObject actual;
-        try (var baseline = new CoastalCliffBaseline(); var rivers = new RiverTunnelBaseline()) {
-            actual = snapshot();
-        }
+        rejectUnknownSignal(test);
+        JsonObject actual = snapshot();
 
         try (var input = TerrainExpressionTest.class.getResourceAsStream("/terrain-expression-baseline.json")) {
             if (input == null) {
@@ -51,6 +49,26 @@ public final class TerrainExpressionTest {
         test.succeed();
     }
 
+    private static void rejectUnknownSignal(GameTestHelper test) {
+
+        var unknown = TerrainExpression.signal("unknown");
+        try {
+            unknown.json();
+            throw new AssertionError("Unknown signal serialised as a valid resource");
+        }
+        catch (IllegalStateException expected) {
+            test.assertTrue(expected.getMessage().contains("unknown"), "Serialisation identifies the invalid signal");
+        }
+
+        try {
+            unknown.eval(new TerrainSignals(0, 0, 0, 0, 0, 0, 0));
+            throw new AssertionError("Unknown signal evaluated as a valid field");
+        }
+        catch (IllegalStateException expected) {
+            test.assertTrue(expected.getMessage().contains("unknown"), "Evaluation identifies the invalid signal");
+        }
+    }
+
     private static JsonObject snapshot() throws Exception {
 
         Map<String, TerrainExpression> expressions = new LinkedHashMap<>();
@@ -59,7 +77,7 @@ public final class TerrainExpressionTest {
         TerrainExpression b = TerrainExpression.constant(3);
         expressions.put("constant", a);
         expressions.put("negative_zero", TerrainExpression.constant(-0.0));
-        for (String id : new String[]{"c", "e", "t", "h", "w", "r", "l", "unknown"}) {
+        for (String id : new String[]{"c", "e", "t", "h", "w", "r", "l"}) {
             expressions.put("signal_" + id, TerrainExpression.signal(id));
         }
 
@@ -67,6 +85,10 @@ public final class TerrainExpressionTest {
         expressions.put("mul", TerrainExpression.mul(b, x));
         expressions.put("min", TerrainExpression.binaryOperation("min", a, x));
         expressions.put("max", TerrainExpression.binaryOperation("max", b, x));
+        var zero = TerrainExpression.constant(0);
+        expressions.put("smooth_min", TerrainExpression.smin(x, zero, 0.5));
+        expressions.put("smooth_max", TerrainExpression.smax(x, zero, 0.5));
+        expressions.put("smooth_abs", TerrainExpression.sabs(x, 0.5));
         expressions.put("bounded", new TerrainExpression("bounded", -.25, "0.75", x, null));
         expressions.put("clamp", TerrainExpression.binaryOperation("clamp", x, null));
         expressions.put("smooth", TerrainExpression.smooth(-.25, .75, x));
@@ -119,17 +141,25 @@ public final class TerrainExpressionTest {
 
         result.add("masks", masks);
         GenerationSettings complete = GenerationSettings.completePreset();
-        GenerationSettings[] variants = {complete, complete.withSimplex(complete.simplex().withAridRegions(true)),
-            complete.withSimplex(complete.simplex().disabled()),
-            complete.withWorld(complete.world().withOrganisedLand(true).withContinentalBreadth(1.5)
+        var recommended = SimplexTuning.recommended();
+        var rugged = SimplexTuning.Family.RUGGED;
+        var hillsOnly = SimplexTuning.defaults().with(rugged, rugged.recommended());
+        GenerationSettings[] variants = {
+            complete,
+            complete.withSimplex(recommended),
+            complete.withSimplex(hillsOnly),
+            complete.withWorld(complete.world().withContinentalBreadth(1.5)
                 .withLandBias(.1).withRiverSpread(.5).withClimateBreadth(1.5)),
-            GenerationSettings.defaults(), GenerationSettings.rollingHills(), GenerationSettings.profilesPreset(),
-            GenerationSettings.customTerrainPreset()};
+            complete.withElevation(.12),
+            complete.withFactor(1.3),
+            complete.withProfile(complete.profile().withScale(.7)),
+            complete.withCoast(complete.coast().withOceanFloor(18))
+        };
         JsonArray graphs = new JsonArray();
         for (GenerationSettings tuning : variants) {
             JsonObject graph = new JsonObject();
             var functions = TerrainFunctions.build(tuning);
-            RuggedTerrainBaseline.restore(functions);
+
             for (var entry : new TreeMap<>(functions).entrySet()) {
                 graph.add(entry.getKey(), entry.getValue());
             }

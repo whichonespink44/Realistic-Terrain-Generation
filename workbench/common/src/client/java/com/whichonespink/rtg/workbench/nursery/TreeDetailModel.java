@@ -87,11 +87,11 @@ public final class TreeDetailModel {
 
         TreeType tree = variant.generator();
         List<Control> result = new ArrayList<>();
-        boolean fixed = tree == TreeType.VANILLA_MEGA_JUNGLE || tree == TreeType.SALIX_MYRTILLOIDES;
+        boolean fixed = tree.nativeFeature() || tree == TreeType.SALIX_MYRTILLOIDES;
         if (!fixed) {
             result.add(Control.MIN_SIZE);
             result.add(Control.MAX_SIZE);
-            if (!tree.rootedOptions() || variant.roots() == null) {
+            if (!tree.mushroom() && (!tree.rootedOptions() || variant.roots() == null)) {
                 result.add(Control.TRUNK);
             }
         }
@@ -132,6 +132,10 @@ public final class TreeDetailModel {
 
     public double minimum(Control control) {
 
+        if (variant.generator().mushroom() && (control == Control.MIN_SIZE || control == Control.MAX_SIZE)) {
+            return 3;
+        }
+
         if ((control == Control.MIN_SIZE || control == Control.MAX_SIZE) && !variant.generator().rootedOptions()) {
             return 7;
         }
@@ -140,6 +144,10 @@ public final class TreeDetailModel {
     }
 
     public double maximum(Control control) {
+
+        if (variant.generator().mushroom() && (control == Control.MIN_SIZE || control == Control.MAX_SIZE)) {
+            return 16;
+        }
 
         return control == Control.TRUNK ? variant.generator().maxTrunkShare() : control.max;
     }

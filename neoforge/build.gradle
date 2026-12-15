@@ -138,7 +138,7 @@ tasks.register('verifyRuntimeArtifact') {
                 it == 'fabric.mod.json' || it.startsWith('private/') }) {
                 throw new GradleException('Wrong-loader or private content in NeoForge artifact')
             }
-            ['PlatformServices', 'ContributorDiscovery', 'BuiltinPackRegistration', 'ServerLifecycleRegistration',
+            ['PlatformServices', 'ContributorDiscovery', 'ServerLifecycleRegistration',
              'ColourNetworking', 'ClientColourNetworking', 'ClientHooks'].each { service ->
                 def descriptor = zip.getEntry('META-INF/services/com.whichonespink.rtg.platform.' + service)
                 if (descriptor == null) throw new GradleException("Missing service ${service}")
@@ -149,7 +149,7 @@ tasks.register('verifyRuntimeArtifact') {
                 }
             }
             ['META-INF/accesstransformer.cfg', 'META-INF/jarjar/metadata.json',
-             'resourcepacks/approved_baseline/pack.mcmeta'].each { name ->
+             'data/rtg/worldgen/noise_settings/baseline_v1/terrain.json'].each { name ->
                 if (zip.getEntry(name) == null) throw new GradleException("Missing runtime resource ${name}")
             }
         } finally {
@@ -183,3 +183,5 @@ apply from: rootProject.file('gradle/neoforge-singleplayer-test.gradle')
 apply from: rootProject.file('gradle/deeper-oceans-live.gradle')
 
 apply from: rootProject.file('gradle/wilder-wild-neoforge-test.gradle')
+
+apply from: rootProject.file('gradle/snow-lighting-compile.gradle')

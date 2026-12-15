@@ -167,6 +167,11 @@ public final class ConfigValues {
         return Set.copyOf(result);
     }
 
+    JsonObject object() {
+
+        return values.deepCopy();
+    }
+
     public <T> SettingsLoad<T> result(T settings) {
 
         return new SettingsLoad<>(settings, warnings, written);
@@ -177,7 +182,7 @@ public final class ConfigValues {
         return prefix + key;
     }
 
-    private void warn(String key, String message) {
+    void warn(String key, String message) {
 
         warnings.add(file + ": " + qualified(key) + ": " + message);
     }

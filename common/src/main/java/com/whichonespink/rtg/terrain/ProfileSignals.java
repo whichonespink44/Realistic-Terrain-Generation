@@ -5,7 +5,7 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 /**
  * Defines the broad profile transitions shared by terrain construction and biome selection.
  *
- * <p>Erosion controls the lowland and mountain weights, while continentalness controls the transition
+ * <p>Erosion controls the lowland and mountain weights, while continentality controls the transition
  * between ocean and land. The remaining land weight belongs to uplands. TerrainFunctions uses the same
  * profile endpoints when writing density-function splines, so profile-based biome selection can follow
  * the terrain's broad regions.
@@ -53,9 +53,9 @@ public final class ProfileSignals {
         }
     }
 
-    public static Weights weights(double continentalness, double erosion, GenerationSettings.CoastSettings coast) {
+    public static Weights weights(double continentality, double erosion, GenerationSettings.CoastSettings coast) {
 
-        double land = smooth(coast.oceanAt(), coast.landAt(), continentalness), low = lowland(erosion), high = mountain(erosion);
+        double land = smooth(coast.oceanAt(), coast.landAt(), continentality), low = lowland(erosion), high = mountain(erosion);
         return new Weights(1 - land, land * low, land * (1 - low - high), land * high);
     }
 

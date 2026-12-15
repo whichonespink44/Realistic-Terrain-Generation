@@ -2,17 +2,20 @@ package com.whichonespink.rtg;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
@@ -24,8 +27,11 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -43,13 +49,18 @@ import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
 import com.whichonespink.rtg.decoration.brush.helper.PlacementSupport;
 import com.whichonespink.rtg.decoration.brush.settings.BrushDistribution;
+import com.whichonespink.rtg.decoration.brush.settings.PatchSettings;
 import com.whichonespink.rtg.decoration.brush.settings.PlacementFilter;
 import com.whichonespink.rtg.decoration.brush.settings.WeightedBlock;
+import com.whichonespink.rtg.decoration.feature.carpet.Carpets;
 import com.whichonespink.rtg.decoration.feature.fallentree.FallenTreeSettings;
 import com.whichonespink.rtg.decoration.feature.fallentree.FallenTrees;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.feature.tree.TreePlacement;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
+import com.whichonespink.rtg.decoration.feature.tree.helper.TreeCanvas;
+import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendulaSnag;
+import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
@@ -70,6 +81,156 @@ import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
  * ores. Fresh-generator comparisons check query-order independence rather than authored biome distributions.
  */
 public final class SmokeGameTest {
+
+    @GameTest
+    public void brokenBirchSnags(GameTestHelper test) {
+
+        Set<Map<BlockPos, BlockState>> shapes = new HashSet<>();
+        for (int height : new int[]{7, 9, 16, 48}) {
+            for (long seed = 0; seed < 16; seed++) {
+                var first = snagPlan(height, seed);
+                test.assertTrue(first.equals(snagPlan(height, seed)), "Snag geometry must be repeatable");
+                shapes.add(first);
+                Set<BlockPos> visited = new HashSet<>();
+                ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+                pending.add(BlockPos.ZERO);
+                while (!pending.isEmpty()) {
+                    BlockPos position = pending.removeFirst();
+                    if (!first.containsKey(position) || !visited.add(position)) {
+                        continue;
+                    }
+
+                    for (Direction direction : Direction.values()) {
+                        pending.add(position.relative(direction));
+                    }
+                }
+
+                test.assertTrue(visited.size() == first.size(), "Snag timber must remain face-connected");
+                int fullHeightColumns = 0;
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        if (first.containsKey(new BlockPos(x, height - 1, z))) {
+                            fullHeightColumns++;
+                        }
+                    }
+                }
+
+                test.assertTrue(fullHeightColumns == 1, "Broken top must be uneven");
+                for (var entry : first.entrySet()) {
+                    test.assertTrue(entry.getValue().is(Blocks.BIRCH_LOG), "Snags must contain only timber");
+                    test.assertTrue(entry.getKey().getY() < height, "Snag exceeded its height");
+                }
+            }
+        }
+
+        test.assertTrue(shapes.size() > 32, "Different seeds should vary the broken silhouette");
+        var world = test.getLevel();
+        BlockPos origin = platform(test, 205).above();
+        var region = region(world, origin);
+        var variant = TreeBrushSettings.Variant.defaults(TreeType.BETULA_PENDULA_SNAG)
+            .materials("minecraft:diamond_block", null);
+        BlockPos obstruction = origin.above(5);
+        world.setBlock(obstruction, Blocks.STONE.defaultBlockState(), 18);
+        var blocked = TreeType.BETULA_PENDULA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(!blocked.success() && world.getBlockState(origin).isAir(),
+            "Blocked snag must fail without leaving a partial trunk");
+        world.setBlock(obstruction, Blocks.AIR.defaultBlockState(), 18);
+        var placed = TreeType.BETULA_PENDULA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(placed.success() && world.getBlockState(origin).is(Blocks.DIAMOND_BLOCK),
+            "Snag brush must honour custom wood materials");
+        test.succeed();
+    }
+
+    private static Map<BlockPos, BlockState> snagPlan(int height, long seed) {
+
+        var tree = new TreeBetulaPendulaSnag();
+        tree.setLogBlock(Blocks.BIRCH_LOG.defaultBlockState());
+        tree.setBranchBlock(Blocks.BIRCH_LOG.defaultBlockState());
+        tree.setLeavesBlock(Blocks.BIRCH_LEAVES.defaultBlockState());
+        tree.setTrunkSize(4);
+        tree.setCrownSize(height - 4);
+        var canvas = TreeCanvas.plan(BlockPos.ZERO, 8);
+        if (!tree.generate(canvas, new Random(seed), BlockPos.ZERO)) {
+            throw new AssertionError("Snag planning failed");
+        }
+
+        return canvas.plannedBlocks();
+    }
+
+    @GameTest
+    public void brokenPineSnags(GameTestHelper test) {
+
+        Set<Map<BlockPos, BlockState>> shapes = new HashSet<>();
+        for (int height : new int[]{7, 9, 16, 48}) {
+            for (long seed = 0; seed < 16; seed++) {
+                var first = pineSnagPlan(height, seed);
+                test.assertTrue(first.equals(pineSnagPlan(height, seed)), "Snag geometry must be repeatable");
+                shapes.add(first);
+                Set<BlockPos> visited = new HashSet<>();
+                ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+                pending.add(BlockPos.ZERO);
+                while (!pending.isEmpty()) {
+                    BlockPos position = pending.removeFirst();
+                    if (!first.containsKey(position) || !visited.add(position)) {
+                        continue;
+                    }
+
+                    for (Direction direction : Direction.values()) {
+                        pending.add(position.relative(direction));
+                    }
+                }
+
+                test.assertTrue(visited.size() == first.size(), "Snag timber must remain face-connected");
+                int fullHeightColumns = 0;
+                for (int x = 0; x < 2; x++) {
+                    for (int z = 0; z < 2; z++) {
+                        if (first.containsKey(new BlockPos(x, height - 1, z))) {
+                            fullHeightColumns++;
+                        }
+                    }
+                }
+
+                test.assertTrue(fullHeightColumns == 1, "Broken top must be uneven");
+                for (var entry : first.entrySet()) {
+                    test.assertTrue(entry.getValue().is(Blocks.SPRUCE_LOG), "Snags must contain only timber");
+                    test.assertTrue(entry.getKey().getY() < height, "Snag exceeded its height");
+                }
+            }
+        }
+
+        test.assertTrue(shapes.size() > 32, "Different seeds should vary the broken silhouette");
+        var world = test.getLevel();
+        BlockPos origin = platform(test, 205).above();
+        var region = region(world, origin);
+        var variant = TreeBrushSettings.Variant.defaults(TreeType.PINUS_PONDEROSA_SNAG)
+            .materials("minecraft:diamond_block", null);
+        BlockPos obstruction = origin.above(5);
+        world.setBlock(obstruction, Blocks.STONE.defaultBlockState(), 18);
+        var blocked = TreeType.PINUS_PONDEROSA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(!blocked.success() && world.getBlockState(origin).isAir(),
+            "Blocked snag must fail without leaving a partial trunk");
+        world.setBlock(obstruction, Blocks.AIR.defaultBlockState(), 18);
+        var placed = TreeType.PINUS_PONDEROSA_SNAG.generateBrush(region, origin, variant, 12, new Random(10));
+        test.assertTrue(placed.success() && world.getBlockState(origin).is(Blocks.DIAMOND_BLOCK),
+            "Snag brush must honour custom wood materials");
+        test.succeed();
+    }
+
+    private static Map<BlockPos, BlockState> pineSnagPlan(int height, long seed) {
+
+        var tree = new TreePinusPonderosaSnag();
+        tree.setLogBlock(Blocks.SPRUCE_LOG.defaultBlockState());
+        tree.setBranchBlock(Blocks.SPRUCE_LOG.defaultBlockState());
+        tree.setLeavesBlock(Blocks.SPRUCE_LEAVES.defaultBlockState());
+        tree.setTrunkSize(4);
+        tree.setCrownSize(height - 4);
+        var canvas = TreeCanvas.plan(BlockPos.ZERO, 8);
+        if (!tree.generate(canvas, new Random(seed), BlockPos.ZERO)) {
+            throw new AssertionError("Snag planning failed");
+        }
+
+        return canvas.plannedBlocks();
+    }
 
     @GameTest
     public void surfacePainting(GameTestHelper test) throws Exception {
@@ -150,7 +311,10 @@ public final class SmokeGameTest {
 
         Heightmap.primeHeightmaps(world.getChunkAt(position), Set.of(Heightmap.Types.OCEAN_FLOOR_WG,
             Heightmap.Types.WORLD_SURFACE_WG));
-        generator.buildSurface(region, world.structureManager(), random, world.getChunkAt(position));
+        // Blending expects a generation-stage chunk. Keep writes visible on the test shelf.
+        var surfaceChunk = new ImposterProtoChunk(world.getChunkAt(position), true);
+        var surfaceRegion = region(world, position, surfaceChunk);
+        generator.buildSurface(surfaceRegion, world.structureManager(), random, surfaceChunk);
         var shelf = world.getBlockState(position.offset(4, 0, 4));
         test.assertTrue(shelf.is(Blocks.SAND) || shelf.is(Blocks.SANDSTONE),
             "Native ocean rules paint the shelf: " + shelf);
@@ -293,6 +457,47 @@ public final class SmokeGameTest {
                 && !FallenTrees.acceptsMaterial(Blocks.WATER.defaultBlockState())
                 && !FallenTrees.acceptsMaterial(Blocks.CHEST.defaultBlockState()),
             "Unsafe static-decoration materials remain excluded");
+        test.succeed();
+    }
+
+    @GameTest
+    public void carpetSupports(GameTestHelper test) {
+
+        var world = test.getLevel();
+        var position = platform(test, 170).offset(8, 0, 8);
+        var region = region(world, position);
+        String biome = world.getBiome(position).unwrapKey().orElseThrow().identifier().toString();
+        var brush = Carpets.create().withSettings(new PatchSettings(0, 1, 1, 1, 0, false,
+            List.of(new WeightedBlock("minecraft:moss_carpet", 100))));
+        for (var plant : List.of(Blocks.WILDFLOWERS, Blocks.PINK_PETALS, Blocks.POPPY, Blocks.SHORT_GRASS)) {
+            world.setBlock(position.above(), plant.defaultBlockState(), 18);
+            world.setBlock(position.above(2), Blocks.AIR.defaultBlockState(), 18);
+            boolean placed = Carpets.place(region, position.above(), biome, brush, new Random(1));
+            test.assertTrue(!placed, "Carpets must reject plant supports: " + plant);
+            test.assertTrue(world.getBlockState(position.above()).is(plant)
+                && world.getBlockState(position.above(2)).isAir(), "Existing plants remain uncovered");
+        }
+
+        for (var support : List.of(Blocks.GRASS_BLOCK, Blocks.MOSSY_COBBLESTONE)) {
+            world.setBlock(position, support.defaultBlockState(), 18);
+            world.setBlock(position.above(), Blocks.AIR.defaultBlockState(), 18);
+            test.assertTrue(Carpets.place(region, position.above(), biome, brush, new Random(1)),
+                "Carpets still accept solid ground and rocks");
+            test.assertTrue(world.getBlockState(position.above()).is(Blocks.MOSS_CARPET),
+                "Moss rests directly on its solid support");
+        }
+
+        for (var type : SlabType.values()) {
+            world.setBlock(position, Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState()
+                .setValue(SlabBlock.TYPE, type), 18);
+            world.setBlock(position.above(), Blocks.AIR.defaultBlockState(), 18);
+            boolean expected = type != SlabType.BOTTOM;
+            boolean placed = Carpets.place(region, position.above(), biome, brush, new Random(1));
+            test.assertTrue(placed == expected, "Carpet support follows the slab top face: " + type);
+            test.assertTrue(world.getBlockState(position.above()).is(Blocks.MOSS_CARPET) == expected,
+                "Moss must not float above a lower slab");
+        }
+
         test.succeed();
     }
 
@@ -501,6 +706,11 @@ public final class SmokeGameTest {
 
     private static WorldGenRegion region(ServerLevel world, BlockPos position) {
 
+        return region(world, position, world.getChunkAt(position));
+    }
+
+    private static WorldGenRegion region(ServerLevel world, BlockPos position, ChunkAccess centre) {
+
         int cx = position.getX() >> 4, cz = position.getZ() >> 4;
         var cache = net.minecraft.util.StaticCache2D.<GenerationChunkHolder>create(cx, cz, 8, (x,
                                                                                                z) -> new GenerationChunkHolder(new ChunkPos(x, z)) {
@@ -524,10 +734,10 @@ public final class SmokeGameTest {
                     throw new AssertionError("Decoration escaped fixture");
                 }
 
-                return world.getChunk(x, z);
+                return x == cx && z == cz ? centre : world.getChunk(x, z);
             }
         });
         return new WorldGenRegion(world, cache, ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES),
-            world.getChunk(cx, cz));
+            centre);
     }
 }

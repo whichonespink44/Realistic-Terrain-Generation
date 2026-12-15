@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import com.whichonespink.rtg.biome.RtgBiomeSource;
+import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.decoration.nativefeature.NativeFeatureAccess;
 import com.whichonespink.rtg.platform.PlatformServices;
 import com.whichonespink.rtg.platform.RtgPlatform;
@@ -63,9 +64,10 @@ public final class ForgeStartupTest {
         checks();
         require(event.getServer().overworld().getChunkSource().getGenerator().getBiomeSource()
             instanceof RtgBiomeSource, "RTG world preset loaded");
-        require(event.getServer().getPackRepository().getAvailableIds().contains("rtg:approved_baseline"),
-            "Bundled baseline pack registered");
+        require(!event.getServer().getPackRepository().getAvailableIds().contains("rtg:approved_baseline"),
+            "Retired baseline pack is absent");
         var generator = event.getServer().overworld().getChunkSource().getGenerator();
+        require(GenerationIdentity.rtg(generator), "Versioned terrain settings loaded");
         var access = (NativeFeatureAccess) generator;
         var before = access.rtg$featureOrder();
         generator.refreshFeaturesPerStep();

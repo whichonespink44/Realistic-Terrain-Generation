@@ -22,7 +22,7 @@ public record ClientSettings(boolean snowLayerSmoothLightingFix, boolean embedSc
         """);
     private static final Map<String, String> HELP = Map.of("client", """
         RTG client settings. Restart Minecraft after changing these options.
-        snowLayerSmoothLightingFix: fixes smooth lighting on snow layers. Default: true.
+        snowLayerSmoothLightingFix: removes partial snow shading artefacts while preserving smooth lighting. Default: true.
         embedScreenshotDebugData: embeds diagnostic information in supported local screenshots.
         This can include the world seed, coordinates and generation settings. Default: false.
         Enable it when helping test or investigate an issue, and check before sharing screenshots.

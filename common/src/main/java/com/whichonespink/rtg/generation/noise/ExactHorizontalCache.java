@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.generation.noise;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 import com.mojang.serialization.MapCodec;
@@ -27,7 +28,9 @@ public final class ExactHorizontalCache implements DensityFunction {
     public static final MapCodec<ExactHorizontalCache> MAP_CODEC = DensityFunction.CODEC.fieldOf("argument")
         .xmap(ExactHorizontalCache::new, ExactHorizontalCache::argument);
     private static final KeyDispatchDataCodec<ExactHorizontalCache> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
-    private static final int CACHE_ENTRIES = 8192;
+    private static final int CACHE_ENTRIES_BITS = 15;
+    private static final int CACHE_ENTRIES = 1 << CACHE_ENTRIES_BITS;
+    private static final int CACHE_ENTRIES_MASK = CACHE_ENTRIES - 1;
     private static final AtomicLong NEXT_ID = new AtomicLong();
     private static final ThreadLocal<Table> TABLES = ThreadLocal.withInitial(Table::new);
     private final long identity = NEXT_ID.incrementAndGet();
@@ -62,13 +65,13 @@ public final class ExactHorizontalCache implements DensityFunction {
         long hash = key ^ (identity * 0x9e3779b97f4a7c15L);
         hash = (hash ^ (hash >>> 33)) * 0xff51afd7ed558ccdL;
         hash = (hash ^ (hash >>> 33)) * 0xc4ceb9fe1a85ec53L;
-        int slot = (int) (hash ^ (hash >>> 33)) & (CACHE_ENTRIES - 1);
+        int slot = (int) (hash ^ (hash >>> (64 - CACHE_ENTRIES_BITS))) & CACHE_ENTRIES_MASK;
         Table table = TABLES.get();
         if (table.owners[slot] == identity && table.keys[slot] == key) {
             return table.values[slot];
         }
 
-        double value = argument.compute(context);
+        double value = argument.compute(new SinglePointContext(context.blockX(), 0, context.blockZ()));
         table.keys[slot] = key;
         table.values[slot] = value;
         table.owners[slot] = identity;
@@ -97,6 +100,20 @@ public final class ExactHorizontalCache implements DensityFunction {
     public double maxValue() {
 
         return argument.maxValue();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (o == null || getClass() != o.getClass()) return false;
+        ExactHorizontalCache that = (ExactHorizontalCache) o;
+        return Objects.equals(argument, that.argument);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hashCode(argument);
     }
 
     @Override

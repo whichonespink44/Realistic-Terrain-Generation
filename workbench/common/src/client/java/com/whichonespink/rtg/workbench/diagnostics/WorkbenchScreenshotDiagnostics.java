@@ -29,7 +29,6 @@ import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.platform.RtgPlatform;
 import com.whichonespink.rtg.surface.biome.SurfaceGeography;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter;
-import com.whichonespink.rtg.terrain.ProfileSignals;
 import com.whichonespink.rtg.terrain.SimplexTuning;
 import com.whichonespink.rtg.terrain.TerrainMasks;
 import com.whichonespink.rtg.terrain.TerrainSignals;
@@ -148,10 +147,7 @@ public final class WorkbenchScreenshotDiagnostics {
             data.addProperty("sea_level", noise.getSeaLevel());
             data.addProperty("noise_settings",
                 noise.generatorSettings().unwrapKey().map(k -> k.identifier().toString()).orElse("inline"));
-            data.addProperty("experiment_version",
-                generator.getBiomeSource() instanceof RtgBiomeSource mode && mode.complete() ? "complete-4" : "terrain-profiles-1");
-            data.addProperty("profile_selection_active",
-                generator.getBiomeSource() instanceof RtgBiomeSource p && p.active());
+            data.addProperty("experiment_version", "complete-4");
             GenerationSettings applied;
             try {
                 applied = WorldSettingsSnapshot.applied(server);
@@ -159,34 +155,27 @@ public final class WorkbenchScreenshotDiagnostics {
                 data.add("saved_draft", GSON.toJsonTree(GenerationSettingsStore.read(level.getSeed(), server)));
             }
             catch (Exception e) {
-                applied = GenerationSettings.defaults();
+                applied = GenerationSettings.completePreset();
                 data.addProperty("settings_read_error", e.toString());
             }
 
-            if (applied.complete() && applied.simplex().enabledCount() > 0) {
+            if (applied.simplex().enabledCount() > 0) {
                 data.addProperty("experiment_version", "opensimplex2s-profiles-9-shallow-bowls-cache1");
             }
 
-            if (applied.complete() && applied.simplex().aridRegions()) {
-                data.addProperty("experiment_version", "arid-dunes-10-post-shelf-restored");
-            }
-
             data.addProperty("climate_region_breadth", applied.world().climateBreadth());
-            data.addProperty("continentalness_land_bias", applied.world().landBias());
-            data.addProperty("continentalness_breadth", applied.world().continentalBreadth());
-            data.addProperty("organised_landmasses", applied.world().organisedLand());
+            data.addProperty("continentality_land_bias", applied.world().landBias());
+            data.addProperty("continentality_land_bias_breadth", applied.world().continentalBreadth());
             data.addProperty("ocean_basin_depth_adjustment", applied.oceanDepthAdjustment());
             data.addProperty("ocean_shelf_depth_adjustment", applied.shelfDepthAdjustment());
             data.addProperty("landward_adjustment", applied.world().landAdjustment());
-            data.addProperty("continentalness_adjustment", applied.world().continentalAdjustment());
+            data.addProperty("continentality_land_bias_adjustment", applied.world().continentalAdjustment());
             data.addProperty("river_spread_adjustment", applied.world().riverSpread());
-            if (applied.complete() && applied.world().climateBreadth() != 1) {
+            if (applied.world().climateBreadth() != 1) {
                 data.addProperty("experiment_version", "climate-breadth-1");
             }
 
-            if (applied.complete()) {
-                data.addProperty("river_experiment", "independent-lakes-shores-2");
-            }
+            data.addProperty("river_experiment", "independent-lakes-shores-2");
 
             var at = BlockPos.containing(x, y, z);
             var loaded = level.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4);
@@ -218,8 +207,8 @@ public final class WorkbenchScreenshotDiagnostics {
                 var points = new JsonArray();
                 points.add(point(sample, (int) Math.floor(x), (int) Math.floor(z), "camera_column", tuning));
                 if (full) {
-                    for (int distance : new int[]{64, 128, 256, 512}) {
-                        for (int side : new int[]{-1, 0, 1}) {
+                    for (int distance : new int[] { 64, 128, 256, 512 }) {
+                        for (int side : new int[] { -1, 0, 1 }) {
                             double a = Math.toRadians(yaw), lateral = side * distance * .35;
                             int px = (int) Math.floor(
                                 x - Math.sin(a) * distance + Math.cos(a) * lateral), pz = (int) Math.floor(
@@ -269,7 +258,7 @@ public final class WorkbenchScreenshotDiagnostics {
         rule.addProperty("quart_block_x", ruleAt.blockX());
         rule.addProperty("quart_block_z", ruleAt.blockZ());
         rule.addProperty("temperature", climate.temperature().compute(ruleAt));
-        rule.addProperty("continentalness", climate.continentalness().compute(ruleAt));
+        rule.addProperty("continentality", climate.continentalness().compute(ruleAt));
         rule.addProperty("erosion", climate.erosion().compute(ruleAt));
         rule.addProperty("nominal_height", 128 + 128 * climate.depth().compute(ruleAt));
         point.add("biome_rule_inputs", rule);
@@ -287,10 +276,9 @@ public final class WorkbenchScreenshotDiagnostics {
             point.add("dune_diagnostics", dune);
         }
 
-        if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource full && full.complete()) {
+        if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource rtgBiomeSource) {
             var input = TerrainSignals.sample(climate, ruleAt.blockX(), ruleAt.blockZ());
-            var choice = full.choice(climate, ruleAt.blockX(), y, ruleAt.blockZ());
-            point.addProperty("arid_region_experiment", full.aridRegions());
+            var choice = rtgBiomeSource.choice(climate, ruleAt.blockX(), y, ruleAt.blockZ());
             point.addProperty("arid_province_weight", TerrainMasks.aridProvince(input));
             point.addProperty("arid_mesa_weight", TerrainMasks.aridMesa(input));
             point.add("profile_weights", GSON.toJsonTree(TerrainMasks.masks(input)));
@@ -299,21 +287,15 @@ public final class WorkbenchScreenshotDiagnostics {
             point.addProperty("selected_terrain_family", choice.family());
             point.addProperty("selection_reason", choice.reason());
             var vertical = new JsonObject();
-            for (int by : new int[]{-48, 0, 64, 128, 240, 300}) {
+            for (int by : new int[] { -48, 0, 64, 128, 240, 300 }) {
                 vertical.addProperty(Integer.toString(by), sampler.biome(x, by, z));
             }
 
             point.add("vertical_biomes", vertical);
         }
-        else if (sampler.generator().getBiomeSource() instanceof RtgBiomeSource p && p.active()) {
-            var weights = ProfileSignals.weights(signals.get("continentalness"), signals.get("erosion"),
-                tuning.coast());
-            point.add("profile_weights", GSON.toJsonTree(weights));
-            point.addProperty("dominant_profile", weights.dominant());
-        }
 
         var density = new JsonObject();
-        for (int h : new int[]{32, 64, 96, 128, 160, 192, 224, 256, 288}) {
+        for (int h : new int[] { 32, 64, 96, 128, 160, 192, 224, 256, 288 }) {
             density.addProperty(Integer.toString(h),
                 sampler.random().router().finalDensity().compute(new DensityFunction.SinglePointContext(x, h, z)));
         }

@@ -1,10 +1,12 @@
 package com.whichonespink.rtg.workbench.editor.decoration;
 
 import com.whichonespink.rtg.decoration.brush.Brush;
+import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
 import com.whichonespink.rtg.decoration.brush.settings.BrushTarget;
 import com.whichonespink.rtg.decoration.feature.boulder.SlabBoulders;
+import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
@@ -28,6 +30,7 @@ final class BrushEditor {
     private final UnderwaterBrushEditor underwaterBrushEditor;
     private final IcebergBrushEditor icebergBrushEditor;
     private final SlabBoulderBrushEditor slabBoulderBrushEditor;
+    private final PowderSnowBrushEditor powderSnowBrushEditor;
     private final FallenTreeBrushEditor fallenTreeBrushEditor;
     private final ShrubBrushEditor shrubBrushEditor;
     private boolean showPlacementFilters;
@@ -41,6 +44,7 @@ final class BrushEditor {
         patchBrushEditor = new PatchBrushEditor(session, view, recipeEditor, materialPicker);
         underwaterBrushEditor = new UnderwaterBrushEditor(view, recipeEditor, materialPicker);
         icebergBrushEditor = new IcebergBrushEditor(view, recipeEditor, materialPicker);
+        powderSnowBrushEditor = new PowderSnowBrushEditor(view, recipeEditor);
         slabBoulderBrushEditor = new SlabBoulderBrushEditor(view, recipeEditor, materialPicker);
         fallenTreeBrushEditor = new FallenTreeBrushEditor(view, recipeEditor, materialPicker);
         shrubBrushEditor = new ShrubBrushEditor(view, recipeEditor, this::resetTreeSelection);
@@ -99,7 +103,9 @@ final class BrushEditor {
 
     void build(Brush b) {
 
-        view.heading(b.name());
+        BrushRegistry.Entry type = BrushRegistry.entry(b.type());
+        String typeName = type == null ? b.type() : type.name();
+        view.heading(b.name() + " (" + typeName + ")");
         view.row("Placement target: " + b.target().label, () -> {
             brush(brush().target(brush().target().next()));
             view.rebuildEditor();
@@ -135,6 +141,11 @@ final class BrushEditor {
             return;
         }
 
+        if (b.type().equals(PowderSnowDeposits.ID)) {
+            powderSnowBrushEditor.build(b);
+            return;
+        }
+
         if (b.type().equals(SlabBoulders.ID)) {
             slabBoulderBrushEditor.build(b);
             return;
@@ -145,12 +156,20 @@ final class BrushEditor {
             return;
         }
 
-        if (b.type().equals("rtg:trees")) {
+        if (b.type().equals("rtg:trees") || b.type().equals("rtg:rockside_trees")) {
+            if (b.type().equals("rtg:rockside_trees")) {
+                view.note("Requires exposed natural stone or cobble within 8 blocks, above the planting level.");
+            }
+
             treeBrushEditor.build(b);
             return;
         }
 
-        if (b.type().equals("rtg:shrubs")) {
+        if (b.type().equals("rtg:shrubs") || b.type().equals("rtg:rockside_shrubs")) {
+            if (b.type().equals("rtg:rockside_shrubs")) {
+                view.note("Requires exposed natural stone or cobble within 8 blocks, above the planting level.");
+            }
+
             shrubBrushEditor.build(b);
             return;
         }

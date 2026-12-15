@@ -189,28 +189,24 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             for (var entry : tuning.decorations().biomes().entrySet()) {
-                for (var brush : entry.getValue().brushes()) {
-                    if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
-                        throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
-                    }
+                for (var variant : entry.getValue().variants()) {
+                    for (var brush : variant.brushes()) {
+                        if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
+                            throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
+                        }
 
-                    if (brush.custom() != null) {
-                        brush.custom().validate(registries);
-                    }
+                        if (brush.custom() != null) {
+                            brush.custom().validate(registries);
+                        }
 
-                    if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
-                        validateBrush(brush);
+                        if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
+                            validateBrush(brush);
+                        }
                     }
                 }
             }
 
             var graph = graph(normalized);
-
-            // Complete worlds resolve restart-only generation switches instead of relying on exported defaults.
-            if (!creationChanged && graph.equals(graph(documents))
-                && !tuning.complete()) {
-                return new Resolved(tuning, null);
-            }
 
             if (!graph.equals(compiledGraph)) {
                 var prepared = TerrainCompilation.compile(registries, tuning, protectCaveEntrances);
@@ -238,7 +234,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         if (value.isJsonObject()) {
             boolean biomeMap = Set.of("surface/rocks", "surface/badlandsSlopes", "surface/ground/biomes",
-                    "surface/ground/base", "surface/ground/steppedSnow", "surface/ground/water/overrides",
+                    "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow", "surface/ground/water/overrides",
                     "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
                 .contains(path);
             for (var entry : value.getAsJsonObject().entrySet()) {
@@ -292,6 +288,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         result.add("rocks", surface.get("rocks"));
         result.add("badlandsSlopes", surface.get("badlandsSlopes"));
         result.add("base", surface.getAsJsonObject("ground").get("base"));
+        result.add("features", surface.getAsJsonObject("ground").get("features"));
         return result;
     }
 

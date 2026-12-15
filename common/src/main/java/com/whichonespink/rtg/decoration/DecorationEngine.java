@@ -4,15 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-
-import com.whichonespink.rtg.decoration.brush.BrushExecutor;
-import com.whichonespink.rtg.decoration.helper.RiverTunnelLighting;
 import com.whichonespink.rtg.decoration.brush.helper.BrushPlacementRules;
+import com.whichonespink.rtg.decoration.helper.RiverTunnelLighting;
+import com.whichonespink.rtg.decoration.region.RegionalRecipeExecutor;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 import com.whichonespink.rtg.surface.water.CoastalSurfacePainter;
 import com.whichonespink.rtg.surface.water.RiverTunnelSurfacePainter;
-import com.whichonespink.rtg.surface.water.WaterSurfacePainter;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter.BankSite;
+import com.whichonespink.rtg.surface.water.WaterSurfacePainter;
 
 /**
  * Coordinates recipe brushes around the native decoration stages.
@@ -87,15 +86,12 @@ public final class DecorationEngine {
             prepareSurface(frame);
         }
 
-        var sites = frame.sites;
         for (var biome : new TreeMap<>(frame.book.biomes()).entrySet()) {
             if (biome.getValue().vanillaFirst() != afterVanilla) {
                 continue;
             }
 
-            for (var brush : biome.getValue().brushes()) {
-                BrushExecutor.execute(frame, biome.getKey(), brush, sites);
-            }
+            RegionalRecipeExecutor.execute(frame, biome.getKey(), biome.getValue());
         }
 
         if (afterVanilla) {

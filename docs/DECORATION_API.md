@@ -71,7 +71,8 @@ this workflow:
 4. Open an RTG world with the addon and definition pack enabled.
 
 The [rock pile definition pack](../examples/packs/rock-piles/data/rtg_example/rtg/definitions/example.json)
-contains the complete transaction. Its brush value is:
+contains the complete transaction, targeting `rtg:default` (Original Forest). Other variants keep
+their own brush lists. Its brush value is:
 
 ```json
 {
@@ -119,8 +120,10 @@ threads and shared between biome entries. Keep them immutable and thread-safe.
 
 The context exposes the anchor through `origin()`, the biome ID through `biome()`, and a random generator
 through `random()`. Use that supplied generator. RTG seeds each brush's stream from the world seed,
-biome, brush ID and chunk, independently of native generation. Random calls can affect later attempts
-of the same brush, but don't change another brush's stream. Don't retain the generator or context after returning.
+biome, brush ID and chunk, independently of native generation. In legacy/single-eligible-variant
+recipes, random calls can affect later attempts of the same brush. With multiple eligible regional
+variants, streams also include variant identity, and object randomness is separate from regional
+acceptance. Don't retain the generator or context after returning.
 
 ### Block access
 
@@ -286,3 +289,42 @@ Fallen-tree variants accept registered block materials, including stripped timbe
 blocks. Blocks with a pillar axis are oriented horizontally; other blocks use their default
 state. Air, fluid-containing blocks and block entities are rejected. All segments still require
 suitable ground, clearance, biome membership and block survival before the line is placed.
+
+## Regional recipe format
+
+Recipe-book schema **2** supports independent regional variants. Schema 1 legacy `brushes` recipes
+remain readable, and schema 2 may also contain legacy recipes. Within a biome, use either `brushes`
+or `variants`, not both. For example, a schema-2 biome entry can contain:
+
+```json
+{
+  "suppressVanilla": true,
+  "suppressAll": false,
+  "overrides": {},
+  "depositLimits": {},
+  "vanillaFirst": false,
+  "variants": [
+    { "id": "example:mature", "name": "Mature woodland", "weight": 70, "brushes": [] },
+    { "id": "example:young", "name": "Young woodland", "weight": 30, "brushes": [] }
+  ]
+}
+```
+
+Replace the empty lists with normal brushes. Empty lists are valid and intentionally place no RTG
+brush decorations. The book's top-level `version` must be 2 when explicit variants are used.
+
+Each biome supports up to 64 variants, with unique namespaced IDs and up to 64 brushes per variant.
+Brush IDs must be unique within a variant; duplicated recipes can retain the same brush IDs.
+Weights are finite relative values from 0 to 1000000 in data, with zero excluding a variant and at
+least one positive weight required. Workbench uses a practical 0-100 slider. Reordering variants
+or renaming display labels does not change ownership; changing IDs or relative weights can.
+
+Use the existing `rtg:decoration` / `rtg:settings` definition transactions to edit variant recipes
+and weights. When converting a legacy recipe, remove its `brushes` property and supply `variants`
+with schema version 2 in the same transaction. Native-feature policy, deposit limits and decoration
+order remain biome-wide. Regional surface recipes and regional native-feature selection are not included.
+
+Multiple eligible variants are blended at placement anchors using deterministic world-coordinate
+weights, not chunk-wide recipe switches. An object uses one variant's recipe; its shape is not
+interpolated between recipes. Existing legacy recipes and a single eligible variant bypass regional
+sampling. Player distribution settings are documented in [configuration](CONFIGURATION.md#regional-decoration).

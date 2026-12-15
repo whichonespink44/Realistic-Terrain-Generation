@@ -78,7 +78,7 @@ public final class ColdPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "4781275117cc6453d54a4cb7d368620c063db7e986db62dfa90296a3d34250fb"),
+                "06cc187ce7b71aaa4d69392ea8c7791d9b15550d6344f7f3642f90371dc54aa5"),
             "Exact cold samples, freezing, support, choices and callback order");
         cacheLifetime(first, second);
         lazySampling(first);
