@@ -53,15 +53,15 @@ final class ProfileBiomeSelectionTest {
         for (var biome : List.of(Biomes.OCEAN, Biomes.FOREST, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS,
             Biomes.FROZEN_PEAKS, Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES, Biomes.DEEP_DARK)) {
             fallback.biome = registry.getOrThrow(biome);
-            for (double continentalness : new double[]{Math.nextDown(.05), .05, Math.nextUp(.05)}) {
-                for (double erosion : new double[]{-.45, -.25, .05, .3, .4}) {
-                    for (double height : new double[]{72, 115, 155}) {
+            for (double continentality : new double[] { Math.nextDown(.05), .05, Math.nextUp(.05) }) {
+                for (double erosion : new double[] { -.45, -.25, .05, .3, .4 }) {
+                    for (double height : new double[] { 72, 115, 155 }) {
                         double depth = (height - 128) / 128;
-                        for (double d : new double[]{Math.nextDown(depth), depth, Math.nextUp(depth)}) {
-                            for (int y : new int[]{-16, 10, 20, 40}) {
-                                for (double temperature : new double[]{Math.nextDown(.05), .05, Math.nextUp(.05)}) {
+                        for (double d : new double[] { Math.nextDown(depth), depth, Math.nextUp(depth) }) {
+                            for (int y : new int[] { -16, 10, 20, 40 }) {
+                                for (double temperature : new double[] { Math.nextDown(.05), .05, Math.nextUp(.05) }) {
                                     calls.clear();
-                                    var sampler = sampler(calls, continentalness, erosion, d, temperature);
+                                    var sampler = sampler(calls, continentality, erosion, d, temperature);
                                     var result = source.getNoiseBiome(-3, y, 7, sampler);
                                     String id = result.unwrapKey().orElseThrow().identifier().toString();
                                     check(result == registry.getOrThrow(result.unwrapKey().orElseThrow()),
@@ -119,7 +119,7 @@ final class ProfileBiomeSelectionTest {
 
         var forbidden = new Probe("unused", 0, calls);
         return new Climate.Sampler(new Probe("temperature", t, calls), forbidden,
-            new Probe("continentalness", c, calls), new Probe("erosion", e, calls),
+            new Probe("continentality", c, calls), new Probe("erosion", e, calls),
             new Probe("depth", d, calls), forbidden, List.of());
     }
 

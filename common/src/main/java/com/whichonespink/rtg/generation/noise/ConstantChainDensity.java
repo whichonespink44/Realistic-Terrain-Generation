@@ -1,6 +1,5 @@
 package com.whichonespink.rtg.generation.noise;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -23,19 +22,23 @@ public final class ConstantChainDensity implements DensityFunction {
     private final double minimum;
     private final double maximum;
     private final DensityFunction input;
-    private final double[] constants;
-    private final boolean[] multiply;
+    private final double mul;
+    private final double add;
+    private final double mappingConstant;
+    private final DensityFunctions.MulOrAdd.Type mappingType;
 
     private ConstantChainDensity(DensityFunctions.MulOrAdd source, DensityFunction input,
-                                 double[] constants, boolean[] multiply) {
+                                 double mul, double add, double mappingConstant, DensityFunctions.MulOrAdd.Type mappingType) {
 
         // Preserve visitor identity without retaining the outer native arithmetic node.
         mappingChild = source.input();
         minimum = source.minValue();
         maximum = source.maxValue();
         this.input = input;
-        this.constants = constants;
-        this.multiply = multiply;
+        this.mul = mul;
+        this.add = add;
+        this.mappingConstant = mappingConstant;
+        this.mappingType = mappingType;
     }
 
     public static DensityFunction adapt(DensityFunction source) {
@@ -45,40 +48,46 @@ public final class ConstantChainDensity implements DensityFunction {
             return source;
         }
 
-        DensityFunction child = outer.input();
-        double constant = outer.argument();
-        boolean product = outer.specificType() == DensityFunctions.MulOrAdd.Type.MUL;
-        if (child instanceof ConstantChainDensity chain) {
-            int count = chain.constants.length;
-            double[] constants = Arrays.copyOf(chain.constants, count + 1);
-            boolean[] multiply = Arrays.copyOf(chain.multiply, count + 1);
-            constants[count] = constant;
-            multiply[count] = product;
-            return new ConstantChainDensity(outer, chain.input, constants, multiply);
+        double mul = 1.0;
+        double add = 0.0;
+        DensityFunction input;
+        switch (outer.input()) {
+            case null -> throw new NullPointerException();
+            case ConstantChainDensity chain -> {
+                mul = chain.mul;
+                add = chain.add;
+                input = chain.input;
+            }
+            case DensityFunctions.MulOrAdd inner -> {
+                switch (inner.specificType()) {
+                    case MUL -> mul = inner.argument();
+                    case ADD -> add = inner.argument();
+                }
+                input = inner.input();
+            }
+            default -> {
+                return source;
+            }
         }
 
-        Objects.requireNonNull(child);
-        if (!(child instanceof DensityFunctions.MulOrAdd inner)) {
-            return source;
+        double outerConstant = outer.argument();
+        DensityFunctions.MulOrAdd.Type outerType = outer.specificType();
+        switch (outerType) {
+            case MUL -> {
+                mul *= outerConstant;
+                add *= outerConstant;
+            }
+            case ADD -> {
+                add += outerConstant;
+            }
         }
 
-        return new ConstantChainDensity(outer, inner.input(),
-            new double[]{inner.argument(), constant},
-            new boolean[]{inner.specificType() == DensityFunctions.MulOrAdd.Type.MUL, product});
+        return new ConstantChainDensity(outer, input, mul, add, outerConstant, outerType);
     }
 
     private double transform(double value) {
 
-        for (int i = 0; i < constants.length; i++) {
-            if (multiply[i]) {
-                value = value * constants[i];
-            }
-            else {
-                value = value + constants[i];
-            }
-        }
-
-        return value;
+        return value * mul + add;
     }
 
     @Override
@@ -99,17 +108,8 @@ public final class ConstantChainDensity implements DensityFunction {
     @Override
     public DensityFunction mapChildren(Visitor visitor) {
 
-        int last = constants.length - 1;
-        DensityFunctions.MulOrAdd.Type type;
-        if (multiply[last]) {
-            type = DensityFunctions.MulOrAdd.Type.MUL;
-        }
-        else {
-            type = DensityFunctions.MulOrAdd.Type.ADD;
-        }
-
         // Recreate only for remapping so native bounds and visitor semantics stay intact.
-        var source = new DensityFunctions.MulOrAdd(type, mappingChild, minimum, maximum, constants[last]);
+        var source = new DensityFunctions.MulOrAdd(mappingType, mappingChild, minimum, maximum, mappingConstant);
         return adapt(source.mapChildren(visitor));
     }
 
@@ -123,6 +123,20 @@ public final class ConstantChainDensity implements DensityFunction {
     public double maxValue() {
 
         return maximum;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+
+        if (o == null || getClass() != o.getClass()) return false;
+        ConstantChainDensity that = (ConstantChainDensity) o;
+        return Double.compare(mappingConstant, that.mappingConstant) == 0 && Objects.equals(mappingChild, that.mappingChild) && mappingType == that.mappingType;
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hash(mappingChild, mappingConstant, mappingType);
     }
 
     @Override

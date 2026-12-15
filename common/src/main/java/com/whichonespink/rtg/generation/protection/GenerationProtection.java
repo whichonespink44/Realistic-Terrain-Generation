@@ -64,7 +64,7 @@ public final class GenerationProtection {
 
     public static boolean active(ChunkGenerator generator) {
 
-        return generator.getBiomeSource() instanceof RtgBiomeSource biomeSource && biomeSource.complete();
+        return generator.getBiomeSource() instanceof RtgBiomeSource;
     }
 
     public static boolean suppressFeature(ChunkGenerator generator, Identifier id) {

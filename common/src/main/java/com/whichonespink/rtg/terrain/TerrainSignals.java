@@ -8,7 +8,7 @@ import com.whichonespink.rtg.generation.noise.RiverRouting;
 /**
  * Geographic noise values at a horizontal position, used to evaluate terrain masks and select biomes.
  *
- * <p>The abbreviated components are continentalness ({@code c}), erosion ({@code e}), temperature
+ * <p>The abbreviated components are continentality ({@code c}), erosion ({@code e}), temperature
  * ({@code t}), humidity ({@code h}) and weirdness ({@code w}). These are noise values, not block heights
  * or biome IDs. River and lake signals are separate inputs so freshwater geography can vary independently
  * of the ridge shapes carried by weirdness.
@@ -33,7 +33,7 @@ public record TerrainSignals(double c, double e, double t, double h, double w, d
 
         var p = new DensityFunction.SinglePointContext(x, 128, z);
         double weirdness = sampler.weirdness().compute(p);
-        double continentalness = sampler.continentalness().compute(p);
+        double continentality = sampler.continentalness().compute(p);
         double erosion = sampler.erosion().compute(p);
         double temperature = sampler.temperature().compute(p);
         double humidity = sampler.humidity().compute(p);
@@ -47,6 +47,6 @@ public record TerrainSignals(double c, double e, double t, double h, double w, d
             lake = routing.lake().compute(p);
         }
 
-        return new TerrainSignals(continentalness, erosion, temperature, humidity, weirdness, river, lake);
+        return new TerrainSignals(continentality, erosion, temperature, humidity, weirdness, river, lake);
     }
 }

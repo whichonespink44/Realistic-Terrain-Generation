@@ -54,7 +54,7 @@ public final class WorldSettingsBaseline {
         else {
             var resource = resources.getResource(Rtg.id(
                 bundled ? "baseline_v1/approved_settings.json" : "approved_settings.json"));
-            tuning = GenerationSettings.defaults();
+            tuning = GenerationSettings.completePreset();
             if (resource.isPresent()) {
                 try (var reader = resource.get().openAsReader()) {
                     tuning = new Gson().fromJson(reader, GenerationSettings.class);

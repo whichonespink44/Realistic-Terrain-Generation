@@ -4,7 +4,7 @@
     "type": "minecraft:interpolated",
     "argument": {
       "type": "minecraft:range_choice",
-      "input": "rtg:terrain/y",
+      "input": "rtg:terrain/base/y",
       "max_exclusive": 321.0,
       "min_inclusive": -60.0,
       "when_in_range": {
@@ -25,7 +25,7 @@
       "type": "minecraft:interpolated",
       "argument": {
         "type": "minecraft:range_choice",
-        "input": "rtg:terrain/y",
+        "input": "rtg:terrain/base/y",
         "max_exclusive": 321.0,
         "min_inclusive": -60.0,
         "when_in_range": {
@@ -56,7 +56,7 @@
             "type": "minecraft:interpolated",
             "argument": {
               "type": "minecraft:range_choice",
-              "input": "rtg:terrain/y",
+              "input": "rtg:terrain/base/y",
               "max_exclusive": 321.0,
               "min_inclusive": -60.0,
               "when_in_range": {
@@ -75,7 +75,7 @@
             "type": "minecraft:interpolated",
             "argument": {
               "type": "minecraft:range_choice",
-              "input": "rtg:terrain/y",
+              "input": "rtg:terrain/base/y",
               "max_exclusive": 321.0,
               "min_inclusive": -60.0,
               "when_in_range": {

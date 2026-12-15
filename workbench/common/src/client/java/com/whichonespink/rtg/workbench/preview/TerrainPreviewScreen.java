@@ -112,13 +112,14 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
             catch (Exception e) {
                 readable = false;
                 error = "Cannot read source settings: " + e.getMessage();
-                draft = applied = comparison = GenerationSettings.defaults();
+                draft = applied = comparison = GenerationSettings.completePreset();
             }
         }
 
         side = Math.min(190, Math.max(135, width / 3));
         perPage = Math.max(1, Math.min(5, (height - 150) / 43));
-        page = Math.min(page, ((WorkbenchTerrainControls.controlCount(draft) - 1) / perPage));
+        var controlDefs = WorkbenchTerrainControls.forSettings(draft);
+        page = Math.min(page, ((controlDefs.length - 1) / perPage));
         button("Back", 8, 8, 48, this::onClose);
         button("Pin edits", 62, 8, 65, () -> {
             comparison = draft;
@@ -132,17 +133,8 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
             rebuildWidgets();
             schedule();
         });
-        if (!organised) {
-            button("Restore baseline", 228, 8, 108, () -> {
-                draft = GenerationSettings.defaults();
-                dirty = true;
-                error = null;
-                rebuildWidgets();
-                schedule();
-            });
-        }
 
-        if (!organised) {
+        /*if (!organised) {
             button("Complete", 342, 8, 77, () -> {
                 draft = GenerationSettings.completePreset();
                 page = 0;
@@ -152,17 +144,16 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
                 schedule();
             }).setTooltip(Tooltip.create(Component.literal(
                 "Load the complete 55-biome experiment. Profiles restores the earlier three-profile experiment.")));
-        }
+        }*/
 
-        int first = page * perPage, last = Math.min(WorkbenchTerrainControls.controlCount(draft), first + perPage);
+        int first = page * perPage, last = Math.min(controlDefs.length, first + perPage);
         for (int i = first; i < last; i++) {
-            final int index = WorkbenchTerrainControls.controlIndex(draft, i);
+            var controlDef = controlDefs[i];
             int y = 71 + (i - first) * 43;
-            var slider = addRenderableWidget(new Control(8, y, side - 40, index));
-            slider.setTooltip(Tooltip.create(Component.literal(WorkbenchTerrainControls.help(index))));
+            var slider = addRenderableWidget(new Control(8, y, side - 40, controlDef));
+            slider.setTooltip(Tooltip.create(Component.literal(controlDef.helpMessage)));
             button("R", side - 28, y, 22, () -> {
-                draft = WorkbenchTerrainControls.edit(draft, index,
-                    WorkbenchTerrainControls.value(GenerationSettings.defaults(), index));
+                draft = controlDef.edit(draft, controlDef.value(GenerationSettings.completePreset()));
                 dirty = true;
                 rebuildWidgets();
                 schedule();
@@ -182,7 +173,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
             rebuildWidgets();
         });
         button(">", side - 36, height - 65, 28, () -> {
-            page = Math.min((WorkbenchTerrainControls.controlCount(draft) - 1) / perPage, page + 1);
+            page = Math.min((controlDefs.length - 1) / perPage, page + 1);
             rebuildWidgets();
         });
         int gx = side + 10;
@@ -225,7 +216,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
         coordinate(gx, 60, true);
         coordinate(gx + 78, 60, false);
         button("Save draft & back", 8, height - 28, 115, this::onClose);
-        if (!organised) {
+        /*if (!organised) {
             button("Profiles", 128, height - 28, 65, () -> {
                 draft = GenerationSettings.profilesPreset();
                 page = 0;
@@ -235,7 +226,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
                 schedule();
             }).setTooltip(Tooltip.create(Component.literal(
                 "Load coordinated lowland plains, uplands and rugged mountains. Apply to regenerate the Overworld.")));
-        }
+        }*/
 
         if (!organised) {
             button("Readout", 197, height - 28, 82, () -> minecraft.gui.setScreen(new WorldReadoutScreen(this)));
@@ -521,21 +512,21 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
 
     private final class Control extends AbstractSliderButton {
 
-        private final int index;
+        private final WorkbenchTerrainControls.ControlDef controlDef;
 
-        Control(int x, int y, int w, int i) {
+        Control(int x, int y, int w, WorkbenchTerrainControls.ControlDef controlDef) {
 
             super(x, y, w, 20, Component.empty(),
-                (WorkbenchTerrainControls.value(draft, i) - WorkbenchTerrainControls.minimum(i))
-                    / (WorkbenchTerrainControls.maximum(i) - WorkbenchTerrainControls.minimum(i)));
-            index = i;
+                (controlDef.value(draft) - controlDef.minimum())
+                    / (controlDef.maximum() - controlDef.minimum()));
+            this.controlDef = controlDef;
             updateMessage();
         }
 
         private double amount() {
 
-            return Math.round((WorkbenchTerrainControls.minimum(index)
-                + value * (WorkbenchTerrainControls.maximum(index) - WorkbenchTerrainControls.minimum(index)))
+            return Math.round((controlDef.minimum()
+                + value * (controlDef.maximum() - controlDef.minimum()))
                 * 100) / 100.0;
         }
 
@@ -543,13 +534,13 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
         protected void updateMessage() {
 
             setMessage(Component.literal(
-                String.format(Locale.ROOT, "%.2f%s", amount(), WorkbenchTerrainControls.unit(index))));
+                String.format(Locale.ROOT, "%.2f%s", amount(), controlDef.unit)));
         }
 
         @Override
         protected void applyValue() {
 
-            draft = WorkbenchTerrainControls.edit(draft, index, amount());
+            draft = controlDef.edit(draft, amount());
             dirty = true;
             lastEdit = System.nanoTime();
             schedule();
@@ -561,30 +552,19 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
 
         g.fill(0, 0, width, height, 0xFF202720);
         g.fill(0, 32, side, height - 34, 0xFF29302A);
-        String terrainLabel;
-        if (draft.complete()) {
-            terrainLabel = "RTG complete terrain";
-        }
-        else if (draft.profiles()) {
-            terrainLabel = "RTG terrain profiles";
-        }
-        else if (draft.customTerrain()) {
-            terrainLabel = "Base terrain";
-        }
-        else {
-            terrainLabel = "RTG Overworld terrain";
-        }
+        String terrainLabel = "RTG complete terrain";
 
         g.text(font, terrainLabel, 8, 38, 0xFFEFF2E7, false);
-        for (int i = page * perPage; i < Math.min(WorkbenchTerrainControls.controlCount(draft),
-            (page + 1) * perPage); i++) {
-            g.text(font, WorkbenchTerrainControls.label(WorkbenchTerrainControls.controlIndex(draft, i)), 8,
+        var controlDefs = WorkbenchTerrainControls.forSettings(draft);
+        for (int i = page * perPage; i < Math.min(controlDefs.length, (page + 1) * perPage); i++) {
+            var controlDef = controlDefs[i];
+            g.text(font, controlDef.label, 8,
                 60 + (i - page * perPage) * 43, 0xFFEFF2E7,
                 false);
         }
 
-        g.text(font, (page * perPage + 1) + "-" + Math.min(WorkbenchTerrainControls.controlCount(draft),
-                (page + 1) * perPage) + " / " + WorkbenchTerrainControls.controlCount(draft), 42, height - 59, 0xFFB5C0AF,
+        g.text(font, (page * perPage + 1) + "-" + Math.min(controlDefs.length,
+                (page + 1) * perPage) + " / " + controlDefs.length, 42, height - 59, 0xFFB5C0AF,
             false);
         g.text(font, "X", side + 10, 66, 0xFFEFF2E7, false);
         g.text(font, "Z", side + 88, 66, 0xFFEFF2E7, false);

@@ -41,7 +41,7 @@ public final class WorldGenerationSetup {
             source.bindBiomes(server.registryAccess().lookupOrThrow(Registries.BIOME));
             var tuning = WorldSettingsSnapshot.applied(server);
             source.applyWorldSettings(tuning.world());
-            if (GenerationIdentity.bundled(generator) && tuning.complete()) {
+            if (GenerationIdentity.bundled(generator)) {
                 BiomeClimateOverrides.apply(server.registryAccess().lookupOrThrow(Registries.BIOME));
             }
         }

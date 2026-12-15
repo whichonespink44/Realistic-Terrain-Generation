@@ -83,10 +83,6 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
                 list.add((at.has("selected_terrain_family") ? "Selected terrain family: " : "Dominant profile: ") + at.get("dominant_profile").getAsString());
             }
 
-            if (at.has("arid_region_experiment")) {
-                list.add("Arid experiment: " + at.get("arid_region_experiment") + " | Province: " + at.get("arid_province_weight") + " | Mesa: " + at.get("arid_mesa_weight"));
-            }
-
             if (at.has("selection_reason")) {
                 list.add("Selection: " + at.get("selection_reason").getAsString());
             }

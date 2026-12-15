@@ -24,6 +24,8 @@ import com.whichonespink.rtg.terrain.TerrainSignals;
  */
 public final class InitialBiomeSelection {
 
+    public static final int PROBE_START_Y = 320;
+
     public InitialBiomeSelection() {
 
         this(PlacementDefinitions.baseline());
@@ -81,7 +83,7 @@ public final class InitialBiomeSelection {
 
             return switch (signal) {
                 case TEMPERATURE -> signals.t();
-                case CONTINENTALNESS -> signals.c();
+                case CONTINENTALITY -> signals.c();
                 case LOCAL_HEIGHT -> height;
                 case RIVER_INFLUENCE -> river;
                 case LAKE_INFLUENCE -> TerrainMasks.lakeStrength(signals);
@@ -165,20 +167,18 @@ public final class InitialBiomeSelection {
 
         private TerrainSignals signals;
         private double height, mountain;
-        private boolean arid;
         private double lowland = Double.NaN;
 
-        LandContext(TerrainSignals signals, double height, double mountain, boolean arid) {
+        LandContext(TerrainSignals signals, double height, double mountain) {
 
-            set(signals, height, mountain, arid);
+            set(signals, height, mountain);
         }
 
-        LandContext set(TerrainSignals signals, double height, double mountain, boolean arid) {
+        LandContext set(TerrainSignals signals, double height, double mountain) {
 
             this.signals = signals;
             this.height = height;
             this.mountain = mountain;
-            this.arid = arid;
             lowland = Double.NaN;
             return this;
         }
@@ -193,7 +193,6 @@ public final class InitialBiomeSelection {
                 case LOCAL_HEIGHT -> height;
                 case MOUNTAIN_INFLUENCE -> mountain;
                 case COLD_REGION_MEMBERSHIP -> coldRegion(signals.t()) ? 1 : 0;
-                case ARID_REGIONS_ENABLED -> arid ? 1 : 0;
                 case ARID_PROVINCE -> TerrainMasks.aridProvince(signals);
                 case MESA_INFLUENCE -> TerrainMasks.aridMesa(signals);
                 case PLATEAU_INFLUENCE -> TerrainMasks.mask("plateaus", signals);
@@ -245,9 +244,9 @@ public final class InitialBiomeSelection {
     /**
      * Necessary marine condition shared with cheap shoreline-probe rejection.
      */
-    public boolean mayBeMarine(double continentalness) {
+    public boolean mayBeMarine(double continentality) {
 
-        return COAST.mayBeMarine(continentalness);
+        return COAST.mayBeMarine(continentality);
     }
 
     public static boolean coldRegion(double temperature) {
@@ -262,7 +261,7 @@ public final class InitialBiomeSelection {
 
     public BiomeChoice choose(TerrainSignals s, double height, int y) {
 
-        return choose(s, height, y, false, false, false, true, false);
+        return choose(s, height, y, false, false, true, false);
     }
 
     /**
@@ -270,11 +269,11 @@ public final class InitialBiomeSelection {
      */
     BiomeChoice classifySurfaceForProbe(TerrainSignals signals, double height) {
 
-        return choose(signals, height, 320, false, true, false, true, false);
+        return choose(signals, height, PROBE_START_Y, true, false, true, false);
     }
 
-    BiomeChoice choose(TerrainSignals s, double height, int y, boolean aridRegions, boolean coastal,
-                       boolean steepCoast, boolean allowWetlands, boolean enclosedWetland) {
+    BiomeChoice choose(TerrainSignals s, double height, int y, boolean coastal, boolean steepCoast,
+                       boolean allowWetlands, boolean enclosedWetland) {
 
         Contexts contexts = CONTEXTS.get();
         if (contexts.busy) {
@@ -283,7 +282,7 @@ public final class InitialBiomeSelection {
 
         contexts.busy = true;
         try {
-            return chooseWithContexts(s, height, y, aridRegions, coastal, steepCoast, allowWetlands,
+            return chooseWithContexts(s, height, y, coastal, steepCoast, allowWetlands,
                 enclosedWetland, contexts);
         }
         finally {
@@ -306,12 +305,11 @@ public final class InitialBiomeSelection {
         private final MarineContext marine = new MarineContext(0, 0, 0, false);
         private final FreshwaterContext freshwater = new FreshwaterContext(null, 0, 0);
         private final InitialWetlandContext wetland = new InitialWetlandContext(0, 0, 0);
-        private final LandContext land = new LandContext(null, 0, 0, false);
+        private final LandContext land = new LandContext(null, 0, 0);
     }
 
-    private BiomeChoice chooseWithContexts(TerrainSignals s, double height, int y, boolean aridRegions,
-                                           boolean coastal, boolean steepCoast, boolean allowWetlands,
-                                           boolean enclosedWetland, Contexts contexts) {
+    private BiomeChoice chooseWithContexts(TerrainSignals s, double height, int y, boolean coastal, boolean steepCoast,
+                                           boolean allowWetlands, boolean enclosedWetland, Contexts contexts) {
 
         double c = s.c(), e = s.e(), t = s.t(), h = s.h(), w = s.w();
         double mountains = TerrainMasks.mask("mountains", s), wet = TerrainMasks.mask("wetlands", s),
@@ -373,7 +371,7 @@ public final class InitialBiomeSelection {
                 selected.runtimeBiome().equals(ROCKY_SHORE) ? "Rocky coastal margin" : "Low coastal margin");
         }
 
-        var selected = LAND.select(contexts.land.set(s, height, mountains, aridRegions));
+        var selected = LAND.select(contexts.land.set(s, height, mountains));
         return pick(selected.candidate().runtimeBiome(), selected.candidate().family(), selected.reason());
     }
 

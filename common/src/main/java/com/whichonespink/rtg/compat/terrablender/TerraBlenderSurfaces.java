@@ -50,7 +50,7 @@ public final class TerraBlenderSurfaces {
 
     public static void apply(NoiseGeneratorSettings settings, HolderGetter<Biome> biomes) {
 
-        if (!AVAILABLE || !com.whichonespink.rtg.biome.RtgBiomeSource.active(settings)) {
+        if (!AVAILABLE) {
             return;
         }
 

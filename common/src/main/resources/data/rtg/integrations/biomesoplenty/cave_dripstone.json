@@ -6,7 +6,7 @@
       "weight": 2,
       "when": [
         {
-          "signal": "continentalness",
+          "signal": "continentality",
           "operator": "ge",
           "value": 0.50
         }

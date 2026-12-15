@@ -103,10 +103,10 @@ final class BiomePlacementQueriesTest {
         var answers = map(fixture.queries, "openBanks");
         int[] callbacks = {0};
         var selection = new BiomePlacementQueries.BankSelection() {
-            public BiomeChoice choose(Climate.Sampler sampler, int x, int y, int z, boolean arid) {
+            public BiomeChoice choose(Climate.Sampler sampler, int x, int y, int z) {
 
                 callbacks[0]++;
-                check(sampler == fixture.sampler && x == -36 && y == 320 && z == -36 && arid,
+                check(sampler == fixture.sampler && x == -36 && y == 320 && z == -36,
                     "Bank callback retains its sampler, coordinates and mode");
                 var site = fixture.queries.point(sampler, x, z);
                 fixture.queries.shore(sampler, x, z, site.height());
@@ -114,11 +114,11 @@ final class BiomePlacementQueriesTest {
                 return new BiomeChoice(open ? "plains" : "forest", "L", "fixture");
             }
         };
-        check(fixture.queries.openBank(fixture.sampler, 0, 0, 70, true, selection) == open,
+        check(fixture.queries.openBank(fixture.sampler, 0, 0, 70, selection) == open,
             "Nested bank selection result");
         check(callbacks[0] == 1 && answers.size() == 1 && answers.get(0L).equals(open),
             "Capacity is checked after nested work, before storing the bank result");
-        check(fixture.queries.openBank(fixture.sampler, 0, 0, 70, true, selection) == open && callbacks[0] == 1,
+        check(fixture.queries.openBank(fixture.sampler, 0, 0, 70, selection) == open && callbacks[0] == 1,
             "Both positive and negative bank results avoid repeated callbacks");
     }
 
@@ -126,14 +126,14 @@ final class BiomePlacementQueriesTest {
 
         return switch (name) {
             case "shores" -> queries.shore(sampler, 0, 0, 128);
-            case "openBanks" -> queries.openBank(sampler, 0, 0, 128, false, BiomePlacementQueriesTest::unexpectedBank);
+            case "openBanks" -> queries.openBank(sampler, 0, 0, 128, BiomePlacementQueriesTest::unexpectedBank);
             case "wetlandPockets" -> queries.enclosedWetland(sampler, 0, 0, MARGIN);
             case "inlandChannels" -> queries.inlandChannel(sampler, 0, 0);
             default -> throw new AssertionError(name);
         };
     }
 
-    private static BiomeChoice unexpectedBank(Climate.Sampler sampler, int x, int y, int z, boolean arid) {
+    private static BiomeChoice unexpectedBank(Climate.Sampler sampler, int x, int y, int z) {
 
         throw new AssertionError("Dry terrain must not invoke bank selection");
     }

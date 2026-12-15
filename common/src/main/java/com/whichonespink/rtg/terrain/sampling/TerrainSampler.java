@@ -182,7 +182,7 @@ public final class TerrainSampler {
         var out = new LinkedHashMap<String, Double>();
         out.put("temperature", r.temperature().compute(c));
         out.put("humidity", r.vegetation().compute(c));
-        out.put("continentalness", r.continents().compute(c));
+        out.put("continentality", r.continents().compute(c));
         var riverSignals = TerrainSignals.sample(random.sampler(), x, z);
         out.put("river_corridor_signal", riverSignals.river());
         out.put("lake_noise", riverSignals.lake());

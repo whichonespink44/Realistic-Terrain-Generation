@@ -11,7 +11,7 @@
           "type": "minecraft:add",
           "argument1": "rtg:terrain/overworld_large_biomes/depth",
           "argument2": {
-            "type": "minecraft:flat_cache",
+            "type": "rtg:exact_horizontal_cache",
             "argument": {
               "type": "minecraft:mul",
               "argument1": "rtg:terrain/overworld_large_biomes/jaggedness",

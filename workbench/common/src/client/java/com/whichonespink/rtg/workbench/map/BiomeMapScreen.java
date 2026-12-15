@@ -685,10 +685,6 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         try {
             var root = server.getWorldPath(LevelResource.ROOT);
             var tuning = WorldSettingsSnapshot.applied(server);
-            if (!tuning.complete()) {
-                status = "Map requires Complete RTG terrain.";
-                return;
-            }
 
             long seed = server.overworld().getSeed();
             var registries = server.registryAccess();

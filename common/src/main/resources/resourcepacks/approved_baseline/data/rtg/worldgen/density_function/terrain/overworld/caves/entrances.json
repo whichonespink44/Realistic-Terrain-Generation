@@ -24,7 +24,7 @@
     },
     "argument2": {
       "type": "minecraft:add",
-      "argument1": "rtg:terrain/overworld/caves/spaghetti_roughness_function",
+      "argument1": "rtg:terrain/base/caves/spaghetti_roughness_function",
       "argument2": {
         "type": "minecraft:clamp",
         "input": {

@@ -138,16 +138,15 @@ public final class SurfaceEditor {
         });
         view.note(
             "Existing drafts start with water painting OFF. Restore water defaults enables both global treatments. Biome bank overrides are preserved.");
-        if (session.draft().complete()) {
-            view.heading("Coastal cliffs");
-            String label = "Styled cliffs";
-            if (session.draft().coast().cliffs().surfaces() == GenerationSettings.CliffSurface.BIOME) {
-                label = "Biome surfaces";
-            }
 
-            view.row("Cliff surfaces: " + label, this::toggleCliffSurfaces);
-            view.row("Cliff palettes", this::openCliffs);
+        view.heading("Coastal cliffs");
+        String label = "Styled cliffs";
+        if (session.draft().coast().cliffs().surfaces() == GenerationSettings.CliffSurface.BIOME) {
+            label = "Biome surfaces";
         }
+
+        view.row("Cliff surfaces: " + label, this::toggleCliffSurfaces);
+        view.row("Cliff palettes", this::openCliffs);
 
         view.heading("Surface shading");
         view.note(
@@ -320,9 +319,6 @@ public final class SurfaceEditor {
             save.accept(current.with(14, (current.integer(14) + 1) % 7));
             view.rebuildEditor();
         });
-        if (!session.draft().complete()) {
-            view.note("Surface-shading treatment is active in the Complete terrain preset.");
-        }
 
         view.row("Eligible ground: " + current.ground().size() + " selected", () -> {
             rockMaterial = -2;

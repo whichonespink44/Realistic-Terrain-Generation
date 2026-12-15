@@ -12,28 +12,28 @@ import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
 import com.whichonespink.rtg.biome.placement.definition.PlacementJson;
 
 /**
- * Defines the height, continentalness and freshwater thresholds used to classify marine beds and potential
+ * Defines the height, continentality and freshwater thresholds used to classify marine beds and potential
  * shores. InitialBiomeSelection uses these gates for initial ownership, while BiomePlacementQueries uses them
  * to identify possible freshwater margins and decide which sites need shoreline probes.
  *
- * <p>Marine eligibility protects configured wetland waterlines before applying the continentalness shortcut.
+ * <p>Marine eligibility protects configured wetland waterlines before applying the continentality shortcut.
  * In the overlap with inland terrain, river and wetland influence can reject marine ownership. Shore height
  * alone doesn't establish an ocean connection. ShoreConnection performs that separate bounded check.
  *
- * <p>Parsing validates finite values, ranges and the ordering of coastal heights and continentalness thresholds.
+ * <p>Parsing validates finite values, ranges and the ordering of coastal heights and continentality thresholds.
  * These values govern biome classification. They don't set the world's fluid level or inspect water blocks.
  */
 public final class CoastalDefinition {
 
-    public final double seaLevel, deepHeight, maximumContinentalness, freshwaterInfluence,
-        freshwaterContinentalness, shoreCeiling, steepSlope;
+    public final double seaLevel, deepHeight, maximumContinentality, freshwaterInfluence,
+        freshwaterContinentality, shoreCeiling, steepSlope;
     private final double wetlandWaterlineInset;
     private final double wetlandMarginInfluence;
 
     private CoastalDefinition(JsonObject root) {
 
-        PlacementJson.fields(root, "version", "id", "seaLevel", "deepHeight", "maximumContinentalness",
-            "freshwaterInfluence", "freshwaterContinentalness", "shoreCeiling", "steepSlope",
+        PlacementJson.fields(root, "version", "id", "seaLevel", "deepHeight", "maximumContinentality",
+            "freshwaterInfluence", "freshwaterContinentality", "shoreCeiling", "steepSlope",
             "wetlandWaterlineInset", "wetlandMarginInfluence");
         number(root, "version", 1, 1);
         PlacementJson.id(root.get("id").getAsString());
@@ -41,32 +41,32 @@ public final class CoastalDefinition {
         wetlandWaterlineInset = root.has("wetlandWaterlineInset") ? number(root, "wetlandWaterlineInset", 0, 1) : 0;
         wetlandMarginInfluence = root.has("wetlandMarginInfluence") ? number(root, "wetlandMarginInfluence", 0, 1) : 1;
         deepHeight = number(root, "deepHeight", -4096, 4096);
-        maximumContinentalness = number(root, "maximumContinentalness", -2, 2);
+        maximumContinentality = number(root, "maximumContinentality", -2, 2);
         freshwaterInfluence = number(root, "freshwaterInfluence", 0, 1);
-        freshwaterContinentalness = number(root, "freshwaterContinentalness", -2, 2);
+        freshwaterContinentality = number(root, "freshwaterContinentality", -2, 2);
         shoreCeiling = number(root, "shoreCeiling", -4096, 4096);
         steepSlope = number(root, "steepSlope", 0, 8);
         if (deepHeight >= seaLevel || shoreCeiling <= seaLevel) {
             throw new IllegalArgumentException("Invalid coastal height ordering");
         }
 
-        if (freshwaterContinentalness >= maximumContinentalness) {
+        if (freshwaterContinentality >= maximumContinentality) {
             throw new IllegalArgumentException("Invalid marine overlap interval");
         }
     }
 
-    public boolean marineBed(double height, double continentalness, double river, double wetland) {
+    public boolean marineBed(double height, double continentality, double river, double wetland) {
 
-        if (height >= seaLevel || !mayBeMarine(continentalness)) {
+        if (height >= seaLevel || !mayBeMarine(continentality)) {
             return false;
         }
 
-        // Protect marsh waterlines before the marine continentalness shortcut.
+        // Protect marsh waterlines before the marine continentality shortcut.
         if (wetland > wetlandMarginInfluence && height >= seaLevel - wetlandWaterlineInset) {
             return false;
         }
 
-        if (continentalness <= freshwaterContinentalness) {
+        if (continentality <= freshwaterContinentality) {
             return true;
         }
 
@@ -77,9 +77,9 @@ public final class CoastalDefinition {
         return true;
     }
 
-    public boolean shallowFreshwaterShelf(double height, double continentalness) {
+    public boolean shallowFreshwaterShelf(double height, double continentality) {
 
-        return height >= seaLevel - 4 && height < seaLevel && continentalness > freshwaterContinentalness;
+        return height >= seaLevel - 4 && height < seaLevel && continentality > freshwaterContinentality;
     }
 
     public boolean hasWetlandInfluence(double influence) {
@@ -87,9 +87,9 @@ public final class CoastalDefinition {
         return influence > wetlandMarginInfluence;
     }
 
-    public boolean mayBeMarine(double continentalness) {
+    public boolean mayBeMarine(double continentality) {
 
-        return continentalness < maximumContinentalness;
+        return continentality < maximumContinentality;
     }
 
     public boolean shoreHeight(double height) {
