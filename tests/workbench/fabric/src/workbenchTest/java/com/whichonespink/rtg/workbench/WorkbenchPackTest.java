@@ -24,11 +24,11 @@ final class WorkbenchPackTest {
 
         Path parent = Path.of("build/workbench-pack-checks");
         Files.createDirectories(parent);
-        Path root = Files.createTempDirectory(parent, "references-");
         var write = WorkbenchDataPack.class.getDeclaredMethod("write", Path.class, Path.class, JsonElement.class);
         write.setAccessible(true);
-        for (boolean baseline : new boolean[]{false, true}) {
-            if (baseline) {
+        for (boolean marked : new boolean[]{false, true}) {
+            Path root = Files.createTempDirectory(parent, "references-");
+            if (marked) {
                 Files.createDirectories(root.resolve("rtg"));
                 Files.writeString(root.resolve("rtg/generation-id"), "baseline_v1");
             }
@@ -44,16 +44,14 @@ final class WorkbenchPackTest {
                 Path target = root.resolve("datapacks/rtg-workbench/data/rtg/worldgen/density_function/terrain/"
                     + name + ".json");
                 write.invoke(null, root, target, input);
-                String prefix = baseline ? "baseline_v1/" : "";
+                check(!Files.exists(target), "No unversioned density file");
                 Path output = root.resolve("datapacks/rtg-workbench/data/rtg/worldgen/density_function/"
-                    + prefix + "terrain/" + name + ".json");
+                    + "baseline_v1/terrain/" + name + ".json");
                 var actual = JsonParser.parseString(Files.readString(output)).getAsJsonObject();
                 var expected = original.deepCopy();
-                if (baseline) {
-                    expected.addProperty("argument1", "rtg:baseline_v1/terrain/base/uplift");
-                    expected.getAsJsonArray("nested").set(0,
-                        new JsonPrimitive("rtg:baseline_v1/terrain/base/slope_folds"));
-                }
+                expected.addProperty("argument1", "rtg:baseline_v1/terrain/base/uplift");
+                expected.getAsJsonArray("nested").set(0,
+                    new JsonPrimitive("rtg:baseline_v1/terrain/base/slope_folds"));
 
                 check(actual.equals(expected), "Density references change but noise IDs remain shared: " + name);
                 check(input.equals(original), "Pack writing leaves source JSON unchanged");

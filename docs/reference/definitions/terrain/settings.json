@@ -9,20 +9,8 @@
     "oceanFloor": 27.0,
     "shelfHeight": 49.0
   },
-  "complete": true,
-  "customTerrain": true,
   "elevation": 0.0,
   "factor": 1.0,
-  "hills": {
-    "coastElevation": 0.0,
-    "coastSmoothing": 0.0,
-    "height": 100.0,
-    "inlandFull": 0.2,
-    "relief": 28.0,
-    "scale": 1.0,
-    "strength": 0.0
-  },
-  "jaggedness": 1.0,
   "profile": {
     "mountainHeight": 180.0,
     "mountainRelief": 65.0,
@@ -30,9 +18,7 @@
     "plainsRelief": 6.0,
     "scale": 0.65
   },
-  "profiles": true,
   "simplex": {
-    "aridRegions": true,
     "octaves": 3,
     "profiles": {
       "arid": {
@@ -66,7 +52,7 @@
         "strength": 1.0
       },
       "plateaus": {
-        "octaves": 2,
+        "octaves": 5,
         "relief": 18.0,
         "scale": 448.0,
         "strength": 1.0

@@ -93,7 +93,7 @@ public final class WorkbenchEditingSession {
         catch (Exception e) {
             error(e.getMessage());
             readable = false;
-            draft = applied = GenerationSettings.defaults();
+            draft = applied = GenerationSettings.completePreset();
         }
     }
 

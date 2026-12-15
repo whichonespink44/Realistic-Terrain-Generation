@@ -41,7 +41,7 @@ public final class CavePlacementTest {
         var unseeded = new Climate.Sampler(probe, probe, probe, probe, probe, probe, List.of());
         var digest = MessageDigest.getInstance("SHA-256");
         var choices = new HashSet<String>();
-        for (String biome : new String[]{"lush_caves", "dripstone_caves", "deep_dark", "plains"}) {
+        for (String biome : new String[] { "lush_caves", "dripstone_caves", "deep_dark", "plains" }) {
             var original = new BiomeChoice(biome, "V", "input");
             boolean host = biome.equals("lush_caves") || biome.equals("dripstone_caves");
             check(!baseline.eligible(original), "Single-candidate cave catalogues need no regional selection");
@@ -50,7 +50,7 @@ public final class CavePlacementTest {
                 continue;
             }
 
-            for (var sampler : new Climate.Sampler[]{first, second, unseeded, first}) {
+            for (var sampler : new Climate.Sampler[] { first, second, unseeded, first }) {
                 for (int x = -32769; x <= 32769; x += 1021) {
                     int z = -x / 3;
                     var dry = new TerrainSignals(-.5, 0, -.7, -.5, 0);
@@ -67,7 +67,7 @@ public final class CavePlacementTest {
                     check(context(placement) == context && context.regionKey() == region,
                         "Same-column queries retain their context and regional key");
                     check(context.value(PlacementContext.Signal.HUMIDITY) == wet.h()
-                            && context.value(PlacementContext.Signal.CONTINENTALNESS) == wet.c(),
+                            && context.value(PlacementContext.Signal.CONTINENTALITY) == wet.c(),
                         "Same-column queries refresh both eligibility signals");
                     check(result.family().equals(original.family()), "Variants retain the incoming family");
                     if (result != original) {
@@ -98,7 +98,7 @@ public final class CavePlacementTest {
             "Exact cave regions, variant choices and retained identity across samplers");
         var context = context(placement);
         for (var signal : PlacementContext.Signal.values()) {
-            if (signal == PlacementContext.Signal.HUMIDITY || signal == PlacementContext.Signal.CONTINENTALNESS) {
+            if (signal == PlacementContext.Signal.HUMIDITY || signal == PlacementContext.Signal.CONTINENTALITY) {
                 continue;
             }
 
@@ -131,11 +131,12 @@ public final class CavePlacementTest {
 
     private static long seed(Climate.Sampler sampler) {
 
-        if (sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null) {
-            return routing.woodlands().species().seed();
+        if (sampler.weirdness() instanceof Unsampled) {
+            return 0;
         }
 
-        return 0;
+        var routing = RiverRouting.requireSeeded(sampler.weirdness(), "Missing cave placement seed");
+        return routing.woodlands().species().seed();
     }
 
     private static PlacementContext context(CavePlacement placement) throws Exception {
@@ -148,13 +149,13 @@ public final class CavePlacementTest {
     private static PlacementDefinitions definitions() {
 
         var documents = PlacementDefinitions.baseline().documents();
-        for (String host : new String[]{"lush", "dripstone"}) {
+        for (String host : new String[] { "lush", "dripstone" }) {
             var group = documents.get(new DefinitionKey("rtg:placement", "rtg:cave_" + host + "_hosts"))
                 .getAsJsonArray("groups").get(0).getAsJsonObject();
             var alternatives = JsonParser.parseString("""
                 [{"biome":"minecraft:plains","family":"V","weight":2,"when":[
                   {"signal":"humidity","operator":"ge","value":0.45},
-                  {"signal":"continentalness","operator":"ge","value":0.0}]}]
+                  {"signal":"continentality","operator":"ge","value":0.0}]}]
                 """).getAsJsonArray();
             if (host.equals("dripstone")) {
                 alternatives.get(0).getAsJsonObject().addProperty("biome", "minecraft:forest");

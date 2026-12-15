@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:flat_cache",
+  "type": "rtg:exact_horizontal_cache",
   "argument": {
     "type": "minecraft:mul",
     "argument1": 0.16,
@@ -8,9 +8,9 @@
       "input": {
         "type": "minecraft:shifted_noise",
         "noise": "rtg:terrain/slope_folds",
-        "shift_x": "minecraft:shift_x",
+        "shift_x": "rtg:baseline_v1/terrain/base/shift_x",
         "shift_y": 0.0,
-        "shift_z": "minecraft:shift_z",
+        "shift_z": "rtg:baseline_v1/terrain/base/shift_z",
         "xz_scale": 0.85,
         "y_scale": 0.0
       },

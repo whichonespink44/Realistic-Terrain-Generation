@@ -589,13 +589,13 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
         note(
             "Apply & Reload saves source defaults and deletes every Overworld chunk in this disposable development world. Your exit position and facing are retained.");
         note("Tree testing: create a new world with world type RTG Tree Nursery, then press W for its tree controls.");
-        heading("Terrain presets");
+        /*heading("Terrain presets");
         note("Preset changes replace terrain controls, preserving recipes, mountain surface and colour settings.");
         row("Complete", () -> preset(GenerationSettings.completePreset()));
         row("Profiles", () -> preset(GenerationSettings.profilesPreset()));
         row("Base terrain", () -> preset(GenerationSettings.customTerrainPreset()));
         row("Rolling hills", () -> preset(GenerationSettings.rollingHills()));
-        row("Restore vanilla baseline", () -> preset(GenerationSettings.defaults()));
+        row("Restore vanilla baseline", () -> preset(GenerationSettings.defaults()));*/
     }
 
     private void performanceDiagnosticsChanged(Checkbox checkbox, boolean enabled) {

@@ -1,7 +1,6 @@
 package com.whichonespink.rtg.workbench.world;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -11,7 +10,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 
@@ -22,7 +20,6 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.util.InclusiveRange;
 
 import com.whichonespink.pinklib.io.AtomicFileWriter;
-import com.whichonespink.rtg.biome.BiomeClimateOverrides;
 import com.whichonespink.rtg.biome.colour.GrassColourBook;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
@@ -40,7 +37,7 @@ import com.whichonespink.rtg.terrain.TerrainSettingsBuilder;
  * and decoration settings are encoded as configured features. A separate settings snapshot
  * records what was installed for later reads by WorldSettingsSnapshot.</p>
  *
- * <p>Worlds with a generation identity use the baseline resource namespace. Density-function
+ * <p>All exports use the baseline resource namespace. Density-function
  * references are remapped with it, while noise parameter IDs remain shared. This class writes
  * resources but doesn't close the world, clear chunks or reopen it.</p>
  */
@@ -75,7 +72,7 @@ public final class WorkbenchDataPack {
         }
 
         for (var family : SimplexTuning.Family.values()) {
-            if (!terrain.complete() || terrain.simplex().shape(family).strength() == 0) {
+            if (terrain.simplex().shape(family).strength() == 0) {
                 Path stale = pack.resolve(
                     "data/rtg/worldgen/density_function/terrain/complete/opensimplex_" + family.id() + ".json");
                 validatePath(root, stale);
@@ -83,10 +80,8 @@ public final class WorkbenchDataPack {
             }
         }
 
-        if (terrain.customTerrain()) {
-            for (var entry : TerrainResources.terrainNoises().entrySet()) {
-                write(root, pack.resolve("data/rtg/worldgen/noise/" + entry.getKey() + ".json"), entry.getValue());
-            }
+        for (var entry : TerrainResources.terrainNoises().entrySet()) {
+            write(root, pack.resolve("data/rtg/worldgen/noise/" + entry.getKey() + ".json"), entry.getValue());
         }
 
         write(root, pack.resolve("data/rtg/worldgen/noise_settings/terrain.json"),
@@ -110,48 +105,19 @@ public final class WorkbenchDataPack {
         recipeFeature.addProperty("type", "rtg:decoration_recipe");
         recipeFeature.add("config", RecipeBook.CODEC.encodeStart(JsonOps.INSTANCE, terrain.decorations()).getOrThrow());
         write(root, pack.resolve("data/rtg/worldgen/configured_feature/decoration_recipe.json"), recipeFeature);
-        if (!Files.exists(root.resolve("rtg/generation-id"))) {
-            for (String biome : BiomeClimateOverrides.TEMPERATE_UPLANDS) {
-                write(root, pack.resolve("data/minecraft/worldgen/biome/" + biome + ".json"),
-                    climateOverride(biome, terrain.complete()));
-            }
-        }
 
         write(root, root.resolve("rtg-workbench/terrain.json"), new Gson().toJsonTree(terrain));
     }
 
-    private static JsonObject climateOverride(String name, boolean complete) throws IOException {
-
-        if (!BiomeClimateOverrides.TEMPERATE_UPLANDS.contains(name)) {
-            throw new IllegalArgumentException("Not a climate override: " + name);
-        }
-
-        String path = "/data/minecraft/worldgen/biome/" + name + ".json";
-        try (var in = WorkbenchDataPack.class.getResourceAsStream(path)) {
-            if (in == null) {
-                throw new IOException("Missing installed vanilla biome " + path);
-            }
-
-            var json = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-            if (complete) {
-                json.addProperty("temperature", BiomeClimateOverrides.TEMPERATE_TEMPERATURE);
-            }
-
-            return json;
-        }
-    }
-
     private static void write(Path root, Path target, JsonElement value) throws IOException {
 
-        if (Files.exists(root.resolve("rtg/generation-id"))) {
-            String name = target.toString().replace('\\', '/');
-            for (String kind : List.of("density_function", "noise_settings", "configured_feature")) {
-                name = name.replace("/data/rtg/worldgen/" + kind + "/", "/data/rtg/worldgen/" + kind + "/baseline_v1/");
-            }
-
-            target = Path.of(name);
-            value = baselineReferences(value);
+        String name = target.toString().replace('\\', '/');
+        for (String kind : List.of("density_function", "noise_settings", "configured_feature")) {
+            name = name.replace("/data/rtg/worldgen/" + kind + "/", "/data/rtg/worldgen/" + kind + "/baseline_v1/");
         }
+
+        target = Path.of(name);
+        value = baselineReferences(value);
 
         validatePath(root, target);
         AtomicFileWriter.writeUtf8(target, new GsonBuilder().setPrettyPrinting().create().toJson(value));

@@ -222,8 +222,7 @@
         "relief": 42.0,
         "octaves": 3
       }
-    },
-    "aridRegions": true
+    }
   },
   "world": {
     "singleBiome": false,
@@ -232,7 +231,6 @@
     "landBias": 0.0,
     "continentalBreadth": 1.0,
     "riverSpread": 0.0,
-    "organisedLand": true,
     "undergroundRivers": {
       "enabled": true,
       "palette": [

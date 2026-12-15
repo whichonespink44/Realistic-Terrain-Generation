@@ -31,6 +31,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 import com.whichonespink.rtg.decoration.helper.DecorationGround;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.terrain.sampling.TerrainQueryCache;
 
 /**
  * Finishes opted-in snow surfaces after decoration by expressing fractional terrain height as snow layers.
@@ -134,9 +135,11 @@ public final class SnowSurfacePainter {
         var densities = sample(sites, chunk.getPos(), random, settings,
             Beardifier.forStructuresInChunk(structures, chunk.getPos()), blender);
         for (int i = 0; i < sites.size(); i++) {
-            int layers = layers(densities[i][0], densities[i][1]);
+            var ground = sites.get(i).ground();
+            double height = TerrainQueryCache.height(random.sampler(), ground.getX(), ground.getZ());
+            int layers = layers(densities[i][0], densities[i][1], height - ground.getY());
             if (layers >= 0) {
-                paintColumn(world, sites.get(i).ground(), layers);
+                paintColumn(world, ground, layers);
             }
         }
     }
@@ -158,6 +161,17 @@ public final class SnowSurfacePainter {
 
         double fraction = solid / (solid - above);
         return Math.clamp((int) Math.floor(fraction * 8), 0, 7);
+    }
+
+    static int layers(double solid, double above, double fraction) {
+
+        int crossing = layers(solid, above);
+        if (crossing < 0 || !(fraction > 0 && fraction <= 1)) {
+            return crossing;
+        }
+
+        // Air-side density is compressed. Use the terrain height only within the verified block interval.
+        return Math.min(7, (int) Math.floor(fraction * 8));
     }
 
     private static boolean substrate(BlockState blockState) {

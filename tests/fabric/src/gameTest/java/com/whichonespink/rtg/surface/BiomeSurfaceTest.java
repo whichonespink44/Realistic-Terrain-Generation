@@ -590,6 +590,30 @@ public final class BiomeSurfaceTest {
     }
 
     @GameTest
+    public void steppedSnowHeight(GameTestHelper test) {
+
+        for (int step = 0; step < 8; step++) {
+            double fraction = (step + 0.5) / 8;
+            double solid = 4 * fraction;
+            double above = fraction - 1;
+            test.assertTrue(SnowSurfacePainter.layers(solid, above, fraction) == step,
+                "Compressed air density must preserve snow step " + step);
+        }
+
+        test.assertTrue(SnowSurfacePainter.layers(0.5, -0.125, 0.5) == 4, "Half a block needs four layers");
+        test.assertTrue(SnowSurfacePainter.layers(0.5, 0, 1) == 7, "Exact upper edge stays below a full block");
+        test.assertTrue(SnowSurfacePainter.layers(-1, -2, 0.5) == -1, "No cap over a cut");
+        test.assertTrue(SnowSurfacePainter.layers(1, 0.1, 0.5) == -1, "No cap inside solid terrain");
+        test.assertTrue(SnowSurfacePainter.layers(Double.NaN, -1, 0.5) == -1, "Reject invalid density");
+        for (double fraction : new double[]{-0.1, 0, 1.1, Double.NaN}) {
+            test.assertTrue(SnowSurfacePainter.layers(1, -3, fraction) == 2,
+                "Keep the density crossing when the terrain height is outside this block");
+        }
+
+        test.succeed();
+    }
+
+    @GameTest
     public void coverAndStrata(GameTestHelper test) throws Exception {
 
         var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),

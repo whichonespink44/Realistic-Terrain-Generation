@@ -37,7 +37,7 @@ public final class WorldRegenerationCheck {
         var generator = generation.get("dimensions").get("minecraft:overworld").get("generator");
         String type = generator.get("type").asString("");
         String settings = generator.get("settings").asString("");
-        if (!type.equals("minecraft:noise") || !(settings.equals("rtg:terrain") || settings.equals("rtg:baseline_v1/terrain"))) {
+        if (!type.equals("minecraft:noise") || !settings.equals("rtg:baseline_v1/terrain")) {
             throw new IllegalStateException("Select an RTG terrain world. Vanilla and Nursery worlds cannot use this action.");
         }
 

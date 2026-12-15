@@ -22,11 +22,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 
-import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.generation.noise.DensityGraphMapper;
 import com.whichonespink.rtg.generation.noise.DensityPreparationSizing;
 import com.whichonespink.rtg.generation.noise.DensityWrapperCache;
@@ -110,13 +110,31 @@ public abstract class DensityGraphMappingMixin {
         }
     }
 
+    @Unique
+    private static boolean rtg$usesTerrainRouter(NoiseGeneratorSettings settings) {
+
+        // NoiseChunk receives settings directly, including unregistered Workbench previews.
+        if (!(settings.noiseRouter().erosion() instanceof DensityFunctions.HolderHolder region)) {
+            return false;
+        }
+
+        var key = region.function().unwrapKey().orElse(null);
+        if (key == null) {
+            return false;
+        }
+
+        var id = key.identifier();
+        return id.getNamespace().equals("rtg")
+            && (id.getPath().equals("terrain/complete/region") || id.getPath().equals("baseline_v1/terrain/complete/region"));
+    }
+
     @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseRouter;mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/NoiseRouter;"))
     private NoiseRouter rtg$router(NoiseRouter router, DensityFunction.Visitor visitor, Operation<NoiseRouter> original,
                                    @Local(argsOnly = true) NoiseGeneratorSettings settings,
                                    @Share("rtg$preparation") LocalRef<DensityGraphMapper> preparation) {
 
         // Internal diagnostic switch for exact baseline comparisons, not a saved world setting.
-        rtg$mapGraph = RtgBiomeSource.active(settings) && !Boolean.getBoolean("rtg.disableDensityGraphMapping");
+        rtg$mapGraph = rtg$usesTerrainRouter(settings) && !Boolean.getBoolean("rtg.disableDensityGraphMapping");
         rtg$chunkColumns = !Boolean.getBoolean("rtg.disableChunkDensityCache");
         if (!rtg$mapGraph) {
             return original.call(router, visitor);

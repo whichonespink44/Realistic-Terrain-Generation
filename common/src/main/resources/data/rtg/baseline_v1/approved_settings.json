@@ -1,24 +1,12 @@
 {
   "elevation": 0.0,
   "factor": 1.0,
-  "jaggedness": 1.0,
-  "hills": {
-    "strength": 0.0,
-    "scale": 1.0,
-    "height": 100.0,
-    "relief": 28.0,
-    "inlandFull": 0.2,
-    "coastSmoothing": 0.0,
-    "coastElevation": 0.0
-  },
-  "customTerrain": true,
   "coast": {
     "oceanFloor": 27.0,
     "shelfHeight": 49.0,
     "oceanAt": -0.19,
     "landAt": 0.18
   },
-  "profiles": true,
   "profile": {
     "plainsHeight": 80.0,
     "plainsRelief": 6.0,
@@ -26,7 +14,6 @@
     "mountainRelief": 65.0,
     "scale": 0.65
   },
-  "complete": true,
   "mountain": {
     "enabled": true,
     "values": [
@@ -494,7 +481,7 @@
         "strength": 1.0,
         "scale": 448.0,
         "relief": 18.0,
-        "octaves": 2
+        "octaves": 5
       },
       "rugged": {
         "strength": 1.0,
@@ -526,8 +513,7 @@
         "relief": 12.0,
         "octaves": 3
       }
-    },
-    "aridRegions": true
+    }
   },
   "decorations": {
     "version": 2,
@@ -24725,8 +24711,7 @@
     "climateBreadth": 1.0,
     "landBias": 0.0,
     "continentalBreadth": 1.0,
-    "riverSpread": 0.0,
-    "organisedLand": true
+    "riverSpread": 0.0
   },
   "surface": {
     "rocks": {

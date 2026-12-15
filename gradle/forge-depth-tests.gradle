@@ -40,7 +40,7 @@ if (stageId.isPresent()) {
             new File(fixture, 'server.properties').text = """level-type=${preset}
 level-name=${stage.world}
 level-seed=8675309
-initial-enabled-packs=vanilla,mod:rtg,rtg:approved_baseline${pack}
+initial-enabled-packs=vanilla,mod:rtg${pack}
 server-ip=127.0.0.1
 server-port=0
 online-mode=false

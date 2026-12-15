@@ -25,10 +25,10 @@ public final class UplandTerrainQueriesTest {
 
         var digest = MessageDigest.getInstance("SHA-256");
         var placement = new UplandPlacement();
-        for (var sampler : new Climate.Sampler[]{first, second, first}) {
-            for (int x : new int[]{-257, -129, -128, -65, -64, -1, 0, 1, 63, 64, 127, 128, 257}) {
-                for (int z : new int[]{-193, -1, 0, 65, 192}) {
-                    for (String method : new String[]{"node", "context", "shapeNode", "shape"}) {
+        for (var sampler : new Climate.Sampler[] { first, second, first }) {
+            for (int x : new int[] { -257, -129, -128, -65, -64, -1, 0, 1, 63, 64, 127, 128, 257 }) {
+                for (int z : new int[] { -193, -1, 0, 65, 192 }) {
+                    for (String method : new String[] { "node", "context", "shapeNode", "shape" }) {
                         Object sample = sample(placement, method, sampler, x, z);
                         for (var component : sample.getClass().getRecordComponents()) {
                             Method accessor = component.getAccessor();
@@ -46,7 +46,7 @@ public final class UplandTerrainQueriesTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "19f8d834264856cd484447327c258cf38eafc5e0fdefb4b2baa4bdf2142e689c"),
+                "0f4bfdc15a918dfd4cd929e17dc723714d297a104a2dda5e1270e5f0ef1020f1"),
             "Exact regional, local, interpolated and volcanic results");
         cacheLifetime(first, second);
         samplingOrder(first);
@@ -57,15 +57,15 @@ public final class UplandTerrainQueriesTest {
         var calls = new ArrayList<String>();
         var sampler = new Climate.Sampler(new Probe("temperature", source.temperature(), calls),
             new Probe("humidity", source.humidity(), calls),
-            new Probe("continentalness", source.continentalness(), calls),
+            new Probe("continentality", source.continentalness(), calls),
             new Probe("erosion", source.erosion(), calls), new Probe("depth", source.depth(), calls),
             source.weirdness(), List.of());
         var placement = new UplandPlacement();
         sample(placement, "node", sampler, -17, 33);
         var expected = new ArrayList<String>();
         expected.add("depth:-17:33");
-        for (int[] point : new int[][]{{-17, 33}, {-209, 33}, {175, 33}, {-17, -159}, {-17, 225}}) {
-            for (String name : new String[]{"continentalness", "erosion", "temperature", "humidity", "depth"}) {
+        for (int[] point : new int[][] { { -17, 33 }, { -209, 33 }, { 175, 33 }, { -17, -159 }, { -17, 225 } }) {
+            for (String name : new String[] { "continentality", "erosion", "temperature", "humidity", "depth" }) {
                 expected.add(name + ":" + point[0] + ":" + point[1]);
             }
         }
@@ -89,7 +89,7 @@ public final class UplandTerrainQueriesTest {
 
         var placement = new UplandPlacement();
         Object owner = cache(placement);
-        for (String method : new String[]{"node", "shapeNode"}) {
+        for (String method : new String[] { "node", "shapeNode" }) {
             String mapName = method.equals("node") ? "nodes" : "shapes";
             Object initial = sample(placement, method, first, 0, 0);
             check(initial == sample(placement, method, first, 0, 0), "Sample object reused");
@@ -103,12 +103,12 @@ public final class UplandTerrainQueriesTest {
             check(values.size() == 1 && !values.containsKey(0L), "Miss at capacity clears whole sample cache");
         }
 
-        for (String name : new String[]{"columns", "faces", "regions", "interiors"}) {
+        for (String name : new String[] { "columns", "faces", "regions", "interiors" }) {
             map(owner, name).put(0L, null);
         }
 
         placement.volcanicCore(second, -17, 33);
-        for (String name : new String[]{"columns", "faces", "regions", "interiors"}) {
+        for (String name : new String[] { "columns", "faces", "regions", "interiors" }) {
             check(map(owner, name).isEmpty(), "Volcanic sampler switch clears decision cache " + name);
         }
 

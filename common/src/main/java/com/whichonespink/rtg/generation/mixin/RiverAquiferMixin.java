@@ -42,7 +42,8 @@ public abstract class RiverAquiferMixin {
                                   Blender blender, CallbackInfo callback) {
 
         // RiverRouting marks the authored RTG graph. Ordinary vanilla worlds are untouched.
-        if (!settings.aquifersEnabled() || !(random.sampler().weirdness() instanceof RiverRouting routing)) {
+        var routing = RiverRouting.find(random.sampler().weirdness());
+        if (!settings.aquifersEnabled() || routing == null) {
             return;
         }
 

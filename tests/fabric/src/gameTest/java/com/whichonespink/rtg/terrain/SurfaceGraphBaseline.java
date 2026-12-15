@@ -14,23 +14,16 @@ public final class SurfaceGraphBaseline {
         ["minecraft:stony_peaks","minecraft:jagged_peaks","minecraft:frozen_peaks","minecraft:snowy_slopes"]
         """).getAsJsonArray();
 
-    private final boolean complete;
     private int guarded;
     private int solidSnow;
 
-    private SurfaceGraphBaseline(boolean complete) {
+    static JsonObject restore(JsonObject settings, int expectedMaterials) {
 
-        this.complete = complete;
-    }
-
-    static JsonObject restore(JsonObject settings, boolean complete, int expectedMaterials) {
-
-        var baseline = new SurfaceGraphBaseline(complete);
+        var baseline = new SurfaceGraphBaseline();
         var copy = settings.deepCopy();
         restoreRockSelectors(copy.get("surface_rule"));
         baseline.visit(copy.getAsJsonObject("surface_rule"), false, false);
-        int expectedSnow = complete ? 1 : 0;
-        if (baseline.guarded != expectedMaterials || baseline.solidSnow != expectedSnow) {
+        if (baseline.guarded != expectedMaterials || baseline.solidSnow != 1) {
             throw new AssertionError("Unexpected guarded materials or solid Grove snow rules: "
                 + baseline.guarded + "/" + baseline.solidSnow);
         }
@@ -100,13 +93,13 @@ public final class SurfaceGraphBaseline {
             rule.add("result_state", state);
             guarded++;
         }
-        else if (complete && grove && powder && rule.has("result_state")) {
+        else if (grove && powder && rule.has("result_state")) {
             var state = rule.getAsJsonObject("result_state");
             if (!state.get("Name").getAsString().equals("minecraft:snow_block")) {
                 throw new AssertionError("Grove powder snow must have a solid surface");
             }
 
-            state.addProperty("Name", "minecraft:powder_snow");
+            // The current terrain fingerprints already include solid Grove snow.
             solidSnow++;
         }
     }

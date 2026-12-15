@@ -45,9 +45,8 @@ import com.whichonespink.rtg.terrain.noise.OpenSimplexDensity;
  * top of solid base terrain, excluding fluids and later decoration. The sampling height range is fixed
  * to the Overworld range represented by this helper.
  *
- * <p>The noise state is separate from live generation, but the supplied biome source isn't cloned.
- * An RtgBiomeSource may be bound to registries and updated during construction, and TerraBlender surface
- * integration is applied to the settings. Callers that need fully separate inputs must supply them.
+ * <p>Preview generators use a separate RTG biome source so single-biome edits stay local.
+ * TerraBlender surface integration is applied to the supplied settings.
  */
 public final class TerrainSampler {
 
@@ -85,40 +84,37 @@ public final class TerrainSampler {
         var compiled = TerrainCompilation.compile(registries, tuning, override);
         this.provider = compiled.provider();
         var settings = compiled.settings();
-        if (tuning.world().singleBiome()) {
-            var forced = new RtgBiomeSource(biomes, Holder.direct(settings));
-            forced.applyWorldSettings(tuning.world());
-            biomes = forced;
-        }
-
-        TerraBlenderSurfaces.apply(settings, registries.lookupOrThrow(Registries.BIOME));
-        generator = new NoiseBasedChunkGenerator(biomes, Holder.direct(settings));
-        if (generator.getBiomeSource() instanceof RtgBiomeSource biomeSource) {
-            biomeSource.bindBiomes(registries.lookupOrThrow(Registries.BIOME));
-            biomeSource.applyWorldSettings(tuning.world());
-        }
-
+        var holder = Holder.direct(settings);
+        var source = previewSource(registries, biomes, holder);
+        source.applyWorldSettings(tuning.world());
+        generator = new NoiseBasedChunkGenerator(source, holder);
         random = RandomState.create(settings, compiled.noises(), seed);
         simplex = findSimplex(random);
         dune = findDune(random);
     }
 
     /**
-     * Creates separate seeded noise state from supplied generator settings. The settings and biome
-     * source are reused, including the surface integration and biome binding applied here.
+     * Creates separate seeded noise state from supplied generator settings.
      */
     public TerrainSampler(RegistryAccess registries, BiomeSource biomes, long seed, NoiseGeneratorSettings settings) {
 
         provider = registries;
-        TerraBlenderSurfaces.apply(settings, registries.lookupOrThrow(Registries.BIOME));
-        generator = new NoiseBasedChunkGenerator(biomes, Holder.direct(settings));
-        if (generator.getBiomeSource() instanceof RtgBiomeSource biomeSource) {
-            biomeSource.bindBiomes(registries.lookupOrThrow(Registries.BIOME));
-        }
-
+        var holder = Holder.direct(settings);
+        generator = new NoiseBasedChunkGenerator(previewSource(registries, biomes, holder), holder);
         random = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
         simplex = findSimplex(random);
         dune = findDune(random);
+    }
+
+    private static RtgBiomeSource previewSource(RegistryAccess registries, BiomeSource biomes,
+                                                 Holder<NoiseGeneratorSettings> settings) {
+
+        var registry = registries.lookupOrThrow(Registries.BIOME);
+        TerraBlenderSurfaces.apply(settings.value(), registry);
+        var source = new RtgBiomeSource(biomes, settings);
+        source.bindBiomes(registry);
+
+        return source;
     }
 
     private static DuneDensity findDune(RandomState state) {
@@ -182,7 +178,7 @@ public final class TerrainSampler {
         var out = new LinkedHashMap<String, Double>();
         out.put("temperature", r.temperature().compute(c));
         out.put("humidity", r.vegetation().compute(c));
-        out.put("continentalness", r.continents().compute(c));
+        out.put("continentality", r.continents().compute(c));
         var riverSignals = TerrainSignals.sample(random.sampler(), x, z);
         out.put("river_corridor_signal", riverSignals.river());
         out.put("lake_noise", riverSignals.lake());

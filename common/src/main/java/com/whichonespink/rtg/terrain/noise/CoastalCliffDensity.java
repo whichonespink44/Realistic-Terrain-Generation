@@ -79,7 +79,8 @@ public record CoastalCliffDensity(DensityFunction original, DensityFunction stre
     public static double ledgeHeight(double variation, double minimumHeight, double maximumHeight) {
 
         double amount = Math.clamp((variation + .6) / 1.2, 0, 1);
-        return minimumHeight + (maximumHeight - minimumHeight) * amount * amount * (3 - 2 * amount);
+        amount = amount * amount * (3 - 2 * amount);
+        return minimumHeight + (maximumHeight - minimumHeight) * amount;
     }
 
     @Override

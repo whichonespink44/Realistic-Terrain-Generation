@@ -20,8 +20,9 @@ public final class RiverPassageQueries {
 
     public static boolean freshwater(Climate.Sampler sampler, int x, int y, int z, double sea) {
 
+        var routing = RiverRouting.find(sampler.weirdness());
         if (y <= sea - 8 || y >= sea + RiverPassageDensity.MAXIMUM_CLEARANCE
-            || !(sampler.weirdness() instanceof RiverRouting routing) || routing.passage().minValue() >= 0) {
+            || routing == null || routing.passage().minValue() >= 0) {
             return false;
         }
 

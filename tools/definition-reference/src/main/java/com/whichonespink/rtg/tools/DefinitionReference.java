@@ -83,7 +83,6 @@ public final class DefinitionReference {
         export(bop.documents(), "integrations/biomesoplenty/", files, index);
         index.append("\n## Underlying resources\n\n");
         index.append("- [Bundled data](../../../common/src/main/resources/data/rtg)\n");
-        index.append("- [Optional approved-baseline pack](../../../common/src/main/resources/resourcepacks/approved_baseline)\n");
         index.append("\nRun `./gradlew updateDefinitionReference` to refresh this reference. ");
         index.append("Normal builds verify it without changing tracked files.\n");
         files.put("DEFINITION_REFERENCE.md", index.toString());
@@ -94,7 +93,6 @@ public final class DefinitionReference {
         manifest.addProperty("scope", "shipped defaults and explicit RTG BOP placement contribution");
         var inputs = new JsonObject();
         fingerprintTree(root, resources.resolve("data/rtg"), inputs);
-        fingerprintTree(root, resources.resolve("resourcepacks/approved_baseline"), inputs);
         fingerprintTree(root, root.resolve("common/src/main/java"), inputs);
         fingerprintTree(root, root.resolve("tools/definition-reference/src/main"), inputs);
         manifest.add("inputs", inputs);

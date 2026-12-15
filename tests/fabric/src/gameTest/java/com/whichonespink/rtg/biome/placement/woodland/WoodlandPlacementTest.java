@@ -74,7 +74,7 @@ public final class WoodlandPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "f450061d23492a56504314b9a8a9a8982682e269d426bf70184eabcd71474c38"),
+                "163e2511bb8f9141cf204e65618473e8e706aff071d0a2295eb0eccc1a63bbab"),
             "Exact woodland samples, region keys, host decisions and final choices");
         samplingOrder(first);
         cacheLifetime(first, second);

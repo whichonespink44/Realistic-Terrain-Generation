@@ -50,7 +50,7 @@ public final class WilderWildChecks {
                         continue;
                     }
 
-                    var host = placement.choose(sampler, x, 320, z, source.aridRegions());
+                    var host = placement.choose(sampler, x, 320, z);
                     if (id.equals("wilderwild:birch_taiga") || id.equals("wilderwild:dying_forest")) {
                         require(host.biome().equals("taiga"), "Taiga variant used a different host");
                     }
@@ -87,7 +87,7 @@ public final class WilderWildChecks {
             for (var entry : positions.entrySet()) {
                 int x = entry.getValue()[0];
                 int z = entry.getValue()[1];
-                BiomeChoice host = placement.choose(sampler, x, 320, z, source.aridRegions());
+                BiomeChoice host = placement.choose(sampler, x, 320, z);
                 require(!WilderWildBiomes.owns(WilderWildBiomes.replace(sampler, x, z, host, excluded).biome()),
                     "Excluded biome selected");
                 if (!Boolean.getBoolean("rtg.wilderSkipChunks")) {

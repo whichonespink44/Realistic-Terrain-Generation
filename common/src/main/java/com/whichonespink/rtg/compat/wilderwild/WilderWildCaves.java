@@ -44,7 +44,8 @@ public final class WilderWildCaves {
         }
 
         long seed = 0;
-        if (sampler.weirdness() instanceof RiverRouting routing && routing.woodlands() != null) {
+        var routing = RiverRouting.find(sampler.weirdness());
+        if (routing != null && routing.woodlands() != null) {
             seed = routing.woodlands().species().seed();
         }
 

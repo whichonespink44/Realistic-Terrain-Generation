@@ -34,11 +34,11 @@ public final class MaritimeVariantsTest {
     public static void run(Climate.Sampler first, Climate.Sampler second) throws Exception {
 
         var digest = MessageDigest.getInstance("SHA-256");
-        for (boolean competition : new boolean[]{false, true}) {
+        for (boolean competition : new boolean[] { false, true }) {
             var placement = new MaritimeVariants(definitions(competition));
-            for (var sampler : new Climate.Sampler[]{first, second, first}) {
-                for (int x : new int[]{-129, -65, -64, -1, 0, 1, 32, 63, 64, 4096}) {
-                    for (int z : new int[]{-193, -1, 0, 65, 192}) {
+            for (var sampler : new Climate.Sampler[] { first, second, first }) {
+                for (int x : new int[] { -129, -65, -64, -1, 0, 1, 32, 63, 64, 4096 }) {
+                    for (int z : new int[] { -193, -1, 0, 65, 192 }) {
                         var original = new BiomeChoice("beach", "C", "input");
                         check(placement.enabledBeach(original) == competition, "Beach competition gate");
                         check(!placement.enabledBeach(new BiomeChoice("snowy_beach", "C", "input")),
@@ -56,8 +56,8 @@ public final class MaritimeVariantsTest {
             }
         }
 
-        for (int size : new int[]{1, 3, 512, 513}) {
-            for (boolean known : new boolean[]{false, true}) {
+        for (int size : new int[] { 1, 3, 512, 513 }) {
+            for (boolean known : new boolean[] { false, true }) {
                 var calls = new ArrayList<String>();
                 var sampler = new Climate.Sampler(new Probe("temperature", first.temperature(), calls),
                     first.humidity(), first.continentalness(), first.erosion(), first.depth(),
@@ -106,8 +106,8 @@ public final class MaritimeVariantsTest {
         Object cache = cache(placement, first);
         var sites = map(cache, "sites");
         var owners = map(cache, "owners");
-        for (int x : new int[]{0, 64}) {
-            for (int z : new int[]{0, 64}) {
+        for (int x : new int[] { 0, 64 }) {
+            for (int z : new int[] { 0, 64 }) {
                 sites.put(key(x, z), true);
                 owners.put(key(x, z), x + ":" + z);
             }
@@ -131,8 +131,8 @@ public final class MaritimeVariantsTest {
             "Ownership is propagated to discovered sites, including queued sites");
         sites.clear();
         owners.clear();
-        for (int x : new int[]{-64, 0}) {
-            for (int z : new int[]{-64, 0}) {
+        for (int x : new int[] { -64, 0 }) {
+            for (int z : new int[] { -64, 0 }) {
                 sites.put(key(x, z), false);
             }
         }
@@ -148,7 +148,7 @@ public final class MaritimeVariantsTest {
         check(sites.size() == 1, "A site miss clears a full cache");
         sites.clear();
         sites.put(0L, true);
-        for (int[] point : new int[][]{{0, 64}, {0, -64}, {64, 0}, {-64, 0}}) {
+        for (int[] point : new int[][] { { 0, 64 }, { 0, -64 }, { 64, 0 }, { -64, 0 } }) {
             sites.put(key(point[0], point[1]), false);
         }
 
@@ -190,7 +190,7 @@ public final class MaritimeVariantsTest {
 
         var documents = PlacementDefinitions.baseline().documents();
         if (competition) {
-            for (String name : new String[]{"beach_hosts", "island_hosts"}) {
+            for (String name : new String[] { "beach_hosts", "island_hosts" }) {
                 var group = documents.get(new DefinitionKey("rtg:placement", "rtg:" + name))
                     .getAsJsonArray("groups").get(0).getAsJsonObject();
                 group.add("alternatives", JsonParser.parseString("""

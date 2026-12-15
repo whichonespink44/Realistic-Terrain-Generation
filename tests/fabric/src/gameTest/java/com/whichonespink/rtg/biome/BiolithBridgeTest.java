@@ -63,7 +63,7 @@ public final class BiolithBridgeTest {
         forced.applyWorldSettings(new WorldLayoutSettings(true, "forest"));
         for (int x = -4096; x <= 4096; x += 128) {
             for (int z = -4096; z <= 4096; z += 128) {
-                var original = base.choose(sampler, x, 128, z, source.aridRegions());
+                var original = base.choose(sampler, x, 128, z);
                 String id = original.biome();
                 if (!id.contains(":")) {
                     id = "minecraft:" + id;

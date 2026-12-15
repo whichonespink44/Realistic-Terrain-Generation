@@ -105,6 +105,5 @@ This view applies RTG's BOP contributor to the shipped placement baseline. It do
 ## Underlying resources
 
 - [Bundled data](../../../common/src/main/resources/data/rtg)
-- [Optional approved-baseline pack](../../../common/src/main/resources/resourcepacks/approved_baseline)
 
 Run `./gradlew updateDefinitionReference` to refresh this reference. Normal builds verify it without changing tracked files.

@@ -34,7 +34,7 @@ import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
  *
  * <p>The GameTest starts with unbound noise settings, then binds placement definitions and checks
  * aliases, fallback biomes and immutable collections. Ordered fingerprints protect iteration that
- * can affect decoration behaviour. It also runs mode-detection and profile-selection checks.</p>
+ * can affect decoration behaviour. It also checks biome selection and generator ownership.</p>
  *
  * <p>Vanilla fingerprints retain the original baseline. BOP fingerprints were captured before the
  * multiloader restructure with the dependency versions pinned in gradle/bop-audit.gradle.</p>
@@ -50,7 +50,7 @@ public final class ResolvedBiomesTest {
         var extra = registry.getOrThrow(Biomes.BASALT_DELTAS);
         var fallback = new FixedBiomeSource(extra);
         var settings = Holder.Reference.createStandAlone(new HolderOwner<NoiseGeneratorSettings>() {
-        }, ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:terrain")));
+        }, ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:baseline_v1/terrain")));
         var source = new RtgBiomeSource(fallback, settings);
         test.assertTrue(source.possibleBiomes().equals(fallback.possibleBiomes()),
             "Early possible biomes use the fallback without reading unbound settings");
@@ -154,11 +154,9 @@ public final class ResolvedBiomesTest {
 
         var vanillaSettings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
             .getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-        var inactive = new RtgBiomeSource(fallback, vanillaSettings);
-        test.assertTrue(inactive.getNoiseBiome(0, 0, 0, null) == extra,
-            "Inactive RTG source delegates to the original biome source");
-        BiomeSelectionModeTest.run(test);
         ProfileBiomeSelectionTest.run(test);
+        test.assertTrue(RtgBiomeSource.select(fallback, vanillaSettings) == fallback,
+            "Vanilla noise settings must retain their original biome source");
         test.succeed();
     }
 

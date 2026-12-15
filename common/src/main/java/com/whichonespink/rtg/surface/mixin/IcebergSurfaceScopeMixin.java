@@ -20,7 +20,7 @@ import com.whichonespink.rtg.surface.water.WaterlineStoneCaps;
 
 /**
  * Scopes iceberg suppression and shore-palette blending around a native surface build.
- * Complete-mode RTG generators also have thin waterline stone caps removed before the build starts.
+ * RTG generators also have thin waterline stone caps removed before the build starts.
  *
  * <p>The current blend and replacement flag belong to this call. Both previous thread-local values are
  * restored in finally, including when generation fails or another scope is already active. The replacement flag

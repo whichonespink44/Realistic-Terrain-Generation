@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:cache_2d",
+  "type": "rtg:exact_horizontal_cache",
   "argument": {
     "type": "minecraft:add",
     "argument1": {
@@ -43,7 +43,7 @@
                       "argument2": {
                         "type": "minecraft:mul",
                         "argument1": 0.35,
-                        "argument2": "rtg:baseline_v1/terrain/overworld/ridges"
+                        "argument2": "rtg:baseline_v1/terrain/base/ridges"
                       }
                     },
                     "points": [
@@ -104,7 +104,7 @@
                   "argument2": {
                     "type": "minecraft:mul",
                     "argument1": 0.35,
-                    "argument2": "rtg:baseline_v1/terrain/overworld/ridges"
+                    "argument2": "rtg:baseline_v1/terrain/base/ridges"
                   }
                 },
                 "points": [
@@ -182,7 +182,7 @@
                           "argument2": {
                             "type": "minecraft:mul",
                             "argument1": 0.35,
-                            "argument2": "rtg:baseline_v1/terrain/overworld/ridges"
+                            "argument2": "rtg:baseline_v1/terrain/base/ridges"
                           }
                         },
                         "points": [
@@ -259,7 +259,7 @@
                       "argument2": {
                         "type": "minecraft:mul",
                         "argument1": 0.35,
-                        "argument2": "rtg:baseline_v1/terrain/overworld/ridges"
+                        "argument2": "rtg:baseline_v1/terrain/base/ridges"
                       }
                     },
                     "points": [

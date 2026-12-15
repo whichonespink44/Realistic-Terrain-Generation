@@ -45,8 +45,9 @@ public final class UndergroundRiverSettingsTest {
             "Creation choice preserves detailed authoring");
         test.assertTrue(gson.fromJson(gson.toJson(selected), WorldLayoutSettings.class).equals(selected),
             "Creation snapshot survives JSON save and reload");
-        test.assertTrue(selected.withLandBias(.1).withRiverSpread(1).withOrganisedLand(true)
-                .withClimateBreadth(1.2).withContinentalBreadth(1.3).undergroundRivers().equals(selected.undergroundRivers()),
+        test.assertTrue(selected.withLandBias(.1).withRiverSpread(1)
+                .withClimateBreadth(1.2).withContinentalBreadth(1.3).undergroundRivers()
+                .equals(selected.undergroundRivers()),
             "Other world edits preserve underground settings");
         var enabled = GenerationSettings.completePreset();
         var disabled = enabled.withWorld(enabled.world().withUndergroundRivers(
@@ -60,7 +61,8 @@ public final class UndergroundRiverSettingsTest {
             test.assertTrue(!on.equals(off), "The switch changes the generator graph");
             var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), disabled);
             var sampler = RandomState.create(compiled.settings(), compiled.noises(), 1234).sampler();
-            test.assertTrue(sampler.weirdness() instanceof RiverRouting routing
+            var routing = RiverRouting.find(sampler.weirdness());
+            test.assertTrue(routing != null
                     && routing.passage().minValue() >= 0 && routing.passageWater().minValue() >= 0,
                 "Disabled routing removes carving, water and downstream eligibility");
             System.setProperty("rtg.disableRiverTunnels", "true");

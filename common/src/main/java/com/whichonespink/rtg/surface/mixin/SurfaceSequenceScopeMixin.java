@@ -18,7 +18,7 @@ import com.whichonespink.rtg.surface.water.CoastalCliffConnection;
 import com.whichonespink.rtg.surface.biome.SurfaceBiomeLookup;
 
 /**
- * Limits surface-rule preparation optimizations to complete-mode RTG surface builds.
+ * Limits surface-rule preparation optimizations to RTG surface builds.
  * Installs surface biome lookup and coastal connection state for this build only.
  *
  * <p>The active flag and lookup are thread-local and scoped to the wrapped call. Ineligible builds clear

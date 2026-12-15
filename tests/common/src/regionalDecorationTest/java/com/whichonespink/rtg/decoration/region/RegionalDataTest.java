@@ -25,36 +25,34 @@ final class RegionalDataTest {
 
         String source = "{\"version\":1,\"biomes\":{\"minecraft:forest\":{\"suppressVanilla\":true,"
             + "\"suppressAll\":false,\"overrides\":{},\"brushes\":[],\"depositLimits\":{},\"vanillaFirst\":true}}}";
-        for (String resource : List.of("data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json",
-            "resourcepacks/approved_baseline/data/rtg/worldgen/configured_feature/decoration_recipe.json")) {
-            try (var stream = RegionalDataTest.class.getClassLoader().getResourceAsStream(resource)) {
-                check(stream != null, "Bundled recipe fixture exists");
-                JsonObject json = JsonParser.parseString(new String(stream.readAllBytes(),
-                    StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("config");
-                RecipeBook fixture = RecipeBook.GSON.fromJson(json, RecipeBook.class);
-                // These optional legacy fields were already filled by the original constructor.
-                for (var entry : json.getAsJsonObject("biomes").entrySet()) {
-                    JsonObject recipe = entry.getValue().getAsJsonObject();
-                    if (!recipe.has("depositLimits")) {
-                        recipe.add("depositLimits", new JsonObject());
-                    }
-
-                    if (!recipe.has("vanillaFirst")) {
-                        recipe.addProperty("vanillaFirst", false);
-                    }
+        String resource = "data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json";
+        try (var stream = RegionalDataTest.class.getClassLoader().getResourceAsStream(resource)) {
+            check(stream != null, "Bundled recipe fixture exists");
+            JsonObject json = JsonParser.parseString(new String(stream.readAllBytes(),
+                StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("config");
+            RecipeBook fixture = RecipeBook.GSON.fromJson(json, RecipeBook.class);
+            // These optional legacy fields were already filled by the original constructor.
+            for (var entry : json.getAsJsonObject("biomes").entrySet()) {
+                JsonObject recipe = entry.getValue().getAsJsonObject();
+                if (!recipe.has("depositLimits")) {
+                    recipe.add("depositLimits", new JsonObject());
                 }
 
-                check(RecipeBook.GSON.toJsonTree(fixture).equals(json), "Bundled recipe JSON preserved: " + resource);
-                BiomeRecipe forest = fixture.recipe("minecraft:forest");
-                if (!forest.brushes().isEmpty()) {
-                    var copy = forest.variants().getFirst().copy("rtg:copy", "Copy");
-                    var changed = copy.brushes(List.of());
-                    check(!copy.brushes().isEmpty() && changed.brushes().isEmpty(), "Independent brush edits");
-                    RecipeBook multi = fixture.with("minecraft:forest", forest.variants(List.of(
-                        forest.variants().getFirst(), copy)));
-                    check(multi.equals(RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(multi), RecipeBook.class)),
-                        "Nonempty variant recipes round trip");
+                if (!recipe.has("vanillaFirst")) {
+                    recipe.addProperty("vanillaFirst", false);
                 }
+            }
+
+            check(RecipeBook.GSON.toJsonTree(fixture).equals(json), "Bundled recipe JSON preserved: " + resource);
+            BiomeRecipe forest = fixture.recipe("minecraft:forest");
+            if (!forest.brushes().isEmpty()) {
+                var copy = forest.variants().getFirst().copy("rtg:copy", "Copy");
+                var changed = copy.brushes(List.of());
+                check(!copy.brushes().isEmpty() && changed.brushes().isEmpty(), "Independent brush edits");
+                RecipeBook multi = fixture.with("minecraft:forest", forest.variants(List.of(
+                    forest.variants().getFirst(), copy)));
+                check(multi.equals(RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(multi), RecipeBook.class)),
+                    "Nonempty variant recipes round trip");
             }
         }
 

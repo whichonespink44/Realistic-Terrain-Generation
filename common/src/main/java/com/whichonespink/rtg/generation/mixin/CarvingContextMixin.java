@@ -23,7 +23,7 @@ import com.whichonespink.rtg.generation.protection.GenerationProtection;
 
 /**
  * Attaches one CarverSurfaceProtection instance to each newly constructed carving context.
- * Its enabled flag captures the complete-mode check and protectSurfaceFromCarvers setting at construction.
+ * Its enabled flag captures the RTG biome source check and protectSurfaceFromCarvers setting at construction.
  *
  * <p>The instance keeps nominal column heights for this context's lifetime and serves the query used by
  * CarverRoofMixin. Riverbed support remains independent of surface cave restrictions.
@@ -46,7 +46,8 @@ public abstract class CarvingContextMixin implements CarvingProtection {
         boolean ravines = GenerationProtection.active(generator)
             && WorldGenerationPolicies.get(generator).protectSurfaceFromRavines();
         rtg$protection = new CarverSurfaceProtection(enabled, ravines, random);
-        if (GenerationProtection.active(generator) && random.sampler().weirdness() instanceof RiverRouting routing) {
+        var routing = RiverRouting.find(random.sampler().weirdness());
+        if (GenerationProtection.active(generator) && routing != null) {
             rtg$riverBed = new RiverBedSupport(routing, random.sampler().depth(),
                 generator.generatorSettings().value().seaLevel(), true);
         }

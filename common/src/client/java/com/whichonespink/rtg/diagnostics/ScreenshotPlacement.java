@@ -101,8 +101,8 @@ public final class ScreenshotPlacement {
 
     public static void trace(JsonObject report, TerrainSampler sampler) {
 
-        if (!(sampler.generator().getBiomeSource() instanceof RtgBiomeSource source) || !source.active() || !source.complete()) {
-            report.addProperty("trace_status", "RTG complete placement is not active");
+        if (!(sampler.generator().getBiomeSource() instanceof RtgBiomeSource source)) {
+            report.addProperty("trace_status", "RTG placement is not active");
             return;
         }
 

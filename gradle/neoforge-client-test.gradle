@@ -54,7 +54,7 @@ def registerClientTest = { String prefix, String fixtureName, String reportName,
             new File(fixture, 'server/server.properties').text = '''level-type=rtg:rtg
 level-name=world
 level-seed=8675309
-initial-enabled-packs=vanilla,mod/rtg,rtg:approved_baseline
+initial-enabled-packs=vanilla,mod/rtg
 server-ip=127.0.0.1
 server-port=0
 online-mode=false

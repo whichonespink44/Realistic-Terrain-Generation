@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import com.whichonespink.rtg.generation.noise.SmoothBinaryOperation;
+import com.whichonespink.rtg.generation.noise.SmoothUnaryOperation;
 import com.whichonespink.rtg.generation.settings.GenerationSettings.CliffHeights;
 import com.whichonespink.rtg.terrain.noise.CoastalCliffDensity;
 
@@ -46,12 +48,16 @@ record TerrainExpression(String op, double number, String id, TerrainExpression 
                 case "h" -> s.h();
                 case "r" -> s.river();
                 case "l" -> s.lake();
-                default -> s.w();
+                case "w" -> s.w();
+                default -> throw new IllegalStateException(op + "[" + id + "]");
             };
             case "add" -> a.eval(s) + b.eval(s);
             case "mul" -> a.eval(s) * b.eval(s);
             case "min" -> Math.min(a.eval(s), b.eval(s));
             case "max" -> Math.max(a.eval(s), b.eval(s));
+            case "smin" -> SmoothBinaryOperation.compute(SmoothBinaryOperation.Type.SMOOTH_MIN, a.eval(s), b.eval(s), number);
+            case "smax" -> SmoothBinaryOperation.compute(SmoothBinaryOperation.Type.SMOOTH_MAX, a.eval(s), b.eval(s), number);
+            case "sabs" -> SmoothUnaryOperation.compute(SmoothUnaryOperation.Type.SMOOTH_ABS, a.eval(s), number);
             case "bounded" -> Math.clamp(a.eval(s), number, upper);
             case "smooth" -> ProfileSignals.smooth(number, upper, a.eval(s));
             case "clamp" -> Math.clamp(a.eval(s), 0, 1);
@@ -68,13 +74,14 @@ record TerrainExpression(String op, double number, String id, TerrainExpression 
 
         if (op.equals("signal")) {
             return new JsonPrimitive(switch (id) {
-                case "c" -> "rtg:terrain/overworld/continents";
+                case "c" -> "rtg:terrain/base/continents";
                 case "e" -> "rtg:terrain/complete/region";
                 case "l" -> "rtg:terrain/complete/lake_noise";
                 case "r" -> "rtg:terrain/complete/river_signal";
                 case "t" -> "rtg:terrain/complete/temperature";
                 case "h" -> "rtg:terrain/complete/humidity";
-                default -> "rtg:terrain/overworld/ridges";
+                case "w" -> "rtg:terrain/base/ridges";
+                default -> throw new IllegalStateException(op + "[" + id + "]");
             });
         }
 
@@ -130,6 +137,32 @@ record TerrainExpression(String op, double number, String id, TerrainExpression 
             return function;
         }
 
+        if (op.equals("smin")) {
+            var j = new JsonObject();
+            j.addProperty("type", "rtg:smooth_min");
+            j.add("left", a.json());
+            j.add("right", b.json());
+            j.addProperty("factor", number);
+            return j;
+        }
+
+        if (op.equals("smax")) {
+            var j = new JsonObject();
+            j.addProperty("type", "rtg:smooth_max");
+            j.add("left", a.json());
+            j.add("right", b.json());
+            j.addProperty("factor", number);
+            return j;
+        }
+
+        if (op.equals("sabs")) {
+            var j = new JsonObject();
+            j.addProperty("type", "rtg:smooth_abs");
+            j.add("input", a.json());
+            j.addProperty("factor", number);
+            return j;
+        }
+
         var j = new JsonObject();
         j.addProperty("type", "minecraft:" + op);
         if (op.equals("clamp")) {
@@ -168,6 +201,16 @@ record TerrainExpression(String op, double number, String id, TerrainExpression 
         return new TerrainExpression(operator, 0, null, left, right);
     }
 
+    static TerrainExpression smin(TerrainExpression left, TerrainExpression right, double factor) {
+
+        return new TerrainExpression("smin", factor, null, left, right);
+    }
+
+    static TerrainExpression smax(TerrainExpression left, TerrainExpression right, double factor) {
+
+        return new TerrainExpression("smax", factor, null, left, right);
+    }
+
     static TerrainExpression add(TerrainExpression a, TerrainExpression b) {
 
         return binaryOperation("add", a, b);
@@ -186,6 +229,11 @@ record TerrainExpression(String op, double number, String id, TerrainExpression 
     static TerrainExpression abs(TerrainExpression a) {
 
         return binaryOperation("abs", a, null);
+    }
+
+    static TerrainExpression sabs(TerrainExpression a, double factor) {
+
+        return new TerrainExpression("sabs", factor, null, a, null);
     }
 
     static TerrainExpression smooth(double lo, double hi, TerrainExpression a) {

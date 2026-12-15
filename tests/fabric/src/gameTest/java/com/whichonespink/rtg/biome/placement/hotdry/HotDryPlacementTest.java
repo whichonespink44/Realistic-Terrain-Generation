@@ -77,7 +77,7 @@ public final class HotDryPlacementTest {
         }
 
         check(HexFormat.of().formatHex(digest.digest()).equals(
-                "a91a2267b93cb724a8b84a04b6ac0bbc1ff7c6379362a580b72add9ee031a98a"),
+                "2c9ee9422588b1f9483dd0573b8c449353281cf2e10bcd894dcd47d825cdaffc"),
             "Exact hot/dry samples, choices and callback order");
         refinement(first);
         cacheLifetime(first, second);

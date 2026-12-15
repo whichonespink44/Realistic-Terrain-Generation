@@ -63,7 +63,7 @@ stages.each { stage ->
             new File(fixture, 'eula.txt').text = 'eula=true\n'
             def pack = stage.id == 'pack' ? ',file/deeper-oceans' : ''
             def preset = stage.id == 'vanilla' ? 'minecraft:normal' : 'rtg:rtg'
-            def initial = loader == 'neoforge' ? 'vanilla,mod/rtg,rtg:approved_baseline' : 'vanilla,rtg,rtg:approved_baseline'
+            def initial = loader == 'neoforge' ? 'vanilla,mod/rtg' : 'vanilla,rtg'
             new File(fixture, 'server.properties').text = """level-type=${preset}
 level-name=${stage.world}
 level-seed=8675309
