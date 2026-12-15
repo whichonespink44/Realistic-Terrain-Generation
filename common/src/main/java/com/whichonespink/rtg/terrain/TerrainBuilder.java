@@ -479,6 +479,10 @@ public final class TerrainBuilder {
             TerrainExpression core = ref("rtg:terrain/complete/major_mountain");
             target = add(add(centre, mul(constant(-12), core)),
                 mul(mul(constant(shape.relief()), add(constant(1), mul(constant(.25), core))), noise));
+
+            // Small horizontal height variations break up concentric block steps on smooth mountain faces.
+            double detail = 7.6 * (shape.relief() / MOUNTAINS.relief);
+            target = add(target, mountainDetail(map, detail));
         }
 
         if (family == RIVERS) {
@@ -490,6 +494,23 @@ public final class TerrainBuilder {
         }
 
         return blend(baseline, target, constant(shape.strength()));
+    }
+
+    private static TerrainExpression mountainDetail(Map<String, JsonElement> map, double amplitude) {
+
+        var noise = new JsonObject();
+        noise.addProperty("type", "minecraft:noise");
+        noise.addProperty("noise", "minecraft:jagged");
+        noise.addProperty("xz_scale", 1500.0);
+        noise.addProperty("y_scale", 0.0);
+
+        var detail = new JsonObject();
+        detail.addProperty("type", "minecraft:half_negative");
+        detail.add("argument", noise);
+        map.put("complete/mountain_detail", detail);
+
+        TerrainExpression weight = mul(constant(amplitude), ref("rtg:terrain/complete/mountains"));
+        return mul(weight, ref("rtg:terrain/complete/mountain_detail"));
     }
 
     private static TerrainExpression mesaTerrain(Map<String, JsonElement> map, GenerationSettings tuning,
