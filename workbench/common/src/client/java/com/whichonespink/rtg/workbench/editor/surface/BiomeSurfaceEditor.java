@@ -11,11 +11,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 
 import com.whichonespink.rtg.biome.BiomeIds;
-import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Cover;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Heights;
+import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Layer;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Strata;
-import com.whichonespink.rtg.surface.rule.BadlandsStrata;
+import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
@@ -213,14 +213,14 @@ public final class BiomeSurfaceEditor {
 
         var layers = new ArrayList<>(current().strata().layers());
         if (layers.size() < 64) {
-            layers.add(new BadlandsStrata.Layer("minecraft:stone", 1));
+            layers.add(new Layer("minecraft:stone", 1));
             layers(layers);
         }
 
         view.rebuildEditor();
     }
 
-    private void layers(List<BadlandsStrata.Layer> layers) {
+    private void layers(List<Layer> layers) {
 
         var s = current().strata();
         save(current().strata(new Strata(s.enabled(), layers, s.strength(), s.scale(), s.heights())));
@@ -390,7 +390,7 @@ public final class BiomeSurfaceEditor {
         private void thickness(double value) {
 
             var layers = new ArrayList<>(current().strata().layers());
-            layers.set(index, new BadlandsStrata.Layer(layers.get(index).block(), (int) Math.round(value)));
+            layers.set(index, new Layer(layers.get(index).block(), (int) Math.round(value)));
             layers(layers);
         }
 
@@ -455,7 +455,7 @@ public final class BiomeSurfaceEditor {
         public void run() {
 
             var layers = new ArrayList<>(current().strata().layers());
-            layers.set(picking, new BadlandsStrata.Layer(id.toString(), layers.get(picking).thickness()));
+            layers.set(picking, new Layer(id.toString(), layers.get(picking).thickness()));
             layers(layers);
             closePicker();
         }

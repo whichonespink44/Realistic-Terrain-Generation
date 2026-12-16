@@ -7,10 +7,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
-import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 
 /**
  * Independent surface cover and underlying beds for one biome.
@@ -122,12 +122,39 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata, TerrestrialSurfac
         }
     }
 
-    public record Strata(boolean enabled, List<BadlandsStrata.Layer> layers, double strength, double scale,
+    public record Layer(String block, int thickness) {
+
+        public Layer {
+
+            if (block == null || block.isBlank() || thickness < 1 || thickness > 32) {
+                throw new IllegalArgumentException("Strata layer requires a block and thickness from 1 to 32");
+            }
+
+            Identifier.parse(block);
+        }
+    }
+
+    private static List<Layer> defaultLayers() {
+
+        String[] materials = {"terracotta", "orange_terracotta", "red_terracotta", "white_terracotta",
+            "light_gray_terracotta", "terracotta", "orange_terracotta", "yellow_terracotta", "brown_terracotta",
+            "terracotta", "red_terracotta", "orange_terracotta", "light_gray_terracotta", "white_terracotta",
+            "orange_terracotta", "terracotta", "brown_terracotta"};
+        int[] widths = {7, 5, 3, 2, 1, 6, 4, 2, 2, 8, 2, 5, 1, 2, 6, 4, 2};
+        var result = new ArrayList<Layer>();
+        for (int index = 0; index < widths.length; index++) {
+            result.add(new Layer("minecraft:" + materials[index], widths[index]));
+        }
+
+        return List.copyOf(result);
+    }
+
+    public record Strata(boolean enabled, List<Layer> layers, double strength, double scale,
                          Heights heights) {
 
         public Strata {
 
-            layers = layers == null ? BadlandsStrata.defaults().layers() : List.copyOf(layers);
+            layers = layers == null ? defaultLayers() : List.copyOf(layers);
             if (layers.isEmpty() || layers.size() > 64) {
                 throw new IllegalArgumentException("Strata require between 1 and 64 layers");
             }

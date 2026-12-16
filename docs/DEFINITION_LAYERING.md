@@ -39,7 +39,7 @@ preferences have their own client and server precedence, described in [configura
 | --- | --- | --- |
 | `rtg:placement` | Named placement documents, such as `rtg:woodland_hosts` | Biome selection rules, conditions and candidates. Referenced biomes must already be registered. |
 | `rtg:terrain` | `rtg:settings` | Elevation, factor, jaggedness, hills, coast, terrain/profile controls and simplex settings. World creation values aren't part of this document. |
-| `rtg:surface` | `rtg:settings` | Global `mountain` settings, per-biome `rocks` and `badlandsSlopes`, plus `ground` rules, base materials, water treatments and stepped snow. |
+| `rtg:surface` | `rtg:settings` | Global `mountain` settings, per-biome `rocks`, plus `ground` rules, base materials, water treatments and stepped snow. |
 | `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes or regional variants. |
 | `rtg:colours` | `rtg:settings` | Authored biome colour defaults and grass variation. |
 | `rtg:markers` | `rtg:settings` | Material and footprint settings for azalea, Trail Ruins and sulfur spring markers. |
@@ -71,7 +71,7 @@ reference. Gradle project refresh doesn't run the exporter, and normal builds do
 Place definition files at `data/<namespace>/rtg/definitions/<name>.json` inside a data pack with a valid
 `pack.mcmeta`. Definition files use JSON, not the JSON5 format used by RTG's normal configuration files.
 
-This complete document changes one Badlands surface setting:
+This example sets the Badlands cover threshold to 45 degrees and keeps the existing edge variation.
 
 ```json
 {
@@ -84,8 +84,8 @@ This complete document changes one Badlands surface setting:
           "action": "patch",
           "type": "rtg:surface",
           "definition": "rtg:settings",
-          "path": "/badlandsSlopes",
-          "value": { "minecraft:badlands": 1.0 }
+          "path": "/ground/features/minecraft:badlands/cover",
+          "value": { "threshold": 45.0 }
         }
       ]
     }
@@ -356,7 +356,7 @@ Coastal painting lives in `rtg:surface` / `rtg:settings`, under `/coastalCliffs`
 - `/coastalCliffs/palettes`: the `pale`, `dark`, `warm` and `frozen` palettes.
 
 Each palette contains a `layers` array of `{ "block": "minecraft:calcite", "thickness": 6 }`
-objects. A palette accepts 1â€“8 layers, each 1â€“32 blocks thick. Layers repeat vertically;
+objects. A palette accepts 1–8 layers, each 1–32 blocks thick. Layers repeat vertically;
 changing thickness does not change cliff height. Replace a whole `layers` array to edit
 its ordered contents; these entries do not have stable IDs for array-member paths.
 Block choices use default block states. Badlands retain their own surface treatment.
@@ -487,10 +487,25 @@ preserve this optional group when present in saved settings.
 
 ## Badlands strata
 
-`rtg:surface` / `rtg:settings` exposes `/badlandsStrata` with `layers`, `top` and
-`filler`. The shared treatment applies to vanilla Badlands, Eroded Badlands and
-Wooded Badlands, including their eligible coastal faces. Existing per-biome
-`badlandsSlopes` controls remain separate.
+Badlands, Eroded Badlands and Wooded Badlands each use the standard per-biome
+settings in `rtg:surface` / `rtg:settings`. Their default beds share the same
+17 layers and 62-block repeat. Each biome can be edited independently in
+Workbench or in a definition pack.
+
+For Badlands, edit the following paths. Substitute `minecraft:eroded_badlands`
+or `minecraft:wooded_badlands` for the other two biomes.
+
+| Path | Purpose |
+| --- | --- |
+| `/ground/features/minecraft:badlands/strata` | Ordered layers, displacement strength and scale, and height range |
+| `/ground/features/minecraft:badlands/cover` | Slope threshold and variation in degrees, and an independent height range |
+| `/ground/base/minecraft:badlands` | Top block, filler and depth |
+| `/ground/biomes/minecraft:badlands` | Ordered surface mixes |
+
+Both ranges start at sea level by default. Where slopes expose the underlying
+beds, the cover and its mixes stop together. A displacement strength of zero
+gives horizontal bands. With matching strength and scale the bands line up
+across neighbouring faces.
 
 `layers` is an ordered array of `{ "block": "minecraft:terracotta", "thickness": 7 }`
 objects. Layers run in increasing Y order and repeat vertically, using the existing
@@ -500,7 +515,7 @@ Replace the entire array to change its order or contents; entries have no stable
 IDs for array-member paths. Between 1 and 64 layers are accepted, each 1-32 blocks
 thick. Fractional thicknesses are rejected.
 
-For example, replace `/badlandsStrata/layers` with:
+For example, replace `/ground/features/minecraft:badlands/strata/layers` with:
 
 ```json
 [
@@ -510,25 +525,10 @@ For example, replace `/badlandsStrata/layers` with:
 ]
 ```
 
-The [example pack](../examples/packs/badlands-strata) includes this replacement.
-`top` defaults to `minecraft:red_sand`; `filler` defaults to `minecraft:red_sandstone`.
-The existing gentle-ground mask uses the top material where supported. Filler is
-used below it, in the existing sandstone patches, and where the top lacks solid
-support. These controls do not change cover extent or depth.
+The [example pack](../examples/packs/badlands-strata) changes only Badlands.
+Packs using the former `/badlandsStrata` and `/badlandsSlopes` paths need to
+move their edits to the corresponding biome paths above. For old slope ratios,
+convert the arctangent of the ratio to degrees and set `degrees` to `true`.
+The default cover already uses degrees.
 
-Blocks use registered IDs and default states. Layer and filler materials must be
-solid, non-falling blocks, without fluids or block entities. Top must also be solid
-and dry, but can be a falling material because the existing support check is retained.
-Installed mod blocks are accepted subject to the same checks. Unknown fields,
-invalid references, unsafe materials and invalid widths reject the whole transaction.
-
-Omitted settings retain defaults. Missing `layers`, `top` or `filler` members in a
-replacement object use their built-in defaults; patch existing fields to preserve
-other authored values. Older saved settings need no migration. Existing Workbench
-edits preserve this group, but there is no dedicated strata editor in this batch.
-
-Changes affect newly generated or regenerated chunks after world startup. Terrain
-shape, layer displacement, sediment thresholds, sea-level cutoff and riverbank
-painting are unchanged. Later surface treatments may cover portions of the strata.
-The painter resolves custom layers once per rule application and reuses the
-expanded beds; default beds remain shared. No new noise samples are introduced.
+Changes apply to newly generated or regenerated chunks after world startup.

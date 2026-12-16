@@ -11,7 +11,6 @@ import com.google.gson.JsonPrimitive;
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
-import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.rule.GrovePowderSnowRules;
@@ -107,8 +106,6 @@ public final class TerrainSettingsBuilder {
         GrovePowderSnowRules.apply(settings.getAsJsonObject("surface_rule"));
         var inheritedSurface = settings.get("surface_rule");
         var legacy = tuning.surface().ground().legacy();
-        settings.add("surface_rule", BadlandsSurfaceRule.apply(settings.get("surface_rule"),
-            settings.get("sea_level").getAsInt(), tuning.surface()));
 
         settings.add("surface_rule",
             BaseSurfaceRules.apply(settings.get("surface_rule"), legacy.base(),

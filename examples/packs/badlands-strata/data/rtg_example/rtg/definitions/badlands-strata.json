@@ -8,7 +8,7 @@
           "action": "replace",
           "type": "rtg:surface",
           "definition": "rtg:settings",
-          "path": "/badlandsStrata/layers",
+          "path": "/ground/features/minecraft:badlands/strata/layers",
           "value": [
             {
               "block": "minecraft:terracotta",

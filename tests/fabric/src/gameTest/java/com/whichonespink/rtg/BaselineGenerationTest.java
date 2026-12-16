@@ -1,5 +1,6 @@
 package com.whichonespink.rtg;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
@@ -19,20 +20,23 @@ import com.whichonespink.rtg.terrain.MountainCaves;
 
 public final class BaselineGenerationTest {
 
-    @GameTest
-    public void completeBaselineHonoursCaveSwitch(GameTestHelper test) throws Exception {
+    public static GenerationSettings approvedSettings() throws IOException {
 
-        GenerationSettings tuning;
         try (var stream = BaselineGenerationTest.class.getResourceAsStream(
             "/data/rtg/baseline_v1/approved_settings.json")) {
             if (stream == null) {
-                throw new IllegalStateException("Missing approved settings");
+                throw new IOException("Missing approved settings");
             }
 
-            tuning = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8),
+            return new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8),
                 GenerationSettings.class);
         }
+    }
 
+    @GameTest
+    public void completeBaselineHonoursCaveSwitch(GameTestHelper test) throws Exception {
+
+        var tuning = approvedSettings();
         test.assertTrue(tuning.simplex().enabledCount() > 0, "Approved baseline uses authored terrain profiles");
         var adapter = new AuthoringDefinitions(tuning, test.getLevel().registryAccess(), false);
         var snapshot = new DefinitionSnapshot(adapter.documents());

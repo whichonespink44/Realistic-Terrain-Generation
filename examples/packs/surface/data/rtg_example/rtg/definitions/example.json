@@ -8,9 +8,9 @@
           "action": "patch",
           "type": "rtg:surface",
           "definition": "rtg:settings",
-          "path": "/badlandsSlopes",
+          "path": "/ground/features/minecraft:badlands/cover",
           "value": {
-            "minecraft:badlands": 1.0
+            "threshold": 45.0
           }
         }
       ]

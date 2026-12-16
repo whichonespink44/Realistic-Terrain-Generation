@@ -13,7 +13,6 @@ import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
-import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 import com.whichonespink.rtg.surface.water.OceanFloorMaterials;
 
 /**
@@ -55,7 +54,7 @@ public final class DefinitionReferenceTest {
         var surface = approved.getAsJsonObject("surface").deepCopy();
         surface.add("mountain", approved.get("mountain"));
         var exported = JsonParser.parseString(Files.readString(output.resolve("surface/settings.json"))).getAsJsonObject();
-        check(exported.remove("badlandsStrata").equals(gson.toJsonTree(BadlandsStrata.defaults())), "Badlands strata defaults");
+        check(!exported.has("badlandsStrata") && !exported.has("badlandsSlopes"), "Only per-biome strata and cover");
         check(exported.remove("oceanFloor").equals(gson.toJsonTree(OceanFloorMaterials.defaults())), "Ocean material defaults");
         var underground = exported.remove("undergroundRivers").getAsJsonObject().getAsJsonObject("palette");
         var world = gson.fromJson(approved.get("world"), WorldLayoutSettings.class);

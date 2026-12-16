@@ -31,16 +31,20 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
+import com.whichonespink.rtg.BaselineGenerationTest;
 import com.whichonespink.rtg.api.definition.DefinitionEdit;
 import com.whichonespink.rtg.api.definition.DefinitionKey;
 import com.whichonespink.rtg.definition.AuthoringDefinitions;
 import com.whichonespink.rtg.definition.DefinitionResolver;
 import com.whichonespink.rtg.definition.DefinitionSnapshot;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.surface.rule.BadlandsStrata;
-import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
+import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
+import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.TerrestrialSurface;
+import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
 import com.whichonespink.rtg.surface.water.OceanFloorMaterials;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
@@ -49,59 +53,93 @@ import com.whichonespink.rtg.terrain.TerrainCompilation;
 public final class RegionalRockPaletteTest {
 
     @GameTest
-    public void badlandsStrataDefinitions(GameTestHelper test) {
+    public void badlandsStrataDefinitions(GameTestHelper test) throws IOException {
 
-        var baseline = GenerationSettings.completePreset();
+        var baseline = BaselineGenerationTest.approvedSettings();
         var adapter = new AuthoringDefinitions(baseline, test.getLevel().registryAccess());
         var key = new DefinitionKey("rtg:surface", "rtg:settings");
         var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
         var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:badlands");
-        test.assertTrue(resolver.apply(origin, "test:layers", List.of(new DefinitionEdit(
-            DefinitionEdit.Action.REPLACE, key, "/badlandsStrata/layers", JsonParser.parseString(
-            "[{block:'minecraft:calcite',thickness:2},{block:'minecraft:tuff',thickness:3}]"), null))), "Ordered strata replacement accepted");
-        test.assertTrue(resolver.apply(origin, "test:cover", List.of(new DefinitionEdit(
-            DefinitionEdit.Action.PATCH, key, "/badlandsStrata", JsonParser.parseString("{top:'minecraft:sand',filler:'minecraft:sandstone'}"), null))), "Cover edit composes with layers");
+        String path = "/ground/features/minecraft:badlands/strata";
+        var layers = JsonParser.parseString(
+            "[{block:'minecraft:calcite',thickness:2},{block:'minecraft:tuff',thickness:3}]");
+        var replace = new DefinitionEdit(DefinitionEdit.Action.REPLACE, key, path + "/layers", layers, null);
+        test.assertTrue(resolver.apply(origin, "test:layers", List.of(replace)), "Ordered strata replacement accepted");
+
+        var cover = JsonParser.parseString("{top:'minecraft:sand',filler:'minecraft:sandstone'}");
+        var patch = new DefinitionEdit(DefinitionEdit.Action.PATCH, key, "/ground/base/minecraft:badlands", cover, null);
+        test.assertTrue(resolver.apply(origin, "test:cover", List.of(patch)), "Cover edit composes with layers");
+
         int number = 0;
         for (String invalid : new String[]{"{layers:[]}", "{layers:[{block:'minecraft:stone',thickness:0}]}",
-            "{layers:[{block:'minecraft:stone',thickness:1.5}]}", "{layers:[{block:'minecraft:sand',thickness:2}]}",
-            "{filler:'minecraft:gravel'}", "{top:'missing:rock'}", "{unknown:1}"}) {
+            "{layers:[{block:'minecraft:stone',thickness:1.5}]}", "{layers:[{block:'missing:rock',thickness:2}]}",
+            "{strength:-1}", "{scale:0}", "{unknown:1}"}) {
             test.assertTrue(!resolver.apply(origin, "test:invalid_" + number++, List.of(new DefinitionEdit(
-                DefinitionEdit.Action.PATCH, key, "/badlandsStrata", JsonParser.parseString(invalid), null))), "Invalid strata rolls back");
+                    DefinitionEdit.Action.PATCH, key, path, JsonParser.parseString(invalid), null))),
+                "Invalid strata rolls back");
         }
 
         var result = adapter.resolve(resolver.freeze().definitions()).tuning();
-        var strata = result.surface().badlandsMaterials();
-        var beds = strata.resolve().beds();
+        var ground = result.surface().ground();
+        var base = ground.base("minecraft:badlands");
+        var beds = ground.features().get("minecraft:badlands").strata().beds();
         test.assertTrue(beds.length == 5 && beds[0].is(Blocks.CALCITE) && beds[1].is(Blocks.CALCITE)
             && beds[2].is(Blocks.TUFF) && beds[4].is(Blocks.TUFF), "Layer order and widths preserved");
-        test.assertTrue(strata.top().equals("minecraft:sand") && strata.filler().equals("minecraft:sandstone"), "Cover roles preserved");
-        test.assertTrue(result.surface().badlandsSlope("minecraft:badlands", .8).badlandsMaterials().equals(strata), "Slope edits retain strata");
-        test.assertTrue(result.surface().oceanMaterials().equals(baseline.surface().oceanMaterials()), "Ocean materials unchanged");
+        test.assertTrue(base.top().equals("minecraft:sand") && base.filler().equals("minecraft:sandstone"),
+            "Cover roles preserved");
+
+        for (String other : List.of("minecraft:eroded_badlands", "minecraft:wooded_badlands")) {
+            var original = baseline.surface().ground();
+            test.assertTrue(ground.features().get(other).equals(original.features().get(other))
+                && ground.base(other).equals(original.base(other)), "Independent strata and cover for " + other);
+        }
+
+        test.assertTrue(result.surface().oceanMaterials().equals(baseline.surface().oceanMaterials()),
+            "Ocean materials unchanged");
         test.succeed();
     }
 
     @GameTest
     public void badlandsStrataPainting(GameTestHelper test) throws IOException {
 
-        var defaults = BadlandsStrata.defaults();
-        var bands = defaults.resolve().beds();
+        var tuning = BaselineGenerationTest.approvedSettings();
+        var ground = tuning.surface().ground();
+        String id = "minecraft:badlands";
+        var features = ground.features().get(id);
+        var defaults = features.strata();
+        var bands = defaults.beds();
+
+        for (String name : List.of(id, "minecraft:eroded_badlands", "minecraft:wooded_badlands")) {
+            var settings = ground.features().get(name);
+            test.assertTrue(settings.treatment().mode() == TerrestrialSurface.Mode.REPLACE
+                    && settings.cover().enabled() && settings.strata().enabled()
+                    && settings.strata().layers().equals(defaults.layers())
+                    && !tuning.surface().rocks().containsKey(name),
+                "Shared terrestrial rules and matching beds for " + name);
+            test.assertTrue(settings.strata().heights().contains(63, 63)
+                && !settings.strata().heights().contains(62, 63), "Strata start at sea level");
+        }
+
         test.assertTrue(defaults.layers().size() == 17 && bands.length == 62, "Original 17 beds and 62-block repeat retained");
         test.assertTrue(bands[0].is(Blocks.TERRACOTTA) && bands[6].is(Blocks.TERRACOTTA)
             && bands[7].is(BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:orange_terracotta"))) && bands[61].is(BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:brown_terracotta"))), "Original layer boundaries retained");
-        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), tuning);
         var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
         var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.BADLANDS);
         var manager = new BiomeManager(new FixedBiomes(biome), 0);
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
         var noise = random.getOrCreateNoise(Noises.SURFACE);
-        var custom = new BadlandsStrata(List.of(new BadlandsStrata.Layer("minecraft:gold_block", 3)),
-            "minecraft:sand", "minecraft:sandstone");
+        var custom = new BiomeSurfaceSettings.Strata(true,
+            List.of(new BiomeSurfaceSettings.Layer("minecraft:gold_block", 3)), 0, 4, defaults.heights());
         for (int pass = 0; pass < 3; pass++) {
             var chunk = fixture(test, new ChunkPos(0, 0));
             var strata = pass == 0 ? defaults : custom;
-            double slope = pass == 2 ? 3 : 0;
-            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null,
-                new BadlandsSurfaceRule(63, slope, strata), Set.of(biome));
+            var cover = new BiomeSurfaceSettings.Cover(true, pass == 2 ? 90 : 0, 0, defaults.heights(), true);
+            var base = new SurfaceBook.Base("minecraft:sand", "minecraft:sandstone", 2);
+            var settings = new BiomeSurfaceRule.Settings(Map.of(id, features.cover(cover).strata(strata)),
+                Map.of(id, base));
+            var rule = new BiomeSurfaceRule(63, settings, SurfaceRules.state(Blocks.STONE.defaultBlockState()));
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
             for (int x = 2; x < 14; x++) {
                 for (int z = 2; z < 14; z++) {
                     int top = 180 + x;
@@ -114,10 +152,7 @@ public final class RegionalRockPaletteTest {
                         test.assertTrue(actual.is(Blocks.GOLD_BLOCK), "Custom beds reach native cliff painting");
                     }
                     else {
-                        double edge = noise.getValue(x * 3.0, 419, z * 3.0);
-                        double mix = noise.getValue(x * 2.0, 127, z * 2.0);
-                        var expected = mix + .15 * edge > .24 ? Blocks.SANDSTONE : Blocks.SAND;
-                        test.assertTrue(actual.is(expected), "Cover materials retain the existing patch pattern");
+                        test.assertTrue(actual.is(Blocks.SAND), "Gentle cover uses the authored top");
                         test.assertTrue(chunk.getBlockState(new BlockPos(x, top - 1, z)).is(Blocks.SANDSTONE), "Cover filler reaches native painting");
                     }
                 }

@@ -24714,65 +24714,7 @@
     "riverSpread": 0.0
   },
   "surface": {
-    "rocks": {
-      "minecraft:wooded_badlands": {
-        "enabled": true,
-        "values": [
-          -0.12,
-          0.38,
-          0.0,
-          0.0,
-          5.0,
-          5.0,
-          4.0,
-          63.0,
-          4.0,
-          0.0,
-          5.0,
-          0.0,
-          0.0,
-          1.45,
-          6.0,
-          22.0,
-          5.0,
-          0.35,
-          0.0,
-          0.035,
-          33.0,
-          23.0,
-          45.0,
-          17.0,
-          65.0,
-          17.0,
-          4.0,
-          1.25,
-          0.18,
-          0.09,
-          1.25,
-          0.74,
-          48.0,
-          0.82,
-          4.0
-        ],
-        "shadowOnly": true,
-        "materials": [
-          "minecraft:tuff",
-          "minecraft:tuff",
-          "minecraft:gravel",
-          "minecraft:cobblestone",
-          "minecraft:tuff",
-          "minecraft:stone",
-          "minecraft:calcite",
-          "minecraft:deepslate",
-          "minecraft:grass_block",
-          "minecraft:coarse_dirt"
-        ],
-        "ground": [
-          "minecraft:grass_block",
-          "minecraft:tuff"
-        ]
-      }
-    },
+    "rocks": {},
     "ground": {
       "biomes": {
         "minecraft:windswept_forest": [
@@ -25166,33 +25108,68 @@
         "minecraft:dripstone_caves": [],
         "minecraft:wooded_badlands": [
           {
-            "id": "windswept/windswept_savanna/stone-mix",
+            "block": "minecraft:coarse_dirt",
+            "detailScale": 7.0,
+            "detailStrength": 0.15,
             "enabled": true,
-            "block": "minecraft:stone",
             "ground": [
-              "minecraft:coarse_dirt",
-              "minecraft:rooted_dirt"
+              "minecraft:grass_block"
             ],
+            "high": -0.2,
+            "id": "rtg:wooded_badlands/sheltered_soil",
+            "low": -1.0,
+            "options": {
+              "depth": -1,
+              "eligibleFiller": [],
+              "filler": "",
+              "target": "SELECTED"
+            },
+            "palette": {
+              "primaryWeight": 75,
+              "alternatives": [
+                {
+                  "block": "minecraft:rooted_dirt",
+                  "weight": 25
+                }
+              ],
+              "scale": 8.0
+            },
             "scale": 24.0,
-            "detailScale": 6.0,
-            "detailStrength": 0.12,
-            "low": -0.4,
-            "high": 0.72,
-            "selection": "ABOVE"
-          },
-          {
-            "block": "minecraft:rooted_dirt",
-            "detailScale": 3.0,
-            "detailStrength": 0.38,
-            "enabled": true,
-            "ground": [
-              "minecraft:coarse_dirt"
-            ],
-            "high": 0.37,
-            "id": "windswept/windswept_savanna/dry-ground",
-            "low": -0.4,
-            "scale": 8.0,
-            "selection": "ABOVE"
+            "selection": "ABOVE",
+            "terrain": {
+              "conditions": {
+                "BROAD_SLOPE": {
+                  "preference": {
+                    "direction": "HIGHER",
+                    "full": 33.0,
+                    "start": 4.0,
+                    "weight": 0.55
+                  },
+                  "relativeToSea": false
+                },
+                "LOCAL_SLOPE": {
+                  "preference": {
+                    "direction": "LOWER",
+                    "full": 4.0,
+                    "start": 27.0,
+                    "weight": 0.9
+                  },
+                  "relativeToSea": false
+                },
+                "SHELTER": {
+                  "preference": {
+                    "direction": "HIGHER",
+                    "full": 10.0,
+                    "start": -5.0,
+                    "weight": 1.55
+                  },
+                  "relativeToSea": false
+                }
+              },
+              "distribution": "NOISE_AND_TERRAIN",
+              "influence": 0.55,
+              "minimumSuitability": 0.5
+            }
           }
         ],
         "minecraft:windswept_gravelly_hills": [
@@ -26302,13 +26279,14 @@
         "minecraft:badlands": {
           "cover": {
             "enabled": true,
-            "threshold": 0.5,
-            "variation": 0.12,
+            "threshold": 26.56505117707799,
+            "variation": 5.4960609057915955,
             "heights": {
               "relativeToSea": true,
               "minimum": 0,
               "maximum": 4096
-            }
+            },
+            "degrees": true
           },
           "strata": {
             "enabled": true,
@@ -26389,18 +26367,56 @@
               "minimum": 0,
               "maximum": 4096
             }
+          },
+          "treatment": {
+            "mode": "REPLACE",
+            "rock": {
+              "enabled": false,
+              "base": "",
+              "depth": 6,
+              "mixes": []
+            },
+            "snow": {
+              "climate": false,
+              "relative": false,
+              "height": 190,
+              "line": {
+                "enabled": false,
+                "coldSnowline": 190.0,
+                "warmSnowline": 336.0,
+                "coldTemperature": -0.45,
+                "warmTemperature": 0.15,
+                "maximumSlope": 48.0,
+                "edgeVariation": 12.0,
+                "depth": 3
+              },
+              "variation": 0.0,
+              "scale": 32.0,
+              "coverage": 1.0,
+              "patchScale": 32.0,
+              "detailScale": 8.0,
+              "detailStrength": 0.2,
+              "terrain": {
+                "distribution": "NOISE",
+                "conditions": {},
+                "influence": 0.5,
+                "minimumSuitability": 0.5
+              }
+            },
+            "rockFirst": false
           }
         },
         "minecraft:eroded_badlands": {
           "cover": {
             "enabled": true,
-            "threshold": 0.5,
-            "variation": 0.12,
+            "threshold": 26.56505117707799,
+            "variation": 5.4960609057915955,
             "heights": {
               "relativeToSea": true,
               "minimum": 0,
               "maximum": 4096
-            }
+            },
+            "degrees": true
           },
           "strata": {
             "enabled": true,
@@ -26481,18 +26497,56 @@
               "minimum": 0,
               "maximum": 4096
             }
+          },
+          "treatment": {
+            "mode": "REPLACE",
+            "rock": {
+              "enabled": false,
+              "base": "",
+              "depth": 6,
+              "mixes": []
+            },
+            "snow": {
+              "climate": false,
+              "relative": false,
+              "height": 190,
+              "line": {
+                "enabled": false,
+                "coldSnowline": 190.0,
+                "warmSnowline": 336.0,
+                "coldTemperature": -0.45,
+                "warmTemperature": 0.15,
+                "maximumSlope": 48.0,
+                "edgeVariation": 12.0,
+                "depth": 3
+              },
+              "variation": 0.0,
+              "scale": 32.0,
+              "coverage": 1.0,
+              "patchScale": 32.0,
+              "detailScale": 8.0,
+              "detailStrength": 0.2,
+              "terrain": {
+                "distribution": "NOISE",
+                "conditions": {},
+                "influence": 0.5,
+                "minimumSuitability": 0.5
+              }
+            },
+            "rockFirst": false
           }
         },
         "minecraft:wooded_badlands": {
           "cover": {
             "enabled": true,
-            "threshold": 0.5,
-            "variation": 0.12,
+            "threshold": 26.56505117707799,
+            "variation": 5.4960609057915955,
             "heights": {
               "relativeToSea": true,
               "minimum": 0,
               "maximum": 4096
-            }
+            },
+            "degrees": true
           },
           "strata": {
             "enabled": true,
@@ -26573,6 +26627,43 @@
               "minimum": 0,
               "maximum": 4096
             }
+          },
+          "treatment": {
+            "mode": "REPLACE",
+            "rock": {
+              "enabled": false,
+              "base": "",
+              "depth": 6,
+              "mixes": []
+            },
+            "snow": {
+              "climate": false,
+              "relative": false,
+              "height": 190,
+              "line": {
+                "enabled": false,
+                "coldSnowline": 190.0,
+                "warmSnowline": 336.0,
+                "coldTemperature": -0.45,
+                "warmTemperature": 0.15,
+                "maximumSlope": 48.0,
+                "edgeVariation": 12.0,
+                "depth": 3
+              },
+              "variation": 0.0,
+              "scale": 32.0,
+              "coverage": 1.0,
+              "patchScale": 32.0,
+              "detailScale": 8.0,
+              "detailStrength": 0.2,
+              "terrain": {
+                "distribution": "NOISE",
+                "conditions": {},
+                "influence": 0.5,
+                "minimumSuitability": 0.5
+              }
+            },
+            "rockFirst": false
           }
         },
         "minecraft:windswept_hills": {
@@ -28395,11 +28486,6 @@
           }
         }
       }
-    },
-    "badlandsSlopes": {
-      "minecraft:eroded_badlands": 0.5,
-      "minecraft:badlands": 0.5,
-      "minecraft:wooded_badlands": 0.5
     }
   }
 }

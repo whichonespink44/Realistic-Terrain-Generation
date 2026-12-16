@@ -16,7 +16,6 @@ import com.whichonespink.rtg.surface.condition.BroadSlopeCondition;
 import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
 import com.whichonespink.rtg.surface.condition.ShadingNoiseCondition;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRule;
-import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
@@ -52,7 +51,6 @@ public final class GenerationRuntime {
         LocalSlopeCondition.register();
         OceanSurfaceRule.register();
         CoastalCliffSurfaceRule.register();
-        BadlandsSurfaceRule.register();
         BiomeSurfaceRule.register();
         RockSurfaceRule.register();
         ShadingNoiseCondition.register();

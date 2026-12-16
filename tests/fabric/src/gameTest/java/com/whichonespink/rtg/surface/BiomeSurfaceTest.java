@@ -42,6 +42,7 @@ import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Cover;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Heights;
+import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Layer;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Strata;
 import com.whichonespink.rtg.surface.TerrainConditions.Condition;
 import com.whichonespink.rtg.surface.TerrainConditions.Direction;
@@ -56,7 +57,6 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.rock.MountainSnowCover;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
-import com.whichonespink.rtg.surface.rule.BadlandsStrata;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
@@ -322,7 +322,7 @@ public final class BiomeSurfaceTest {
         var mix = SurfaceBook.Rule.forest().terrain(always).options(
             new Options(Target.BASE, "minecraft:clay", 1, List.of()));
         var rock = new Rock(true, "", 6, List.of(mix.block("minecraft:tuff").options(Options.defaults(Target.BASE))));
-        var beds = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:gold_block", 1)),
+        var beds = new Strata(true, List.of(new Layer("minecraft:gold_block", 1)),
             0, 4, new Heights(false, 84, 88));
         var cover = new Cover(true, 35, 0, Heights.defaults(), true);
         var snow = Snow.defaults().line(new MountainSnowCover(true, 88, 88, -.45, .15, 55, 0, 1));
@@ -529,7 +529,7 @@ public final class BiomeSurfaceTest {
         var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
         var manager = new BiomeManager(new FixedBiomes(biome), 0);
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
-        var strata = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:gravel", 1)),
+        var strata = new Strata(true, List.of(new Layer("minecraft:gravel", 1)),
             0, 4, new Heights(false, 60, 78));
         var treatment = new TerrestrialSurface(Mode.REPLACE, null, null, false);
         var features = new BiomeSurfaceSettings(null, strata, treatment);
@@ -616,8 +616,8 @@ public final class BiomeSurfaceTest {
         world.setBlock(top, Blocks.STONE.defaultBlockState(), 2);
         test.assertTrue(SurfaceRuntime.extend(world, top, gravel.block("minecraft:ice")), "Ice can be placed");
         test.assertTrue(!SurfaceRuntime.extend(world, top, gravel), "Existing ice is still protected");
-        var strata = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:ice", 2),
-            new BadlandsStrata.Layer("minecraft:gravel", 1)), 0, 4, Heights.defaults());
+        var strata = new Strata(true, List.of(new Layer("minecraft:ice", 2),
+            new Layer("minecraft:gravel", 1)), 0, 4, Heights.defaults());
         var beds = strata.beds();
         test.assertTrue(beds.length == 3 && beds[1].is(Blocks.ICE) && beds[2].is(Blocks.GRAVEL),
             "Biome strata accept transparent and falling blocks");
@@ -724,8 +724,8 @@ public final class BiomeSurfaceTest {
                         }
 
                         var features = new BiomeSurfaceSettings(new Cover(cover, .5, 0, heights),
-                            new Strata(strata, List.of(new BadlandsStrata.Layer("minecraft:gold_block", 2),
-                                new BadlandsStrata.Layer("minecraft:diamond_block", 3)), 0, 4, heights));
+                            new Strata(strata, List.of(new Layer("minecraft:gold_block", 2),
+                                new Layer("minecraft:diamond_block", 3)), 0, 4, heights));
                         var book = new SurfaceBook(Map.of(), null, Map.of("minecraft:plains", base))
                             .features("minecraft:plains", features);
                         var roundTrip = SurfaceBook.CODEC.parse(JsonOps.INSTANCE,
@@ -794,7 +794,7 @@ public final class BiomeSurfaceTest {
                                           Holder<Biome> cave) {
 
         var chunk = fixture(test, 0);
-        var strata = new Strata(true, List.of(new BadlandsStrata.Layer("minecraft:gold_block", 1)),
+        var strata = new Strata(true, List.of(new Layer("minecraft:gold_block", 1)),
             0, 4, new Heights(false, 60, 80));
         var settings = new BiomeSurfaceRule.Settings(Map.of("minecraft:plains", new BiomeSurfaceSettings(null, strata)),
             Map.of("minecraft:plains", new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 0)));

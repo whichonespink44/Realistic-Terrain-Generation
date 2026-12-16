@@ -99,7 +99,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         terrain.remove("world");
         var surface = terrain.remove("surface").getAsJsonObject();
         surface.add("mountain", terrain.remove("mountain"));
-        surface.add("badlandsStrata", RecipeBook.GSON.toJsonTree(tuning.surface().badlandsMaterials()));
         surface.add("oceanFloor", RecipeBook.GSON.toJsonTree(tuning.surface().oceanMaterials()));
         surface.add("undergroundRivers", UndergroundSurfaceDefinitions.document(tuning.world().undergroundRivers()));
         RockControlDefinitions.named(surface);
@@ -157,11 +156,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                 surface.remove("oceanFloor");
             }
 
-            if (baseline.surface().badlandsStrata() == null && surface.has("badlandsStrata")
-                && surface.get("badlandsStrata").equals(documents.get(key("surface")).get("badlandsStrata"))) {
-                surface.remove("badlandsStrata");
-            }
-
             terrain.add("surface", surface);
             terrain.add("decorations", document(view, "decoration"));
             terrain.add("colours", document(view, "colours"));
@@ -170,7 +164,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             terrain.add("world", RecipeBook.GSON.toJsonTree(baseline.world().withUndergroundRivers(underground)));
             var tuning = RecipeBook.GSON.fromJson(terrain, GenerationSettings.class);
             tuning.surface().oceanMaterials().validate();
-            tuning.surface().badlandsMaterials().resolve();
             var normalized = split(tuning);
             var suppliedDocuments = new TreeMap<DefinitionKey, JsonObject>();
             for (String domain : DOMAINS) {
@@ -233,7 +226,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
 
         if (value.isJsonObject()) {
-            boolean biomeMap = Set.of("surface/rocks", "surface/badlandsSlopes", "surface/ground/biomes",
+            boolean biomeMap = Set.of("surface/rocks", "surface/ground/biomes",
                     "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow", "surface/ground/water/overrides",
                     "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
                 .contains(path);
@@ -281,12 +274,10 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         var result = documents.get(key("terrain")).deepCopy();
         var surface = documents.get(key("surface"));
-        result.add("badlandsStrata", surface.get("badlandsStrata"));
         result.add("oceanFloor", surface.get("oceanFloor"));
         result.add("coastalCliffs", surface.get("coastalCliffs"));
         result.add("mountain", surface.get("mountain"));
         result.add("rocks", surface.get("rocks"));
-        result.add("badlandsSlopes", surface.get("badlandsSlopes"));
         result.add("base", surface.getAsJsonObject("ground").get("base"));
         result.add("features", surface.getAsJsonObject("ground").get("features"));
         return result;

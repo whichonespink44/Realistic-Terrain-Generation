@@ -24,10 +24,14 @@
           "definition": "rtg:settings",
           "path": "",
           "value": {
-            "badlandsSlopes": {
-              "minecraft:badlands": 1.25
-            },
             "ground": {
+              "features": {
+                "minecraft:badlands": {
+                  "cover": {
+                    "threshold": 45.0
+                  }
+                }
+              },
               "steppedSnow": {
                 "minecraft:plains": true
               }

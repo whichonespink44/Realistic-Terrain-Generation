@@ -38,10 +38,11 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
+import com.whichonespink.rtg.BaselineGenerationTest;
 import com.whichonespink.rtg.biome.placement.BiomePlacement;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.biome.SurfaceGeography;
-import com.whichonespink.rtg.surface.rule.BadlandsSurfaceRule;
+import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffConnection;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -142,11 +143,13 @@ public final class CoastalCliffSurfaceTest {
     @GameTest
     public void badlandsCoastalBeds(GameTestHelper test) throws Exception {
 
-        var tuning = GenerationSettings.completePreset();
+        var tuning = BaselineGenerationTest.approvedSettings();
         var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), tuning);
         var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
-        var badlands = new BadlandsSurfaceRule(63, BadlandsSurfaceRule.DEFAULT_SLOPE);
+        var ground = tuning.surface().ground();
+        var settings = new BiomeSurfaceRule.Settings(ground.features(), ground.base(), ground.biomes());
+        var badlands = new BiomeSurfaceRule(63, settings, SurfaceRules.state(Blocks.STONE.defaultBlockState()));
         var coast = new CoastalCliffSurfaceRule(63, -.19, .18, 30);
         for (var key : List.of(Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS)) {
             var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
@@ -167,11 +170,10 @@ public final class CoastalCliffSurfaceTest {
                             var actual = coastal.getBlockState(pos);
                             test.assertTrue(actual.equals(plain.getBlockState(pos)),
                                 "Coastal styles preserve existing badlands blocks at " + pos);
-                            if (y < 63) {
-                                test.assertTrue(actual.is(Blocks.STONE),
-                                    "Submerged floor stays outside badlands paint");
+                            if (y < 70) {
+                                test.assertTrue(actual.is(Blocks.STONE), "Detached cave floors retain native stone");
                             }
-                            else if (y != 70 && y < 82) {
+                            else if (y > 70 && y < 80) {
                                 var id = BuiltInRegistries.BLOCK.getKey(actual.getBlock());
                                 test.assertTrue(id.getPath().endsWith("terracotta"),
                                     "Lower coastal faces retain terracotta beds");

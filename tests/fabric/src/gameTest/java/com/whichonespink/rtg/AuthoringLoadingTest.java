@@ -39,7 +39,7 @@ public final class AuthoringLoadingTest {
             var source = (RtgBiomeSource) generator.getBiomeSource();
             var tuning = source.authoring();
             require(tuning == WorldSettingsSnapshot.applied(server), "Live consumers read the resolved snapshot");
-            require(tuning.surface().badlandsSlope("minecraft:badlands") == 1.25,
+            require(tuning.surface().ground().features().get("minecraft:badlands").cover().threshold() == 45,
                 "Native surface setting resolves before generation");
             require(SurfaceRuntime.book(level, generator) == tuning.surface().ground(), "Runtime surface book");
             require(RecipeRegistry.book(level, generator) == tuning.decorations(), "Runtime decoration book");
