@@ -10,8 +10,8 @@ import com.google.gson.JsonParser;
  */
 public final class SurfaceGraphBaseline {
 
-    private static final JsonArray MOUNTAIN_BIOMES = JsonParser.parseString("""
-        ["minecraft:stony_peaks","minecraft:jagged_peaks","minecraft:frozen_peaks","minecraft:snowy_slopes"]
+    private static final JsonArray GLOBAL_ROCK_BIOMES = JsonParser.parseString("""
+        ["minecraft:snowy_slopes"]
         """).getAsJsonArray();
 
     private int guarded;
@@ -49,8 +49,13 @@ public final class SurfaceGraphBaseline {
     private static void restoreMountainBiomes(JsonObject condition) {
 
         var biomes = condition.get("biome_is");
-        if (MOUNTAIN_BIOMES.equals(biomes)) {
-            var ids = biomes.getAsJsonArray();
+        if (GLOBAL_ROCK_BIOMES.equals(biomes)) {
+            var ids = new JsonArray();
+            condition.add("biome_is", ids);
+            ids.add("minecraft:stony_peaks");
+            ids.add("minecraft:jagged_peaks");
+            ids.add("minecraft:frozen_peaks");
+            ids.add("minecraft:snowy_slopes");
             ids.add("minecraft:windswept_hills");
             ids.add("minecraft:windswept_gravelly_hills");
             ids.add("minecraft:windswept_forest");

@@ -51,7 +51,7 @@ public final class WindsweptCoverTest {
     }
 
     @GameTest
-    public void windsweptBiomesUseAuthoredSurfaces(GameTestHelper test) throws IOException {
+    public void migratedBiomesUseAuthoredSurfaces(GameTestHelper test) throws IOException {
 
         GenerationSettings settings;
         try (var stream = WindsweptCoverTest.class.getResourceAsStream(
@@ -66,7 +66,7 @@ public final class WindsweptCoverTest {
 
         var surface = settings.surface();
         for (String name : List.of("windswept_hills", "windswept_gravelly_hills", "windswept_forest",
-            "windswept_savanna")) {
+            "windswept_savanna", "stony_peaks", "jagged_peaks", "frozen_peaks")) {
             String biome = "minecraft:" + name;
             var features = surface.ground().features(biome);
             test.assertTrue(features.treatment().mode() == Mode.REPLACE, biome + " owns its surface");
@@ -77,13 +77,17 @@ public final class WindsweptCoverTest {
     }
 
     @GameTest
-    public void globalRockMixLeavesWindsweptBiomesAlone(GameTestHelper test) {
+    public void globalRockMixLeavesMigratedBiomesAlone(GameTestHelper test) {
 
         var stone = JsonParser.parseString("""
             {"type":"minecraft:block","result_state":{"Name":"minecraft:stone"}}
             """);
         var rule = RockSurfaceRules.apply(stone, RockSurfaceSettings.defaults()).toString();
-        test.assertTrue(rule.contains("minecraft:stony_peaks"), "Global rock mix still covers peaks");
+        test.assertTrue(rule.contains("minecraft:snowy_slopes"), "Snowy Slopes retains legacy rock shading");
+        for (String name : List.of("stony_peaks", "jagged_peaks", "frozen_peaks")) {
+            test.assertTrue(!rule.contains("minecraft:" + name), "Global rock mix excludes " + name);
+        }
+
         test.assertTrue(!rule.contains("minecraft:windswept_"), "Global rock mix excludes windswept biomes");
         test.succeed();
     }

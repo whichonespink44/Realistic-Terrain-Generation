@@ -16,15 +16,9 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.surface.InitialSnow;
 
-/**
- * Filters initial snow placement by SnowAndFreezeFeature in RTG worlds.
- * Vanilla's snow eligibility test runs first, and a failed test is never overridden.
- *
- * <p>Enabled policies reject snow on packed or blue ice in frozen oceans and limit Jagged/Frozen Peaks snow to
- * snow-block ground. This hook doesn't alter water freezing, later weather or manual snow placement.
- * The peaks decision uses the painted ground material without resampling terrain.
- */
+/** Filters generation snow after vanilla eligibility, leaving weather and water freezing alone. */
 @Mixin(SnowAndFreezeFeature.class)
 public class InitialSnowMixin {
 
@@ -43,21 +37,13 @@ public class InitialSnowMixin {
         var at = level.getBiome(pos);
         var ground = level.getBlockState(pos.below());
 
-        // Initial iceberg palette is ice-only. Keep water freezing and later weather vanilla.
-        if (WorldGenerationPolicies.get(context.chunkGenerator()).features().suppressInitialIcebergSnow()
-            && (at.is(Biomes.FROZEN_OCEAN) || at.is(Biomes.DEEP_FROZEN_OCEAN)) && (ground.is(
-            Blocks.PACKED_ICE) || ground.is(Blocks.BLUE_ICE))) {
+        var features = WorldGenerationPolicies.get(context.chunkGenerator()).features();
+        if (features.suppressInitialIcebergSnow()
+            && (at.is(Biomes.FROZEN_OCEAN) || at.is(Biomes.DEEP_FROZEN_OCEAN))
+            && (ground.is(Blocks.PACKED_ICE) || ground.is(Blocks.BLUE_ICE))) {
             return false;
         }
 
-        if (!WorldGenerationPolicies.get(
-            context.chunkGenerator()).features().restrictInitialJaggedPeaksSnow() || (!at.is(
-            Biomes.JAGGED_PEAKS) && !at.is(Biomes.FROZEN_PEAKS))) {
-            return true;
-        }
-
-        // Surface painting already records the snowfields in their supporting material.
-        // No terrain resampling, cleanup writes, or changes to water freezing.
-        return ground.is(Blocks.SNOW_BLOCK);
+        return InitialSnow.allowsLayer(at, ground, features.restrictInitialJaggedPeaksSnow());
     }
 }

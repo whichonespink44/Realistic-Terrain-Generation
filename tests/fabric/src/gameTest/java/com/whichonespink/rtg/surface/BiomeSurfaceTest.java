@@ -1,9 +1,12 @@
 package com.whichonespink.rtg.surface;
 
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
@@ -21,12 +24,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.Aquifer;
+import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.blending.Blender;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -400,6 +407,51 @@ public final class BiomeSurfaceTest {
         }
 
         test.succeed();
+    }
+
+    @GameTest
+    public void peaksSnowAndOpenings(GameTestHelper test) throws Exception {
+
+        var registry = test.getLevel().registryAccess();
+        var biomes = registry.lookupOrThrow(Registries.BIOME);
+        GenerationSettings settings;
+        try (var stream = BiomeSurfaceTest.class.getResourceAsStream("/data/rtg/baseline_v1/approved_settings.json");
+             var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            settings = new Gson().fromJson(reader, GenerationSettings.class);
+        }
+
+        var compiled = TerrainCompilation.compile(registry, settings);
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 123L);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        for (var key : List.of(Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS, Biomes.STONY_PEAKS, Biomes.SNOWY_SLOPES)) {
+            var biome = biomes.getOrThrow(key);
+            boolean restricted = key.equals(Biomes.JAGGED_PEAKS) || key.equals(Biomes.FROZEN_PEAKS);
+            test.assertTrue(InitialSnow.allowsLayer(biome, Blocks.SNOW_BLOCK.defaultBlockState(), true),
+                "Painted snow accepts initial layers in " + key);
+            for (var block : List.of(Blocks.STONE, Blocks.PACKED_ICE, Blocks.BLUE_ICE)) {
+                var ground = block.defaultBlockState();
+                test.assertTrue(InitialSnow.allowsLayer(biome, ground, true) == !restricted,
+                    "Initial snow restriction on " + block + " in " + key);
+                test.assertTrue(InitialSnow.allowsLayer(biome, ground, false), "Initial snow opt-out in " + key);
+            }
+
+            var manager = new BiomeManager(new FixedBiomes(biome), 0);
+            var chunk = fixture(test, 1);
+            var opening = new BlockPos(8, 86, 8);
+            chunk.setBlockState(opening, Blocks.CAVE_AIR.defaultBlockState());
+            var noise = new NoiseChunk(4, random, 0, 0, compiled.settings().noiseSettings(), Beardifier.EMPTY,
+                compiled.settings(), BiomeSurfaceTest::waterTable, Blender.empty());
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
+                compiled.settings().surfaceRule(), Set.of(biome));
+            test.assertTrue(chunk.getBlockState(opening).is(Blocks.CAVE_AIR), "Carved opening in " + key);
+        }
+
+        test.succeed();
+    }
+
+    private static Aquifer.FluidStatus waterTable(int x, int y, int z) {
+
+        return new Aquifer.FluidStatus(63, Blocks.WATER.defaultBlockState());
     }
 
     @GameTest
