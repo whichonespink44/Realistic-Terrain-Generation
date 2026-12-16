@@ -1,0 +1,31 @@
+// Resolve loader dependencies in the add-on project. IntelliJ imports each project under its own Gradle lock.
+def runtime = project(":${project.name}")
+repositories.addAll(runtime.repositories)
+
+['main', 'client'].each { name ->
+    def source = runtime.sourceSets.findByName(name)
+    if (source == null) {
+        return
+    }
+
+    def local = sourceSets.maybeCreate(name)
+    def exported = runtime.configurations.consumable("deeperOceans${name.capitalize()}Elements") {
+        extendsFrom runtime.configurations.getByName(source.compileClasspathConfigurationName)
+    }
+    dependencies.add(local.compileOnlyConfigurationName,
+        dependencies.project(path: runtime.path, configuration: exported.name))
+
+    // Plain Java modules lack ModDev's default choice of Minecraft dependency variant.
+    if (project.name in ['common', 'neoforge']) {
+        configurations.named(local.compileClasspathConfigurationName) {
+            attributes.attribute(Attribute.of('net.neoforged.distribution', String), 'client')
+        }
+    }
+
+    def classpath = source.output + local.compileClasspath
+    if (name == 'client') {
+        classpath = sourceSets.main.output + classpath + runtime.sourceSets.main.output
+    }
+
+    local.compileClasspath = classpath
+}
