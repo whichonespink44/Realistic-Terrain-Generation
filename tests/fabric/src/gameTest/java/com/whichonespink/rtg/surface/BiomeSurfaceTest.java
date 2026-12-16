@@ -471,7 +471,8 @@ public final class BiomeSurfaceTest {
             var treatment = new TerrestrialSurface(mode, null, snow, false);
             var settings = new BiomeSurfaceRule.Settings(
                 Map.of(id, new BiomeSurfaceSettings(null, null, treatment)), Map.of(id, base));
-            for (var proposed : List.of(Blocks.ICE, Blocks.WATER, Blocks.BEDROCK, Blocks.CHEST, Blocks.STONE_SLAB)) {
+            for (var proposed : List.of(Blocks.ICE, Blocks.WATER, Blocks.BEDROCK, Blocks.CHEST, Blocks.STONE_SLAB,
+                Blocks.POWDER_SNOW)) {
                 var rule = new BiomeSurfaceRule(63, settings, SurfaceRules.state(proposed.defaultBlockState()));
                 var chunk = fixture(test, 0);
                 random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
@@ -485,6 +486,16 @@ public final class BiomeSurfaceTest {
                 test.assertTrue(chunk.getBlockState(new BlockPos(8, 80, 8)).is(expected),
                     mode + " handling of native " + proposed);
             }
+
+            var snowBase = new SurfaceBook.Base("minecraft:snow_block", "minecraft:snow_block", 8);
+            var solid = new BiomeSurfaceRule.Settings(
+                Map.of(id, new BiomeSurfaceSettings(null, null, treatment)), Map.of(id, snowBase));
+            var powder = new BiomeSurfaceRule(63, solid, SurfaceRules.state(Blocks.POWDER_SNOW.defaultBlockState()));
+            var snowChunk = fixture(test, 0);
+            random.surfaceSystem().buildSurface(random, manager, false, context, snowChunk, null, powder, Set.of(biome));
+            var expectedSnow = mode == Mode.REPLACE ? Blocks.SNOW_BLOCK : Blocks.POWDER_SNOW;
+            test.assertTrue(snowChunk.getBlockState(new BlockPos(8, 80, 8)).is(expectedSnow),
+                mode + " handling of native powder snow with an explicit solid snow base");
         }
 
         test.succeed();
@@ -497,17 +508,16 @@ public final class BiomeSurfaceTest {
             {"type":"rtg:surface_material","block":"minecraft:packed_ice"}
             """);
         var rock = RockSurfaceSettings.defaults().enabled(true).ground(List.of("minecraft:packed_ice"));
-        var global = RockSurfaceRules.apply(ground, rock).getAsJsonObject();
-        var scoped = RockSurfaceRules.apply(ground, rock, Map.of("minecraft:frozen_peaks", rock)).getAsJsonObject();
-        var local = scoped.getAsJsonArray("sequence").get(0).getAsJsonObject().getAsJsonObject("then_run");
-        for (var rule : List.of(global, local)) {
-            var sequence = rule.getAsJsonArray("sequence");
-            test.assertTrue(sequence != null && sequence.size() == 2 && sequence.get(1).equals(ground),
-                "Shade eligible guarded blocks and keep their placement checks as the fallback");
-        }
-
+        test.assertTrue(RockSurfaceRules.apply(ground, Map.of()).equals(ground), "No implicit rock shading");
+        var scoped = RockSurfaceRules.apply(ground, Map.of("minecraft:frozen_peaks", rock)).getAsJsonObject();
+        var rules = scoped.getAsJsonArray("sequence");
+        var local = rules.get(0).getAsJsonObject().getAsJsonObject("then_run").getAsJsonArray("sequence");
+        test.assertTrue(local.size() == 2 && local.get(1).equals(ground), "Keep the guarded material fallback");
+        test.assertTrue(rules.size() == 2 && rules.get(1).equals(ground), "Other biomes keep their native surface");
         var excluded = rock.ground(List.of("minecraft:tuff"));
-        test.assertTrue(RockSurfaceRules.apply(ground, excluded).equals(ground), "Leave other ground alone");
+        var result = RockSurfaceRules.apply(ground, Map.of("minecraft:frozen_peaks", excluded));
+        test.assertTrue(result.getAsJsonObject().getAsJsonArray("sequence").get(0).getAsJsonObject()
+            .get("then_run").equals(ground), "Leave other ground alone");
         test.succeed();
     }
 

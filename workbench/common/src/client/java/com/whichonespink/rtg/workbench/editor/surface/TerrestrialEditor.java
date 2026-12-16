@@ -164,14 +164,6 @@ final class TerrestrialEditor {
         var t = current();
         if (t == null) {
             var old = session.draft().surface().rocks().get(key());
-            if (old == null && switch (key()) {
-                case "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks",
-                     "minecraft:snowy_slopes", "minecraft:windswept_hills", "minecraft:windswept_forest",
-                     "minecraft:windswept_gravelly_hills" -> true;
-                default -> false;
-            }) {
-                old = session.draft().mountain();
-            }
 
             var initial = Snow.defaults();
             if (old != null && old.snowCover() != null) {

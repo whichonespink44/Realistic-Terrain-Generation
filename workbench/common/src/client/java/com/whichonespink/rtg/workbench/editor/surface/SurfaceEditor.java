@@ -171,7 +171,7 @@ public final class SurfaceEditor {
 
         view.heading("Surface shading");
         view.note(
-            "Global surface-shading defaults. Existing mountain/windswept biomes inherit this treatment; other biomes can opt in under Surface.");
+            "Starting values for explicit legacy rock overrides. Terrestrial treatments use their own rock settings.");
         rockControls(session.draft().mountain(), v -> session.edit(session.draft().withMountain(v)));
     }
 

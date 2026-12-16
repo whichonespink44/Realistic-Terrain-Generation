@@ -14,7 +14,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRule;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
-import com.whichonespink.rtg.terrain.SurfaceGraphBaseline;
 
 /**
  * Checks rock-surface rules and material selection against fixed reference digests.
@@ -55,12 +54,8 @@ final class RockSurfaceRegressionTest {
         cases.add(defaults.material(0, "missing:rock"));
         cases.add(defaults.with(14, 3).material(8, "minecraft:snow_block"));
         for (var settings : cases) {
-            var global = RockSurfaceRules.apply(original, settings);
-            var custom = RockSurfaceRules.apply(original, defaults,
+            var custom = RockSurfaceRules.apply(original,
                 Map.of("minecraft:plains", settings, "minecraft:stony_peaks", defaults.enabled(false)));
-            SurfaceGraphBaseline.restoreRockSelectors(global);
-            SurfaceGraphBaseline.restoreRockSelectors(custom);
-            update(rules, global.toString());
             update(rules, custom.toString());
             for (var entry : RockSurfaceRules.noises(settings,
                 Map.of("minecraft:plains", settings)).entrySet()) {
@@ -88,7 +83,7 @@ final class RockSurfaceRegressionTest {
         }
 
         test.assertTrue(HexFormat.of().formatHex(rules.digest()).equals(
-            "8892acdae7cb7f27e498d8b52d6668a0c151820faf5fc597382b1f3d6a72a5ed"), "Rock rule and noise definitions unchanged");
+            "bfe8e0e8c68ade0332bb0d6ba661baed1216a8c73dd3cf04d86dfec819467a41"), "Rock rule and noise definitions unchanged");
         test.assertTrue(HexFormat.of().formatHex(materials.digest()).equals(
             "c181ce5674e36c466dba9fec1f8b7ce9b196dbd6feacb04533c35da0fdebb434"), "Rock material selections unchanged");
     }

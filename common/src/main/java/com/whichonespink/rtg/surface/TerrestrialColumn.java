@@ -49,6 +49,7 @@ public final class TerrestrialColumn {
     private CoastalCliffStyle.PatchColumn patches;
     private double selection;
     private boolean transition, dark;
+    private boolean solidSnowBase;
 
     public TerrestrialColumn(SurfaceContextAccessor access, int sea) {
 
@@ -127,6 +128,7 @@ public final class TerrestrialColumn {
             offset = (int) Math.round(strata.strength() * noise.getValue(x / strata.scale(), 0, z / strata.scale()));
         }
 
+        solidSnowBase = base.top().equals("minecraft:snow_block");
         snowDepth = snow(treatment.snow());
         surface = null;
         filler = null;
@@ -202,8 +204,10 @@ public final class TerrestrialColumn {
 
         // The native proposal can be translucent, like ice. The actual substrate still has to pass safe().
         if (normal != null && !safe(normal)) {
+            // A solid snow base replaces native powder snow before deposits are placed.
+            boolean replacePowder = solidSnowBase && normal.is(Blocks.POWDER_SNOW);
             if (extend || !unprotected(normal)
-                || !normal.isCollisionShapeFullBlock(access.rtg$chunk(), pos.set(x, y, z))) {
+                || (!replacePowder && !normal.isCollisionShapeFullBlock(access.rtg$chunk(), pos.set(x, y, z)))) {
                 return normal;
             }
         }

@@ -157,8 +157,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
     public boolean steppedSnow(String biome) {
 
-        return steppedSnow.getOrDefault(biome,
-            biome.equals("minecraft:snowy_plains") || biome.equals("minecraft:snowy_slopes"));
+        return steppedSnow.getOrDefault(biome, false);
     }
 
     public SurfaceBook steppedSnow(String biome, boolean enabled) {

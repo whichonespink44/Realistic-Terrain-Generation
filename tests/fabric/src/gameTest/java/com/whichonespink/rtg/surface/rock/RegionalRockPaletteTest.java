@@ -3,6 +3,7 @@ package com.whichonespink.rtg.surface.rock;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import com.google.gson.Gson;
@@ -503,8 +504,9 @@ public final class RegionalRockPaletteTest {
             == normal[0], "Missing optional material falls back to the authored normal role");
         var original = JsonParser.parseString(
             "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
-        test.assertTrue(RockSurfaceRules.apply(original, ordinary).equals(RockSurfaceRules.apply(original,
-            json.fromJson(json.toJson(ordinary), RockSurfaceSettings.class))), "Legacy rule serialization is stable");
+        var restored = json.fromJson(json.toJson(ordinary), RockSurfaceSettings.class);
+        test.assertTrue(RockSurfaceRules.apply(original, Map.of("minecraft:plains", ordinary)).equals(
+            RockSurfaceRules.apply(original, Map.of("minecraft:plains", restored))), "Legacy rule serialization is stable");
         var baseline = GenerationSettings.completePreset();
         var adapter = new AuthoringDefinitions(baseline, test.getLevel().registryAccess());
         var documents = adapter.documents();

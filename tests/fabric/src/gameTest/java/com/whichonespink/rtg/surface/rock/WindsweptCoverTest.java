@@ -6,13 +6,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonParser;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 
 public final class WindsweptCoverTest {
@@ -66,29 +66,21 @@ public final class WindsweptCoverTest {
 
         var surface = settings.surface();
         for (String name : List.of("windswept_hills", "windswept_gravelly_hills", "windswept_forest",
-            "windswept_savanna", "stony_peaks", "jagged_peaks", "frozen_peaks")) {
+            "windswept_savanna", "stony_peaks", "jagged_peaks", "frozen_peaks", "snowy_slopes")) {
             String biome = "minecraft:" + name;
             var features = surface.ground().features(biome);
             test.assertTrue(features.treatment().mode() == Mode.REPLACE, biome + " owns its surface");
             test.assertTrue(!surface.rocks().containsKey(biome), biome + " has no legacy rock override");
         }
 
-        test.succeed();
-    }
-
-    @GameTest
-    public void globalRockMixLeavesMigratedBiomesAlone(GameTestHelper test) {
-
-        var stone = JsonParser.parseString("""
-            {"type":"minecraft:block","result_state":{"Name":"minecraft:stone"}}
-            """);
-        var rule = RockSurfaceRules.apply(stone, RockSurfaceSettings.defaults()).toString();
-        test.assertTrue(rule.contains("minecraft:snowy_slopes"), "Snowy Slopes retains legacy rock shading");
-        for (String name : List.of("stony_peaks", "jagged_peaks", "frozen_peaks")) {
-            test.assertTrue(!rule.contains("minecraft:" + name), "Global rock mix excludes " + name);
+        var snow = surface.ground().steppedSnow();
+        for (String biome : List.of("minecraft:snowy_plains", "minecraft:snowy_slopes")) {
+            test.assertTrue(Boolean.TRUE.equals(snow.get(biome)), biome + " explicitly enables stepped snow");
+            test.assertTrue(!SurfaceBook.empty().steppedSnow(biome), "No implicit snow for " + biome);
         }
 
-        test.assertTrue(!rule.contains("minecraft:windswept_"), "Global rock mix excludes windswept biomes");
+        test.assertTrue(Boolean.FALSE.equals(snow.get("minecraft:jagged_peaks")), "Keep the Jagged Peaks opt-out");
+        test.assertTrue(!surface.rocks().containsKey("minecraft:snowy_plains"), "No redundant plains override");
         test.succeed();
     }
 

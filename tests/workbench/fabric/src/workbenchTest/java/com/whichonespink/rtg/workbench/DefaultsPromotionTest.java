@@ -70,7 +70,8 @@ public final class DefaultsPromotionTest {
             frozenBase.addProperty("filler", "minecraft:packed_ice");
         }
 
-        surfaceChange.getAsJsonObject("surface").getAsJsonObject("rocks").getAsJsonObject("minecraft:frozen_peaks")
+        surfaceChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("features")
+            .getAsJsonObject("minecraft:frozen_peaks").getAsJsonObject("treatment").getAsJsonObject("rock")
             .addProperty("enabled", false);
         var surfaceReview = DefaultsPromotion.review(fixture,
             new Gson().fromJson(surfaceChange, GenerationSettings.class));
@@ -80,6 +81,16 @@ public final class DefaultsPromotionTest {
             "Biome base and rock settings share one surface group");
         check(DefaultsPromotion.selected(surfaceReview, Set.of("minecraft:frozen_peaks/surfaces"))
             .equals(surfaceChange), "Biome surface selection includes only its changed settings");
+
+        JsonObject snowChange = baseline.deepCopy();
+        JsonObject snow = snowChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("steppedSnow");
+        snow.addProperty("minecraft:snowy_slopes", false);
+        JsonObject slopesOnly = snowChange.deepCopy();
+        snow.addProperty("minecraft:snowy_plains", false);
+        var snowReview = DefaultsPromotion.review(fixture, new Gson().fromJson(snowChange, GenerationSettings.class));
+        check(DefaultsPromotion.selected(snowReview, Set.of("minecraft:snowy_slopes/surfaces")).equals(slopesOnly),
+            "Snowy Slopes stepped snow can be promoted independently of Snowy Plains");
+
         JsonObject applied = baseline.deepCopy();
         JsonObject recipes = applied.getAsJsonObject("decorations").getAsJsonObject("biomes");
         recipes.getAsJsonObject("minecraft:windswept_savanna").addProperty("suppressAll", true);
@@ -139,7 +150,8 @@ public final class DefaultsPromotionTest {
         input.addProperty("elevation", 0.05);
         input.getAsJsonObject("world").addProperty("climateBreadth", 1.1);
         input.getAsJsonObject("mountain").addProperty("enabled", false);
-        input.getAsJsonObject("surface").getAsJsonObject("rocks").getAsJsonObject("minecraft:stony_peaks")
+        input.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("features")
+            .getAsJsonObject("minecraft:stony_peaks").getAsJsonObject("treatment").getAsJsonObject("rock")
             .addProperty("enabled", false);
         input.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("biomes")
             .remove("minecraft:windswept_forest");

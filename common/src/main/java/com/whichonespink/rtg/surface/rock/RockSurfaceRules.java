@@ -12,13 +12,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Assembles rock-treatment surface rules and their noise resources from global and per-biome settings.
- * It rewrites eligible block outcomes in native rule JSON, preserving the original outcome as a fallback.
- *
- * <p>Biome overrides receive their own scoped rules and noise IDs. The global treatment excludes those
- * biomes, including disabled overrides. Ground IDs select which existing outcomes can be replaced, with an
- * additional fallback mix when stone is eligible. Biome, altitude, preliminary-surface and depth conditions
- * bound the treatment. Layered and cover modes delegate material selection to RockSurfaceRule.
+ * Applies explicit rock overrides to the native surface rules for each selected biome.
+ * The original rule remains the fallback for unsupported materials and other biomes.
  */
 public final class RockSurfaceRules {
 
@@ -53,43 +48,36 @@ public final class RockSurfaceRules {
         return out;
     }
 
-    public static JsonElement apply(JsonElement original, RockSurfaceSettings global, Map<String, RockSurfaceSettings> overrides) {
-
-        if (overrides.isEmpty()) {
-            return apply(original, global);
-        }
+    public static JsonElement apply(JsonElement original, Map<String, RockSurfaceSettings> overrides) {
 
         var rules = new ArrayList<JsonElement>();
-        var ids = new JsonArray();
         for (var entry : new TreeMap<>(overrides).entrySet()) {
-            ids.add(entry.getKey());
+            var tuning = entry.getValue();
+            if (!tuning.enabled()) {
+                continue;
+            }
+
             var condition = new JsonObject();
             condition.addProperty("type", "minecraft:biome");
-            var one = new JsonArray();
-            one.add(entry.getKey());
-            condition.add("biome_is", one);
-            rules.add(when(condition.toString(), applyFor(original, entry.getValue(), prefix(entry.getKey()), entry.getKey())));
+            var ids = new JsonArray();
+            ids.add(entry.getKey());
+            condition.add("biome_is", ids);
+
+            var mix = mix(tuning, prefix(entry.getKey()));
+            var scoped = rewriteWith(original, mix, tuning);
+            if (tuning.ground().contains("minecraft:stone")) {
+                scoped = sequence(scoped, mix);
+            }
+
+            rules.add(when(condition.toString(), scoped));
         }
 
-        var excluded = new JsonObject();
-        excluded.addProperty("type", "minecraft:biome");
-        excluded.add("biome_is", ids);
-        var outside = new JsonObject();
-        outside.addProperty("type", "minecraft:not");
-        outside.add("invert", excluded);
-        rules.add(when(outside.toString(), apply(original, global)));
+        if (rules.isEmpty()) {
+            return original;
+        }
+
         rules.add(original.deepCopy());
         return sequence(rules.toArray(JsonElement[]::new));
-    }
-
-    private static JsonElement applyFor(JsonElement original, RockSurfaceSettings tuning, String prefix, String biome) {
-
-        if (!tuning.enabled()) {
-            return original.deepCopy();
-        }
-
-        var mix = customMix(tuning, prefix, biome);
-        return tuning.ground().contains("minecraft:stone") ? sequence(rewriteWith(original, mix, tuning), mix) : rewriteWith(original, mix, tuning);
     }
 
     private static boolean eligibleGround(JsonObject rule, RockSurfaceSettings tuning) {
@@ -135,95 +123,9 @@ public final class RockSurfaceRules {
         return out;
     }
 
-    private static JsonElement customMix(RockSurfaceSettings tuning, String prefix, String biome) {
+    private static JsonElement mix(RockSurfaceSettings tuning, String prefix) {
 
-        return remapMix(mix(tuning), prefix, biome);
-    }
-
-    private static JsonElement remapMix(JsonElement element, String prefix, String biome) {
-
-        if (element.isJsonArray()) {
-            var out = new JsonArray();
-            for (var child : element.getAsJsonArray()) {
-                out.add(remapMix(child, prefix, biome));
-            }
-
-            return out;
-        }
-
-        if (!element.isJsonObject()) {
-            return element.deepCopy();
-        }
-
-        var out = element.getAsJsonObject().deepCopy();
-        if (out.has("biome_is")) {
-            var ids = new JsonArray();
-            ids.add(biome);
-            out.add("biome_is", ids);
-        }
-
-        if (out.has("noise") && out.get("noise").isJsonPrimitive() && out.get("noise").getAsString().startsWith("rtg:mountain_")) {
-            out.addProperty("noise", "rtg:" + prefix + out.get("noise").getAsString().substring(4));
-        }
-
-        for (var key : new ArrayList<>(out.keySet())) {
-            if (out.get(key).isJsonObject() || out.get(key).isJsonArray()) {
-                out.add(key, remapMix(out.get(key), prefix, biome));
-            }
-        }
-
-        return out;
-    }
-
-    public static JsonElement apply(JsonElement original) {
-
-        return apply(original, RockSurfaceSettings.defaults());
-    }
-
-    public static JsonElement apply(JsonElement original, RockSurfaceSettings tuning) {
-
-        if (!tuning.enabled()) {
-            return original.deepCopy();
-        }
-        else if (tuning.ground().contains("minecraft:stone")) {
-            return sequence(rewrite(original, tuning), mix(tuning));
-        }
-        else {
-            return rewrite(original, tuning);
-        }
-    }
-
-    private static JsonElement rewrite(JsonElement value, RockSurfaceSettings tuning) {
-
-        if (value.isJsonArray()) {
-            var out = new JsonArray();
-            for (var child : value.getAsJsonArray()) {
-                out.add(rewrite(child, tuning));
-            }
-
-            return out;
-        }
-
-        if (!value.isJsonObject()) {
-            return value.deepCopy();
-        }
-
-        var json = value.getAsJsonObject();
-        if (eligibleGround(json, tuning)) {
-            return sequence(mix(tuning), json.deepCopy());
-        }
-
-        var out = new JsonObject();
-        for (var entry : json.entrySet()) {
-            out.add(entry.getKey(), rewrite(entry.getValue(), tuning));
-        }
-
-        return out;
-    }
-
-    private static JsonElement mix(RockSurfaceSettings tuning) {
-
-        var shadow = sequence(patch("tuff", tuning.shadowMixAmount(), material(tuning, 1)), block(material(tuning, 0)));
+        var shadow = sequence(patch(prefix, "tuff", tuning.shadowMixAmount(), material(tuning, 1)), block(material(tuning, 0)));
         if (tuning.transitionSoftness() > 0) {
             shadow = sequence(shadeNoise(tuning, tuning.shadowCutoff() + tuning.transitionSoftness(), shadow), block(material(tuning, 1)));
         }
@@ -235,8 +137,8 @@ public final class RockSurfaceRules {
         var gravel = when("{\"type\":\"minecraft:not\",\"invert\":" + slope + "}",
             when("{\"type\":\"minecraft:stone_depth\",\"offset\":0,\"add_surface_depth\":false,\"secondary_depth_range\":0,\"surface_type\":\"floor\"}",
                 when("{\"type\":\"minecraft:not\",\"invert\":{\"type\":\"minecraft:stone_depth\",\"offset\":0,\"add_surface_depth\":false,\"secondary_depth_range\":0,\"surface_type\":\"ceiling\"}}",
-                    patch("gravel", tuning.gentleSlopeMixAmount(), material(tuning, 2)))));
-        JsonElement rule = sequence(shadows, gravel, patch("cobble", tuning.remainingMixOneAmount(), material(tuning, 3)), patch("andesite", tuning.remainingMixTwoAmount(), material(tuning, 4)));
+                    patch(prefix, "gravel", tuning.gentleSlopeMixAmount(), material(tuning, 2)))));
+        JsonElement rule = sequence(shadows, gravel, patch(prefix, "cobble", tuning.remainingMixOneAmount(), material(tuning, 3)), patch(prefix, "andesite", tuning.remainingMixTwoAmount(), material(tuning, 4)));
         if (tuning.treatmentValue() >= .5) {
             var layered = new JsonObject();
             layered.addProperty("type", "rtg:layered_rock");
@@ -246,9 +148,6 @@ public final class RockSurfaceRules {
 
         rule = when("{\"type\":\"minecraft:stone_depth\",\"offset\":" + (tuning.paintDepth() - 1) + ",\"add_surface_depth\":false,\"secondary_depth_range\":0,\"surface_type\":\"floor\"}", rule);
         rule = when("{\"type\":\"minecraft:y_above\",\"anchor\":{\"absolute\":" + tuning.minimumAltitude() + "},\"surface_depth_multiplier\":0,\"add_stone_depth\":false}", rule);
-        rule = when("""
-            {"type":"minecraft:biome","biome_is":["minecraft:snowy_slopes"]}
-            """, rule);
         return when("{\"type\":\"minecraft:above_preliminary_surface\"}", rule);
     }
 
@@ -257,18 +156,18 @@ public final class RockSurfaceRules {
         return tuning.patternScale() == 1 ? noise("minecraft:surface", cutoff, rule) : when("{\"type\":\"rtg:shading_noise\",\"cutoff\":" + cutoff + ",\"scale\":" + tuning.patternScale() + "}", rule);
     }
 
-    private static JsonElement patch(String name, double amount, String material) {
+    private static JsonElement patch(String prefix, String name, double amount, String material) {
 
         if (amount <= 0) {
             return sequence();
         }
 
-        return amount >= 1 ? block(material) : noise("rtg:mountain_" + name, .8 - 1.6 * amount, block(material));
+        return amount >= 1 ? block(material) : noise("rtg:" + prefix + "mountain_" + name, .8 - 1.6 * amount, block(material));
     }
 
     private static JsonElement noise(String name, double cutoff, JsonElement rule) {
 
-        return when("{\"type\":\"minecraft:noise_threshold\",\"is_3d\":" + name.equals("rtg:mountain_andesite") + ",\"noise\":\"" + name + "\",\"min_threshold\":" + cutoff + ",\"max_threshold\":1.7976931348623157e308}", rule);
+        return when("{\"type\":\"minecraft:noise_threshold\",\"is_3d\":" + name.endsWith("/mountain_andesite") + ",\"noise\":\"" + name + "\",\"min_threshold\":" + cutoff + ",\"max_threshold\":1.7976931348623157e308}", rule);
     }
 
     private static String material(RockSurfaceSettings tuning, int slot) {

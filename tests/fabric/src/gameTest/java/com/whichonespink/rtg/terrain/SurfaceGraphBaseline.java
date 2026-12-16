@@ -1,18 +1,11 @@
 package com.whichonespink.rtg.terrain;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 /**
  * Checks the current surface changes before comparing with the historical generator hashes.
  */
 public final class SurfaceGraphBaseline {
-
-    private static final JsonArray GLOBAL_ROCK_BIOMES = JsonParser.parseString("""
-        ["minecraft:snowy_slopes"]
-        """).getAsJsonArray();
 
     private int guarded;
     private int solidSnow;
@@ -21,7 +14,6 @@ public final class SurfaceGraphBaseline {
 
         var baseline = new SurfaceGraphBaseline();
         var copy = settings.deepCopy();
-        restoreRockSelectors(copy.get("surface_rule"));
         baseline.visit(copy.getAsJsonObject("surface_rule"), false, false);
         if (baseline.guarded != expectedMaterials || baseline.solidSnow != 1) {
             throw new AssertionError("Unexpected guarded materials or solid Grove snow rules: "
@@ -29,37 +21,6 @@ public final class SurfaceGraphBaseline {
         }
 
         return copy;
-    }
-
-    public static void restoreRockSelectors(JsonElement tree) {
-
-        var rule = tree.getAsJsonObject();
-
-        if (rule.has("sequence")) {
-            for (var child : rule.getAsJsonArray("sequence")) {
-                restoreRockSelectors(child);
-            }
-        }
-        else if (rule.has("if_true")) {
-            restoreMountainBiomes(rule.getAsJsonObject("if_true"));
-            restoreRockSelectors(rule.get("then_run"));
-        }
-    }
-
-    private static void restoreMountainBiomes(JsonObject condition) {
-
-        var biomes = condition.get("biome_is");
-        if (GLOBAL_ROCK_BIOMES.equals(biomes)) {
-            var ids = new JsonArray();
-            condition.add("biome_is", ids);
-            ids.add("minecraft:stony_peaks");
-            ids.add("minecraft:jagged_peaks");
-            ids.add("minecraft:frozen_peaks");
-            ids.add("minecraft:snowy_slopes");
-            ids.add("minecraft:windswept_hills");
-            ids.add("minecraft:windswept_gravelly_hills");
-            ids.add("minecraft:windswept_forest");
-        }
     }
 
     private void visit(JsonObject rule, boolean grove, boolean powder) {

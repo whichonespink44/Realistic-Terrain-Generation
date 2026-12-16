@@ -116,7 +116,7 @@ public final class TerrainSettingsBuilder {
         settings.add("surface_rule", BiomeSurfaceRule.wrap(settings.get("surface_rule"),
             settings.get("sea_level").getAsInt(), legacy));
         settings.add("surface_rule",
-            RockSurfaceRules.apply(settings.get("surface_rule"), tuning.mountain(), tuning.surface().rocks()));
+            RockSurfaceRules.apply(settings.get("surface_rule"), tuning.surface().rocks()));
 
         settings.add("surface_rule", BiomeSurfaceRule.route(inheritedSurface, settings.get("surface_rule"),
             settings.get("sea_level").getAsInt(), tuning.surface().ground()));
