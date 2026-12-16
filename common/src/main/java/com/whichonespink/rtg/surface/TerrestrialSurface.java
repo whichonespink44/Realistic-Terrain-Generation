@@ -1,8 +1,11 @@
 package com.whichonespink.rtg.surface;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 import net.minecraft.resources.Identifier;
 
@@ -68,9 +71,26 @@ public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFi
         }
     }
 
-    public record Rock(boolean enabled, String base, int depth, List<Rule> mixes) {
+    public record Rock(boolean enabled, String base, int depth, List<Rule> mixes, Map<String, String> dark) {
+
+        public Rock(boolean enabled, String base, int depth, List<Rule> mixes) {
+
+            this(enabled, base, depth, mixes, null);
+        }
 
         public Rock {
+
+            if (dark == null || dark.isEmpty()) {
+                dark = null;
+            }
+            else {
+                for (var entry : dark.entrySet()) {
+                    Identifier.parse(entry.getKey());
+                    Identifier.parse(entry.getValue());
+                }
+
+                dark = Collections.unmodifiableMap(new TreeMap<>(dark));
+            }
 
             base = base == null ? "" : base;
             if (!base.isEmpty()) {
@@ -90,7 +110,24 @@ public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFi
 
         public Rock mixes(List<Rule> value) {
 
-            return new Rock(enabled, base, depth, value);
+            return new Rock(enabled, base, depth, value, dark);
+        }
+
+        public Rock alternate(String normal, String replacement) {
+
+            var blocks = new TreeMap<String, String>();
+            if (dark != null) {
+                blocks.putAll(dark);
+            }
+
+            if (replacement.isEmpty() || replacement.equals(normal)) {
+                blocks.remove(normal);
+            }
+            else {
+                blocks.put(normal, replacement);
+            }
+
+            return new Rock(enabled, base, depth, mixes, blocks);
         }
     }
 

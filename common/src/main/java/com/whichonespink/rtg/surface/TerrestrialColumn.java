@@ -22,6 +22,8 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
+import com.whichonespink.rtg.surface.rock.RegionalRockPalettes;
+import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
 
 /**
  * One native surface walk. Ground selection is column-wide, rock eligibility is per block.
@@ -43,6 +45,10 @@ public final class TerrestrialColumn {
     private int evaluated, accepted;
     private String[] rockMaterials;
     private boolean dry;
+    private NormalNoise styles;
+    private CoastalCliffStyle.PatchColumn patches;
+    private double selection;
+    private boolean transition, dark;
 
     public TerrestrialColumn(SurfaceContextAccessor access, int sea) {
 
@@ -101,6 +107,16 @@ public final class TerrestrialColumn {
         evaluated = 0;
         accepted = 0;
         rock = null;
+        if (treatment.rock().enabled() && treatment.rock().dark() != null) {
+            if (styles == null) {
+                styles = access.rtg$random().getOrCreateNoise(CoastalCliffStyle.NOISE);
+            }
+
+            selection = styles.getValue(x, 0, z);
+            transition = RegionalRockPalettes.transition(selection);
+            dark = RegionalRockPalettes.family(selection, 0) == RegionalRockPalettes.Family.DARK;
+        }
+
         if (treatment.mode() == Mode.EXTEND) {
             return;
         }
@@ -124,6 +140,7 @@ public final class TerrestrialColumn {
             surface = normal == null ? at(top) : normal;
         }
 
+        boolean matched = false;
         String block = base.filler();
         fillerDepth = base.depth();
         for (Rule rule : mixes) {
@@ -139,6 +156,7 @@ public final class TerrestrialColumn {
 
             var options = rule.options();
             surface = replacement;
+            matched = true;
             if (options != null) {
                 if (!options.filler().isEmpty()) {
                     block = options.filler();
@@ -150,6 +168,12 @@ public final class TerrestrialColumn {
             }
 
             break;
+        }
+
+        if (!matched && base.requiresMix()) {
+            // Leave both the top and its filler to rock shading or strata.
+            fillerDepth = -1;
+            return;
         }
 
         if (fillerDepth < 0) {
@@ -254,7 +278,7 @@ public final class TerrestrialColumn {
 
                 if ((accepted & bit) != 0) {
                     String id = rule.palette() == null ? rule.block() : rockMaterials[i];
-                    var result = material(id, y);
+                    var result = regionalMaterial(shading, id, y);
                     if (result != null) {
                         return result;
                     }
@@ -262,6 +286,10 @@ public final class TerrestrialColumn {
             }
 
             if (supported(rock, y)) {
+                if (shading.dark() != null) {
+                    return regionalMaterial(shading, shading.base(), y);
+                }
+
                 return rock;
             }
         }
@@ -276,6 +304,35 @@ public final class TerrestrialColumn {
         }
 
         return actual;
+    }
+
+    private BlockState regionalMaterial(TerrestrialSurface.Rock shading, String id, int y) {
+
+        if (shading.dark() != null && isDark(y)) {
+            var alternate = shading.dark().get(id);
+            if (alternate != null) {
+                var state = material(alternate, y);
+                if (state != null) {
+                    return state;
+                }
+            }
+        }
+
+        return material(id, y);
+    }
+
+    private boolean isDark(int y) {
+
+        if (!transition) {
+            return dark;
+        }
+
+        if (patches == null) {
+            patches = new CoastalCliffStyle.PatchColumn();
+        }
+
+        return RegionalRockPalettes.family(selection, patches.sample(noise, x, y, z))
+            == RegionalRockPalettes.Family.DARK;
     }
 
     private boolean supported(BlockState value, int y) {

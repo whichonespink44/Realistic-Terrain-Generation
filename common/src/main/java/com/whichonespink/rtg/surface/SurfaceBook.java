@@ -168,7 +168,22 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         return new SurfaceBook(biomes, water, base, m, features);
     }
 
-    public record Base(String top, String filler, int depth) {
+    public record Base(String top, String filler, int depth, Boolean mixesOnly) {
+
+        public Base(String top, String filler, int depth) {
+
+            this(top, filler, depth, null);
+        }
+
+        public boolean requiresMix() {
+
+            return Boolean.TRUE.equals(mixesOnly);
+        }
+
+        public Base toggleMixesOnly() {
+
+            return new Base(top, filler, depth, requiresMix() ? null : Boolean.TRUE);
+        }
 
         public Base {
 
@@ -194,17 +209,17 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         public Base top(String v) {
 
-            return new Base(v, filler, depth);
+            return new Base(v, filler, depth, mixesOnly);
         }
 
         public Base filler(String v) {
 
-            return new Base(top, v, v.isEmpty() ? -1 : depth);
+            return new Base(top, v, v.isEmpty() ? -1 : depth, mixesOnly);
         }
 
         public Base depth(int v) {
 
-            return new Base(top, filler, v);
+            return new Base(top, filler, v, mixesOnly);
         }
     }
 

@@ -23,7 +23,7 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 final class TerrestrialEditor {
 
-    private enum Page {MAIN, COPY, ROCK, FILLER, ELIGIBLE}
+    private enum Page {MAIN, COPY, ROCK, DARK, FILLER, ELIGIBLE}
 
     private final WorkbenchEditingSession session;
     private final SurfaceEditorView view;
@@ -34,6 +34,7 @@ final class TerrestrialEditor {
     private SurfaceCopy section;
     private String source;
     private String search = "";
+    private String normalRock;
 
     TerrestrialEditor(WorkbenchEditingSession session, SurfaceEditorView view, Supplier<Rule> rule,
                       Consumer<Rule> replace) {
@@ -50,6 +51,7 @@ final class TerrestrialEditor {
         page = Page.MAIN;
         search = "";
         source = null;
+        normalRock = null;
         section = null;
         snow.reset();
     }
@@ -119,6 +121,8 @@ final class TerrestrialEditor {
                 case REPLACE -> {
                     view.row("Mode: Replace (cycle)", this::inherit);
                     view.note("Inherited top and filler come from the native surface. First matching mix wins.");
+                    String fallback = book().base(key()).requiresMix() ? "Expose rock or strata" : "Use base surface";
+                    view.row("Between mixes: " + fallback, this::toggleMixesOnly);
                     var f = book().features(key());
                     view.note("Slope cover " + state(f.cover().enabled()) + ", rock " + state(t.rock().enabled())
                         + ", strata " + state(f.strata().enabled()) + ", snow " + state(t.snow().line().enabled()));
@@ -127,6 +131,12 @@ final class TerrestrialEditor {
         }
 
         view.row("Copy surface or section...", this::copy);
+    }
+
+    private void toggleMixesOnly() {
+
+        save(book().base(key(), book().base(key()).toggleMixesOnly()));
+        view.rebuildEditor();
     }
 
     private static String state(boolean enabled) {
@@ -204,15 +214,53 @@ final class TerrestrialEditor {
             }
         }
 
+        view.row("Dark regional palette", this::openPalette);
         view.number("Rock depth", r.depth(), 1, 64, "Maximum depth from ground level, including the top.",
             this::rockDepth, TerrestrialEditor::integer, this::defaultRockDepth);
         return true;
     }
 
+    private void openPalette() {
+
+        open(Page.DARK);
+    }
+
+    private void palette() {
+
+        var rock = current().rock();
+        var blocks = new TreeSet<String>();
+        if (!rock.base().isEmpty() && current().mode() == Mode.REPLACE) {
+            blocks.add(rock.base());
+        }
+
+        for (var mix : rock.mixes()) {
+            blocks.add(mix.block());
+            if (mix.palette() != null) {
+                for (var entry : mix.palette().alternatives()) {
+                    blocks.add(entry.block());
+                }
+            }
+        }
+
+        if (rock.dark() != null) {
+            blocks.addAll(rock.dark().keySet());
+        }
+
+        view.note("Choose alternatives for dark regions. Inherit keeps the normal material.");
+        if (blocks.isEmpty()) {
+            view.note("Set a base rock or add a rock mix first.");
+        }
+
+        for (String id : blocks) {
+            String target = rock.dark() == null ? "Inherit" : rock.dark().getOrDefault(id, "Inherit");
+            view.row(id + " to " + target, new Choice(id));
+        }
+    }
+
     private void toggleRock() {
 
         var r = current().rock();
-        save(current().rock(new Rock(!r.enabled(), r.base(), r.depth(), r.mixes())));
+        save(current().rock(new Rock(!r.enabled(), r.base(), r.depth(), r.mixes(), r.dark())));
         view.rebuildEditor();
     }
 
@@ -231,7 +279,7 @@ final class TerrestrialEditor {
     private void rockDepth(double value) {
 
         var r = current().rock();
-        save(current().rock(new Rock(r.enabled(), r.base(), (int) Math.round(value), r.mixes())));
+        save(current().rock(new Rock(r.enabled(), r.base(), (int) Math.round(value), r.mixes(), r.dark())));
     }
 
     private void defaultRockDepth() {
@@ -390,6 +438,11 @@ final class TerrestrialEditor {
             return true;
         }
 
+        if (page == Page.DARK && normalRock == null) {
+            palette();
+            return true;
+        }
+
         if (page != Page.ELIGIBLE) {
             view.row("Inherit", new Choice(""));
         }
@@ -426,9 +479,23 @@ final class TerrestrialEditor {
         @Override
         public void run() {
 
+            if (page == Page.DARK) {
+                if (normalRock == null) {
+                    normalRock = id;
+                }
+                else {
+                    save(current().rock(current().rock().alternate(normalRock, id)));
+                    normalRock = null;
+                    search = "";
+                }
+
+                view.rebuildEditor();
+                return;
+            }
+
             if (page == Page.ROCK) {
                 var r = current().rock();
-                save(current().rock(new Rock(r.enabled(), id, r.depth(), r.mixes())));
+                save(current().rock(new Rock(r.enabled(), id, r.depth(), r.mixes(), r.dark())));
             }
             else {
                 var o = options();

@@ -321,7 +321,7 @@ public final class BiomeSurfaceTest {
         var snow = Snow.defaults().line(new MountainSnowCover(true, 88, 88, -.45, .15, 55, 0, 1));
         snow = new Snow(true, false, 0, snow.line(), 0, 32, 1, 32, 8, 0, null);
         String id = "minecraft:plains";
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 14; i++) {
             Mode mode = Mode.REPLACE;
             if (i == 0) {
                 mode = Mode.INHERIT;
@@ -348,11 +348,24 @@ public final class BiomeSurfaceTest {
             else if (i == 9) {
                 cap = new Snow(false, false, 88, snow.line(), 0, 32, 0, 32, 8, 0, null);
             }
+            else if (i == 10) {
+                shading = rock.alternate("minecraft:tuff", "minecraft:smooth_basalt");
+            }
+            else if (i == 11) {
+                shading = new Rock(true, "minecraft:stone", 6, List.of())
+                    .alternate("minecraft:stone", "minecraft:deepslate");
+            }
 
-            var treatment = new TerrestrialSurface(mode, shading, cap, i == 4 || i == 7 || i == 8);
-            var features = new BiomeSurfaceSettings(i >= 3 ? cover : null, beds, treatment);
-            var book = new SurfaceBook(Map.of(id, List.of(mix, mix.block("minecraft:moss_block"))),
-                null, Map.of(id, base)).features(id, features);
+            boolean rockFirst = i == 4 || i == 7 || i == 8 || i >= 10;
+            var treatment = new TerrestrialSurface(mode, shading, cap, rockFirst);
+            var features = new BiomeSurfaceSettings(i >= 3 && i < 12 ? cover : null, beds, treatment);
+            var ground = i >= 12 ? base.toggleMixesOnly() : base;
+            List<SurfaceBook.Rule> rules = List.of(mix, mix.block("minecraft:moss_block"));
+            if (i == 12) {
+                rules = List.of();
+            }
+
+            var book = new SurfaceBook(Map.of(id, rules), null, Map.of(id, ground)).features(id, features);
             var json = BiomeSurfaceRule.route(stone, legacy, 63, book);
             var rule = SurfaceRules.RuleSource.CODEC.parse(ops, json).getOrThrow();
             var chunk = fixture(test, 1);
@@ -360,14 +373,22 @@ public final class BiomeSurfaceTest {
             random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
             var expected = switch (i) {
                 case 0 -> Blocks.STONE;
-                case 1, 4 -> Blocks.TUFF;
-                case 2 -> Blocks.PODZOL;
+                case 1, 4, 12 -> Blocks.TUFF;
+                case 2, 13 -> Blocks.PODZOL;
                 case 3, 7, 9 -> Blocks.GOLD_BLOCK;
                 case 8 -> Blocks.CALCITE;
+                case 10 -> Blocks.SMOOTH_BASALT;
+                case 11 -> Blocks.DEEPSLATE;
                 default -> Blocks.SNOW_BLOCK;
             };
             var actual = chunk.getBlockState(new BlockPos(8, 88, 8));
             test.assertTrue(actual.is(expected), "Native treatment " + i + " got " + actual + " expected " + expected);
+            if (i == 12 || i == 13) {
+                var expectedFiller = i == 12 ? Blocks.TUFF : Blocks.CLAY;
+                test.assertTrue(chunk.getBlockState(new BlockPos(8, 87, 8)).is(expectedFiller),
+                    "Mix-only cover must preserve the correct filler");
+            }
+
             if (i == 2) {
                 test.assertTrue(chunk.getBlockState(new BlockPos(8, 87, 8)).is(Blocks.CLAY)
                     && chunk.getBlockState(new BlockPos(8, 86, 8)).is(Blocks.GOLD_BLOCK), "Winning filler depth");
