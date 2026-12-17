@@ -61,7 +61,7 @@ public final class CoastalSurfacePainter {
 
     private static boolean hasEnabledMix(SurfaceBook book, String biome) {
 
-        for (var rule : book.rules(biome)) {
+        for (var rule : book.activeRules(biome)) {
             if (rule.enabled()) {
                 return true;
             }
@@ -159,7 +159,7 @@ public final class CoastalSurfacePainter {
                 if (blend != null) {
                     String visible = world.getBiome(p).unwrapKey().orElseThrow().identifier().toString();
                     if (blend.inTransition(visible, p.getX(), p.getZ()) || (SurfaceBleed.participates(visible)
-                        && (book.base().containsKey(visible) || hasEnabledMix(book, visible)))) {
+                        && (book.hasActiveBase(visible) || hasEnabledMix(book, visible)))) {
                         continue;
                     }
                 }

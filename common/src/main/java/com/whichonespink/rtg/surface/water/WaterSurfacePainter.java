@@ -23,6 +23,8 @@ import com.whichonespink.rtg.decoration.helper.DecorationWorldAccess;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
+import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.UnderwaterSurface;
 import com.whichonespink.rtg.surface.biome.SurfaceBiomeWindow;
 import com.whichonespink.rtg.surface.biome.SurfaceGeography;
 
@@ -75,6 +77,17 @@ public final class WaterSurfacePainter {
 
     public static List<BankSite> paint(WorldGenLevel world, BlockPos origin, WaterSurfaces settings) {
 
+        return paintConfigured(world, origin, settings, null);
+    }
+
+    public static List<BankSite> paint(WorldGenLevel world, BlockPos origin, SurfaceBook book) {
+
+        return paintConfigured(world, origin, book.water(), UnderwaterSurface.create(world, book));
+    }
+
+    private static List<BankSite> paintConfigured(WorldGenLevel world, BlockPos origin, WaterSurfaces settings,
+                                                  UnderwaterSurface shallows) {
+
         if (!settings.active()) {
             return List.of();
         }
@@ -104,7 +117,7 @@ public final class WaterSurfacePainter {
             }
 
             return nonMarine(visible);
-        }, source instanceof SurfaceGeography geography && geography.forcedSurfaceBiome());
+        }, source instanceof SurfaceGeography geography && geography.forcedSurfaceBiome(), shallows);
     }
 
     /**
@@ -124,6 +137,12 @@ public final class WaterSurfacePainter {
 
     public static List<BankSite> paint(WorldGenLevel world, BlockPos origin, WaterSurfaces settings,
                                        BiPredicate<Integer, Integer> inland, boolean forced) {
+
+        return paint(world, origin, settings, inland, forced, null);
+    }
+
+    static List<BankSite> paint(WorldGenLevel world, BlockPos origin, WaterSurfaces settings,
+                                BiPredicate<Integer, Integer> inland, boolean forced, UnderwaterSurface shallows) {
 
         var sites = new ArrayList<BankSite>();
 
@@ -161,17 +180,45 @@ public final class WaterSurfacePainter {
                 }
 
                 if (c == null) {
+                    if (shallows != null) {
+                        var bed = shallows.find(bx, bz);
+                        if (bed != null) {
+                            shallows.paint(bed);
+                        }
+                    }
+
                     continue;
                 }
 
                 if (c.wet()) {
-                    if (!geographyEligible(c.inland, forced, settings, c.biome, true)) {
+                    UnderwaterSurface.Bed bed = null;
+                    if (shallows != null) {
+                        bed = shallows.find(bx, bz, c.ground, c.water);
+                    }
+
+                    boolean inlandBed = geographyEligible(c.inland, forced, settings, c.biome, true);
+                    if (!inlandBed) {
+                        if (bed != null) {
+                            shallows.paint(bed);
+                        }
+
                         continue;
                     }
 
-                    paintColumn(world, new BlockPos(bx, c.ground, bz),
+                    var policy = settings.mode(c.biome, true);
+                    boolean automatic = bed != null && policy == WaterSurfaces.Mode.AUTOMATIC;
+                    boolean first = automatic && bed.settings().terrestrialFirst();
+                    if (first && shallows.paint(bed)) {
+                        continue;
+                    }
+
+                    boolean painted = paintColumn(world, new BlockPos(bx, c.ground, bz),
                         beds.computeIfAbsent(c.biome, b -> treatment(world, settings, b, true)), "bed", 1,
                         !settings.bedOverrides().containsKey(c.biome));
+                    if (!painted && automatic && !first) {
+                        shallows.paint(bed);
+                    }
+
                     continue;
                 }
 
@@ -373,7 +420,7 @@ public final class WaterSurfacePainter {
         return null;
     }
 
-    private static boolean replaceable(BlockState blockState) {
+    public static boolean replaceable(BlockState blockState) {
 
         return DecorationGround.soil(blockState) || blockState.is(BlockTags.TERRACOTTA) || blockState.is(
             Blocks.SNOW_BLOCK) || blockState.is(Blocks.STONE) || blockState.is(Blocks.ANDESITE) || blockState.is(

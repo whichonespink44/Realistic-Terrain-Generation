@@ -6,7 +6,6 @@ import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
 import com.whichonespink.rtg.terrain.TerrainMasks;
 import com.whichonespink.rtg.terrain.TerrainSignals;
 import com.whichonespink.rtg.terrain.sampling.TerrainQueryCache;
@@ -121,7 +120,7 @@ public final class SurfaceTerrain {
             int localZ = z & 15;
             int edge = Math.min(Math.min(localX, 15 - localX), Math.min(localZ, 15 - localZ));
             if (edge >= 3 || sampler == null) {
-                return LocalSlopeCondition.slope(heights, localX, localZ);
+                return SurfaceSlopes.local(heights, localX, localZ);
             }
 
             if (padded == null) {
@@ -198,7 +197,7 @@ public final class SurfaceTerrain {
     }
 
     /**
-     * Older green hollows require rising terrain in at least three directions.
+     * Interpolates the rise exceeded or met in at least three directions at each corner.
      */
     public double hollow(int x, int z) {
 
@@ -213,6 +212,7 @@ public final class SurfaceTerrain {
             case LOCAL_SLOPE -> Math.toDegrees(Math.atan(local.slope(x, z)));
             case BROAD_SLOPE -> Math.toDegrees(Math.atan(broadSlope(x, z)));
             case SHELTER -> shelter(x, z);
+            case ENCLOSURE -> hollow(x, z);
             case RIVER_INFLUENCE -> riverInfluence(x, z);
             case VALLEY_INFLUENCE -> valleyInfluence(x, z);
             case LAKE_INFLUENCE -> lakeInfluence(x, z);
@@ -301,9 +301,14 @@ public final class SurfaceTerrain {
             rises[3] = height(x, z + 64) - h;
             shelter[i] = (rises[0] + rises[1] + rises[2] + rises[3]) * .25;
             broad[i] = Math.hypot((rises[1] - rises[0]) / 128, (rises[3] - rises[2]) / 128);
-            Arrays.sort(rises);
-            hollows[i] = rises[1];
+            hollows[i] = enclosure(rises);
         }
+    }
+
+    static double enclosure(double[] rises) {
+
+        Arrays.sort(rises);
+        return rises[1];
     }
 
     private static double interpolate(double[] values, int x, int z) {

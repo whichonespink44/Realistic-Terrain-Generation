@@ -158,7 +158,8 @@ public final class DefaultsPromotionTest {
         JsonObject input = JsonParser.parseString(Files.readString(fixture.resolve(snapshotName))).getAsJsonObject();
         input.addProperty("elevation", 0.05);
         input.getAsJsonObject("world").addProperty("climateBreadth", 1.1);
-        input.getAsJsonObject("mountain").addProperty("enabled", false);
+        input.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("water")
+            .getAsJsonObject("beds").addProperty("enabled", false);
         input.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("features")
             .getAsJsonObject("minecraft:stony_peaks").getAsJsonObject("treatment").getAsJsonObject("rock")
             .addProperty("enabled", false);

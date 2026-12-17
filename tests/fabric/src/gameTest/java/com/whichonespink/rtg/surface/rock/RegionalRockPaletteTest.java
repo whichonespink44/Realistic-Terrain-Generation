@@ -1,13 +1,11 @@
 package com.whichonespink.rtg.surface.rock;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
@@ -24,7 +22,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -43,6 +40,7 @@ import com.whichonespink.rtg.definition.DefinitionSnapshot;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.SnowLineSettings;
 import com.whichonespink.rtg.surface.TerrestrialSurface;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -113,8 +111,7 @@ public final class RegionalRockPaletteTest {
             var settings = ground.features().get(name);
             test.assertTrue(settings.treatment().mode() == TerrestrialSurface.Mode.REPLACE
                     && settings.cover().enabled() && settings.strata().enabled()
-                    && settings.strata().layers().equals(defaults.layers())
-                    && !tuning.surface().rocks().containsKey(name),
+                    && settings.strata().layers().equals(defaults.layers()),
                 "Shared terrestrial rules and matching beds for " + name);
             test.assertTrue(settings.strata().heights().contains(63, 63)
                 && !settings.strata().heights().contains(62, 63), "Strata start at sea level");
@@ -305,183 +302,89 @@ public final class RegionalRockPaletteTest {
     }
 
     @GameTest
-    public void namedRockControls(GameTestHelper test) {
+    public void terrestrialRockDefinitions(GameTestHelper test) throws IOException {
 
-        var json = new Gson();
-        var baseline = GenerationSettings.completePreset();
+        var baseline = BaselineGenerationTest.approvedSettings();
         var adapter = new AuthoringDefinitions(baseline, test.getLevel().registryAccess());
         var key = new DefinitionKey("rtg:surface", "rtg:settings");
-        var documents = adapter.documents();
-        var named = documents.get(key).getAsJsonObject("mountain").getAsJsonObject("values");
-        test.assertTrue(named.size() == RockSurfaceSettings.COUNT, "Every saved control has a definition name");
-        var resolved = adapter.resolve(new DefinitionSnapshot(documents)).tuning();
-        test.assertTrue(json.toJsonTree(baseline).equals(json.toJsonTree(resolved)),
-            "Named definition round trip preserves all generation settings exactly");
-        var resolver = new DefinitionResolver(documents, List.of(adapter));
-        var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:rocks");
-        test.assertTrue(resolver.apply(origin, "test:slope", List.of(new DefinitionEdit(
-                DefinitionEdit.Action.REPLACE, key, "/mountain/values/minimum_slope", new JsonPrimitive(40), null))),
-            "Named scalar replacement accepted");
-        test.assertTrue(resolver.apply(origin, "test:depth", List.of(new DefinitionEdit(
-                DefinitionEdit.Action.PATCH, key, "/mountain/values", JsonParser.parseString("{paint_depth:4}"), null))),
-            "Independent control patch accepted");
-        var legacy = json.toJsonTree(baseline.mountain().with(11, 35).values());
-        test.assertTrue(resolver.apply(origin, "test:legacy_then_named", List.of(
-            new DefinitionEdit(DefinitionEdit.Action.REPLACE, key, "/mountain/values", legacy, null),
-            new DefinitionEdit(DefinitionEdit.Action.REPLACE, key, "/mountain/values/paint_depth",
-                new JsonPrimitive(3), null))), "Legacy array is canonicalized before the next edit");
-        test.assertTrue(resolver.apply(origin, "test:independent", List.of(new DefinitionEdit(
-                DefinitionEdit.Action.REPLACE, key, "/mountain/values/cover_bias", new JsonPrimitive(.8), null))),
-            "Later transaction preserves other controls");
-        for (String invalid : new String[]{"{minimum_slope:100}", "{minimum_slope:'40'}", "{minumum_slope:40}"}) {
-            test.assertTrue(!resolver.apply(origin, "test:invalid_" + Math.abs(invalid.hashCode()), List.of(
-                new DefinitionEdit(DefinitionEdit.Action.PATCH, key, "/mountain/values",
-                    JsonParser.parseString(invalid), null))), "Invalid control transaction rejected");
+        var surface = adapter.documents().get(key);
+        test.assertTrue(!surface.has("rocks") && !surface.has("mountain"), "Only terrestrial rock controls");
+        var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
+        var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:rock");
+        String path = "/ground/features/minecraft:stony_peaks/treatment/rock";
+        var edit = new DefinitionEdit(DefinitionEdit.Action.PATCH, key, path,
+            JsonParser.parseString("{depth:4,dark:{'minecraft:stone':'minecraft:basalt'}}"), null);
+        test.assertTrue(resolver.apply(origin, "test:palette", List.of(edit)), "Terrestrial rock patch accepted");
+        int index = 0;
+        for (String invalid : List.of("{depth:0}", "{base:'missing:rock'}",
+            "{dark:{'missing:rock':'minecraft:basalt'}}", "{dark:{'minecraft:stone':'missing:rock'}}")) {
+            var change = new DefinitionEdit(DefinitionEdit.Action.PATCH, key, path, JsonParser.parseString(invalid), null);
+            test.assertTrue(!resolver.apply(origin, "test:invalid_" + index++, List.of(change)),
+                "Invalid rock patch rolls back");
         }
 
-        var result = resolver.freeze();
-        var mountain = adapter.resolve(result.definitions()).tuning().mountain();
-        test.assertTrue(mountain.minimumSlopeDegrees() == 35 && mountain.paintDepth() == 3
-            && mountain.coverBias() == .8, "Independent edits and rollback preserve accepted controls");
-        test.assertTrue(result.definitions().document(key).getAsJsonObject("mountain").get("values").isJsonObject(),
-            "Legacy arrays do not leak into the resolved definition snapshot");
-        for (int size : new int[]{9, 11, 14, 20, 29, 31, 35}) {
-            var old = new JsonObject();
-            old.add("values", json.toJsonTree(baseline.mountain().values().subList(0, size)));
-            var restored = adapter.documents();
-            restored.get(key).getAsJsonObject("rocks").add("minecraft:plains", old);
-            var normalized = new DefinitionResolver(restored, List.of(adapter)).freeze();
-            var expected = json.fromJson(old, RockSurfaceSettings.class);
-            test.assertTrue(adapter.resolve(normalized.definitions()).tuning().surface().rocks()
-                .get("minecraft:plains").equals(expected), "Legacy control lengths retain their defaults");
-        }
-
+        var result = adapter.resolve(resolver.freeze().definitions()).tuning().surface().ground();
+        var peaks = result.features("minecraft:stony_peaks").treatment();
+        test.assertTrue(peaks.rock().depth() == 4 && peaks.rock().dark().get("minecraft:stone").equals("minecraft:basalt"),
+            "Rock depth and regional material are independent of rejected edits");
+        var before = baseline.surface().ground();
+        test.assertTrue(peaks.snow().equals(before.features("minecraft:stony_peaks").treatment().snow())
+                && result.features("minecraft:jagged_peaks").equals(before.features("minecraft:jagged_peaks")),
+            "Rock edits preserve snow and other biomes");
         test.succeed();
     }
 
     @GameTest
-    public void nativeSurfacePaletteOnly(GameTestHelper test) throws IOException {
+    public void regionalRockAndSnow(GameTestHelper test) throws IOException {
 
-        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
-            GenerationSettings.completePreset());
+        var tuning = BaselineGenerationTest.approvedSettings();
+        var registry = test.getLevel().registryAccess();
+        var compiled = TerrainCompilation.compile(registry, tuning);
         var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
         var styles = random.getOrCreateNoise(CoastalCliffStyle.NOISE);
-        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.STONY_PEAKS);
+        var biome = registry.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.STONY_PEAKS);
         var manager = new BiomeManager(new FixedBiomes(biome), 0);
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
-        var ordinary = RockSurfaceSettings.defaults().with(14, 2).with(18, 0);
-        var identical = new RegionalRockPalettes(true, ordinary.materials().subList(0, 8));
-        var markers = new RegionalRockPalettes(true, Collections.nCopies(8, "minecraft:diamond_block"));
-        boolean[] seen = new boolean[2];
-        int fixtures = 0;
-        for (int coordinate = -4096; coordinate <= 4096; coordinate += 128) {
-            var family = RegionalRockPalettes.family(styles.getValue(coordinate, 0, 0), 0);
-            if (seen[family.ordinal()]) {
+        String id = "minecraft:stony_peaks";
+        var rock = new TerrestrialSurface.Rock(true, "minecraft:andesite", 5, List.of(),
+            Map.of("minecraft:andesite", "minecraft:basalt"));
+        var line = new SnowLineSettings(true, 100, 100, -.45, .15, 85, 0, 2);
+        var snow = new TerrestrialSurface.Snow(true, false, 300, line, 0, 32, 1, 32, 8, .2, null);
+        var treatment = new TerrestrialSurface(TerrestrialSurface.Mode.REPLACE, rock, snow, false);
+        var features = new BiomeSurfaceSettings(null, null, treatment);
+        var base = new SurfaceBook.Base("minecraft:stone", "", 0);
+        var settings = new BiomeSurfaceRule.Settings(Map.of(id, features), Map.of(id, base));
+        var rule = new BiomeSurfaceRule(63, settings, SurfaceRules.state(Blocks.STONE.defaultBlockState()));
+        boolean normal = false;
+        boolean dark = false;
+        for (int i = 0; i < 128 && !(normal && dark); i++) {
+            var location = new ChunkPos(i * 17, i * 11);
+            int x = location.getMinBlockX() + 8;
+            int z = location.getMinBlockZ() + 8;
+            double selection = styles.getValue(x, 0, z);
+            if (RockRegionSelector.transition(selection)) {
                 continue;
             }
 
-            seen[family.ordinal()] = true;
-            for (int adjacent = 0; adjacent < 2; adjacent++) {
-                var location = new ChunkPos((coordinate >> 4) + adjacent, 0);
-                var baseline = fixture(test, location);
-                var same = fixture(test, location);
-                var marked = fixture(test, location);
-                random.surfaceSystem().buildSurface(random, manager, false, context, baseline, null,
-                    new RockSurfaceRule(ordinary), Set.of(biome));
-                random.surfaceSystem().buildSurface(random, manager, false, context, same, null,
-                    new RockSurfaceRule(ordinary.withRegional(identical)), Set.of(biome));
-                random.surfaceSystem().buildSurface(random, manager, false, context, marked, null,
-                    new RockSurfaceRule(ordinary.withRegional(markers)), Set.of(biome));
-                for (int x = location.getMinBlockX(); x <= location.getMaxBlockX(); x++) {
-                    for (int z = 0; z < 16; z++) {
-                        for (int y = 160; y < 197; y++) {
-                            var position = new BlockPos(x, y, z);
-                            var original = baseline.getBlockState(position);
-                            test.assertTrue(original.equals(same.getBlockState(position)),
-                                "Identical palettes preserve the exact surface through the native painter");
-                            var actual = marked.getBlockState(position);
-                            if (original.isAir()) {
-                                test.assertTrue(actual.isAir(), "Regional painting never changes the mountain shape");
-                                continue;
-                            }
-
-                            double selection = styles.getValue(x, 0, z);
-                            double patch = 0;
-                            if (RegionalRockPalettes.transition(selection)) {
-                                patch = new CoastalCliffStyle.PatchColumn().sample(
-                                    random.getOrCreateNoise(Noises.SURFACE), x, y, z);
-                            }
-
-                            var expected = switch (RegionalRockPalettes.family(selection, patch)) {
-                                case NORMAL -> original;
-                                case DARK -> Blocks.DIAMOND_BLOCK.defaultBlockState();
-                            };
-                            test.assertTrue(actual.equals(expected),
-                                "Native painter resolves the expected regional rock");
-                        }
-                    }
-                }
-
-                fixtures++;
+            boolean useDark = selection <= -.15;
+            if (useDark ? dark : normal) {
+                continue;
             }
+
+            var chunk = fixture(test, location);
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
+            var top = new BlockPos(x, 188, z);
+            test.assertTrue(chunk.getBlockState(top).is(Blocks.SNOW_BLOCK)
+                && chunk.getBlockState(top.below()).is(Blocks.SNOW_BLOCK), "Climate snow covers both palettes");
+            var expected = useDark ? Blocks.BASALT : Blocks.ANDESITE;
+            test.assertTrue(chunk.getBlockState(top.below(2)).is(expected)
+                && chunk.getBlockState(top.below(4)).is(expected)
+                && chunk.getBlockState(top.below(5)).is(Blocks.STONE), "Regional material respects rock depth");
+            dark |= useDark;
+            normal |= !useDark;
         }
 
-        test.assertTrue(fixtures == 4, "Native surface coverage includes both families and adjacent chunks");
-        test.succeed();
-    }
-
-    @GameTest
-    public void climateSnowSkin(GameTestHelper test) throws IOException {
-
-        var snow = MountainSnowCover.defaults();
-        test.assertTrue(snow.covers(220, .2, -.45, 0), "Cold upper shoulders hold snow");
-        test.assertTrue(!snow.covers(220, .2, .15, 0), "Warm shoulders remain rocky");
-        test.assertTrue(!snow.covers(310, 2, -.45, 0), "Steep faces remain bare");
-        test.assertTrue(!snow.covers(170, 0, -.45, -1), "Low ground stays bare");
-        var ordinary = RockSurfaceSettings.defaults().with(14, 2).with(18, 0);
-        var cover = new MountainSnowCover(true, 160, 170, -.45, .15, 60, 0, 3);
-        var snowy = ordinary.withSnowCover(cover);
-        var json = new Gson();
-        test.assertTrue(snowy.equals(json.fromJson(json.toJson(snowy), RockSurfaceSettings.class)),
-            "Snow settings survive serialization");
-        test.assertTrue(snowy.with(7, 100).material(0, "minecraft:stone").ground(List.of("minecraft:stone"))
-                .shadowOnly(true).enabled(false).withRegional(RegionalRockPalettes.defaults()).snowCover().equals(cover),
-            "Ordinary edits preserve snow settings");
-        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
-            GenerationSettings.completePreset());
-        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
-        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.STONY_PEAKS);
-        var manager = new BiomeManager(new FixedBiomes(biome), 0);
-        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
-        var location = new ChunkPos(0, 0);
-        var baseline = fixture(test, location);
-        var actual = fixture(test, location);
-        random.surfaceSystem().buildSurface(random, manager, false, context, baseline, null,
-            new RockSurfaceRule(ordinary), Set.of(biome));
-        random.surfaceSystem().buildSurface(random, manager, false, context, actual, null,
-            new RockSurfaceRule(snowy), Set.of(biome));
-        for (int x = 0; x < 16; x++) {
-            for (int z = 0; z < 16; z++) {
-                for (int y = 160; y <= 197; y++) {
-                    var position = new BlockPos(x, y, z);
-                    var expected = baseline.getBlockState(position);
-                    if (y <= 180 + x && y > 177 + x) {
-                        expected = Blocks.SNOW_BLOCK.defaultBlockState();
-                    }
-
-                    test.assertTrue(actual.getBlockState(position).equals(expected),
-                        "Native snow skin preserves air and all rock below its depth");
-                }
-            }
-        }
-
-        var settings = GenerationSettings.completePreset();
-        var adapter = new AuthoringDefinitions(settings, test.getLevel().registryAccess());
-        var documents = adapter.documents();
-        documents.get(new DefinitionKey("rtg:surface", "rtg:settings")).getAsJsonObject("rocks")
-            .add("minecraft:stony_peaks", json.toJsonTree(snowy));
-        test.assertTrue(adapter.resolve(new DefinitionSnapshot(documents)).tuning().surface().rocks()
-            .get("minecraft:stony_peaks").snowCover().equals(cover), "Snow cover resolves through surface definitions");
+        test.assertTrue(normal && dark, "Both rock regions exercised");
         test.succeed();
     }
 
@@ -512,73 +415,6 @@ public final class RegionalRockPaletteTest {
     }
 
     @GameTest
-    public void settingsAndDefinitionIsolation(GameTestHelper test) {
-
-        var json = new Gson();
-        var ordinary = RockSurfaceSettings.defaults().with(14, 2);
-        var palettes = RegionalRockPalettes.defaults().enabled(true);
-        var regional = ordinary.withRegional(palettes);
-        test.assertTrue(!ordinary.regionalEnabled() && regional.regionalEnabled(), "Existing settings stay opt-out");
-        test.assertTrue(regional.equals(json.fromJson(json.toJson(regional), RockSurfaceSettings.class)),
-            "Regional palettes survive settings serialization");
-        test.assertTrue(regional.with(7, 100).material(0, "minecraft:stone").ground(List.of("minecraft:stone"))
-            .shadowOnly(true).enabled(false).regional().equals(palettes), "Ordinary edits retain regional settings");
-        var normal = new BlockState[10];
-        for (int slot = 0; slot < normal.length; slot++) {
-            normal[slot] = BuiltInRegistries.BLOCK.getValue(
-                Identifier.parse(ordinary.material(slot))).defaultBlockState();
-        }
-
-        var resolved = palettes.resolve(normal);
-        test.assertTrue(resolved[0] == normal, "Normal palette preserves exact authored states");
-        for (var states : resolved) {
-            test.assertTrue(states[8] == normal[8] && states[9] == normal[9], "Cover roles remain unchanged");
-        }
-
-        test.assertTrue(palettes.material(RegionalRockPalettes.Family.DARK, 0, "missing:rock").resolve(normal)[1][0]
-            == normal[0], "Missing optional material falls back to the authored normal role");
-        var original = JsonParser.parseString(
-            "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
-        var restored = json.fromJson(json.toJson(ordinary), RockSurfaceSettings.class);
-        test.assertTrue(RockSurfaceRules.apply(original, Map.of("minecraft:plains", ordinary)).equals(
-            RockSurfaceRules.apply(original, Map.of("minecraft:plains", restored))), "Legacy rule serialization is stable");
-        var baseline = GenerationSettings.completePreset();
-        var adapter = new AuthoringDefinitions(baseline, test.getLevel().registryAccess());
-        var documents = adapter.documents();
-        var surface = documents.get(new DefinitionKey("rtg:surface", "rtg:settings"));
-        surface.getAsJsonObject("rocks").add("minecraft:stony_peaks", json.toJsonTree(regional));
-        surface.getAsJsonObject("rocks").getAsJsonObject("minecraft:stony_peaks")
-            .getAsJsonObject("regional").add("warm", json.toJsonTree(palettes.dark()));
-        var result = adapter.resolve(new DefinitionSnapshot(documents)).tuning();
-        test.assertTrue(result.surface().rocks().get("minecraft:stony_peaks").regionalEnabled(),
-            "Surface definitions resolve regional shading");
-        test.assertTrue(!json.toJsonTree(result.surface().rocks().get("minecraft:stony_peaks").regional())
-            .getAsJsonObject().has("warm"), "Retired warm data is ignored and not exported again");
-        test.assertTrue(RegionalRockPalettes.family(0, 0) == RegionalRockPalettes.Family.NORMAL,
-            "Former warm regions now use normal rock");
-        test.assertTrue(result.mountain().equals(baseline.mountain()), "Global shading is untouched");
-        for (var entry : baseline.surface().rocks().entrySet()) {
-            if (!entry.getKey().equals("minecraft:stony_peaks")) {
-                test.assertTrue(entry.getValue().equals(result.surface().rocks().get(entry.getKey())),
-                    "Other biome shading is untouched");
-            }
-        }
-
-        surface.getAsJsonObject("rocks").add("minecraft:stony_peaks", json.toJsonTree(regional.withRegional(
-            palettes.material(RegionalRockPalettes.Family.DARK, 0, "missing:rock"))));
-        boolean rejected = false;
-        try {
-            adapter.resolve(new DefinitionSnapshot(documents));
-        }
-        catch (IllegalArgumentException expected) {
-            rejected = true;
-        }
-
-        test.assertTrue(rejected, "New data-pack material references are validated");
-        test.succeed();
-    }
-
-    @GameTest
     public void seededRegionsAndBoundaryContinuity(GameTestHelper test) throws IOException {
 
         var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
@@ -593,8 +429,8 @@ public final class RegionalRockPaletteTest {
             for (int z = -4096; z < 4096; z += 16) {
                 for (int x = -4096; x < 4096; x += 16) {
                     double selection = styles.getValue(x, 0, z);
-                    counts[RegionalRockPalettes.family(selection, 0).ordinal()]++;
-                    if (RegionalRockPalettes.transition(selection)) {
+                    counts[RockRegionSelector.family(selection, 0).ordinal()]++;
+                    if (RockRegionSelector.transition(selection)) {
                         transitions++;
                     }
                 }
@@ -614,8 +450,8 @@ public final class RegionalRockPaletteTest {
                     double fresh = new CoastalCliffStyle.PatchColumn().sample(noise, x, y, 15);
                     test.assertTrue(patch == fresh, "Boundary noise is independent of column cache history");
                     for (double edge : new double[]{-.15}) {
-                        test.assertTrue(RegionalRockPalettes.family(edge, patch)
-                            == RegionalRockPalettes.family(edge, fresh), "Boundary palette is traversal-independent");
+                        test.assertTrue(RockRegionSelector.family(edge, patch)
+                            == RockRegionSelector.family(edge, fresh), "Boundary palette is traversal-independent");
                     }
                 }
             }

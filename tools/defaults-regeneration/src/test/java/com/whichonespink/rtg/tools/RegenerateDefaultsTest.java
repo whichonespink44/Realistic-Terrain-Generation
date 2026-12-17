@@ -8,6 +8,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import com.google.gson.JsonObject;
@@ -42,10 +43,19 @@ public final class RegenerateDefaultsTest {
 
         Files.createDirectories(fixture.resolve("gradle"));
         Files.copy(project.resolve(MANIFEST), fixture.resolve(MANIFEST));
+        var approved = JsonParser.parseString(Files.readString(project.resolve(MANIFEST))).getAsJsonObject()
+            .getAsJsonObject("files").keySet();
         Map<String, byte[]> checkout = capture(fixture);
+        for (String path : checkout.keySet()) {
+            String name = path.replace(File.separatorChar, '/');
+            if (name.startsWith(RESOURCES + "/data/rtg/worldgen/noise/surface/") && name.endsWith(".json")) {
+                check(approved.contains(name), "Unlisted generated surface noise: " + name);
+            }
+        }
+
         run(fixture, true);
         same(checkout, capture(fixture), "Fresh source checkout regenerates without changes");
-        verifyManifest(fixture);
+        verifyManifest(fixture, approved);
 
         Files.writeString(fixture.resolve(MANIFEST), "not valid JSON");
         Files.writeString(fixture.resolve(NOISE_SETTINGS), "{ \"directOutputEdit\": true }");
@@ -57,7 +67,7 @@ public final class RegenerateDefaultsTest {
         Files.writeString(unrelated, "{\"amplitudes\": [1.0], \"firstOctave\": -3}");
 
         run(fixture, true);
-        verifyManifest(fixture);
+        verifyManifest(fixture, approved);
         check(Arrays.equals(snapshot, Files.readAllBytes(fixture.resolve(SNAPSHOT))), "Settings preserved");
         check(Files.readString(untouched).equals("world must not change"), "World preserved");
         check(Files.readString(unrelated).contains("firstOctave"), "Unrelated resource preserved");
@@ -91,7 +101,7 @@ public final class RegenerateDefaultsTest {
         changed.addProperty("sea_level", sea);
         Files.writeString(template, changed.toString());
         run(fixture, true);
-        verifyManifest(fixture);
+        verifyManifest(fixture, approved);
         JsonObject exported = JsonParser.parseString(
             Files.readString(fixture.resolve(NOISE_SETTINGS))).getAsJsonObject();
         check(exported.get("sea_level").getAsInt() == sea, "Template-only edit reaches generated resources");
@@ -118,11 +128,12 @@ public final class RegenerateDefaultsTest {
         }
     }
 
-    private static void verifyManifest(Path fixture) throws Exception {
+    private static void verifyManifest(Path fixture, Set<String> approved) throws Exception {
 
         JsonObject hashes = JsonParser.parseString(Files.readString(fixture.resolve(MANIFEST))).getAsJsonObject()
             .getAsJsonObject("files");
-        check(hashes.size() > 90, "Full manifest populated");
+        check(hashes.keySet().equals(approved), "Regenerated file list matches approved defaults");
+        check(hashes.has(SNAPSHOT) && hashes.has(NOISE_SETTINGS), "Settings and generator are covered");
         for (String name : hashes.keySet()) {
             byte[] normalized = Files.readString(fixture.resolve(name)).replace("\r\n", "\n")
                 .getBytes(StandardCharsets.UTF_8);

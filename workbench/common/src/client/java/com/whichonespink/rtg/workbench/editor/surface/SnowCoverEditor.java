@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import com.whichonespink.rtg.surface.TerrainConditions;
 import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
-import com.whichonespink.rtg.surface.rock.MountainSnowCover;
+import com.whichonespink.rtg.surface.SnowLineSettings;
 
 final class SnowCoverEditor {
 
@@ -85,7 +85,7 @@ final class SnowCoverEditor {
 
         var s = read.get();
         var l = s.line();
-        save.accept(s.line(new MountainSnowCover(!l.enabled(), l.coldSnowline(), l.warmSnowline(), l.coldTemperature(),
+        save.accept(s.line(new SnowLineSettings(!l.enabled(), l.coldSnowline(), l.warmSnowline(), l.coldTemperature(),
             l.warmTemperature(), l.maximumSlope(), l.edgeVariation(), l.depth())));
         view.rebuildEditor();
     }
@@ -170,7 +170,7 @@ final class SnowCoverEditor {
 
             var s = read.get();
             var l = s.line();
-            var line = new MountainSnowCover(l.enabled(),
+            var line = new SnowLineSettings(l.enabled(),
                 field == Field.COLD ? Math.min(value, l.warmSnowline()) : l.coldSnowline(),
                 field == Field.WARM ? Math.max(value, l.coldSnowline()) : l.warmSnowline(),
                 field == Field.LOWER ? Math.min(value, l.warmTemperature() - .01) : l.coldTemperature(),

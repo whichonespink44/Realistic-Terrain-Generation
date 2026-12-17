@@ -1,9 +1,9 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "6983aa06f1220030458dac69c10373d7615f69eecc882b27042e6b000c12569d",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "ce26908408363ab6670d5bf83e6d6311b1e28bf0d2e99b07fae25115fe7d449d",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "5bc111568bb0d7ac807abfcd230f13a0a4d1d4d6024a77c9312758e721596346",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "20e8df7824fcb80e40d34952d36e18503f77a8d5f5b15d58a47ed6060f050b91",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "fca9a646e273de85411282504dd47e5cfe18ea7c03e03f22d0efa21606806a64",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/entrances.json": "850a316906d56ad6ee0677a352063fbd914d60048d38578a84b27afdeba005e3",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/noodle.json": "7b16ef0ed85406170ddcc89d45fcf0500e6cb5c0ac7b94d541e350c7a365dee7",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/pillars.json": "24ce67322f2d163fe3f8b6cb9c88b08cfa47f7524c1012566b1b0ce01ba12c90",
@@ -83,14 +83,10 @@
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/complete/valley_lowering_weight.json": "728e46fe9e4767b87cb36ae26c3aca6741c7f10a4c90e62fd93747945f1975e4",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/complete/valleys.json": "57f28f0d8bd7dd846d69e9901bc18813045eb5c38c558687bf3b5a137b498dc1",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/complete/wetlands.json": "fb1464fe4c9e26bbb648a2799e1a45165806b925e90a330fa77db107ad69c23e",
-    "common/src/main/resources/data/rtg/worldgen/noise/mountain_andesite.json": "434461ff9ebb286597d9ae105602d9e7396b899d610103b22f2b7146be9b2bd4",
-    "common/src/main/resources/data/rtg/worldgen/noise/mountain_cobble.json": "731eb04602e9561ce497f94876a7eb8e8e6446b0e4c901c20aed95d57700d1fd",
-    "common/src/main/resources/data/rtg/worldgen/noise/mountain_gravel.json": "0aab3bde542656a7fdff2df5a10db3a6fd9a00db25cd01497648ae062c5ae212",
-    "common/src/main/resources/data/rtg/worldgen/noise/mountain_tuff.json": "0aab3bde542656a7fdff2df5a10db3a6fd9a00db25cd01497648ae062c5ae212",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/contour_detail.json": "bbe6c0257903ff46715e1287c5c9f7a72046ace968a2240d81d98fa9d20dfad7",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/escarpment.json": "40f0b04bcb0487f02353688aae66eec48295b3802f5bc79af811fe7d3b553d73",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/slope_folds.json": "5b6fe8987fd443596e3c2e6227c82fedd3f765568ed63e944ae59575e434b309",
     "common/src/main/resources/data/rtg/worldgen/noise/terrain/uplands.json": "57e13824bb3e618776828d2c63312f72bf31dbd2f1488ff41244afa706b5148c",
-    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "e3da5007cecbdcde76414d063c7e8919170bb9e86cedcd060c9f5fbe63fba462"
+    "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json": "0f1b57ada20bb09e227d2f8f30566fd1865fffae4c413f983ba402f6004200d2"
   }
 }

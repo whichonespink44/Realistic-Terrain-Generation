@@ -48,7 +48,7 @@ public final class DecorationEngine {
         CoastalSurfacePainter.paint(frame.level, frame.origin);
         frame.sites = WaterSurfacePainter.paint(frame.level, frame.origin,
             SurfaceRuntime.book(frame.level,
-                frame.level.getLevel().getChunkSource().getGenerator()).water());
+                frame.level.getLevel().getChunkSource().getGenerator()));
         RiverTunnelSurfacePainter.paint(frame.level);
         var banks = new HashMap<Long, BankSite>();
         for (var site : frame.sites) {

@@ -2,30 +2,38 @@ package com.whichonespink.rtg.surface;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Aquifer;
 import net.minecraft.world.level.levelgen.Beardifier;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseChunk;
@@ -36,9 +44,16 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 
 import com.whichonespink.rtg.BaselineGenerationTest;
+import com.whichonespink.rtg.api.definition.DefinitionEdit;
+import com.whichonespink.rtg.api.definition.DefinitionKey;
+import com.whichonespink.rtg.compat.terrablender.TerraBlenderSurfaces;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.definition.AuthoringDefinitions;
+import com.whichonespink.rtg.definition.DefinitionResolver;
+import com.whichonespink.rtg.definition.DefinitionSnapshot;
 import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Cover;
@@ -55,10 +70,7 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Options;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Rock;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
-import com.whichonespink.rtg.surface.rock.MountainSnowCover;
-import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
-import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
+import com.whichonespink.rtg.surface.SnowLineSettings;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
@@ -66,6 +78,63 @@ import com.whichonespink.rtg.terrain.TerrainCompilation;
  * Tests cover and beds through the native surface walk, using controlled hillsides.
  */
 public final class BiomeSurfaceTest {
+
+    @GameTest
+    public void surfaceMixCompilation(GameTestHelper test) throws Exception {
+
+        var settings = BaselineGenerationTest.approvedSettings();
+        var adapter = new AuthoringDefinitions(settings, test.getLevel().registryAccess());
+        var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:mixes");
+        var surface = new DefinitionKey("rtg:surface", "rtg:settings");
+        var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
+        var baseline = adapter.resolve(new DefinitionSnapshot(adapter.documents())).compilation();
+
+        var forestMix = settings.surface().ground().rules("minecraft:forest").getFirst().block("minecraft:moss_block");
+        var forest = new DefinitionEdit(DefinitionEdit.Action.REPLACE, surface, "/ground/biomes/minecraft:forest",
+            RecipeBook.GSON.toJsonTree(List.of(forestMix)), null);
+        test.assertTrue(resolver.apply(origin, "test:forest", List.of(forest)), "Runtime mix accepted");
+        var runtime = adapter.resolve(resolver.freeze().definitions());
+        test.assertTrue(runtime.compilation() == baseline, "Later painting reuses the compiled surface");
+
+        String id = "minecraft:windswept_hills";
+        var mixes = RecipeBook.GSON.toJsonTree(settings.surface().ground().rules(id)).getAsJsonArray();
+        var dirt = mixes.get(mixes.size() - 1).getAsJsonObject();
+        test.assertTrue(dirt.get("block").getAsString().equals("minecraft:coarse_dirt"), "Highlands dirt fixture");
+        dirt.addProperty("block", "minecraft:moss_block");
+        var edit = new DefinitionEdit(DefinitionEdit.Action.REPLACE, surface, "/ground/biomes/" + id, mixes, null);
+        var layers = new DefinitionResolver(adapter.documents(), List.of(adapter));
+        test.assertTrue(layers.apply(origin, "test:highlands", List.of(edit)), "Highlands mix accepted");
+        var snapshot = layers.freeze().definitions();
+        var updated = adapter.resolve(snapshot);
+        var expected = updated.tuning().surface().ground().rules(id);
+        test.assertTrue(expected.getLast().block().equals("minecraft:moss_block"), "Resolved mix contains moss");
+        var compiled = updated.compilation();
+        var ops = RegistryOps.create(JsonOps.INSTANCE, compiled.provider());
+        var rule = SurfaceRules.RuleSource.CODEC.encodeStart(ops, compiled.settings().surfaceRule()).getOrThrow();
+        test.assertTrue(containsMixes(rule.getAsJsonObject(), id, RecipeBook.GSON.toJsonTree(expected)),
+            "Compiled Replace surface must contain the resolved Highlands mixes");
+        test.assertTrue(compiled != baseline, "A Replace mix edit invalidates the compiled surface");
+        test.assertTrue(adapter.resolve(snapshot).compilation() == compiled, "Repeated resolution reuses the edit");
+        test.succeed();
+    }
+
+    private static boolean containsMixes(JsonObject rule, String biome, JsonElement expected) {
+
+        if (rule.has("settings") && rule.getAsJsonObject("settings").has("mixes")) {
+            var mixes = rule.getAsJsonObject("settings").getAsJsonObject("mixes");
+            return expected.equals(mixes.get(biome));
+        }
+
+        if (rule.has("sequence")) {
+            for (var child : rule.getAsJsonArray("sequence")) {
+                if (containsMixes(child.getAsJsonObject(), biome, expected)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     @GameTest
     public void terrainMixes(GameTestHelper test) {
@@ -203,12 +272,13 @@ public final class BiomeSurfaceTest {
         var river = new Condition(null, null, false, new Preference(Direction.HIGHER, 0, 1, null, null, 1));
         var settings = new TerrainConditions(Distribution.NOISE_AND_TERRAIN,
             Map.of(Signal.LOCAL_SLOPE, slope, Signal.RIVER_INFLUENCE, river, Signal.VALLEY_INFLUENCE, river,
-                Signal.LAKE_INFLUENCE, river),
+                Signal.LAKE_INFLUENCE, river, Signal.ENCLOSURE, new Condition(-4.0, 12.0, false, null)),
             0, .5);
         var json = RecipeBook.GSON.toJsonTree(settings);
         test.assertTrue(settings.equals(RecipeBook.GSON.fromJson(json, TerrainConditions.class)),
             "Terrain conditions survive a settings round trip");
-        test.assertTrue(settings.needs(Signal.LOCAL_SLOPE) && !settings.needs(Signal.RIVER_INFLUENCE)
+        test.assertTrue(settings.needs(Signal.LOCAL_SLOPE) && settings.needs(Signal.ENCLOSURE)
+                && !settings.needs(Signal.RIVER_INFLUENCE)
                 && !settings.needs(Signal.VALLEY_INFLUENCE) && !settings.needs(Signal.LAKE_INFLUENCE),
             "At zero influence only hard limits require samples");
         var terrain = new TerrainConditions(Distribution.TERRAIN, settings.conditions(), 0, .5);
@@ -230,6 +300,39 @@ public final class BiomeSurfaceTest {
     }
 
     @GameTest
+    public void enclosure(GameTestHelper test) {
+
+        test.assertTrue(SurfaceTerrain.enclosure(new double[]{48, 0, 0, 0}) == 0, "A lone cliff is open");
+        test.assertTrue(SurfaceTerrain.enclosure(new double[]{24, 24, 0, 0}) == 0, "An open valley has two exits");
+        test.assertTrue(SurfaceTerrain.enclosure(new double[]{12, 16, -4, 24}) == 12, "Three rises enclose a bowl");
+        test.assertTrue(SurfaceTerrain.enclosure(new double[]{-8, -16, 0, 0}) == -8, "A ridge has negative enclosure");
+        test.succeed();
+    }
+
+    @GameTest
+    public void slopeCalculations(GameTestHelper test) {
+
+        for (String id : List.of("rtg:local_slope", "rtg:broad_slope")) {
+            test.assertTrue(!BuiltInRegistries.MATERIAL_CONDITION.containsKey(Identifier.parse(id)),
+                "Retired material condition " + id);
+        }
+
+        var local = new SurfaceTerrain.Local(fixture(test, 1), Heightmap.Types.WORLD_SURFACE_WG);
+        for (int x : new int[]{0, 7, 15}) {
+            test.assertTrue(local.slope(x, 0) == 1.0, "Sampler-free slope on a one-block rise");
+        }
+
+        var depth = test.getLevel().getChunkSource().randomState().sampler().depth();
+        double dx = depth.compute(new DensityFunction.SinglePointContext(108, 128, 200))
+            - depth.compute(new DensityFunction.SinglePointContext(92, 128, 200));
+        double dz = depth.compute(new DensityFunction.SinglePointContext(100, 128, 208))
+            - depth.compute(new DensityFunction.SinglePointContext(100, 128, 192));
+        test.assertTrue(SurfaceSlopes.broad(depth, 100, 200) == Math.hypot(dx * 8, dz * 8),
+            "Depth gradient over sixteen blocks");
+        test.succeed();
+    }
+
+    @GameTest
     public void terrainSnapshot(GameTestHelper test) {
 
         var chunk = fixture(test, 1);
@@ -245,6 +348,12 @@ public final class BiomeSurfaceTest {
             test.assertTrue(terrain.sample(Signal.SHELTER, x, 0, 0) == 0, "Flat land has neutral shelter");
             test.assertTrue(terrain.sample(Signal.RIVER_INFLUENCE, x, 0, 0) == 1, "Routed river wins over weirdness");
         }
+
+        var bowl = new Condition(1.0, null, false, null);
+        var enclosed = new TerrainConditions(Distribution.TERRAIN, Map.of(Signal.ENCLOSURE, bowl), 1, .5);
+        test.assertTrue(terrain.sample(Signal.ENCLOSURE, 8, 8, 63) == 0
+                && enclosed.suitability(terrain, 8, 8, 63) < 0,
+            "Flat terrain fails a positive enclosure limit regardless of sea level");
 
         var other = new Climate.Sampler(zero, zero, one, zero, zero, one, List.of());
 
@@ -316,8 +425,6 @@ public final class BiomeSurfaceTest {
         var ops = RegistryOps.create(JsonOps.INSTANCE, test.getLevel().registryAccess());
         var stone = JsonParser.parseString(
             "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
-        var legacy = JsonParser.parseString(
-            "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:diamond_block\"}}");
         var base = new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 2);
         var always = new TerrainConditions(Distribution.TERRAIN, Map.of(), .5, .5);
         var mix = SurfaceBook.Rule.forest().terrain(always).options(
@@ -326,9 +433,20 @@ public final class BiomeSurfaceTest {
         var beds = new Strata(true, List.of(new Layer("minecraft:gold_block", 1)),
             0, 4, new Heights(false, 84, 88));
         var cover = new Cover(true, 35, 0, Heights.defaults(), true);
-        var snow = Snow.defaults().line(new MountainSnowCover(true, 88, 88, -.45, .15, 55, 0, 1));
+        var snow = Snow.defaults().line(new SnowLineSettings(true, 88, 88, -.45, .15, 55, 0, 1));
         snow = new Snow(true, false, 0, snow.line(), 0, 32, 1, 32, 8, 0, null);
         String id = "minecraft:plains";
+        var stored = new SurfaceBook(Map.of(id, List.of(mix))).base(id, base);
+        var inherited = stored.features(id, new BiomeSurfaceSettings(cover, beds));
+        for (var book : List.of(stored, inherited)) {
+            test.assertTrue(book.features(id).treatment().mode() == Mode.INHERIT
+                && BiomeSurfaceRule.route(stone, 63, book) == stone, "Missing treatment inherits native rules");
+            test.assertTrue(book.activeRules(id).isEmpty() && !book.hasActiveBase(id),
+                "Dormant edits cannot influence snow or shoreline painting");
+            test.assertTrue(book.rules(id).equals(List.of(mix)) && book.base(id).equals(base),
+                "Inherit preserves the draft");
+        }
+
         for (int i = 0; i < 14; i++) {
             Mode mode = Mode.REPLACE;
             if (i == 0) {
@@ -374,7 +492,14 @@ public final class BiomeSurfaceTest {
             }
 
             var book = new SurfaceBook(Map.of(id, rules), null, Map.of(id, ground)).features(id, features);
-            var json = BiomeSurfaceRule.route(stone, legacy, 63, book);
+            test.assertTrue(book.hasActiveBase(id) == (mode == Mode.REPLACE), "Only Replace owns the base");
+            test.assertTrue(book.activeRules(id).equals(mode == Mode.INHERIT ? List.of() : rules),
+                "Only active mixes affect secondary painters");
+            var json = BiomeSurfaceRule.route(stone, 63, book);
+            if (mode == Mode.INHERIT) {
+                test.assertTrue(json == stone, "Inherit delegates the whole native rule");
+            }
+
             var rule = SurfaceRules.RuleSource.CODEC.parse(ops, json).getOrThrow();
             var chunk = fixture(test, 1);
             var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
@@ -572,7 +697,7 @@ public final class BiomeSurfaceTest {
         var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
         String id = "minecraft:frozen_peaks";
         var base = new SurfaceBook.Base("minecraft:packed_ice", "minecraft:packed_ice", 8);
-        var snow = Snow.defaults().line(new MountainSnowCover(true, -64, -64, -.45, .15, 40, 0, 3));
+        var snow = Snow.defaults().line(new SnowLineSettings(true, -64, -64, -.45, .15, 40, 0, 3));
         snow = new Snow(true, false, 190, snow.line(), 0, 32, 1, 32, 8, 0, null);
         for (var mode : Mode.values()) {
             var treatment = new TerrestrialSurface(mode, null, snow, false);
@@ -609,23 +734,232 @@ public final class BiomeSurfaceTest {
     }
 
     @GameTest
-    public void guardedRockShading(GameTestHelper test) {
+    public void stonyPeaksCalcite(GameTestHelper test) throws Exception {
 
-        var ground = JsonParser.parseString("""
-            {"type":"rtg:surface_material","block":"minecraft:packed_ice"}
-            """);
-        var rock = RockSurfaceSettings.defaults().enabled(true).ground(List.of("minecraft:packed_ice"));
-        test.assertTrue(RockSurfaceRules.apply(ground, Map.of()).equals(ground), "No implicit rock shading");
-        var scoped = RockSurfaceRules.apply(ground, Map.of("minecraft:frozen_peaks", rock)).getAsJsonObject();
-        var rules = scoped.getAsJsonArray("sequence");
-        var local = rules.get(0).getAsJsonObject().getAsJsonObject("then_run").getAsJsonArray("sequence");
-        test.assertTrue(local.size() == 2 && local.get(1).equals(ground), "Keep the guarded material fallback");
-        test.assertTrue(rules.size() == 2 && rules.get(1).equals(ground), "Other biomes keep their native surface");
-        var excluded = rock.ground(List.of("minecraft:tuff"));
-        var result = RockSurfaceRules.apply(ground, Map.of("minecraft:frozen_peaks", excluded));
-        test.assertTrue(result.getAsJsonObject().getAsJsonArray("sequence").get(0).getAsJsonObject()
-            .get("then_run").equals(ground), "Leave other ground alone");
+        var registry = test.getLevel().registryAccess();
+        var biome = registry.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.STONY_PEAKS);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var compiled = TerrainCompilation.compile(registry, BaselineGenerationTest.approvedSettings());
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+        var pos = new BlockPos.MutableBlockPos();
+        int deposits = 0;
+        for (int site = 0; site < 5; site++) {
+            var location = new ChunkPos(7 * site, -11 * site);
+            int bx = location.getMinBlockX();
+            int bz = location.getMinBlockZ();
+            var chunk = fixture(test, 0, location, 170);
+            // A detached floor shares the same calcite noise as the authored surface above it.
+            for (int x = bx; x < bx + 16; x++) {
+                for (int z = bz; z < bz + 16; z++) {
+                    for (int y = 161; y <= 166; y++) {
+                        chunk.setBlockState(pos.set(x, y, z), Blocks.CAVE_AIR.defaultBlockState());
+                    }
+                }
+            }
+
+            var noise = new NoiseChunk(4, random, bx, bz, compiled.settings().noiseSettings(), Beardifier.EMPTY,
+                compiled.settings(), BiomeSurfaceTest::waterTable, Blender.empty());
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
+                compiled.settings().surfaceRule(), Set.of(biome));
+            for (int x = bx; x < bx + 16; x++) {
+                for (int z = bz; z < bz + 16; z++) {
+                    test.assertFalse(chunk.getBlockState(pos.set(x, 170, z)).is(Blocks.CALCITE),
+                        "Approved Stony Peaks surface excludes calcite");
+                    if (chunk.getBlockState(pos.set(x, 160, z)).is(Blocks.CALCITE)) {
+                        deposits++;
+                    }
+                }
+            }
+        }
+
+        test.assertTrue(deposits > 0, "Detached Stony Peaks floors retain native calcite");
         test.succeed();
+    }
+
+    @GameTest
+    public void highlandsPortability(GameTestHelper test) throws Exception {
+
+        var registry = test.getLevel().registryAccess();
+        var biomes = registry.lookupOrThrow(Registries.BIOME);
+        var source = biomes.getOrThrow(Biomes.WINDSWEPT_HILLS);
+        var settings = BaselineGenerationTest.approvedSettings();
+        var original = settings.surface().ground();
+        String id = Biomes.WINDSWEPT_HILLS.identifier().toString();
+        var destinations = List.of("minecraft:plains");
+        if (FabricLoader.getInstance().isModLoaded("biomesoplenty")) {
+            destinations = List.of("minecraft:plains", "biomesoplenty:origin_valley");
+        }
+
+        for (String destination : destinations) {
+            var key = ResourceKey.create(Registries.BIOME, Identifier.parse(destination));
+
+            // Keep the mix IDs fixed to compare identical noise fields across biomes.
+            var book = original.base(destination, original.base(id)).features(destination, original.features(id))
+                .initialSnow(destination, original.initialSnow(id)).with(destination, original.rules(id));
+            var tuning = settings.withSurface(settings.surface().ground(book));
+            var compiled = TerrainCompilation.compile(registry, tuning);
+            TerraBlenderSurfaces.apply(compiled.settings(), biomes);
+            var target = biomes.getOrThrow(key);
+            compareHighlands(test, compiled, source, target);
+            checkIndependentEdit(test, book, destination, id);
+            checkIndependentEdit(test, book, id, destination);
+        }
+
+        test.succeed();
+    }
+
+    private static void checkIndependentEdit(GameTestHelper test, SurfaceBook book, String edited, String other) {
+
+        var changed = book.base(edited, book.base(edited).top("minecraft:moss_block"))
+            .with(edited, List.of(book.rules(edited).getFirst().block("minecraft:ice")));
+        var reopened = RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(changed), SurfaceBook.class);
+        test.assertTrue(reopened.base(edited).equals(changed.base(edited))
+            && reopened.rules(edited).equals(changed.rules(edited)), "Edited surface persisted in " + edited);
+        test.assertTrue(reopened.base(other).equals(book.base(other)) && reopened.rules(other).equals(book.rules(other))
+            && reopened.features(other).equals(book.features(other)), "Independent surface in " + other);
+    }
+
+    private static void compareHighlands(GameTestHelper test, TerrainCompilation compiled, Holder<Biome> source,
+                                         Holder<Biome> target) {
+
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var materials = new HashSet<Block>();
+        int transitions = 0;
+        boolean filler = false;
+        for (long seed : List.of(123L, 4229393607241102979L)) {
+            var random = RandomState.create(compiled.settings(), compiled.noises(), seed);
+            for (int site = 0; site < 18; site++) {
+                var location = new ChunkPos(site * 13, -site * 7);
+                int slope = site % 3;
+                var reference = highlandsChunk(test, compiled, random, context, source, location, slope);
+                var copy = highlandsChunk(test, compiled, random, context, target, location, slope);
+                var pos = new BlockPos.MutableBlockPos();
+                for (int x = 0; x < 16; x++) {
+                    int top = 130 + slope * x;
+                    int bx = location.getMinBlockX() + x;
+                    for (int z = 0; z < 16; z++) {
+                        int bz = location.getMinBlockZ() + z;
+                        var surface = reference.getBlockState(pos.set(bx, top, bz));
+                        materials.add(surface.getBlock());
+                        if (surface.is(Blocks.GRASS_BLOCK) && reference.getBlockState(pos.below()).is(Blocks.TUFF)) {
+                            filler = true;
+                        }
+
+                        if (z > 0 && reference.getBlockState(pos.set(bx, top, bz - 1)) != surface) {
+                            transitions++;
+                        }
+
+                        for (int depth = 0; depth <= 16; depth++) {
+                            pos.set(bx, top - depth, bz);
+                            var expected = reference.getBlockState(pos);
+                            var actual = copy.getBlockState(pos);
+                            if (!expected.equals(actual)) {
+                                test.fail("Highlands mismatch in " + target.unwrapKey().orElseThrow() + " at " + pos
+                                    + " seed " + seed + " expected " + expected + " got " + actual);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        test.assertTrue(filler && transitions > 0 && materials.containsAll(List.of(Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT,
+            Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.TUFF)), "Highlands surface coverage " + materials);
+    }
+
+    private static ProtoChunk highlandsChunk(GameTestHelper test, TerrainCompilation compiled, RandomState random,
+                                             WorldGenerationContext context, Holder<Biome> biome, ChunkPos location,
+                                             int slope) {
+
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var chunk = fixture(test, slope, location, 130);
+        var noise = new NoiseChunk(4, random, location.getMinBlockX(), location.getMinBlockZ(),
+            compiled.settings().noiseSettings(), Beardifier.EMPTY, compiled.settings(), BiomeSurfaceTest::waterTable,
+            Blender.empty());
+        random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
+            compiled.settings().surfaceRule(), Set.of(biome));
+        return chunk;
+    }
+
+    @GameTest
+    public void modSurfacePriority(GameTestHelper test) throws Exception {
+
+        var registry = test.getLevel().registryAccess();
+        var biomes = registry.lookupOrThrow(Registries.BIOME);
+        String id = "biomesoplenty:origin_valley";
+        var key = ResourceKey.create(Registries.BIOME, Identifier.parse(id));
+        if (!FabricLoader.getInstance().isModLoaded("biomesoplenty")) {
+            test.succeed();
+            return;
+        }
+
+        var biome = biomes.getOrThrow(key);
+        var beachKey = ResourceKey.create(Registries.BIOME, Identifier.parse("biomesoplenty:gravel_beach"));
+        var beach = biomes.getOrThrow(beachKey);
+        var tuning = BaselineGenerationTest.approvedSettings();
+        var nativeRules = TerrainCompilation.compile(registry, tuning);
+        TerraBlenderSurfaces.apply(nativeRules.settings(), biomes);
+        var original = modColumn(test, nativeRules, biome);
+        var shore = modColumn(test, nativeRules, beach);
+        // Stay above the preliminary surface so native floor rules run.
+        var top = new BlockPos(8, 200, 8);
+        test.assertTrue(shore.getBlockState(top).is(Blocks.GRAVEL), "Gravel beach fixture " + shore.getBlockState(top));
+
+        var stone = new SurfaceBook.Rule("test:stone", true, "minecraft:calcite", List.of("minecraft:stone"),
+            12, 8, 0, 1, 1, SurfaceBook.Selection.BELOW).options(Options.defaults(Target.SELECTED));
+        var rock = new Rock(true, "", 10, List.of(stone));
+        var inherit = new TerrestrialSurface(Mode.INHERIT, null, null, false);
+        var extend = inherit.mode(Mode.EXTEND);
+        for (var treatment : List.of(inherit, extend, extend.rock(rock), inherit.mode(Mode.REPLACE))) {
+            var mode = treatment.mode();
+            var features = new BiomeSurfaceSettings(null, null, treatment);
+            var ground = tuning.surface().ground().features(id, features)
+                .base(id, new SurfaceBook.Base("minecraft:ice", "minecraft:tuff", 2));
+            var compiled = TerrainCompilation.compile(registry, tuning.withSurface(tuning.surface().ground(ground)));
+            TerraBlenderSurfaces.apply(compiled.settings(), biomes);
+            var first = compiled.settings().surfaceRule();
+            TerraBlenderSurfaces.apply(compiled.settings(), biomes);
+            test.assertTrue(compiled.settings().surfaceRule() == first, "Rebinding preserves the dispatcher");
+            var result = modColumn(test, compiled, biome);
+            var adjacent = modColumn(test, compiled, beach);
+            boolean shade = mode == Mode.EXTEND && treatment.rock().enabled();
+            if (shade) {
+                test.assertTrue(original.getBlockState(top.below(8)).is(Blocks.STONE), "Native stone fixture");
+            }
+
+            for (int i = 0; i <= 10; i++) {
+                var pos = top.below(i);
+                var expected = original.getBlockState(pos);
+                if (mode == Mode.REPLACE && i <= 2) {
+                    expected = i == 0 ? Blocks.ICE.defaultBlockState() : Blocks.TUFF.defaultBlockState();
+                }
+
+                if (shade && i < rock.depth() && expected.is(Blocks.STONE)) {
+                    expected = Blocks.CALCITE.defaultBlockState();
+                }
+
+                test.assertTrue(result.getBlockState(pos).equals(expected),
+                    mode + " at depth " + i + " expected " + expected + " got " + result.getBlockState(pos));
+                test.assertTrue(adjacent.getBlockState(pos).equals(shore.getBlockState(pos)),
+                    "Unconfigured gravel beach at depth " + i + " with " + mode);
+            }
+        }
+
+        test.succeed();
+    }
+
+    private static ProtoChunk modColumn(GameTestHelper test, TerrainCompilation compiled, Holder<Biome> biome) {
+
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var chunk = fixture(test, 0, new ChunkPos(0, 0), 200);
+        var noise = new NoiseChunk(4, random, 0, 0, compiled.settings().noiseSettings(), Beardifier.EMPTY,
+            compiled.settings(), BiomeSurfaceTest::waterTable, Blender.empty());
+        random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
+            compiled.settings().surfaceRule(), Set.of(biome));
+        return chunk;
     }
 
     @GameTest
@@ -815,12 +1149,8 @@ public final class BiomeSurfaceTest {
         var base = new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 2);
         var stone = JsonParser.parseString(
             "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}");
-        var normalJson = BaseSurfaceRules.apply(stone, Map.of("minecraft:plains", base), 63).getAsJsonObject();
-        var sequence = normalJson.getAsJsonArray("sequence");
-
-        // The fixture provides finished terrain rather than a NoiseChunk preliminary-height cache.
-        sequence.set(0, sequence.get(0).getAsJsonObject().get("then_run"));
-        var normal = SurfaceRules.RuleSource.CODEC.parse(ops, normalJson).getOrThrow();
+        var normal = SurfaceRules.RuleSource.CODEC.parse(ops, stone).getOrThrow();
+        var replace = new TerrestrialSurface(Mode.REPLACE, null, null, false);
         for (boolean cover : new boolean[]{false, true}) {
             for (boolean strata : new boolean[]{false, true}) {
                 for (int slope : new int[]{0, 1}) {
@@ -832,7 +1162,7 @@ public final class BiomeSurfaceTest {
 
                         var features = new BiomeSurfaceSettings(new Cover(cover, .5, 0, heights),
                             new Strata(strata, List.of(new Layer("minecraft:gold_block", 2),
-                                new Layer("minecraft:diamond_block", 3)), 0, 4, heights));
+                                new Layer("minecraft:diamond_block", 3)), 0, 4, heights), replace);
                         var book = new SurfaceBook(Map.of(), null, Map.of("minecraft:plains", base))
                             .features("minecraft:plains", features);
                         var roundTrip = SurfaceBook.CODEC.parse(JsonOps.INSTANCE,
@@ -882,8 +1212,7 @@ public final class BiomeSurfaceTest {
         var cave = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.LUSH_CAVES);
         var layered = new BiomeManager(new LayeredBiomes(biome, cave), 0);
         var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
-        var stoneRule = SurfaceRules.RuleSource.CODEC.parse(ops, stone).getOrThrow();
-        checkBiomeChanges(test, random, context, layered, stoneRule, biome, cave);
+        checkBiomeChanges(test, random, context, layered, normal, biome, cave);
 
         var cover = new Cover(true, .5, 0, new Heights(true, 2, 4));
         test.assertTrue(!cover.exposed(1, 0, 64, 63) && cover.exposed(1, 0, 65, 63)
@@ -903,17 +1232,34 @@ public final class BiomeSurfaceTest {
         var chunk = fixture(test, 0);
         var strata = new Strata(true, List.of(new Layer("minecraft:gold_block", 1)),
             0, 4, new Heights(false, 60, 80));
-        var settings = new BiomeSurfaceRule.Settings(Map.of("minecraft:plains", new BiomeSurfaceSettings(null, strata)),
+        var replace = new TerrestrialSurface(Mode.REPLACE, null, null, false);
+        var settings = new BiomeSurfaceRule.Settings(Map.of("minecraft:plains",
+            new BiomeSurfaceSettings(null, strata, replace)),
             Map.of("minecraft:plains", new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 0)));
         var rule = new BiomeSurfaceRule(63, settings, normal);
         random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(plains, cave));
 
-        // Cross the cave and return to the same biome without changing X or Z.
+        // Returning to Plains below a cave biome does not start another outdoor surface.
+        boolean crossedCave = false;
+        boolean returned = false;
+        boolean painted = false;
         for (int y = 79; y >= 60; y--) {
             var position = new BlockPos(8, y, 8);
-            var expected = manager.getBiome(position).is(Biomes.PLAINS) ? Blocks.GOLD_BLOCK : Blocks.STONE;
-            test.assertTrue(chunk.getBlockState(position).is(expected), "Strata track biome changes at Y " + y);
+            if (!manager.getBiome(position).is(Biomes.PLAINS)) {
+                crossedCave = true;
+            }
+            else if (crossedCave) {
+                returned = true;
+            }
+            else {
+                painted = true;
+            }
+
+            var expected = crossedCave ? Blocks.STONE : Blocks.GOLD_BLOCK;
+            test.assertTrue(chunk.getBlockState(position).is(expected), "Connected strata at Y " + y);
         }
+
+        test.assertTrue(painted && returned, "Fixture crosses from Plains through a cave and back");
     }
 
     private record LayeredBiomes(Holder<Biome> plains, Holder<Biome> cave) implements BiomeManager.NoiseBiomeSource {
@@ -932,12 +1278,17 @@ public final class BiomeSurfaceTest {
 
     private static ProtoChunk fixture(GameTestHelper test, int slope, ChunkPos location) {
 
+        return fixture(test, slope, location, 80);
+    }
+
+    private static ProtoChunk fixture(GameTestHelper test, int slope, ChunkPos location, int height) {
+
         var chunk = new ProtoChunk(location, UpgradeData.EMPTY, test.getLevel(),
             PalettedContainerFactory.create(test.getLevel().registryAccess()), null);
         var position = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = 60; y <= 80 + slope * x; y++) {
+                for (int y = 60; y <= height + slope * x; y++) {
                     position.set(location.getMinBlockX() + x, y, location.getMinBlockZ() + z);
                     chunk.setBlockState(position, Blocks.STONE.defaultBlockState());
                 }

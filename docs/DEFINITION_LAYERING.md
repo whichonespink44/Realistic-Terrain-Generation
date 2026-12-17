@@ -39,7 +39,7 @@ preferences have their own client and server precedence, described in [configura
 | --- | --- | --- |
 | `rtg:placement` | Named placement documents, such as `rtg:woodland_hosts` | Biome selection rules, conditions and candidates. Referenced biomes must already be registered. |
 | `rtg:terrain` | `rtg:settings` | Elevation, factor, jaggedness, hills, coast, terrain/profile controls and simplex settings. World creation values aren't part of this document. |
-| `rtg:surface` | `rtg:settings` | Global `mountain` settings, per-biome `rocks`, plus `ground` rules, base materials, water treatments and stepped snow. |
+| `rtg:surface` | `rtg:settings` | Terrestrial treatments under `ground`, water treatments, coastal cliffs, ocean floors, underground rivers and snowfall. |
 | `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes or regional variants. |
 | `rtg:colours` | `rtg:settings` | Authored biome colour defaults and grass variation. |
 | `rtg:markers` | `rtg:settings` | Material and footprint settings for azalea, Trail Ruins and sulfur spring markers. |
@@ -277,76 +277,20 @@ It demonstrates world-scoped definition contributions, optional creation control
 and data-pack precedence. The addon and pack are built separately from RTG.
 
 
-## Named rock controls
+## Terrestrial rock and snow
 
-Rock settings expose their numeric controls as named members under `values`.
-For example, patch `/mountain/values` with `{ "minimum_slope": 40, "paint_depth": 4 }`,
-or replace `/rocks/minecraft:stony_peaks/values/minimum_slope` on an existing override.
-This preserves other controls. Legacy whole-array edits remain supported and are
-converted before subsequent edits; Workbench saves retain their existing format.
-See [rock surface controls](ROCK_SURFACE_CONTROLS.md) for names, bounds, treatment
-modes, fallback behaviour and compatibility details.
+Each biome can define `ground/features/<biome-id>/treatment`. Rock mixes, regional
+materials and snow settings belong to that treatment. See [rock surface controls](ROCK_SURFACE_CONTROLS.md)
+for a working patch and the [surface reference](reference/definitions/surface/settings.json)
+for complete examples.
 
-## Regional rock palettes
-
-Slope-based rock shading can optionally vary its rock materials across broad regions. Each rock
-settings object under `rtg:surface` / `rtg:settings` (`mountain` or an entry in `rocks`) accepts a
-`regional` object with `enabled` and `dark` fields. Omission leaves existing shading unchanged.
-The normal region uses that treatment's existing `materials`; dark contains eight
-block IDs corresponding to rock slots 0 through 7. Cover slots 8 and 9 retain their ordinary materials.
-
-For example, add `regional` at `/rocks/minecraft:stony_peaks/regional` with this value:
-
-```json
-{
-  "enabled": true,
-  "dark": [
-    "minecraft:blackstone", "minecraft:basalt", "minecraft:gravel",
-    "minecraft:cobbled_deepslate", "minecraft:tuff", "minecraft:deepslate",
-    "minecraft:andesite", "minecraft:blackstone"
-  ]
-}
-```
-
-The dark array follows the ordinary material order: steep shading, middle material, gravel, broken rock,
-background mix, background, pale seam and dark seam. Slope-based shading currently uses slots
-0, 1, 3, 4 and 5. Original and layered treatment modes do not apply regional palettes. These are
-material substitutions, not additional strata or changes to shading placement.
-
-Selection uses the existing broad coastal style noise: values at or below -0.15 select dark,
-and higher values select normal. A narrow boundary zone around -0.15 blends the two using coherent
-three-dimensional patches. Mountain palette edits do not change coastal palettes.
-Blocks use their default states, including vertical basalt; ordinary block behaviour still applies.
-New definition edits validate block references. Biome shading overrides retain their own settings;
-editing the global treatment does not replace those overrides.
-
-### Climate-led rock snow cover
-
-Slope-based rock treatment (mode 2) accepts an optional `snowCover` object alongside
-`regional` in its rock settings. Omission leaves existing painting unchanged:
-
-```json
-"snowCover": {
-  "enabled": true,
-  "coldSnowline": 190.0,
-  "warmSnowline": 336.0,
-  "coldTemperature": -0.45,
-  "warmTemperature": 0.15,
-  "maximumSlope": 48.0,
-  "edgeVariation": 12.0,
-  "depth": 3
-}
-```
-
-Snowline heights are block Y coordinates. Temperature bounds use the generator's
-raw geographical temperature signal, sampled at Y128, not biome temperature or
-Celsius. The snowline interpolates smoothly between the two heights. Existing
-surface noise varies it by up to `edgeVariation` blocks. `maximumSlope` is in
-degrees; steeper faces retain rock. `depth` replaces up to that many surface blocks
-with snow blocks, subject to the surrounding rule's paint-depth and ground checks.
-This does not raise terrain, change biomes, or enable weather snowfall. Regional
-rock palettes remain independent. Settings persist through Workbench edits, but
-this object currently has no dedicated Workbench controls.
+Snow cover is independent of rock shading in Replace mode. Set `snow/line/enabled`
+to enable it. Fixed snow uses `snow/height`, optionally relative to sea level.
+With `snow/climate` enabled, the snowline varies smoothly between `coldSnowline`
+and `warmSnowline` using the geographical temperature sampled at Y128.
+The temperature bounds use the raw generator signal. The line also controls
+edge variation in blocks, maximum slope in degrees and the snow block depth.
+Stepped snow, initial snowfall and weather remain separate.
 
 ## Coastal cliff surfaces
 
@@ -484,6 +428,23 @@ startup in newly generated or regenerated chunks. It does not repaint existing
 terrain or change vegetation brushes; those may require their own substrate changes.
 Workbench has no dedicated ocean material editor yet; existing Workbench edits
 preserve this optional group when present in saved settings.
+
+## Terrestrial surface modes
+
+In Workbench, open **Biome > Surface** and cycle the mode. In a definition pack,
+set `mode` on the treatment at `/ground/features/<biome ID>/treatment` in
+`rtg:surface` / `rtg:settings`.
+
+| Mode | Behaviour |
+| --- | --- |
+| `INHERIT` | Use the native surface. This is the default when the treatment is absent. |
+| `EXTEND` | Keep native layers, allow rock mixes on eligible base stone and apply ground mixes before decorations. |
+| `REPLACE` | Control the top, filler, mixes, slope cover, strata, rock and snow cover together. |
+
+Switching to Inherit keeps stored edits for later. Adding a base or a mix alone
+does not activate it. Initial snowfall, stepped snow and water policies have
+separate controls. See the [surface defaults](reference/definitions/surface/settings.json)
+for examples of complete treatments.
 
 ## Badlands strata
 

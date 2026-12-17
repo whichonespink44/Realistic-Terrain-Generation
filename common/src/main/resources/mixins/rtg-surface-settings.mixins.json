@@ -6,6 +6,8 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "SurfaceRuleSettingsAccessor"
+    "SurfaceDepthAccessor",
+    "SurfaceRuleSettingsAccessor",
+    "SurfaceSequenceSourceAccessor"
   ]
 }

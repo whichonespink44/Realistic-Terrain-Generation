@@ -7,17 +7,20 @@ import com.google.gson.JsonObject;
  */
 public final class SurfaceGraphBaseline {
 
-    private int guarded;
     private int nativePowder;
+    private int nativeCalcite;
 
-    static JsonObject restore(JsonObject settings, int expectedMaterials) {
+    static JsonObject restore(JsonObject settings) {
 
         var baseline = new SurfaceGraphBaseline();
         var copy = settings.deepCopy();
         baseline.visit(copy.getAsJsonObject("surface_rule"), false, false);
-        if (baseline.guarded != expectedMaterials || baseline.nativePowder != 2) {
-            throw new AssertionError("Unexpected guarded materials or native Grove powder rules: "
-                + baseline.guarded + "/" + baseline.nativePowder);
+        if (baseline.nativePowder != 2) {
+            throw new AssertionError("Expected two native Grove powder rules, found " + baseline.nativePowder);
+        }
+
+        if (baseline.nativeCalcite != 2) {
+            throw new AssertionError("Expected two native calcite rules, found " + baseline.nativeCalcite);
         }
 
         return copy;
@@ -45,19 +48,19 @@ public final class SurfaceGraphBaseline {
                 powder = condition.get("noise").getAsString().equals("minecraft:powder_snow");
             }
 
-            visit(rule.getAsJsonObject("then_run"), grove, powder);
-        }
-        else if (rule.get("type").getAsString().equals("rtg:surface_material")) {
-            String expected = guarded == 0 ? "minecraft:podzol" : "minecraft:dirt";
-            if (!grove || rule.size() != 2 || !expected.equals(rule.get("block").getAsString())) {
-                throw new AssertionError("Unexpected surface material fields: " + rule);
+            var child = rule.getAsJsonObject("then_run");
+            if (condition.has("noise") && condition.get("noise").getAsString().equals("minecraft:calcite")) {
+                var state = child.getAsJsonObject("result_state");
+                if (state == null || !state.get("Name").getAsString().equals("minecraft:calcite")) {
+                    throw new AssertionError("Native calcite proposals must remain intact");
+                }
+
+                // Only the historical fingerprint used stone at these two sites.
+                state.addProperty("Name", "minecraft:stone");
+                nativeCalcite++;
             }
 
-            var state = new JsonObject();
-            state.add("Name", rule.remove("block"));
-            rule.addProperty("type", "minecraft:block");
-            rule.add("result_state", state);
-            guarded++;
+            visit(child, grove, powder);
         }
         else if (grove && powder && rule.has("result_state")) {
             var state = rule.getAsJsonObject("result_state");

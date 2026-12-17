@@ -26,6 +26,7 @@ import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
@@ -41,9 +42,9 @@ public final class GeneratorOwnershipTest {
     public void densityOwnership(GameTestHelper test) {
 
         var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS);
-        var vanilla = registry.getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var vanilla = registry.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         var key = ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("baseline_v1/terrain"));
-        var rtg = registry.getOrThrow(key).value();
+        var rtg = registry.getOrThrow(key);
         checkBoundary(test, vanilla, Blocks.AIR);
 
         boolean disabled = Boolean.getBoolean("rtg.disableDensityGraphMapping")
@@ -52,15 +53,22 @@ public final class GeneratorOwnershipTest {
         test.succeed();
     }
 
-    private static void checkBoundary(GameTestHelper test, NoiseGeneratorSettings template, Block expected) {
+    private static void checkBoundary(GameTestHelper test, Holder.Reference<NoiseGeneratorSettings> registered,
+                                      Block expected) {
 
         var level = test.getLevel();
         var access = level.registryAccess();
         var ops = RegistryOps.create(JsonOps.INSTANCE, access);
-        var codec = NoiseGeneratorSettings.DIRECT_CODEC;
-        var json = codec.encodeStart(ops, template).getOrThrow().getAsJsonObject();
-        json.addProperty("aquifers_enabled", false);
-        json.addProperty("ore_veins_enabled", false);
+        var reference = NoiseGeneratorSettings.CODEC.encodeStart(ops, registered).getOrThrow();
+        String id = registered.key().identifier().toString();
+        test.assertTrue(reference.isJsonPrimitive() && id.equals(reference.getAsString()),
+            "Registered settings save by ID");
+        var restored = NoiseGeneratorSettings.CODEC.parse(ops, reference).getOrThrow();
+        test.assertTrue(restored.is(registered.key()), "Reload preserves generator ownership");
+        var template = restored.value();
+
+        // TerraBlender can wrap live surface rules in a runtime-only codec. Only the router needs editing.
+        var json = NoiseRouter.CODEC.encodeStart(ops, template.noiseRouter()).getOrThrow().getAsJsonObject();
 
         // At Y80 native (0.5 + 0.2) - 0.7 is zero. Folding the additions makes it positive.
         var density = JsonParser.parseString("""
@@ -68,8 +76,11 @@ public final class GeneratorOwnershipTest {
              "argument2":{"type":"minecraft:add","argument1":0.2,
                "argument2":{"type":"minecraft:y_clamped_gradient","from_y":0,"to_y":160,"from_value":1,"to_value":0}}}
             """);
-        json.getAsJsonObject("noise_router").add("final_density", density);
-        var settings = codec.parse(ops, json).getOrThrow();
+        json.add("final_density", density);
+        var router = NoiseRouter.CODEC.parse(ops, json).getOrThrow();
+        var settings = new NoiseGeneratorSettings(template.noiseSettings(), template.defaultBlock(),
+            template.defaultFluid(), router, template.surfaceRule(), template.spawnTarget(), template.seaLevel(),
+            template.disableMobGeneration(), false, false, template.useLegacyRandomSource());
         var source = new FixedBiomeSource(access.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
         var generator = new NoiseBasedChunkGenerator(source, Holder.direct(settings));
         var random = RandomState.create(settings, access.lookupOrThrow(Registries.NOISE), 1234567L);

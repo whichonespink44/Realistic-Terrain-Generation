@@ -1,12 +1,11 @@
 package com.whichonespink.rtg.workbench.editor.surface;
 
-import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.TerrestrialSurface;
 
 enum SurfaceCopy {
 
-    ALL("Whole terrestrial surface"), BASE("Top and filler"), MIXES("Surface mixes"),
+    ALL("Whole terrestrial surface"), BASE("Top and filler"), UNDERWATER("Underwater reach"), MIXES("Surface mixes"),
     COVER("Slope cover"), STRATA("Strata"), ROCK("Rock shading and mixes"), SNOW("Snow cover"),
     INITIAL_SNOW("Initial snowfall");
 
@@ -15,14 +14,6 @@ enum SurfaceCopy {
     SurfaceCopy(String label) {
 
         this.label = label;
-    }
-
-    boolean available(BiomeSurfaceSettings source) {
-
-        return switch (this) {
-            case ALL, ROCK, SNOW -> source.treatment() != null;
-            default -> true;
-        };
     }
 
     SurfaceBook copy(SurfaceBook book, String source, String destination) {
@@ -61,7 +52,11 @@ enum SurfaceCopy {
             var rock = from.treatment().rock();
             var copied = rock.mixes(TerrestrialSurface.copies(rock.mixes()));
             treatment = new TerrestrialSurface(treatment.mode(), copied, treatment.snow(),
-                from.treatment().rockFirst());
+                from.treatment().rockFirst(), treatment.underwater());
+        }
+
+        if (this == UNDERWATER) {
+            treatment = treatment.underwater(from.treatment().underwater());
         }
 
         if (this == SNOW) {

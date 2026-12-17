@@ -11,11 +11,6 @@ import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.generation.noise.ExactHorizontalCache;
 import com.whichonespink.rtg.generation.noise.RiverRouting;
-import com.whichonespink.rtg.surface.condition.BroadShadowCondition;
-import com.whichonespink.rtg.surface.condition.BroadSlopeCondition;
-import com.whichonespink.rtg.surface.condition.LocalSlopeCondition;
-import com.whichonespink.rtg.surface.condition.ShadingNoiseCondition;
-import com.whichonespink.rtg.surface.rock.RockSurfaceRule;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
@@ -30,7 +25,7 @@ import com.whichonespink.rtg.terrain.noise.RiverSectionDensity;
 import com.whichonespink.rtg.terrain.noise.ValleyRiverDensity;
 
 /**
- * Registers RTG's density-function types, surface conditions, material rules and biome-source codec.
+ * Registers RTG's density-function types, material rules and biome-source codec.
  * The mod initializer calls this before worldgen resources need those registered types.
  *
  * <p>It also installs the world-load setup callback. The biome-source registration keeps its saved
@@ -48,14 +43,9 @@ public final class GenerationRuntime {
         RiverRouting.register();
         ProtectedCaveDensity.register();
         CellularRiverDensity.register();
-        LocalSlopeCondition.register();
         OceanSurfaceRule.register();
         CoastalCliffSurfaceRule.register();
         BiomeSurfaceRule.register();
-        RockSurfaceRule.register();
-        ShadingNoiseCondition.register();
-        BroadSlopeCondition.register();
-        BroadShadowCondition.register();
         OpenSimplexDensity.register();
         DuneDensity.register();
         ExactHorizontalCache.register();

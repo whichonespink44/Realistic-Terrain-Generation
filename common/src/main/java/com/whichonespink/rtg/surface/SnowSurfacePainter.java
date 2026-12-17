@@ -35,7 +35,7 @@ import com.whichonespink.rtg.terrain.sampling.TerrainQueryCache;
 
 /**
  * Finishes opted-in snow surfaces after decoration by expressing fractional terrain height as snow layers.
- * It restores exposed soil to snow blocks and leaves exposed rock or authored mix materials uncovered.
+ * It restores exposed soil to snow blocks and clears caps from eligible rock and ice.
  *
  * <p>Candidate columns are checked against structure bounds before any painting. Only surviving snow-ground
  * sites need density samples. A native interpolation graph supplies the solid-to-air crossing, including
@@ -86,7 +86,7 @@ public final class SnowSurfacePainter {
 
                 var mixBlocks = biomeMixes.computeIfAbsent(key.get().identifier().toString(), biome -> {
                     var blocks = new HashSet<net.minecraft.world.level.block.Block>();
-                    for (var rule : book.rules(biome)) {
+                    for (var rule : book.activeRules(biome)) {
                         var id = net.minecraft.resources.Identifier.parse(rule.block());
                         if (rule.enabled() && net.minecraft.core.registries.BuiltInRegistries.BLOCK.containsKey(id)) {
                             blocks.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(id));

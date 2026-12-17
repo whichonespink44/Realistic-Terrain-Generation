@@ -164,7 +164,7 @@ public final class TerrainExpressionTest {
                 graph.add(entry.getKey(), entry.getValue());
             }
 
-            graph.add("settings", SurfaceGraphBaseline.restore(TerrainSettingsBuilder.build(tuning), 0));
+            graph.add("settings", SurfaceGraphBaseline.restore(TerrainSettingsBuilder.build(tuning)));
             graphs.add(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(graph.toString().getBytes(StandardCharsets.UTF_8))));
         }

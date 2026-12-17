@@ -121,24 +121,6 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         biomes = Map.copyOf(copy);
     }
 
-    public SurfaceBook legacy() {
-
-        var remaining = new TreeMap<>(features);
-        var bases = new TreeMap<>(base);
-        for (var entry : features.entrySet()) {
-            if (entry.getValue().treatment() != null) {
-                remaining.remove(entry.getKey());
-                bases.remove(entry.getKey());
-            }
-        }
-
-        if (remaining.size() == features.size()) {
-            return this;
-        }
-
-        return new SurfaceBook(biomes, water, bases, steppedSnow, remaining, initialSnow);
-    }
-
     public static SurfaceBook empty() {
 
         return new SurfaceBook(Map.of());
@@ -147,6 +129,24 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
     public List<Rule> rules(String biome) {
 
         return biomes.getOrDefault(biome, List.of());
+    }
+
+    // Stored edits remain available to Workbench while Inherit is selected.
+    public List<Rule> activeRules(String biome) {
+
+        var settings = features.get(biome);
+        if (settings == null || settings.treatment().mode() == TerrestrialSurface.Mode.INHERIT) {
+            return List.of();
+        }
+
+        return rules(biome);
+    }
+
+    public boolean hasActiveBase(String biome) {
+
+        var settings = features.get(biome);
+        return settings != null && settings.treatment().mode() == TerrestrialSurface.Mode.REPLACE
+            && base.containsKey(biome);
     }
 
     public SurfaceBook with(String biome, List<Rule> rules) {

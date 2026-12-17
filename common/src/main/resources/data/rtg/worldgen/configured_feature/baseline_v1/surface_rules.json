@@ -2,61 +2,6 @@
   "type": "rtg:surface_rules",
   "config": {
     "biomes": {
-      "minecraft:frozen_ocean": [],
-      "minecraft:lukewarm_ocean": [],
-      "minecraft:ocean": [],
-      "minecraft:bamboo_jungle": [
-        {
-          "id": "starter-v1/bamboo_jungle/surface-0",
-          "enabled": true,
-          "block": "minecraft:podzol",
-          "ground": [
-            "minecraft:grass_block",
-            "minecraft:dirt"
-          ],
-          "scale": 12.0,
-          "detailScale": 8.0,
-          "detailStrength": 0.0,
-          "low": 0.09,
-          "high": 0.09,
-          "selection": "ABOVE"
-        }
-      ],
-      "minecraft:plains": [],
-      "minecraft:taiga": [
-        {
-          "id": "starter-v1/taiga/surface-0",
-          "enabled": true,
-          "block": "minecraft:podzol",
-          "ground": [
-            "minecraft:grass_block",
-            "minecraft:dirt"
-          ],
-          "scale": 50.0,
-          "detailScale": 8.0,
-          "detailStrength": 0.3,
-          "low": 0.24,
-          "high": 0.24,
-          "selection": "ABOVE"
-        }
-      ],
-      "minecraft:stony_shore": [
-        {
-          "id": "dc864c19-8618-451e-a4e3-d48412afea50",
-          "enabled": true,
-          "block": "minecraft:cobblestone",
-          "ground": [
-            "minecraft:gravel"
-          ],
-          "scale": 12.0,
-          "detailScale": 8.0,
-          "detailStrength": 0.0,
-          "low": -0.4,
-          "high": 0.6,
-          "selection": "OUTSIDE"
-        }
-      ],
-      "minecraft:pale_garden": [],
       "minecraft:meadow": [],
       "minecraft:frozen_peaks": [],
       "minecraft:old_growth_spruce_taiga": [
@@ -1179,7 +1124,62 @@
       ],
       "minecraft:beach": [],
       "minecraft:cold_ocean": [],
-      "minecraft:jagged_peaks": []
+      "minecraft:jagged_peaks": [],
+      "minecraft:frozen_ocean": [],
+      "minecraft:lukewarm_ocean": [],
+      "minecraft:ocean": [],
+      "minecraft:bamboo_jungle": [
+        {
+          "id": "starter-v1/bamboo_jungle/surface-0",
+          "enabled": true,
+          "block": "minecraft:podzol",
+          "ground": [
+            "minecraft:grass_block",
+            "minecraft:dirt"
+          ],
+          "scale": 12.0,
+          "detailScale": 8.0,
+          "detailStrength": 0.0,
+          "low": 0.09,
+          "high": 0.09,
+          "selection": "ABOVE"
+        }
+      ],
+      "minecraft:plains": [],
+      "minecraft:taiga": [
+        {
+          "id": "starter-v1/taiga/surface-0",
+          "enabled": true,
+          "block": "minecraft:podzol",
+          "ground": [
+            "minecraft:grass_block",
+            "minecraft:dirt"
+          ],
+          "scale": 50.0,
+          "detailScale": 8.0,
+          "detailStrength": 0.3,
+          "low": 0.24,
+          "high": 0.24,
+          "selection": "ABOVE"
+        }
+      ],
+      "minecraft:stony_shore": [
+        {
+          "id": "dc864c19-8618-451e-a4e3-d48412afea50",
+          "enabled": true,
+          "block": "minecraft:cobblestone",
+          "ground": [
+            "minecraft:gravel"
+          ],
+          "scale": 12.0,
+          "detailScale": 8.0,
+          "detailStrength": 0.0,
+          "low": -0.4,
+          "high": 0.6,
+          "selection": "OUTSIDE"
+        }
+      ],
+      "minecraft:pale_garden": []
     },
     "water": {
       "beds": {
@@ -1233,29 +1233,6 @@
         }
       },
       "overrides": {
-        "minecraft:desert": {
-          "enabled": true,
-          "materials": [
-            "minecraft:sand",
-            "minecraft:grass_block"
-          ],
-          "weights": [
-            30,
-            70
-          ],
-          "scale": 69.9,
-          "coverage": 1.0,
-          "depth": 1,
-          "reach": 8,
-          "height": 3,
-          "detailScale": 8.0,
-          "detailStrength": 0.0,
-          "bankShape": {
-            "continuous": true,
-            "minWidth": 4.0,
-            "scale": 48.0
-          }
-        },
         "minecraft:wooded_badlands": {
           "enabled": true,
           "materials": [
@@ -1435,17 +1412,32 @@
             "minWidth": 4.0,
             "scale": 48.0
           }
+        },
+        "minecraft:desert": {
+          "enabled": true,
+          "materials": [
+            "minecraft:sand",
+            "minecraft:grass_block"
+          ],
+          "weights": [
+            30,
+            70
+          ],
+          "scale": 69.9,
+          "coverage": 1.0,
+          "depth": 1,
+          "reach": 8,
+          "height": 3,
+          "detailScale": 8.0,
+          "detailStrength": 0.0,
+          "bankShape": {
+            "continuous": true,
+            "minWidth": 4.0,
+            "scale": 48.0
+          }
         }
       },
       "policies": {
-        "minecraft:desert": {
-          "beds": "AUTOMATIC",
-          "banks": "PAINT"
-        },
-        "minecraft:cherry_grove": {
-          "beds": "PAINT",
-          "banks": "PAINT"
-        },
         "minecraft:wooded_badlands": {
           "beds": "AUTOMATIC",
           "banks": "PAINT"
@@ -1472,6 +1464,14 @@
         },
         "minecraft:windswept_savanna": {
           "beds": "AUTOMATIC",
+          "banks": "PAINT"
+        },
+        "minecraft:desert": {
+          "beds": "AUTOMATIC",
+          "banks": "PAINT"
+        },
+        "minecraft:cherry_grove": {
+          "beds": "PAINT",
           "banks": "PAINT"
         }
       },
@@ -1527,11 +1527,6 @@
       }
     },
     "base": {
-      "minecraft:windswept_hills": {
-        "top": "minecraft:grass_block",
-        "filler": "minecraft:tuff",
-        "depth": 4
-      },
       "minecraft:stony_peaks": {
         "top": "minecraft:stone",
         "filler": "minecraft:stone",
@@ -1560,7 +1555,7 @@
       "minecraft:snowy_plains": {
         "top": "minecraft:snow_block",
         "filler": "minecraft:snow_block",
-        "depth": -1
+        "depth": 8
       },
       "minecraft:windswept_forest": {
         "top": "minecraft:grass_block",
@@ -1601,6 +1596,11 @@
         "top": "minecraft:red_sand",
         "filler": "minecraft:red_sandstone",
         "depth": 2
+      },
+      "minecraft:windswept_hills": {
+        "top": "minecraft:grass_block",
+        "filler": "minecraft:tuff",
+        "depth": 4
       }
     },
     "steppedSnow": {
@@ -1609,17 +1609,16 @@
       "minecraft:snowy_plains": true
     },
     "features": {
-      "minecraft:snowy_slopes": {
+      "minecraft:forest": {
         "cover": {
-          "enabled": true,
-          "threshold": 40.01,
-          "variation": 3.0,
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
           "heights": {
-            "relativeToSea": false,
-            "minimum": 80,
+            "relativeToSea": true,
+            "minimum": 0,
             "maximum": 4096
-          },
-          "degrees": true
+          }
         },
         "strata": {
           "enabled": false,
@@ -1702,172 +1701,7 @@
           }
         },
         "treatment": {
-          "mode": "REPLACE",
-          "rock": {
-            "enabled": true,
-            "base": "minecraft:andesite",
-            "depth": 6,
-            "mixes": [
-              {
-                "id": "rtg:snowy_slopes/weathered_tuff",
-                "enabled": true,
-                "block": "minecraft:tuff",
-                "ground": [],
-                "scale": 22.0,
-                "detailScale": 7.0,
-                "detailStrength": 0.12,
-                "low": -1.0,
-                "high": 0.46,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "HIGHER",
-                        "start": 40.0,
-                        "full": 62.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.25,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              }
-            ]
-          },
-          "snow": {
-            "climate": false,
-            "relative": false,
-            "height": 190,
-            "line": {
-              "enabled": false,
-              "coldSnowline": 190.0,
-              "warmSnowline": 336.0,
-              "coldTemperature": -0.45,
-              "warmTemperature": 0.15,
-              "maximumSlope": 48.0,
-              "edgeVariation": 12.0,
-              "depth": 3
-            },
-            "variation": 0.0,
-            "scale": 32.0,
-            "coverage": 1.0,
-            "patchScale": 32.0,
-            "detailScale": 8.0,
-            "detailStrength": 0.2,
-            "terrain": {
-              "distribution": "NOISE",
-              "conditions": {},
-              "influence": 0.5,
-              "minimumSuitability": 0.5
-            }
-          },
-          "rockFirst": false
-        }
-      },
-      "minecraft:badlands": {
-        "cover": {
-          "enabled": true,
-          "threshold": 26.56505117707799,
-          "variation": 5.4960609057915955,
-          "heights": {
-            "relativeToSea": true,
-            "minimum": 0,
-            "maximum": 4096
-          },
-          "degrees": true
-        },
-        "strata": {
-          "enabled": true,
-          "layers": [
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 7
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 5
-            },
-            {
-              "block": "minecraft:red_terracotta",
-              "thickness": 3
-            },
-            {
-              "block": "minecraft:white_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:light_gray_terracotta",
-              "thickness": 1
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 6
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 4
-            },
-            {
-              "block": "minecraft:yellow_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:brown_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 8
-            },
-            {
-              "block": "minecraft:red_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 5
-            },
-            {
-              "block": "minecraft:light_gray_terracotta",
-              "thickness": 1
-            },
-            {
-              "block": "minecraft:white_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 6
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 4
-            },
-            {
-              "block": "minecraft:brown_terracotta",
-              "thickness": 2
-            }
-          ],
-          "strength": 3.0,
-          "scale": 4.545454545454546,
-          "heights": {
-            "relativeToSea": true,
-            "minimum": 0,
-            "maximum": 4096
-          }
-        },
-        "treatment": {
-          "mode": "REPLACE",
+          "mode": "EXTEND",
           "rock": {
             "enabled": false,
             "base": "",
@@ -1904,17 +1738,16 @@
           "rockFirst": false
         }
       },
-      "minecraft:stony_peaks": {
+      "minecraft:old_growth_pine_taiga": {
         "cover": {
-          "enabled": true,
-          "threshold": 0.0,
-          "variation": 0.0,
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
           "heights": {
-            "relativeToSea": false,
-            "minimum": -4096,
+            "relativeToSea": true,
+            "minimum": 0,
             "maximum": 4096
-          },
-          "degrees": true
+          }
         },
         "strata": {
           "enabled": false,
@@ -1997,150 +1830,12 @@
           }
         },
         "treatment": {
-          "mode": "REPLACE",
+          "mode": "EXTEND",
           "rock": {
-            "enabled": true,
-            "base": "minecraft:stone",
+            "enabled": false,
+            "base": "",
             "depth": 6,
-            "mixes": [
-              {
-                "id": "rtg:stony_peaks/broken_rock",
-                "enabled": true,
-                "block": "minecraft:cobblestone",
-                "ground": [],
-                "scale": 32.0,
-                "detailScale": 10.88,
-                "detailStrength": 0.09,
-                "low": -1.0,
-                "high": 0.65,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "RANGE",
-                        "start": 0.0,
-                        "full": 17.0,
-                        "upperFull": 25.0,
-                        "end": 42.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.46,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:stony_peaks/steep_faces",
-                "enabled": true,
-                "block": "minecraft:cyan_terracotta",
-                "ground": [],
-                "scale": 30.0,
-                "detailScale": 9.0,
-                "detailStrength": 0.12,
-                "low": -1.0,
-                "high": 0.67,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "HIGHER",
-                        "start": 63.0,
-                        "full": 82.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.48,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:stony_peaks/middle_faces",
-                "enabled": true,
-                "block": "minecraft:tuff",
-                "ground": [],
-                "scale": 49.0,
-                "detailScale": 16.66,
-                "detailStrength": 0.09,
-                "low": -1.0,
-                "high": 0.52,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "RANGE",
-                        "start": 22.0,
-                        "full": 43.0,
-                        "upperFull": 51.0,
-                        "end": 71.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.52,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:stony_peaks/background",
-                "enabled": true,
-                "block": "minecraft:andesite",
-                "ground": [],
-                "scale": 62.0,
-                "detailScale": 21.080000000000002,
-                "detailStrength": 0.09,
-                "low": -1.0,
-                "high": 0.36,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE",
-                  "conditions": {},
-                  "influence": 0.0,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              }
-            ],
-            "dark": {
-              "minecraft:andesite": "minecraft:tuff",
-              "minecraft:cobblestone": "minecraft:cobbled_deepslate",
-              "minecraft:cyan_terracotta": "minecraft:mud",
-              "minecraft:stone": "minecraft:deepslate",
-              "minecraft:tuff": "minecraft:smooth_basalt"
-            }
+            "mixes": []
           },
           "snow": {
             "climate": false,
@@ -2172,17 +1867,16 @@
           "rockFirst": false
         }
       },
-      "minecraft:frozen_peaks": {
+      "minecraft:taiga": {
         "cover": {
-          "enabled": true,
-          "threshold": 0.0,
-          "variation": 0.0,
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
           "heights": {
-            "relativeToSea": false,
-            "minimum": -4096,
+            "relativeToSea": true,
+            "minimum": 0,
             "maximum": 4096
-          },
-          "degrees": true
+          }
         },
         "strata": {
           "enabled": false,
@@ -2265,302 +1959,12 @@
           }
         },
         "treatment": {
-          "mode": "REPLACE",
+          "mode": "EXTEND",
           "rock": {
-            "enabled": true,
-            "base": "minecraft:packed_ice",
-            "depth": 9,
-            "mixes": [
-              {
-                "id": "rtg:frozen_peaks/glacial_ice",
-                "enabled": true,
-                "block": "minecraft:blue_ice",
-                "ground": [],
-                "scale": 37.0,
-                "detailScale": 11.0,
-                "detailStrength": 0.1,
-                "low": -1.0,
-                "high": 0.47,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "minimum": 32.0,
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "HIGHER",
-                        "start": 34.0,
-                        "full": 60.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.42,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              }
-            ]
-          },
-          "snow": {
-            "climate": false,
-            "relative": false,
-            "height": -64,
-            "line": {
-              "enabled": true,
-              "coldSnowline": -64.0,
-              "warmSnowline": -64.0,
-              "coldTemperature": -0.45,
-              "warmTemperature": 0.15,
-              "maximumSlope": 40.0,
-              "edgeVariation": 0.0,
-              "depth": 3
-            },
-            "variation": 6.0,
-            "scale": 32.0,
-            "coverage": 0.95,
-            "patchScale": 32.0,
-            "detailScale": 8.0,
-            "detailStrength": 0.18,
-            "terrain": {
-              "distribution": "NOISE_AND_TERRAIN",
-              "conditions": {
-                "SHELTER": {
-                  "relativeToSea": false,
-                  "preference": {
-                    "direction": "HIGHER",
-                    "start": -12.0,
-                    "full": 12.0,
-                    "weight": 1.0
-                  }
-                }
-              },
-              "influence": 0.35,
-              "minimumSuitability": 0.5
-            }
-          },
-          "rockFirst": false
-        }
-      },
-      "minecraft:windswept_hills": {
-        "cover": {
-          "enabled": true,
-          "threshold": 46.0,
-          "variation": 8.0,
-          "heights": {
-            "relativeToSea": true,
-            "minimum": 0,
-            "maximum": 4096
-          },
-          "degrees": true
-        },
-        "strata": {
-          "enabled": false,
-          "layers": [
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 7
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 5
-            },
-            {
-              "block": "minecraft:red_terracotta",
-              "thickness": 3
-            },
-            {
-              "block": "minecraft:white_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:light_gray_terracotta",
-              "thickness": 1
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 6
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 4
-            },
-            {
-              "block": "minecraft:yellow_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:brown_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 8
-            },
-            {
-              "block": "minecraft:red_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 5
-            },
-            {
-              "block": "minecraft:light_gray_terracotta",
-              "thickness": 1
-            },
-            {
-              "block": "minecraft:white_terracotta",
-              "thickness": 2
-            },
-            {
-              "block": "minecraft:orange_terracotta",
-              "thickness": 6
-            },
-            {
-              "block": "minecraft:terracotta",
-              "thickness": 4
-            },
-            {
-              "block": "minecraft:brown_terracotta",
-              "thickness": 2
-            }
-          ],
-          "strength": 3.0,
-          "scale": 4.545454545454546,
-          "heights": {
-            "relativeToSea": true,
-            "minimum": 0,
-            "maximum": 4096
-          }
-        },
-        "treatment": {
-          "mode": "REPLACE",
-          "rock": {
-            "enabled": true,
+            "enabled": false,
             "base": "",
             "depth": 6,
-            "mixes": [
-              {
-                "id": "rtg:windswept_hills/broken_rock",
-                "enabled": true,
-                "block": "minecraft:cobblestone",
-                "ground": [],
-                "scale": 7.0,
-                "detailScale": 3.0,
-                "detailStrength": 0.18,
-                "low": -1.0,
-                "high": 0.57,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "RANGE",
-                        "start": 32.0,
-                        "full": 44.0,
-                        "upperFull": 51.0,
-                        "end": 62.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.41,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:windswept_hills/shaded_faces",
-                "enabled": true,
-                "block": "minecraft:tuff",
-                "ground": [],
-                "scale": 34.0,
-                "detailScale": 8.0,
-                "detailStrength": 0.23,
-                "low": -1.0,
-                "high": 0.01,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "LOCAL_SLOPE": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "HIGHER",
-                        "start": 31.0,
-                        "full": 53.0,
-                        "weight": 0.7
-                      }
-                    },
-                    "SHELTER": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "HIGHER",
-                        "start": -8.0,
-                        "full": 9.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.38,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:windswept_hills/pale_faces",
-                "enabled": true,
-                "block": "minecraft:andesite",
-                "ground": [],
-                "scale": 16.0,
-                "detailScale": 7.0,
-                "detailStrength": 0.12,
-                "low": -1.0,
-                "high": 0.16,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "SHELTER": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "LOWER",
-                        "start": 5.0,
-                        "full": -6.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.22,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              }
-            ]
+            "mixes": []
           },
           "snow": {
             "climate": false,
@@ -2685,6 +2089,135 @@
         },
         "treatment": {
           "mode": "REPLACE",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:snowy_taiga": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
           "rock": {
             "enabled": false,
             "base": "",
@@ -2989,11 +2522,1098 @@
           "rockFirst": false
         }
       },
-      "minecraft:windswept_forest": {
+      "minecraft:bamboo_jungle": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:old_growth_spruce_taiga": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:savanna_plateau": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:badlands": {
         "cover": {
           "enabled": true,
-          "threshold": 40.0,
-          "variation": 7.0,
+          "threshold": 26.56505117707799,
+          "variation": 5.4960609057915955,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "degrees": true
+        },
+        "strata": {
+          "enabled": true,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:dark_forest": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:stony_shore": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false,
+          "underwater": {
+            "reach": 4,
+            "mixes": false,
+            "filler": false,
+            "terrestrialFirst": false
+          }
+        }
+      },
+      "minecraft:eroded_badlands": {
+        "cover": {
+          "enabled": true,
+          "threshold": 26.56505117707799,
+          "variation": 5.4960609057915955,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "degrees": true
+        },
+        "strata": {
+          "enabled": true,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:frozen_peaks": {
+        "cover": {
+          "enabled": true,
+          "threshold": 0.0,
+          "variation": 0.0,
+          "heights": {
+            "relativeToSea": false,
+            "minimum": -4096,
+            "maximum": 4096
+          },
+          "degrees": true
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": true,
+            "base": "minecraft:packed_ice",
+            "depth": 9,
+            "mixes": [
+              {
+                "id": "rtg:frozen_peaks/glacial_ice",
+                "enabled": true,
+                "block": "minecraft:blue_ice",
+                "ground": [],
+                "scale": 37.0,
+                "detailScale": 11.0,
+                "detailStrength": 0.1,
+                "low": -1.0,
+                "high": 0.47,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "minimum": 32.0,
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "HIGHER",
+                        "start": 34.0,
+                        "full": 60.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.42,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              }
+            ]
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": -64,
+            "line": {
+              "enabled": true,
+              "coldSnowline": -64.0,
+              "warmSnowline": -64.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 40.0,
+              "edgeVariation": 0.0,
+              "depth": 3
+            },
+            "variation": 6.0,
+            "scale": 32.0,
+            "coverage": 0.95,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.18,
+            "terrain": {
+              "distribution": "NOISE_AND_TERRAIN",
+              "conditions": {
+                "SHELTER": {
+                  "relativeToSea": false,
+                  "preference": {
+                    "direction": "HIGHER",
+                    "start": -12.0,
+                    "full": 12.0,
+                    "weight": 1.0
+                  }
+                }
+              },
+              "influence": 0.35,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:windswept_savanna": {
+        "cover": {
+          "enabled": true,
+          "threshold": 35.0,
+          "variation": 6.0,
           "heights": {
             "relativeToSea": true,
             "minimum": 0,
@@ -3089,15 +3709,15 @@
             "depth": 6,
             "mixes": [
               {
-                "id": "rtg:windswept_forest/broken_rock",
+                "id": "rtg:windswept_savanna/broken_rock",
                 "enabled": true,
                 "block": "minecraft:cobblestone",
                 "ground": [],
-                "scale": 11.0,
+                "scale": 15.0,
                 "detailScale": 3.0,
                 "detailStrength": 0.18,
                 "low": -1.0,
-                "high": 0.55,
+                "high": 0.56,
                 "selection": "ABOVE",
                 "terrain": {
                   "distribution": "NOISE_AND_TERRAIN",
@@ -3125,15 +3745,15 @@
                 }
               },
               {
-                "id": "rtg:windswept_forest/shaded_faces",
+                "id": "rtg:windswept_savanna/shaded_faces",
                 "enabled": true,
                 "block": "minecraft:tuff",
                 "ground": [],
-                "scale": 30.0,
+                "scale": 43.0,
                 "detailScale": 8.0,
-                "detailStrength": 0.23,
+                "detailStrength": 0.14,
                 "low": -1.0,
-                "high": 0.03,
+                "high": 0.34,
                 "selection": "ABOVE",
                 "terrain": {
                   "distribution": "NOISE_AND_TERRAIN",
@@ -3157,41 +3777,7 @@
                       }
                     }
                   },
-                  "influence": 0.38,
-                  "minimumSuitability": 0.5
-                },
-                "options": {
-                  "target": "BASE",
-                  "filler": "",
-                  "depth": -1,
-                  "eligibleFiller": []
-                }
-              },
-              {
-                "id": "rtg:windswept_forest/pale_faces",
-                "enabled": true,
-                "block": "minecraft:andesite",
-                "ground": [],
-                "scale": 22.0,
-                "detailScale": 7.0,
-                "detailStrength": 0.12,
-                "low": -1.0,
-                "high": 0.24,
-                "selection": "ABOVE",
-                "terrain": {
-                  "distribution": "NOISE_AND_TERRAIN",
-                  "conditions": {
-                    "SHELTER": {
-                      "relativeToSea": false,
-                      "preference": {
-                        "direction": "LOWER",
-                        "start": 5.0,
-                        "full": -6.0,
-                        "weight": 1.0
-                      }
-                    }
-                  },
-                  "influence": 0.22,
+                  "influence": 0.53,
                   "minimumSuitability": 0.5
                 },
                 "options": {
@@ -3202,6 +3788,264 @@
                 }
               }
             ]
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:cherry_grove": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:old_growth_birch_forest": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
           },
           "snow": {
             "climate": false,
@@ -3477,11 +4321,11 @@
           "rockFirst": false
         }
       },
-      "minecraft:wooded_badlands": {
+      "minecraft:windswept_forest": {
         "cover": {
           "enabled": true,
-          "threshold": 26.56505117707799,
-          "variation": 5.4960609057915955,
+          "threshold": 40.0,
+          "variation": 7.0,
           "heights": {
             "relativeToSea": true,
             "minimum": 0,
@@ -3490,7 +4334,250 @@
           "degrees": true
         },
         "strata": {
-          "enabled": true,
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": true,
+            "base": "",
+            "depth": 6,
+            "mixes": [
+              {
+                "id": "rtg:windswept_forest/broken_rock",
+                "enabled": true,
+                "block": "minecraft:cobblestone",
+                "ground": [],
+                "scale": 11.0,
+                "detailScale": 3.0,
+                "detailStrength": 0.18,
+                "low": -1.0,
+                "high": 0.55,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "RANGE",
+                        "start": 32.0,
+                        "full": 44.0,
+                        "upperFull": 51.0,
+                        "end": 62.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.41,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:windswept_forest/shaded_faces",
+                "enabled": true,
+                "block": "minecraft:tuff",
+                "ground": [],
+                "scale": 30.0,
+                "detailScale": 8.0,
+                "detailStrength": 0.23,
+                "low": -1.0,
+                "high": 0.03,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "HIGHER",
+                        "start": 31.0,
+                        "full": 53.0,
+                        "weight": 0.7
+                      }
+                    },
+                    "SHELTER": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "HIGHER",
+                        "start": -8.0,
+                        "full": 9.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.38,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:windswept_forest/pale_faces",
+                "enabled": true,
+                "block": "minecraft:andesite",
+                "ground": [],
+                "scale": 22.0,
+                "detailScale": 7.0,
+                "detailStrength": 0.12,
+                "low": -1.0,
+                "high": 0.24,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "SHELTER": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "LOWER",
+                        "start": 5.0,
+                        "full": -6.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.22,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              }
+            ]
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:ice_spikes": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
           "layers": [
             {
               "block": "minecraft:terracotta",
@@ -3607,11 +4694,702 @@
           "rockFirst": false
         }
       },
-      "minecraft:windswept_savanna": {
+      "minecraft:snowy_plains": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:snowy_slopes": {
         "cover": {
           "enabled": true,
-          "threshold": 35.0,
-          "variation": 6.0,
+          "threshold": 40.01,
+          "variation": 3.0,
+          "heights": {
+            "relativeToSea": false,
+            "minimum": 80,
+            "maximum": 4096
+          },
+          "degrees": true
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": true,
+            "base": "minecraft:andesite",
+            "depth": 6,
+            "mixes": [
+              {
+                "id": "rtg:snowy_slopes/weathered_tuff",
+                "enabled": true,
+                "block": "minecraft:tuff",
+                "ground": [],
+                "scale": 22.0,
+                "detailScale": 7.0,
+                "detailStrength": 0.12,
+                "low": -1.0,
+                "high": 0.46,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "HIGHER",
+                        "start": 40.0,
+                        "full": 62.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.25,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              }
+            ]
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:stony_peaks": {
+        "cover": {
+          "enabled": true,
+          "threshold": 0.0,
+          "variation": 0.0,
+          "heights": {
+            "relativeToSea": false,
+            "minimum": -4096,
+            "maximum": 4096
+          },
+          "degrees": true
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "REPLACE",
+          "rock": {
+            "enabled": true,
+            "base": "minecraft:stone",
+            "depth": 6,
+            "mixes": [
+              {
+                "id": "rtg:stony_peaks/broken_rock",
+                "enabled": true,
+                "block": "minecraft:cobblestone",
+                "ground": [],
+                "scale": 32.0,
+                "detailScale": 10.88,
+                "detailStrength": 0.09,
+                "low": -1.0,
+                "high": 0.65,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "RANGE",
+                        "start": 0.0,
+                        "full": 17.0,
+                        "upperFull": 25.0,
+                        "end": 42.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.46,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:stony_peaks/steep_faces",
+                "enabled": true,
+                "block": "minecraft:cyan_terracotta",
+                "ground": [],
+                "scale": 30.0,
+                "detailScale": 9.0,
+                "detailStrength": 0.12,
+                "low": -1.0,
+                "high": 0.67,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "HIGHER",
+                        "start": 63.0,
+                        "full": 82.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.48,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:stony_peaks/middle_faces",
+                "enabled": true,
+                "block": "minecraft:tuff",
+                "ground": [],
+                "scale": 49.0,
+                "detailScale": 16.66,
+                "detailStrength": 0.09,
+                "low": -1.0,
+                "high": 0.52,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "LOCAL_SLOPE": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "RANGE",
+                        "start": 22.0,
+                        "full": 43.0,
+                        "upperFull": 51.0,
+                        "end": 71.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.52,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:stony_peaks/background",
+                "enabled": true,
+                "block": "minecraft:andesite",
+                "ground": [],
+                "scale": 62.0,
+                "detailScale": 21.080000000000002,
+                "detailStrength": 0.09,
+                "low": -1.0,
+                "high": 0.36,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE",
+                  "conditions": {},
+                  "influence": 0.0,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              }
+            ],
+            "dark": {
+              "minecraft:andesite": "minecraft:tuff",
+              "minecraft:cobblestone": "minecraft:cobbled_deepslate",
+              "minecraft:cyan_terracotta": "minecraft:mud",
+              "minecraft:stone": "minecraft:deepslate",
+              "minecraft:tuff": "minecraft:smooth_basalt"
+            }
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:birch_forest": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:windswept_hills": {
+        "cover": {
+          "enabled": true,
+          "threshold": 46.0,
+          "variation": 8.0,
           "heights": {
             "relativeToSea": true,
             "minimum": 0,
@@ -3707,15 +5485,15 @@
             "depth": 6,
             "mixes": [
               {
-                "id": "rtg:windswept_savanna/broken_rock",
+                "id": "rtg:windswept_hills/broken_rock",
                 "enabled": true,
                 "block": "minecraft:cobblestone",
                 "ground": [],
-                "scale": 15.0,
+                "scale": 7.0,
                 "detailScale": 3.0,
                 "detailStrength": 0.18,
                 "low": -1.0,
-                "high": 0.56,
+                "high": 0.57,
                 "selection": "ABOVE",
                 "terrain": {
                   "distribution": "NOISE_AND_TERRAIN",
@@ -3743,15 +5521,15 @@
                 }
               },
               {
-                "id": "rtg:windswept_savanna/shaded_faces",
+                "id": "rtg:windswept_hills/shaded_faces",
                 "enabled": true,
                 "block": "minecraft:tuff",
                 "ground": [],
-                "scale": 43.0,
+                "scale": 34.0,
                 "detailScale": 8.0,
-                "detailStrength": 0.14,
+                "detailStrength": 0.23,
                 "low": -1.0,
-                "high": 0.34,
+                "high": 0.01,
                 "selection": "ABOVE",
                 "terrain": {
                   "distribution": "NOISE_AND_TERRAIN",
@@ -3775,7 +5553,41 @@
                       }
                     }
                   },
-                  "influence": 0.53,
+                  "influence": 0.38,
+                  "minimumSuitability": 0.5
+                },
+                "options": {
+                  "target": "BASE",
+                  "filler": "",
+                  "depth": -1,
+                  "eligibleFiller": []
+                }
+              },
+              {
+                "id": "rtg:windswept_hills/pale_faces",
+                "enabled": true,
+                "block": "minecraft:andesite",
+                "ground": [],
+                "scale": 16.0,
+                "detailScale": 7.0,
+                "detailStrength": 0.12,
+                "low": -1.0,
+                "high": 0.16,
+                "selection": "ABOVE",
+                "terrain": {
+                  "distribution": "NOISE_AND_TERRAIN",
+                  "conditions": {
+                    "SHELTER": {
+                      "relativeToSea": false,
+                      "preference": {
+                        "direction": "LOWER",
+                        "start": 5.0,
+                        "full": -6.0,
+                        "weight": 1.0
+                      }
+                    }
+                  },
+                  "influence": 0.22,
                   "minimumSuitability": 0.5
                 },
                 "options": {
@@ -3817,7 +5629,136 @@
           "rockFirst": false
         }
       },
-      "minecraft:eroded_badlands": {
+      "minecraft:jungle": {
+        "cover": {
+          "enabled": false,
+          "threshold": 0.5,
+          "variation": 0.12,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "strata": {
+          "enabled": false,
+          "layers": [
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 7
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 3
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:yellow_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 8
+            },
+            {
+              "block": "minecraft:red_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 5
+            },
+            {
+              "block": "minecraft:light_gray_terracotta",
+              "thickness": 1
+            },
+            {
+              "block": "minecraft:white_terracotta",
+              "thickness": 2
+            },
+            {
+              "block": "minecraft:orange_terracotta",
+              "thickness": 6
+            },
+            {
+              "block": "minecraft:terracotta",
+              "thickness": 4
+            },
+            {
+              "block": "minecraft:brown_terracotta",
+              "thickness": 2
+            }
+          ],
+          "strength": 3.0,
+          "scale": 4.545454545454546,
+          "heights": {
+            "relativeToSea": true,
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "treatment": {
+          "mode": "EXTEND",
+          "rock": {
+            "enabled": false,
+            "base": "",
+            "depth": 6,
+            "mixes": []
+          },
+          "snow": {
+            "climate": false,
+            "relative": false,
+            "height": 190,
+            "line": {
+              "enabled": false,
+              "coldSnowline": 190.0,
+              "warmSnowline": 336.0,
+              "coldTemperature": -0.45,
+              "warmTemperature": 0.15,
+              "maximumSlope": 48.0,
+              "edgeVariation": 12.0,
+              "depth": 3
+            },
+            "variation": 0.0,
+            "scale": 32.0,
+            "coverage": 1.0,
+            "patchScale": 32.0,
+            "detailScale": 8.0,
+            "detailStrength": 0.2,
+            "terrain": {
+              "distribution": "NOISE",
+              "conditions": {},
+              "influence": 0.5,
+              "minimumSuitability": 0.5
+            }
+          },
+          "rockFirst": false
+        }
+      },
+      "minecraft:wooded_badlands": {
         "cover": {
           "enabled": true,
           "threshold": 26.56505117707799,
@@ -3949,15 +5890,15 @@
       }
     },
     "initialSnow": {
-      "minecraft:grove": {
-        "mode": "SNOW_BLOCKS_ONLY",
-        "blocks": []
-      },
       "minecraft:frozen_peaks": {
         "mode": "SNOW_BLOCKS_ONLY",
         "blocks": []
       },
       "minecraft:jagged_peaks": {
+        "mode": "SNOW_BLOCKS_ONLY",
+        "blocks": []
+      },
+      "minecraft:grove": {
         "mode": "SNOW_BLOCKS_ONLY",
         "blocks": []
       }

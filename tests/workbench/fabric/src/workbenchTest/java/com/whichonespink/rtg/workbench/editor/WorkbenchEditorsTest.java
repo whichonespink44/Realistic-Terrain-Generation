@@ -343,43 +343,10 @@ public final class WorkbenchEditorsTest {
         GenerationSettings original = session.draft();
         String key = "minecraft:forest";
         editor.buildBiome();
-        view.rows.get("Customise surface shading").run();
-        check(session.draft().surface().rocks().get(key).equals(original.mountain()),
-            "Shading starts from global defaults");
-        view.clear();
-        editor.buildBiome();
-        NumberControl first = view.numbers.values().iterator().next();
-        first.change.accept(first.max);
-        GenerationSettings latest = session.draft();
-        NumberControl second = new ArrayList<>(view.numbers.values()).get(1);
-        second.change.accept(second.min);
-        check(!session.draft().surface().rocks().get(key).equals(original.mountain()),
-            "Consecutive shading edits remain applied");
-        check(session.draft().mountain().equals(original.mountain()), "Biome shading doesn't alter global defaults");
-        check(latest.surface().rocks().get(key).v(0) == session.draft().surface().rocks().get(key).v(0),
-            "Second shading edit preserves the first slider");
-        editor.resetNavigation();
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Restore global inheritance").run();
-        check(!session.draft().surface().rocks().containsKey(key), "Inheritance removes the shading override");
-
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Copy from...").run();
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Plains (global defaults)").run();
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Yes, copy shading").run();
-        check(session.draft().surface().rocks().get(key).equals(session.draft().mountain()),
-            "Copying an inherited source creates an explicit shading override");
-
-        editor.resetNavigation();
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Load Forest podzol preset").run();
+        check(view.rows.containsKey("Mode: Inherit (cycle)") && !view.rows.containsKey("Add surface mix")
+            && !view.numbers.containsKey("Filler depth"), "Unconfigured biomes inherit without ground overrides");
+        click(view, editor, "Mode: Inherit (cycle)");
+        click(view, editor, "Add surface mix");
         view.clear();
         editor.buildBiome();
         view.numbers.get("Broad scale").change.accept(33);
@@ -430,20 +397,9 @@ public final class WorkbenchEditorsTest {
         view.rows.get("Inherit global river beds").run();
         check(!session.draft().surface().ground().water().bedOverrides().containsKey(key),
             "Water inheritance removes only the treatment override");
-        check(editor.pickerRoute().equals("false/null/-1/0/0/-1")
+        check(editor.pickerRoute().equals("0/0/-1")
                 && editor.ruleRoute().equals(new SurfaceEditor(session, view).ruleRoute()),
             "Navigation reset preserves route encoding");
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Copy from...").run();
-        view.clear();
-        editor.buildBiome();
-        view.rows.get("Plains (global defaults)").run();
-        check(editor.backFromShadingCopy() && editor.pickerRoute().startsWith("true/null/"),
-            "Escape returns from confirmation to source selection");
-        check(editor.backFromShadingCopy() && !editor.backFromShadingCopy(),
-            "Second Escape closes copying and leaves subsequent Escape to the screen");
-
         view.clear();
         editor.buildBiome();
         var surface = session.draft().surface();
@@ -528,6 +484,10 @@ public final class WorkbenchEditorsTest {
         editor.resetNavigation();
         view.clear();
         editor.buildBiome();
+        click(view, editor, "Mode: Inherit (cycle)");
+        click(view, editor, "Mode: Extend (cycle)");
+        view.clear();
+        editor.buildBiome();
         if (view.rows.containsKey("Slope cover: OFF")) {
             view.rows.get("Slope cover: OFF").run();
             view.clear();
@@ -545,6 +505,7 @@ public final class WorkbenchEditorsTest {
         check(session.draft().surface().ground().features("minecraft:badlands").strata().equals(strata),
             "Slope cover edits preserve independent strata settings");
         view.biome = "forest";
+        click(view, editor, "Mode: Extend (cycle)");
         session.edit(session.draft().withSurface(session.draft().surface().ground(
             session.draft().surface().ground().base(key,
                 new SurfaceBook.Base("minecraft:grass_block", "minecraft:dirt", 5)))));
@@ -555,7 +516,15 @@ public final class WorkbenchEditorsTest {
         view.rows.get("Inherit entire base surface").run();
         check(session.draft().surface().ground().base(key).equals(SurfaceBook.Base.inherit()),
             "Base inheritance restores the entire base surface");
-        click(view, editor, "Use Replace");
+        view.clear();
+        editor.buildBiome();
+        check(!view.rows.containsKey("Include filler: OFF"), "Zero reach hides wet options");
+        view.numbers.get("Underwater reach").change.accept(4);
+        click(view, editor, "Include surface mixes: OFF");
+        click(view, editor, "Include filler: OFF");
+        click(view, editor, "Inland bed priority: Water treatment");
+        var wet = session.draft().surface().ground().features(key).treatment().shallows();
+        check(wet.reach() == 4 && wet.mixes() && wet.filler() && wet.terrestrialFirst(), "Underwater controls");
         click(view, editor, "Rock shading: OFF");
         click(view, editor, "Add rock mix");
         click(view, editor, "Duplicate mix");
@@ -592,7 +561,7 @@ public final class WorkbenchEditorsTest {
         click(view, editor, key);
         click(view, editor, "Confirm replacement");
         var copied = session.draft().surface().ground().features("minecraft:plains").treatment();
-        check(copied.snow().equals(forest.treatment().snow())
+        check(copied.shallows().equals(wet) && copied.snow().equals(forest.treatment().snow())
             && !copied.rock().mixes().getFirst().id().equals(rocks.getLast().id()), "Independent terrestrial copy");
         click(view, editor, "Mode: Replace (cycle)");
         click(view, editor, "Mode: Inherit (cycle)");

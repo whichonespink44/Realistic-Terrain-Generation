@@ -843,10 +843,6 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
     @Override
     public boolean keyPressed(KeyEvent e) {
 
-        if (e.key() == 256 && !picker && surfaceEditor.backFromShadingCopy()) {
-            return true;
-        }
-
         if (e.key() == 256 && picker) {
             picker = false;
             rebuildWidgets();

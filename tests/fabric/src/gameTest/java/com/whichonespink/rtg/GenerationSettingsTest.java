@@ -3,7 +3,6 @@ package com.whichonespink.rtg;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Set;
 
 import com.google.gson.Gson;
@@ -20,14 +19,13 @@ import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.terrain.TerrainFunctions;
 
 /**
  * Checks generation settings schemas, terrain profiles and snapshot round trips.
  *
  * <p>Covers older snapshot input and the boundaries between settings groups, including preservation of recipes
- * and colours. Also runs the fixed rock-surface checks used to detect changes to material selection.
+ * and colours.
  */
 public final class GenerationSettingsTest {
 
@@ -40,7 +38,7 @@ public final class GenerationSettingsTest {
         var defaults = GenerationSettings.completePreset();
         for (var preset : new GenerationSettings[]{defaults, defaults.withElevation(.1).withFactor(1.2)}) {
             JsonObject saved = json.toJsonTree(preset).getAsJsonObject();
-            test.assertTrue(saved.keySet().equals(Set.of("elevation", "factor", "coast", "profile", "mountain",
+            test.assertTrue(saved.keySet().equals(Set.of("elevation", "factor", "coast", "profile",
                 "colours", "simplex", "decorations", "world", "surface")), "Serialized terrain field names");
             JsonObject coast = saved.getAsJsonObject("coast");
             coast.addProperty("oceanFloor", 18);
@@ -121,8 +119,6 @@ public final class GenerationSettingsTest {
         }
 
         settingsBoundaries(test, json);
-        rockSurfaceSettings(test, json);
-        RockSurfaceRegressionTest.check(test);
         test.succeed();
     }
 
@@ -176,54 +172,6 @@ public final class GenerationSettingsTest {
         legacy.add("hills", new JsonObject());
         test.assertTrue(json.fromJson(legacy, GenerationSettings.class).equals(GenerationSettings.completePreset()),
             "Retired mode fields do not change the active terrain settings");
-    }
-
-    private static void rockSurfaceSettings(GameTestHelper test, Gson json) {
-
-        var defaults = RockSurfaceSettings.defaults();
-        var edited = defaults.with(0, .17).with(4, 4.6).with(7, 90.6).with(8, 5.6).with(14, 4.5)
-            .shadowOnly(true).material(0, "minecraft:granite");
-        test.assertTrue(edited.v(4) == 5 && edited.v(7) == 91 && edited.v(8) == 6,
-            "Rock controls retain edit-time rounding");
-        test.assertTrue(edited.v(14) == 4.5 && edited.integer(14) == 5 && edited.hillsideCover()
-                && edited.screeCover() && !edited.woodlandFloor(),
-            "Fractional treatment retains raw and rounded interpretation");
-        var saved = json.toJsonTree(edited).getAsJsonObject();
-        test.assertTrue(saved.keySet().equals(Set.of("enabled", "values", "shadowOnly", "materials", "ground")),
-            "Rock surface serialized fields remain stable");
-        test.assertTrue(edited.equals(json.fromJson(saved, RockSurfaceSettings.class)),
-            "Rock settings and legacy shadow flag round-trip");
-        for (int length : new int[]{9, 11, 14, 20, 29, 31}) {
-            var values = new ArrayList<>(defaults.values().subList(0, length));
-            values.set(0, .17);
-            values.set(4, 4.6);
-            var legacy = new RockSurfaceSettings(true, values, true,
-                RockSurfaceSettings.DEFAULT_MATERIALS.subList(0, 5));
-            test.assertTrue(legacy.values().subList(0, length).equals(values),
-                "Legacy rock values are preserved without edit-time rounding");
-            test.assertTrue(legacy.values().subList(length, RockSurfaceSettings.COUNT)
-                    .equals(defaults.values().subList(length, RockSurfaceSettings.COUNT)),
-                "Legacy rock controls append current defaults");
-            test.assertTrue(legacy.materials().equals(defaults.materials()) && legacy.shadowOnly(),
-                "Legacy material palette expands and shadow flag survives");
-        }
-
-        for (int index = 0; index < RockSurfaceSettings.COUNT; index++) {
-            for (double invalid : new double[]{Double.NaN, Double.POSITIVE_INFINITY,
-                Math.nextDown(RockSurfaceSettings.min(index)), Math.nextUp(RockSurfaceSettings.max(index))}) {
-                var values = new ArrayList<>(defaults.values());
-                values.set(index, invalid);
-                boolean rejected = false;
-                try {
-                    new RockSurfaceSettings(true, values);
-                }
-                catch (IllegalArgumentException exception) {
-                    rejected = exception.getMessage().startsWith("Invalid rock surface control: ");
-                }
-
-                test.assertTrue(rejected, "Invalid rock setting rejected with runtime diagnostic");
-            }
-        }
     }
 
     private static void checkContinents(GameTestHelper test, GenerationSettings approved,

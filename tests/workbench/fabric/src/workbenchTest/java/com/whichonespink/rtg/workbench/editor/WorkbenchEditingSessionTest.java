@@ -193,11 +193,11 @@ public final class WorkbenchEditingSessionTest {
         GenerationSettings before = session.draft();
         GenerationSettings preset = GenerationSettings.completePreset().withElevation(.1);
         session.preset(preset);
-        GenerationSettings expected = preset.withSurface(before.surface()).withMountain(before.mountain())
+        GenerationSettings expected = preset.withSurface(before.surface())
             .withColours(before.colours()).withDecorations(before.decorations()).withWorld(before.world());
         check(session.draft().equals(expected) && session.dirty(), "Preset retains all five authored setting groups");
         check(session.applied() == fixture.applied, "Preset doesn't change applied settings");
-        check(session.draft().surface() == before.surface() && session.draft().mountain() == before.mountain()
+        check(session.draft().surface() == before.surface()
             && session.draft().colours() == before.colours() && session.draft().decorations() == before.decorations()
             && session.draft().world() == before.world(), "Preset retains the original authored objects");
     }

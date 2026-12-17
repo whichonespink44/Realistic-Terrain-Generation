@@ -1,7 +1,5 @@
 package com.whichonespink.rtg.surface;
 
-import java.util.List;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,7 +12,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -37,7 +34,7 @@ import com.whichonespink.rtg.surface.biome.SurfaceBleed;
  * seed and rule ID. Shore blending can supply a different painting palette without changing stored biomes.
  * Replacement stays at the existing ground position, skips block entities and checks support for falling blocks.
  *
- * <p>The registered feature carries the book through worldgen registries. Its place method doesn'thing
+ * <p>The registered feature carries the book through worldgen registries. Its place method does nothing
  * because the decoration hook calls this painter directly.
  */
 public final class SurfaceRuntime {
@@ -125,7 +122,7 @@ public final class SurfaceRuntime {
         return (1 - blend) * margin / (1 + detailStrength) + blend * (suitability - .5) > 0;
     }
 
-    private static SurfaceTerrain snapshot(WorldGenLevel world, BlockPos origin) {
+    static SurfaceTerrain snapshot(WorldGenLevel world, BlockPos origin) {
 
         return new SurfaceTerrain(world.getChunk(origin), Heightmap.Types.OCEAN_FLOOR_WG,
             world.getLevel().getChunkSource().randomState().sampler());
@@ -140,11 +137,11 @@ public final class SurfaceRuntime {
 
         var blend = SurfaceBleed.create(world, world.getLevel().getChunkSource().getGenerator(), origin.getX(),
             origin.getZ());
-        if (book.biomes().isEmpty() && blend == null) {
+        var shallows = book.water().active() ? null : UnderwaterSurface.create(world, book);
+        if (book.biomes().isEmpty() && blend == null && shallows == null) {
             return;
         }
 
-        SurfaceColumns columns = null;
         SurfaceTerrain terrain = null;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
@@ -166,6 +163,14 @@ public final class SurfaceRuntime {
                     }
 
                     if (!state.getFluidState().isEmpty()) {
+                        // With inland painting disabled there is no later bed pass.
+                        if (shallows != null) {
+                            var bed = shallows.find(bx, bz);
+                            if (bed != null) {
+                                shallows.paint(bed);
+                            }
+                        }
+
                         break;
                     }
 
@@ -179,62 +184,38 @@ public final class SurfaceRuntime {
                     }
 
                     String biome = world.getBiome(position.above()).unwrapKey().orElseThrow().identifier().toString();
+                    if (blend != null) {
+                        biome = blend.palette(biome, bx, bz);
+                    }
+
                     var features = book.features().get(biome);
-                    if (features != null && features.treatment() == null && features.cover().enabled()) {
-                        if (columns == null) {
-                            if (terrain == null) {
+                    boolean mixed = false;
+                    if (features != null && features.treatment().mode() == Mode.EXTEND
+                        && TerrestrialColumn.safe(state)) {
+                        String material = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                        for (var rule : book.rules(biome)) {
+                            if (!rule.enabled()
+                                || rule.target() == Target.SELECTED && !rule.ground().contains(material)) {
+                                continue;
+                            }
+
+                            if (rule.target() == Target.BASE && !book.base(biome).top().equals(material)) {
+                                continue;
+                            }
+
+                            if (rule.target() == Target.ANY && !natural(state)) {
+                                continue;
+                            }
+
+                            if (terrain == null && rule.conditions().distribution() != Distribution.NOISE) {
                                 terrain = snapshot(world, origin);
                             }
 
-                            columns = new SurfaceColumns(terrain.local(),
-                                world.getLevel().getChunkSource().randomState().getOrCreateNoise(
-                                    Noises.SURFACE));
-                        }
-
-                        if (columns.exposed(features.cover(), bx, bz, world.getSeaLevel())) {
-                            break;
-                        }
-                    }
-
-                    if (blend != null) {
-                        String palette = blend.palette(biome, bx, bz);
-                        if (!palette.equals(biome)) {
-                            biome = palette;
-                            features = book.features().get(biome);
-                        }
-                    }
-
-                    var treatment = features == null ? null : features.treatment();
-                    boolean extend = treatment != null && treatment.mode() == Mode.EXTEND;
-                    String material = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                    boolean mixed = false;
-                    List<SurfaceBook.Rule> rules = List.of();
-                    if (treatment == null || extend && TerrestrialColumn.safe(state)) {
-                        rules = book.rules(biome);
-                    }
-
-                    for (var rule : rules) {
-                        if (!rule.enabled() || (!extend || rule.target() == Target.SELECTED) && !rule.ground().contains(
-                            material)) {
-                            continue;
-                        }
-
-                        if (extend && rule.target() == Target.BASE && !book.base(biome).top().equals(material)) {
-                            continue;
-                        }
-
-                        if (extend && rule.target() == Target.ANY && !natural(state)) {
-                            continue;
-                        }
-
-                        if (terrain == null && rule.conditions().distribution() != Distribution.NOISE) {
-                            terrain = snapshot(world, origin);
-                        }
-
-                        if (accepts(rule, terrain, world.getSeed(), bx, bz, world.getSeaLevel())
-                            && (extend ? extend(world, position, rule) : paintMix(world, position, rule))) {
-                            mixed = true;
-                            break;
+                            if (accepts(rule, terrain, world.getSeed(), bx, bz, world.getSeaLevel())
+                                && extend(world, position, rule)) {
+                                mixed = true;
+                                break;
+                            }
                         }
                     }
 
@@ -300,17 +281,6 @@ public final class SurfaceRuntime {
         return true;
     }
 
-    private static boolean paintMix(WorldGenLevel world, BlockPos position, SurfaceBook.Rule rule) {
-
-        var replacement = SurfaceMaterial.resolve(rule.material(world.getSeed(), position.getX(), position.getZ()));
-        if (!SurfaceMaterial.supported(replacement, world, position, world)) {
-            return false;
-        }
-
-        world.setBlock(position, replacement, 2);
-        return true;
-    }
-
     private static void paintDryOceanGrass(WorldGenLevel world, BlockPos position, SurfaceBook book,
                                            SurfaceBleed blend) {
 
@@ -320,7 +290,8 @@ public final class SurfaceRuntime {
         }
 
         String id = biome.unwrapKey().orElseThrow().identifier().toString();
-        if (!book.base(id).top().isEmpty() || blend.inTransition(id, position.getX(), position.getZ())) {
+        if (blend.inTransition(id, position.getX(), position.getZ())
+            || book.hasActiveBase(id) && !book.base(id).top().isEmpty()) {
             return;
         }
 

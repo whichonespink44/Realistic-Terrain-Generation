@@ -19,7 +19,7 @@ public record TerrainConditions(Distribution distribution, Map<Signal, Condition
     }
 
     public enum Signal {
-        ELEVATION, LOCAL_SLOPE, BROAD_SLOPE, SHELTER, RIVER_INFLUENCE, VALLEY_INFLUENCE, LAKE_INFLUENCE
+        ELEVATION, LOCAL_SLOPE, BROAD_SLOPE, SHELTER, RIVER_INFLUENCE, VALLEY_INFLUENCE, LAKE_INFLUENCE, ENCLOSURE
     }
 
     public enum Direction {
@@ -188,7 +188,7 @@ public record TerrainConditions(Distribution distribution, Map<Signal, Condition
         boolean valid = switch (signal) {
             case LOCAL_SLOPE, BROAD_SLOPE -> value >= 0 && value <= 90;
             case RIVER_INFLUENCE, VALLEY_INFLUENCE, LAKE_INFLUENCE -> value >= 0 && value <= 1;
-            case ELEVATION, SHELTER -> Double.isFinite(value);
+            case ELEVATION, SHELTER, ENCLOSURE -> Double.isFinite(value);
         };
 
         if (!valid) {

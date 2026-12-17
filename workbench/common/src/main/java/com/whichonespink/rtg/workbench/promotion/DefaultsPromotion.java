@@ -83,17 +83,12 @@ public final class DefaultsPromotion {
                 continue;
             }
 
-            String group = switch (field) {
-                case "mountain" -> "global/surfaces";
-                case "world" -> "global/world";
-                default -> "global/terrain";
-            };
+            String group = field.equals("world") ? "global/world" : "global/terrain";
             group(groups, group, List.of(field));
         }
 
         biomePaths(groups, comparable, current, List.of("decorations", "biomes"), "decorations");
         remainder(groups, comparable, current, List.of("decorations"), Set.of("biomes"), "global/decorations");
-        biomePaths(groups, comparable, current, List.of("surface", "rocks"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "biomes"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "base"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "features"), "surfaces");
@@ -101,7 +96,7 @@ public final class DefaultsPromotion {
         biomePaths(groups, comparable, current, List.of("surface", "ground", "initialSnow"), "surfaces");
         remainder(groups, comparable, current, List.of("surface", "ground"),
             Set.of("biomes", "base", "features", "steppedSnow", "initialSnow"), "global/surfaces");
-        remainder(groups, comparable, current, List.of("surface"), Set.of("rocks", "ground"),
+        remainder(groups, comparable, current, List.of("surface"), Set.of("ground"),
             "global/surfaces");
         biomePaths(groups, comparable, current, List.of("colours", "biomes"), "colours");
         biomePaths(groups, comparable, current, List.of("colours", "grassVariation", "biomes"), "colours");

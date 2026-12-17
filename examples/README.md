@@ -14,6 +14,7 @@ root. Enable it and restart the world/server. For a new world, select packs duri
 | --- | --- |
 | `packs/placement` | Patch the existing steep woodland group's priority; no optional mods. |
 | `packs/markers` | Change the azalea clue to a small coarse-dirt patch; underground roots remain native. |
+| `packs/rock-controls` | Reduce Stony Peaks rock shading depth to four blocks and use basalt for stone in dark regions. |
 | `packs/surface` | Change only the Badlands sand slope threshold. |
 | `packs/native-attachments` | Attach the native sunflower placed feature to Forest, retaining its modifiers. |
 | `packs/native-configured` | Attach configured sunflowers to Birch Forest with an explicit modifier pipeline. |

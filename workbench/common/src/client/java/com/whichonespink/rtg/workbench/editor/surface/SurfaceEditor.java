@@ -5,14 +5,12 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 
 import com.whichonespink.rtg.biome.BiomeIds;
-import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfacePalette.Entry;
@@ -21,11 +19,9 @@ import com.whichonespink.rtg.surface.TerrainConditions.Distribution;
 import com.whichonespink.rtg.surface.TerrainConditions;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.water.WaterSurfaces;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
-import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
 
 /**
  * Builds global and biome-specific surface controls, including rock and water treatments.
@@ -41,17 +37,11 @@ public final class SurfaceEditor {
     private final WorkbenchEditingSession session;
     private final SurfaceEditorView view;
     private final BiomeSurfaceEditor biomeSurfaces;
-    private final RegionalPaletteEditor regionalPalettes;
-    private boolean regionalEditor;
     private final CliffPaletteEditor cliffPalettes;
     private boolean editingCliffs;
     private int waterEditor = 0, waterMaterial = -1;
     private String waterSearch = "";
     private boolean waterAllBlocks;
-    private boolean copyShading;
-    private String shadingSource;
-    private int rockMaterial = -1;
-    private String rockSearch = "";
     private int basePicker;
     private String baseSearch = "";
     private final MixTerrainEditor terrainEditor;
@@ -62,7 +52,7 @@ public final class SurfaceEditor {
     private boolean rockMix;
     private boolean copyMix;
     private int surfaceRule = -1;
-    private boolean rockEditor, surfaceMaterials, surfaceGroundPicker;
+    private boolean surfaceMaterials, surfaceGroundPicker;
     private String surfaceSearch = "";
 
     public SurfaceEditor(WorkbenchEditingSession session, SurfaceEditorView view) {
@@ -73,24 +63,6 @@ public final class SurfaceEditor {
         terrestrial = new TerrestrialEditor(session, view, this::currentRule, this::replaceMix);
         biomeSurfaces = new BiomeSurfaceEditor(session, view);
         cliffPalettes = new CliffPaletteEditor(session, view);
-        regionalPalettes = new RegionalPaletteEditor(view, this::closeRegionalPalettes);
-    }
-
-    public boolean backFromShadingCopy() {
-
-        if (!copyShading) {
-            return false;
-        }
-
-        if (shadingSource != null) {
-            shadingSource = null;
-        }
-        else {
-            copyShading = false;
-        }
-
-        view.rebuildEditor();
-        return true;
     }
 
     public void resetNavigation() {
@@ -103,29 +75,22 @@ public final class SurfaceEditor {
         rockMix = false;
         editingCliffs = false;
         cliffPalettes.resetNavigation();
-        regionalEditor = false;
-        regionalPalettes.reset();
         surfaceRule = -1;
         basePicker = 0;
         waterEditor = 0;
         waterMaterial = -1;
-        rockEditor = false;
-        copyShading = false;
-        shadingSource = null;
-        rockMaterial = -1;
         surfaceMaterials = false;
         surfaceGroundPicker = false;
     }
 
     public String pickerRoute() {
 
-        return copyShading + "/" + shadingSource + "/" + rockMaterial + "/" + basePicker + "/" + waterEditor + "/" + waterMaterial;
+        return basePicker + "/" + waterEditor + "/" + waterMaterial;
     }
 
     public String ruleRoute() {
 
-        return terrestrial.route() + "/" + rockMix + "/" + surfaceRule + "/" + copyMix + "/" + rockEditor + "/" + surfaceMaterials + "/" + surfaceGroundPicker + "/" + paletteIndex
-            + "/" + regionalEditor + "/" + regionalPalettes.route()
+        return terrestrial.route() + "/" + rockMix + "/" + surfaceRule + "/" + copyMix + "/" + surfaceMaterials + "/" + surfaceGroundPicker + "/" + paletteIndex
             + "/" + editingCliffs + "/" + cliffPalettes.route() + "/" + biomeSurfaces.route();
     }
 
@@ -168,11 +133,6 @@ public final class SurfaceEditor {
 
         view.row("Cliff surfaces: " + label, this::toggleCliffSurfaces);
         view.row("Cliff palettes", this::openCliffs);
-
-        view.heading("Surface shading");
-        view.note(
-            "Starting values for explicit legacy rock overrides. Terrestrial treatments use their own rock settings.");
-        rockControls(session.draft().mountain(), v -> session.edit(session.draft().withMountain(v)));
     }
 
     private void openCliffs() {
@@ -201,271 +161,6 @@ public final class SurfaceEditor {
         session.edit(session.draft().withCoast(session.draft().coast().withCliffs(
             new GenerationSettings.CliffHeights(cliffs.minimum(), cliffs.maximum(), next))));
         view.rebuildEditor();
-    }
-
-    private void shadingCopyButton() {
-
-        view.row("Copy from...", () -> {
-            view.remember();
-            copyShading = true;
-            shadingSource = null;
-            view.rebuildEditor();
-        });
-    }
-
-    private void shadingCopyPicker(String destination) {
-
-        if (shadingSource == null) {
-            view.heading("Copy surface shading from biome");
-            view.note(
-                "Destination: " + WorkbenchScreen.name(view.selectedBiome()) + ". Choose a source, then confirm.");
-            view.row("< Cancel", () -> {
-                copyShading = false;
-                view.rebuildEditor();
-            });
-            for (String id : BiomeRelationships.defaults().group("catalogue").stream().sorted().toList()) {
-                if (!id.equals(view.selectedBiome())) {
-                    boolean custom = session.draft().surface().rocks().containsKey(
-                        BiomeIds.canonical(id));
-                    view.row(WorkbenchScreen.name(id) + (custom ? "" : " (global defaults)"), () -> {
-                        view.remember();
-                        shadingSource = id;
-                        view.rebuildEditor();
-                    });
-                }
-            }
-
-            return;
-        }
-
-        view.heading("Copy surface shading?");
-        view.note("From: " + WorkbenchScreen.name(shadingSource));
-        view.note("To: " + WorkbenchScreen.name(view.selectedBiome()));
-        view.note(
-            "Replaces this biome's shading settings, including ON/OFF, palette, eligible ground and all shading controls.");
-        view.note("Base surface, stepped snow, surface mixes and decorations stay unchanged.");
-        if (!session.draft().surface().rocks().containsKey(
-            BiomeIds.canonical(shadingSource))) {
-            view.note(
-                "Source inherits global defaults. These will be copied as an explicit override, opting this biome into that treatment.");
-        }
-
-        view.row("Yes, copy shading", () -> {
-            var source = session.draft().surface().rocks().getOrDefault(
-                BiomeIds.canonical(shadingSource), session.draft().mountain());
-            session.edit(session.draft().withSurface(session.draft().surface().rock(destination, source)));
-            copyShading = false;
-            shadingSource = null;
-            rockEditor = true;
-            rockMaterial = -1;
-            view.rebuildEditor();
-        });
-        view.row("No, choose another biome", () -> {
-            shadingSource = null;
-            view.rebuildEditor();
-        });
-        view.row("Cancel", () -> {
-            copyShading = false;
-            shadingSource = null;
-            view.rebuildEditor();
-        });
-    }
-
-    private void openRegionalPalettes() {
-
-        view.remember();
-        regionalEditor = true;
-        regionalPalettes.reset();
-        view.rebuildEditor();
-    }
-
-    private void closeRegionalPalettes() {
-
-        view.remember();
-        regionalEditor = false;
-        view.rebuildEditor();
-    }
-
-    private record RockChoice(SurfaceEditor editor, RockSurfaceSettings current, Consumer<RockSurfaceSettings> save,
-                              int slot, String id) implements Runnable {
-
-        @Override
-        public void run() {
-
-            if (slot == -2) {
-                var blocks = new ArrayList<>(current.ground());
-                if (!blocks.remove(id)) {
-                    blocks.add(id);
-                }
-
-                save.accept(current.ground(blocks));
-            }
-            else {
-                save.accept(current.material(slot, id));
-                editor.rockMaterial = -1;
-            }
-
-            editor.view.rebuildEditor();
-        }
-    }
-
-    private void rockControls(RockSurfaceSettings current, Consumer<RockSurfaceSettings> save) {
-
-        if (regionalEditor) {
-            regionalPalettes.build(current, save);
-            return;
-        }
-
-        if (rockMaterial != -1) {
-            view.row("< Surface shading", () -> {
-                rockMaterial = -1;
-                view.rebuildEditor();
-            });
-            view.search(rockSearch, "Search block name or mod:block_id", value -> rockSearch = value);
-            view.row("Search blocks", view::rebuildEditor);
-            view.note(
-                "All registered blocks, using their default states. Falling blocks, ice and plants retain their normal behaviour.");
-            String query = rockSearch.trim().toLowerCase(Locale.ROOT);
-            for (var id : BuiltInRegistries.BLOCK.keySet().stream().filter(
-                id -> id.toString().contains(query) || BuiltInRegistries.BLOCK.getValue(
-                    id).getName().getString().toLowerCase(Locale.ROOT).contains(query)).sorted(
-                Comparator.comparing(Object::toString)).toList()) {
-                var choice = new RockChoice(this, current, save, rockMaterial, id.toString());
-                if (rockMaterial == -2) {
-                    String mark = current.ground().contains(id.toString()) ? "[Selected] " : "";
-                    view.row(mark + blockName(id) + " / " + id, choice);
-                }
-                else {
-                    view.material(id, choice);
-                }
-            }
-
-            return;
-        }
-
-        if (view.section() == WorkbenchSection.SURFACE) {
-            shadingCopyButton();
-        }
-
-        view.row("Regional rock palettes", this::openRegionalPalettes);
-        String treatment = WorkbenchRockSurfaceControls.treatmentLabel(current);
-        view.row("Rock treatment: " + treatment, () -> {
-            save.accept(current.with(14, (current.integer(14) + 1) % 7));
-            view.rebuildEditor();
-        });
-
-        view.row("Eligible ground: " + current.ground().size() + " selected", () -> {
-            rockMaterial = -2;
-            rockSearch = "";
-            view.rebuildEditor();
-        });
-        view.note(
-            "Only selected base/native surface materials are shaded. Empty selection disables painting. Selected: " + String.join(
-                ", ", current.ground()));
-        int mode = (int) Math.round(current.v(14));
-        for (int slot = 0; slot < (mode == 0 ? 5 : 10); slot++) {
-            if ((mode >= 1 && slot == 2) || (mode >= 2 && (slot == 6 || slot == 7))) {
-                continue;
-            }
-
-            int selected = slot;
-            view.row(WorkbenchRockSurfaceControls.materialLabel(mode, slot) + ": " + current.material(slot), () -> {
-                rockMaterial = selected;
-                rockSearch = "";
-                view.rebuildEditor();
-            });
-        }
-
-        view.row(current.enabled() ? "Surface shading: ON" : "Surface shading: OFF", () -> {
-            save.accept(current.enabled(!current.enabled()));
-            view.rebuildEditor();
-        });
-        if (current.v(14) < .5) {
-            view.note(
-                "Amount changes cliff coverage without lowering the minimum steepness. Other palette mixes can also paint gentler ground; set their amounts to zero for cliff-only shading.");
-            view.number("Shading amount", (1 - current.v(0)) / 2, 0, 1,
-                "Higher values shade more eligible steep faces. Preserves the existing cutoff in saved settings.",
-                v -> {
-                    RockSurfaceSettings latest;
-                    if (view.section() == WorkbenchSection.MOUNTAINS) {
-                        latest = session.draft().mountain();
-                    }
-                    else {
-                        latest = session.draft().surface().rocks().get(BiomeIds.canonical(view.selectedBiome()));
-                    }
-
-                    save.accept(latest.with(0, 1 - 2 * v));
-                }, v -> String.format(Locale.ROOT, "%.0f%%", 100 * v), () -> {
-                    RockSurfaceSettings latest;
-                    if (view.section() == WorkbenchSection.MOUNTAINS) {
-                        latest = session.draft().mountain();
-                    }
-                    else {
-                        latest = session.draft().surface().rocks().get(BiomeIds.canonical(view.selectedBiome()));
-                    }
-
-                    save.accept(latest.with(0, RockSurfaceSettings.defaults().v(0)));
-                });
-        }
-        else if (current.v(14) >= 1.5) {
-            view.note(
-                "Overlapping slope preferences blend with coherent noise. Background rock remains eligible at every angle; no height bands.");
-        }
-        else {
-            view.note(
-                "Layered bedrock with broken weathering seams. Green hollows require gentle, sheltered ground; other flats remain rocky.");
-        }
-
-        if (current.woodlandFloor()) {
-            view.note("Soil gathers in sheltered folds and on gentle shelves. Exposed shoulders favour turf.");
-        }
-        else if (current.screeCover()) {
-            view.note("Open slopes carry scree. Hollows favour turf and steep ribs expose the rock palette.");
-        }
-        else if (current.hillsideCover()) {
-            view.note(
-                "Turf favours gentle ground. Sheltered surfaces occupy folds. The rock palette continues beneath both.");
-        }
-        else if (current.v(14) >= 2.5) {
-            view.note(
-                "Connected snowfields favour broad hollows and shelves; convex crests and steep faces remain rocky. Twenty nominal-height samples per active chunk/rule; no neighbour chunks loaded.");
-        }
-
-        for (int i : WorkbenchRockSurfaceControls.controls(mode)) {
-            int index = i;
-            view.number(WorkbenchRockSurfaceControls.controlLabel(current, i), current.v(i), RockSurfaceSettings.min(i),
-                RockSurfaceSettings.max(i),
-                WorkbenchRockSurfaceControls.controlHelp(current, i), v -> {
-                    RockSurfaceSettings latest;
-                    if (view.section() == WorkbenchSection.MOUNTAINS) {
-                        latest = session.draft().mountain();
-                    }
-                    else {
-                        latest = session.draft().surface().rocks().get(BiomeIds.canonical(view.selectedBiome()));
-                    }
-
-                    save.accept(latest.with(index, v));
-                }, v -> WorkbenchRockSurfaceControls.display(index, v), () -> {
-                    RockSurfaceSettings latest;
-                    if (view.section() == WorkbenchSection.MOUNTAINS) {
-                        latest = session.draft().mountain();
-                    }
-                    else {
-                        latest = session.draft().surface().rocks().get(BiomeIds.canonical(view.selectedBiome()));
-                    }
-
-                    save.accept(latest.with(index, RockSurfaceSettings.defaults().v(index)));
-                });
-        }
-
-        view.row("Restore shading defaults", () -> {
-            save.accept(RockSurfaceSettings.defaults());
-            view.rebuildEditor();
-        });
-        view.row("Restore original cyan-only treatment", () -> {
-            save.accept(RockSurfaceSettings.defaults().with(1, 0).with(2, 0).with(3, 0).with(9, 0));
-            view.rebuildEditor();
-        });
     }
 
     private void noiseControls(SurfaceBook.Rule rule) {
@@ -848,30 +543,13 @@ public final class SurfaceEditor {
 
         String key = BiomeIds.canonical(view.selectedBiome());
         var rules = currentMixes();
-        var rock = session.draft().surface().rocks().get(key);
         if (copyMix) {
             mixSources(key);
             return;
         }
 
-        if (copyShading) {
-            shadingCopyPicker(key);
-            return;
-        }
-
         if (basePicker != 0) {
             baseSurfacePicker(key);
-            return;
-        }
-
-        if (rockEditor) {
-            view.row("< Surface", () -> {
-                rockEditor = false;
-                copyShading = false;
-                shadingSource = null;
-                view.rebuildEditor();
-            });
-            rockControls(rock, v -> session.edit(session.draft().withSurface(session.draft().surface().rock(key, v))));
             return;
         }
 
@@ -921,9 +599,7 @@ public final class SurfaceEditor {
                 noiseControls(rule);
             }
 
-            if (terrestrial.current() != null) {
-                terrestrial.mixOptions(rockMix);
-            }
+            terrestrial.mixOptions(rockMix);
 
             if (rule.target() == Target.SELECTED) {
                 view.heading("Eligible ground");
@@ -966,21 +642,21 @@ public final class SurfaceEditor {
 
         terrestrial.header();
         var treatment = terrestrial.current();
-        if (treatment == null || treatment.mode() == Mode.REPLACE) {
+        if (treatment.mode() == Mode.REPLACE) {
             baseControls(key);
         }
 
-        if (treatment == null || treatment.mode() != Mode.INHERIT) {
+        if (treatment.mode() != Mode.INHERIT) {
             mixList(false);
-            if (treatment == null || treatment.mode() == Mode.REPLACE) {
+            if (treatment.mode() == Mode.REPLACE) {
                 biomeSurfaces.build();
             }
 
-            if (treatment != null && terrestrial.rockControls()) {
+            if (terrestrial.rockControls()) {
                 mixList(true);
             }
 
-            if (treatment != null && treatment.mode() == Mode.REPLACE) {
+            if (treatment.mode() == Mode.REPLACE) {
                 terrestrial.snowControls();
             }
         }
@@ -994,7 +670,8 @@ public final class SurfaceEditor {
             view.rebuildEditor();
         });
         view.note(
-            "Defaults ON for Snowy Plains and Snowy Slopes. Restores exposed soil to snow and smooths snow caps; shading materials, ice and rock are not replaced. OFF leaves native snow behaviour.");
+            "Restores exposed soil to snow and smooths snow caps. Leaves rock and ice exposed. "
+                + "Initial snowfall is controlled separately.");
         view.heading("Water surface policy");
         waterPolicy(key, true);
         waterPolicy(key, false);
@@ -1041,34 +718,6 @@ public final class SurfaceEditor {
             });
         }
 
-        if (treatment != null) {
-            return;
-        }
-
-        view.heading("Surface shading");
-        shadingCopyButton();
-        if (rock == null) {
-            view.note("Inherit global defaults and their existing mountain/windswept biome eligibility.");
-            view.row("Customise surface shading", () -> {
-                session.edit(
-                    session.draft().withSurface(session.draft().surface().rock(key, session.draft().mountain())));
-                rockEditor = true;
-                view.rebuildEditor();
-            });
-        }
-        else {
-            view.row("Configure surface shading", () -> {
-                rockEditor = true;
-                view.rebuildEditor();
-            });
-            view.row("Restore global inheritance", () -> {
-                session.edit(session.draft().withSurface(session.draft().surface().rock(key, null)));
-                view.rebuildEditor();
-            });
-        }
-
-        view.note(
-            "Recipe Surface Patches remains a scatter brush and can overwrite this pass. Disable that brush when comparing the continuous preset.");
     }
 
     private void baseControls(String key) {
@@ -1122,16 +771,6 @@ public final class SurfaceEditor {
         String key = BiomeIds.canonical(view.selectedBiome());
         var rules = rockMix ? terrestrial.rocks(key) : session.draft().surface().ground().rules(key);
         view.heading(rockMix ? "Rock mixes" : "Surface mixes");
-        if (!rockMix && terrestrial.current() == null) {
-            view.note("Loading the Forest preset replaces this biome's ground rules.");
-            view.row("Load Forest podzol preset", () -> {
-                this.rockMix = false;
-                surfaceRules(List.of(SurfaceBook.Rule.forest()));
-                surfaceRule = 0;
-                view.rebuildEditor();
-            });
-        }
-
         var actions = new MixActions(rockMix, -1);
         view.row(rockMix ? "Add rock mix" : "Add surface mix", actions::add);
 

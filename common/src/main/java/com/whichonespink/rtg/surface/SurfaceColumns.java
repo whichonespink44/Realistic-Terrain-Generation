@@ -6,7 +6,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 /**
- * Chunk-local height samples shared by native cover and the later mix gate.
+ * Evaluates slope cover using the terrain samples shared by the terrestrial column.
  */
 public final class SurfaceColumns {
 

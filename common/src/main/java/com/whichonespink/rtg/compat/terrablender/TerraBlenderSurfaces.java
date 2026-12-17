@@ -1,5 +1,9 @@
 package com.whichonespink.rtg.compat.terrablender;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -13,6 +17,9 @@ import net.minecraft.world.level.levelgen.SurfaceRules;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.platform.RtgPlatform;
 import com.whichonespink.rtg.platform.RtgServerLifecycle;
+import com.whichonespink.rtg.surface.mixin.SurfaceRuleSettingsAccessor;
+import com.whichonespink.rtg.surface.mixin.SurfaceSequenceSourceAccessor;
+import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 
 /**
  * Combines TerraBlender's mod surface rules with RTG's authored surface rules.
@@ -20,6 +27,9 @@ import com.whichonespink.rtg.platform.RtgServerLifecycle;
  * <p>When TerraBlender is available, startup registration targets RTG noise settings. The same apply method
  * also supports newly compiled settings. It disables TerraBlender's automatic category override before
  * reading the authored rule, preserves that rule for Minecraft biomes, and imports mod namespace rules.
+ *
+ * <p>For mod biomes with explicit Replace or rock Extend settings, the terrestrial rule receives the
+ * native proposal. Unconfigured neighbours continue to use the mod's own blocks.
  *
  * <p>Already wrapped rules aren't wrapped again. A Biomes O' Plenty gravel-beach rule preserves RTG shore
  * heights while retaining gravel surfacing. Reflection keeps TerraBlender optional, but incompatible APIs
@@ -72,13 +82,12 @@ public final class TerraBlenderSurfaces {
                 }
 
                 var imported = Class.forName("terrablender.api.SurfaceRuleManager")
-                    .getMethod("getNamespacedRules", category,
-                        net.minecraft.world.level.levelgen.SurfaceRules.RuleSource.class)
+                    .getMethod("getNamespacedRules", category, SurfaceRules.RuleSource.class)
                     .invoke(null, category.getField("OVERWORLD").get(null), original);
                 @SuppressWarnings("unchecked")
-                var nativeRules = (java.util.Map<String, net.minecraft.world.level.levelgen.SurfaceRules.RuleSource>) type.getMethod(
+                var nativeRules = (Map<String, SurfaceRules.RuleSource>) type.getMethod(
                     "sources").invoke(imported);
-                var rules = new java.util.HashMap<>(nativeRules);
+                var rules = new HashMap<>(nativeRules);
 
                 // TerraBlender's default minecraft entry is vanilla terrain surfacing, not RTG's.
                 // Preserve authored rules and retain native rules for mod namespaces and RTG fallback.
@@ -99,16 +108,57 @@ public final class TerraBlenderSurfaces {
                         SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), beach), bop));
                 }
 
-                var combined = (net.minecraft.world.level.levelgen.SurfaceRules.RuleSource) type
-                    .getConstructor(net.minecraft.world.level.levelgen.SurfaceRules.RuleSource.class,
-                        java.util.Map.class)
-                    .newInstance(original, java.util.Map.copyOf(rules));
-                ((com.whichonespink.rtg.surface.mixin.SurfaceRuleSettingsAccessor) (Object) settings).rtg$surfaceRule(
-                    combined);
+                var authored = terrestrialRule(original);
+                if (authored != null) {
+                    applyTreatments(rules, authored);
+                }
+
+                var combined = (SurfaceRules.RuleSource) type
+                    .getConstructor(SurfaceRules.RuleSource.class, Map.class)
+                    .newInstance(original, Map.copyOf(rules));
+                ((SurfaceRuleSettingsAccessor) (Object) settings).rtg$surfaceRule(combined);
             }
             catch (ReflectiveOperationException ex) {
                 throw new IllegalStateException("Cannot attach TerraBlender surface rules to RTG settings", ex);
             }
+        }
+    }
+
+    // Coastal and ocean rules precede the terrestrial router in vanilla sequences.
+    private static BiomeSurfaceRule terrestrialRule(SurfaceRules.RuleSource source) {
+
+        if (source instanceof BiomeSurfaceRule rule) {
+            return rule;
+        }
+
+        if (source instanceof SurfaceSequenceSourceAccessor sequence) {
+            for (var child : sequence.rtg$sources()) {
+                var rule = terrestrialRule(child);
+                if (rule != null) {
+                    return rule;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static void applyTreatments(Map<String, SurfaceRules.RuleSource> rules, BiomeSurfaceRule authored) {
+
+        var wrapped = new HashSet<String>();
+        for (var entry : authored.book().features().entrySet()) {
+            if (!entry.getValue().usesSurfaceRule()) {
+                continue;
+            }
+
+            String namespace = Identifier.parse(entry.getKey()).getNamespace();
+            var nativeRule = rules.get(namespace);
+            if (namespace.equals("minecraft") || nativeRule == null || !wrapped.add(namespace)) {
+                continue;
+            }
+
+            // Use the mod's proposal for this namespace, including untouched biomes and protected blocks.
+            rules.put(namespace, new BiomeSurfaceRule(authored.seaLevel(), authored.book(), nativeRule));
         }
     }
 

@@ -43,7 +43,10 @@ public final class TerrainSettingsTest {
                 }
 
                 JsonObject settings = TerrainSettingsBuilder.build(tuning);
-                graph.add("settings", SurfaceGraphBaseline.restore(settings, 2));
+                var inactive = tuning.surface().ground().base("minecraft:grove", SurfaceBook.Base.inherit());
+                test.assertTrue(settings.equals(TerrainSettingsBuilder.build(tuning.withSurface(
+                    tuning.surface().ground(inactive)))), "Base overrides stay inactive under Inherit");
+                graph.add("settings", SurfaceGraphBaseline.restore(settings));
                 hashes.addProperty("complete/caves_disabled=" + disabled,
                     HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                         .digest(graph.toString().getBytes(StandardCharsets.UTF_8))));

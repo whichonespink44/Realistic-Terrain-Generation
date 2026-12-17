@@ -2,16 +2,18 @@
   "version": 1,
   "transactions": [
     {
-      "id": "rtg_example:rock_controls",
+      "id": "rtg_example:stony_peaks_rock",
       "edits": [
         {
           "action": "patch",
           "type": "rtg:surface",
           "definition": "rtg:settings",
-          "path": "/mountain/values",
+          "path": "/ground/features/minecraft:stony_peaks/treatment/rock",
           "value": {
-            "minimum_slope": 40,
-            "paint_depth": 4
+            "depth": 4,
+            "dark": {
+              "minecraft:stone": "minecraft:basalt"
+            }
           }
         }
       ]

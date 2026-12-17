@@ -26,16 +26,12 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 
 /**
  * Compiles terrain JSON into Minecraft density functions and generator settings, together with the
  * registry lookups needed to use them.
  *
- * <p>Compilation creates local density-function and noise registries from the supplied world registries.
- * It replaces RTG's terrain functions and configured surface noises in those local copies, then freezes
- * them before returning the result. It doesn't install replacement registries in the world. Other
- * registry lookups still come from the supplied registry access.
+ * <p>Only the density functions need a local registry. Noise parameters come from the supplied registries.
  *
  * <p>{@link TerrainFunctions} supplies the function definitions and {@link TerrainSettingsBuilder}
  * supplies the generator settings. Functions are registered after their dependencies so repeated
@@ -80,20 +76,11 @@ public record TerrainCompilation(NoiseGeneratorSettings settings, HolderLookup.P
         registries.lookupOrThrow(Registries.DENSITY_FUNCTION).listElements().filter(
                 h -> !h.key().identifier().toString().startsWith("rtg:terrain/"))
             .forEach(h -> density.register(h.key(), h.value(), RegistrationInfo.BUILT_IN));
-        var noises = new MappedRegistry<NormalNoise.NoiseParameters>(Registries.NOISE, Lifecycle.stable());
-        registries.lookupOrThrow(Registries.NOISE).listElements().filter(
-            h -> !h.key().identifier().toString().startsWith(
-                "rtg:mountain_") && !h.key().identifier().toString().startsWith("rtg:surface/")).forEach(
-            h -> noises.register(h.key(), h.value(), RegistrationInfo.BUILT_IN));
-        RockSurfaceRules.noises(tuning.mountain(), tuning.surface().rocks()).forEach(
-            (name, json) -> noises.register(ResourceKey.create(Registries.NOISE, Rtg.id(name)),
-                NormalNoise.NoiseParameters.DIRECT_CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(),
-                RegistrationInfo.BUILT_IN));
-        noises.freeze();
+
         var provider = HolderLookup.Provider.create(Stream.concat(
             registries.listRegistries().filter(
-                r -> !r.key().equals(Registries.DENSITY_FUNCTION) && !r.key().equals(Registries.NOISE)),
-            Stream.of(density, noises)));
+                r -> !r.key().equals(Registries.DENSITY_FUNCTION)),
+            Stream.of(density)));
         var ops = RegistryOps.create(JsonOps.INSTANCE, provider);
         var functions = TerrainFunctions.build(tuning);
         override.accept(functions);
@@ -105,7 +92,7 @@ public record TerrainCompilation(NoiseGeneratorSettings settings, HolderLookup.P
         density.freeze();
         var json = TerrainSettingsBuilder.build(tuning, protectCaveEntrances);
         var settings = NoiseGeneratorSettings.DIRECT_CODEC.parse(ops, json).getOrThrow();
-        return new TerrainCompilation(settings, provider, noises);
+        return new TerrainCompilation(settings, provider, registries.lookupOrThrow(Registries.NOISE));
     }
 
     private static void register(String name, Map<String, JsonElement> functions, Set<String> done,

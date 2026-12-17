@@ -22,7 +22,7 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
-import com.whichonespink.rtg.surface.rock.RegionalRockPalettes;
+import com.whichonespink.rtg.surface.rock.RockRegionSelector;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
 
 /**
@@ -115,8 +115,8 @@ public final class TerrestrialColumn {
             }
 
             selection = styles.getValue(x, 0, z);
-            transition = RegionalRockPalettes.transition(selection);
-            dark = RegionalRockPalettes.family(selection, 0) == RegionalRockPalettes.Family.DARK;
+            transition = RockRegionSelector.transition(selection);
+            dark = RockRegionSelector.family(selection, 0) == RockRegionSelector.Family.DARK;
         }
 
         if (treatment.mode() == Mode.EXTEND) {
@@ -185,7 +185,7 @@ public final class TerrestrialColumn {
         filler = resolve(block);
     }
 
-    private static boolean matches(Rule rule, BlockState state) {
+    static boolean matches(Rule rule, BlockState state) {
 
         return rule.target() != Target.SELECTED
             || rule.ground().contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
@@ -338,8 +338,8 @@ public final class TerrestrialColumn {
             patches = new CoastalCliffStyle.PatchColumn();
         }
 
-        return RegionalRockPalettes.family(selection, patches.sample(noise, x, y, z))
-            == RegionalRockPalettes.Family.DARK;
+        return RockRegionSelector.family(selection, patches.sample(noise, x, y, z))
+            == RockRegionSelector.Family.DARK;
     }
 
     private boolean supported(BlockState value, int y) {

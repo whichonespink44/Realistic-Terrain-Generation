@@ -20,7 +20,7 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Options;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Rock;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
-import com.whichonespink.rtg.surface.rock.MountainSnowCover;
+import com.whichonespink.rtg.surface.TerrestrialSurface.Underwater;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 final class TerrestrialEditor {
@@ -102,37 +102,82 @@ final class TerrestrialEditor {
 
         var t = current();
         view.heading("Terrestrial surface");
-        if (t == null) {
-            view.note("Existing surface rules are active. Choose a mode to switch to the unified controls.");
-            view.row("Use Inherit", this::inherit);
-            view.row("Use Extend", this::extend);
-            view.row("Use Replace", this::replaceSurface);
-        }
-        else {
-            switch (t.mode()) {
-                case INHERIT -> {
-                    view.row("Mode: Inherit (cycle)", this::extend);
-                    view.note("Use the supplied surface unchanged. Stored terrestrial settings are inactive.");
-                }
-                case EXTEND -> {
-                    view.row("Mode: Extend (cycle)", this::replaceSurface);
-                    view.note(
-                        "Keep inherited layers. Surface mixes run before decorations. Rock mixes only affect base stone.");
-                    view.note("Fixed bases, slope cover, strata and snow cover are inactive in Extend.");
-                }
-                case REPLACE -> {
-                    view.row("Mode: Replace (cycle)", this::inherit);
-                    view.note("Inherited top and filler come from the native surface. First matching mix wins.");
-                    String fallback = book().base(key()).requiresMix() ? "Expose rock or strata" : "Use base surface";
-                    view.row("Between mixes: " + fallback, this::toggleMixesOnly);
-                    var f = book().features(key());
-                    view.note("Slope cover " + state(f.cover().enabled()) + ", rock " + state(t.rock().enabled())
-                        + ", strata " + state(f.strata().enabled()) + ", snow " + state(t.snow().line().enabled()));
-                }
+        switch (t.mode()) {
+            case INHERIT -> {
+                view.row("Mode: Inherit (cycle)", this::extend);
+                view.note("Use the supplied surface unchanged. Stored terrestrial settings are inactive.");
+            }
+            case EXTEND -> {
+                view.row("Mode: Extend (cycle)", this::replaceSurface);
+                view.note(
+                    "Keep inherited layers. Surface mixes run before decorations. Rock mixes only affect base stone.");
+                view.note("Fixed bases, slope cover, strata and snow cover are inactive in Extend.");
+            }
+            case REPLACE -> {
+                view.row("Mode: Replace (cycle)", this::inherit);
+                view.note("Inherited top and filler come from the native surface. First matching mix wins.");
+                String fallback = book().base(key()).requiresMix() ? "Expose rock or strata" : "Use base surface";
+                view.row("Between mixes: " + fallback, this::toggleMixesOnly);
+                underwater(t.shallows());
+                var f = book().features(key());
+                view.note("Slope cover " + state(f.cover().enabled()) + ", rock " + state(t.rock().enabled())
+                    + ", strata " + state(f.strata().enabled()) + ", snow " + state(t.snow().line().enabled()));
             }
         }
 
         view.row("Copy surface or section...", this::copy);
+    }
+
+    private void underwater(Underwater water) {
+
+        view.number("Underwater reach", water.reach(), 0, Underwater.MAX_REACH,
+            "Maximum water depth in blocks above the bed. Zero keeps the surface on dry land.",
+            this::reach, TerrestrialEditor::integer, this::resetReach);
+        if (water.reach() == 0) {
+            return;
+        }
+
+        view.row("Include surface mixes: " + state(water.mixes()), this::wetMixes);
+        view.row("Include filler: " + state(water.filler()), this::wetFiller);
+        String first = water.terrestrialFirst() ? "Terrestrial surface" : "Water treatment";
+        view.row("Inland bed priority: " + first, this::wetPriority);
+        view.note("Explicit inland bed policies take priority. Ocean floors keep their own treatment.");
+    }
+
+    private void reach(double value) {
+
+        var water = current().shallows();
+        int blocks = (int) Math.round(value);
+        save(current().underwater(new Underwater(blocks, water.mixes(), water.filler(), water.terrestrialFirst())));
+        if ((blocks == 0) != (water.reach() == 0)) {
+            view.rebuildEditor();
+        }
+    }
+
+    private void resetReach() {
+
+        reach(0);
+    }
+
+    private void wetMixes() {
+
+        var w = current().shallows();
+        save(current().underwater(new Underwater(w.reach(), !w.mixes(), w.filler(), w.terrestrialFirst())));
+        view.rebuildEditor();
+    }
+
+    private void wetFiller() {
+
+        var w = current().shallows();
+        save(current().underwater(new Underwater(w.reach(), w.mixes(), !w.filler(), w.terrestrialFirst())));
+        view.rebuildEditor();
+    }
+
+    private void wetPriority() {
+
+        var w = current().shallows();
+        save(current().underwater(new Underwater(w.reach(), w.mixes(), w.filler(), !w.terrestrialFirst())));
+        view.rebuildEditor();
     }
 
     private void toggleMixesOnly() {
@@ -163,26 +208,7 @@ final class TerrestrialEditor {
 
     private void mode(Mode mode) {
 
-        var t = current();
-        if (t == null) {
-            var old = session.draft().surface().rocks().get(key());
-
-            var initial = Snow.defaults();
-            if (old != null && old.snowCover() != null) {
-                var line = old.snowCover();
-                if (!old.enabled() || !old.snowCoverEnabled()) {
-                    line = new MountainSnowCover(false, line.coldSnowline(), line.warmSnowline(),
-                        line.coldTemperature(), line.warmTemperature(), line.maximumSlope(), line.edgeVariation(),
-                        line.depth());
-                }
-
-                initial = new Snow(true, false, initial.height(), line, 0, 32, 1, 32, 8, .2, null);
-            }
-
-            t = new TerrestrialSurface(mode, null, initial, false);
-        }
-
-        save(t.mode(mode));
+        save(current().mode(mode));
         view.rebuildEditor();
     }
 
@@ -261,7 +287,7 @@ final class TerrestrialEditor {
     private void priority() {
 
         var t = current();
-        save(new TerrestrialSurface(t.mode(), t.rock(), t.snow(), !t.rockFirst()));
+        save(new TerrestrialSurface(t.mode(), t.rock(), t.snow(), !t.rockFirst(), t.underwater()));
         view.rebuildEditor();
     }
 
@@ -283,8 +309,7 @@ final class TerrestrialEditor {
 
     List<Rule> rocks(String biome) {
 
-        var t = book().features(biome).treatment();
-        return t == null ? List.of() : t.rock().mixes();
+        return book().features(biome).treatment().rock().mixes();
     }
 
     void rocks(List<Rule> rules) {
@@ -297,10 +322,6 @@ final class TerrestrialEditor {
         var mix = Rule.forest();
         if (rock) {
             mix = mix.block("minecraft:andesite");
-        }
-
-        if (current() == null) {
-            return mix;
         }
 
         var target = current().mode() == Mode.EXTEND ? Target.SELECTED : Target.BASE;
@@ -595,7 +616,7 @@ final class TerrestrialEditor {
 
         if (section == null) {
             for (var part : SurfaceCopy.values()) {
-                if (current() != null || part == SurfaceCopy.ALL || part == SurfaceCopy.INITIAL_SNOW) {
+                if (current().mode() != Mode.INHERIT || part == SurfaceCopy.ALL || part == SurfaceCopy.INITIAL_SNOW) {
                     view.row(part.label, new SectionChoice(part, this));
                 }
             }
@@ -611,7 +632,7 @@ final class TerrestrialEditor {
         keys.addAll(book().initialSnow().keySet());
         for (String id : keys) {
             if (!key().equals(id) && id.contains(search.strip().toLowerCase(Locale.ROOT))
-                && section.available(book().features(id))) {
+                && (section == SurfaceCopy.INITIAL_SNOW || book().features().containsKey(id))) {
                 view.row(id, new SourceChoice(id, this));
             }
         }

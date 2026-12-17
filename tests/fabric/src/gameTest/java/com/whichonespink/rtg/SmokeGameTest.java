@@ -67,10 +67,11 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.WorldSettingsTest;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
+import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 import com.whichonespink.rtg.surface.TerrainConditions;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
+import com.whichonespink.rtg.surface.TerrestrialSurface;
 import com.whichonespink.rtg.surface.water.OceanFloorMaterials;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
 import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
@@ -265,8 +266,24 @@ public final class SmokeGameTest {
         var rule = SurfaceBook.Rule.forest().block("minecraft:podzol").with(2, 0).with(3,
             1).selection(SurfaceBook.Selection.BELOW);
         var entries = new HashMap<String, List<SurfaceBook.Rule>>();
-        world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(b -> entries.put(b.key().identifier().toString(), List.of(rule)));
+        var features = new HashMap<String, BiomeSurfaceSettings>();
+        var extend = new TerrestrialSurface(TerrestrialSurface.Mode.EXTEND, null, null, false);
+        var extended = BiomeSurfaceSettings.defaults().treatment(extend);
+        for (var biome : world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
+            String id = biome.key().identifier().toString();
+            entries.put(id, List.of(rule));
+            features.put(id, extended);
+        }
+
         SurfaceRuntime.paint(region, position, new SurfaceBook(entries));
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                test.assertTrue(world.getBlockState(position.offset(x, 0, z)).is(Blocks.GRASS_BLOCK),
+                    "Stored mixes stay inactive until a mode is selected");
+            }
+        }
+
+        SurfaceRuntime.paint(region, position, new SurfaceBook(entries, null, Map.of(), Map.of(), features));
         int painted = 0;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -288,7 +305,7 @@ public final class SmokeGameTest {
             entries.put(key, List.of(reject, match, match.block("minecraft:gravel")));
         }
 
-        SurfaceRuntime.paint(region, position, new SurfaceBook(entries));
+        SurfaceRuntime.paint(region, position, new SurfaceBook(entries, null, Map.of(), Map.of(), features));
         int moss = 0;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -658,7 +675,7 @@ public final class SmokeGameTest {
         WorldSettingsTest.run(test);
         DecorationSettingsTest.verify(test);
         var folder = Files.createTempDirectory(Path.of("."), "smoke-settings-");
-        var value = GenerationSettings.completePreset().withMountain(RockSurfaceSettings.defaults().enabled(false));
+        var value = GenerationSettings.completePreset().withElevation(.1);
         var file = new JsonDocumentFile<GenerationSettings>(GenerationSettings.class, 8 * 1024 * 1024);
         file.write(folder.resolve("rtg-workbench/terrain.json"), value);
         test.assertTrue(WorldSettingsSnapshot.applied(folder).equals(value),

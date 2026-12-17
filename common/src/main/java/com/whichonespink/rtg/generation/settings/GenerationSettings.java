@@ -3,7 +3,6 @@ package com.whichonespink.rtg.generation.settings;
 import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.surface.SurfaceSettings;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.terrain.SimplexTuning;
 
@@ -15,12 +14,11 @@ import com.whichonespink.rtg.terrain.SimplexTuning;
  * are nested: complete requires profiles, and profiles requires custom terrain. Preset factories construct
  * valid combinations rather than treating those flags as unrelated switches.
  *
- * <p>The mountain group holds global rock settings, while surface holds biome-specific choices and ground
- * treatments. The nested ranges provide validation limits and stable diagnostic IDs for authoring controls.
+ * <p>The nested ranges provide validation limits and stable diagnostic IDs for authoring controls.
  * Ocean and shelf depth adjustments are views of the stored heights rather than separate saved fields.
  */
 public record GenerationSettings(double elevation, double factor, CoastSettings coast, Profiles profile,
-                                 RockSurfaceSettings mountain, BiomeColourSettings colours, SimplexTuning simplex,
+                                 BiomeColourSettings colours, SimplexTuning simplex,
                                  RecipeBook decorations, WorldLayoutSettings world,
                                  SurfaceSettings surface) {
 
@@ -30,61 +28,55 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
     public GenerationSettings withElevation(double value) {
 
         return new GenerationSettings(value, factor, coast, profile,
-            mountain, colours, simplex, decorations, world, surface);
+            colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withFactor(double value) {
 
         return new GenerationSettings(elevation, value, coast,
-            profile, mountain, colours, simplex, decorations, world, surface);
+            profile, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withCoast(CoastSettings value) {
 
         return new GenerationSettings(elevation, factor, value,
-            profile, mountain, colours, simplex, decorations, world, surface);
+            profile, colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withProfile(Profiles value) {
 
         return new GenerationSettings(elevation, factor, coast, value,
-            mountain, colours, simplex, decorations, world, surface);
+            colours, simplex, decorations, world, surface);
     }
 
     public GenerationSettings withSurface(SurfaceSettings tuning) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, mountain, colours, simplex, decorations, world, tuning);
+            profile, colours, simplex, decorations, world, tuning);
     }
 
     public GenerationSettings withWorld(WorldLayoutSettings value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, mountain, colours, simplex, decorations, value, surface);
+            profile, colours, simplex, decorations, value, surface);
     }
 
     public GenerationSettings withDecorations(RecipeBook value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, mountain, colours, simplex, value, world, surface);
+            profile, colours, simplex, value, world, surface);
     }
 
     public GenerationSettings withSimplex(SimplexTuning value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, mountain, colours, value, decorations, world, surface);
+            profile, colours, value, decorations, world, surface);
     }
 
     public GenerationSettings withColours(BiomeColourSettings value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, mountain, value, simplex, decorations, world, surface);
-    }
-
-    public GenerationSettings withMountain(RockSurfaceSettings value) {
-
-        return new GenerationSettings(elevation, factor, coast,
-            profile, value, colours, simplex, decorations, world, surface);
+            profile, value, simplex, decorations, world, surface);
     }
 
     /**
@@ -268,7 +260,7 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
     public static GenerationSettings completePreset() {
 
         return new GenerationSettings(0, 1, CoastSettings.defaults(),
-            Profiles.defaults(), RockSurfaceSettings.defaults(),
+            Profiles.defaults(),
             BiomeColourSettings.defaults(), SimplexTuning.defaults(), RecipeBook.empty(),
             WorldLayoutSettings.defaults(), SurfaceSettings.defaults());
     }
@@ -293,10 +285,6 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
 
         if (colours == null) {
             colours = BiomeColourSettings.defaults();
-        }
-
-        if (mountain == null) {
-            mountain = RockSurfaceSettings.defaults();
         }
 
         ELEVATION.validate(elevation);

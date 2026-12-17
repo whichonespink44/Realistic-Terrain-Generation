@@ -106,7 +106,7 @@ public final class WorkbenchEditingSession {
 
     public void preset(GenerationSettings value) {
 
-        edit(value.withSurface(draft.surface()).withMountain(draft.mountain()).withColours(
+        edit(value.withSurface(draft.surface()).withColours(
             draft.colours()).withDecorations(draft.decorations()).withWorld(draft.world()));
     }
 

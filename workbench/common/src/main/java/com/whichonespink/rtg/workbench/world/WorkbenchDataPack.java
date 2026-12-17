@@ -24,7 +24,6 @@ import com.whichonespink.rtg.biome.colour.GrassColourBook;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.SurfaceBook;
-import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.terrain.SimplexTuning;
 import com.whichonespink.rtg.terrain.TerrainFunctions;
 import com.whichonespink.rtg.terrain.TerrainResources;
@@ -86,9 +85,6 @@ public final class WorkbenchDataPack {
 
         write(root, pack.resolve("data/rtg/worldgen/noise_settings/terrain.json"),
             TerrainSettingsBuilder.build(terrain));
-        for (var entry : RockSurfaceRules.noises(terrain.mountain(), terrain.surface().rocks()).entrySet()) {
-            write(root, pack.resolve("data/rtg/worldgen/noise/" + entry.getKey() + ".json"), entry.getValue());
-        }
 
         var grassFeature = new JsonObject();
         grassFeature.addProperty("type", "rtg:grass_colour_variation");

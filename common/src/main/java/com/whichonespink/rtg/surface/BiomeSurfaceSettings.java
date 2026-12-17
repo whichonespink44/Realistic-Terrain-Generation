@@ -17,9 +17,23 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
  */
 public record BiomeSurfaceSettings(Cover cover, Strata strata, TerrestrialSurface treatment) {
 
+    private static final TerrestrialSurface INHERITED = new TerrestrialSurface(
+        TerrestrialSurface.Mode.INHERIT, null, null, false);
+
     public BiomeSurfaceSettings(Cover cover, Strata strata) {
 
         this(cover, strata, null);
+    }
+
+    public boolean usesSurfaceRule() {
+
+        return treatment.mode() == TerrestrialSurface.Mode.REPLACE
+            || treatment.mode() == TerrestrialSurface.Mode.EXTEND && treatment.rock().enabled();
+    }
+
+    public boolean compilesGroundMixes() {
+
+        return treatment.mode() == TerrestrialSurface.Mode.REPLACE;
     }
 
     public BiomeSurfaceSettings treatment(TerrestrialSurface value) {
@@ -34,6 +48,7 @@ public record BiomeSurfaceSettings(Cover cover, Strata strata, TerrestrialSurfac
 
         cover = cover == null ? Cover.defaults() : cover;
         strata = strata == null ? Strata.defaults() : strata;
+        treatment = treatment == null ? INHERITED : treatment;
     }
 
     private static BiomeSurfaceSettings decode(Dynamic<?> value) {

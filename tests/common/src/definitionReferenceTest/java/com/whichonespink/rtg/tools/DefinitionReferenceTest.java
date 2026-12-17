@@ -5,14 +5,11 @@ import java.nio.file.Path;
 import java.util.TreeMap;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
-import com.whichonespink.rtg.surface.rock.RockSurfaceSettings;
 import com.whichonespink.rtg.surface.water.OceanFloorMaterials;
 
 /**
@@ -52,7 +49,6 @@ public final class DefinitionReferenceTest {
         check(colours.equals(JsonParser.parseString(
             Files.readString(output.resolve("colours/settings.json")))), "Colour settings");
         var surface = approved.getAsJsonObject("surface").deepCopy();
-        surface.add("mountain", approved.get("mountain"));
         var exported = JsonParser.parseString(Files.readString(output.resolve("surface/settings.json"))).getAsJsonObject();
         check(!exported.has("badlandsStrata") && !exported.has("badlandsSlopes"), "Only per-biome strata and cover");
         check(exported.remove("oceanFloor").equals(gson.toJsonTree(OceanFloorMaterials.defaults())), "Ocean material defaults");
@@ -66,30 +62,13 @@ public final class DefinitionReferenceTest {
         var coast = gson.fromJson(approved.get("coast"), GenerationSettings.CoastSettings.class);
         check(coastal.get("palettes").equals(gson.toJsonTree(coast.palettes())), "Coastal palettes");
         check(coastal.get("surfaces").equals(gson.toJsonTree(coast.cliffs().surfaces())), "Cliff surface mode");
-        restoreValues(exported.getAsJsonObject("mountain"));
-        for (var entry : exported.getAsJsonObject("rocks").entrySet()) {
-            restoreValues(entry.getValue().getAsJsonObject());
-        }
-
         check(surface.equals(exported),
-            "Surface and mountain mapping");
+            "Surface mapping");
         var terrain = JsonParser.parseString(Files.readString(output.resolve("terrain/settings.json"))).getAsJsonObject();
         check(!terrain.has("world") && !terrain.has("mountain") && !terrain.has("decorations"),
             "Terrain domain boundaries");
         check(first.size() == 86, "45 baseline documents, 39 BOP placement documents, index and manifest");
         System.out.println("Definition reference checks passed.");
-    }
-
-    private static void restoreValues(JsonObject rock) {
-
-        var controls = rock.getAsJsonObject("values");
-        check(controls.size() == RockSurfaceSettings.COUNT, "All named rock controls exported");
-        var values = new JsonArray();
-        for (int index = 0; index < RockSurfaceSettings.COUNT; index++) {
-            values.add(controls.get(RockSurfaceSettings.controlId(index)));
-        }
-
-        rock.add("values", values);
     }
 
     private static void check(boolean condition, String message) {

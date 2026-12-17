@@ -10,9 +10,37 @@ import java.util.TreeMap;
 import net.minecraft.resources.Identifier;
 
 import com.whichonespink.rtg.surface.SurfaceBook.Rule;
-import com.whichonespink.rtg.surface.rock.MountainSnowCover;
 
-public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFirst) {
+public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFirst,
+                                 Underwater underwater) {
+
+    public TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFirst) {
+
+        this(mode, rock, snow, rockFirst, null);
+    }
+
+    public record Underwater(int reach, boolean mixes, boolean filler, boolean terrestrialFirst) {
+
+        public static final int MAX_REACH = 16;
+        public static final Underwater OFF = new Underwater(0, false, false, false);
+
+        public Underwater {
+
+            if (reach < 0 || reach > MAX_REACH) {
+                throw new IllegalArgumentException("Underwater reach must be between 0 and 16 blocks");
+            }
+        }
+    }
+
+    public Underwater shallows() {
+
+        return underwater == null ? Underwater.OFF : underwater;
+    }
+
+    public TerrestrialSurface underwater(Underwater value) {
+
+        return new TerrestrialSurface(mode, rock, snow, rockFirst, value);
+    }
 
     public enum Mode {INHERIT, EXTEND, REPLACE}
 
@@ -21,23 +49,27 @@ public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFi
     public TerrestrialSurface {
 
         Objects.requireNonNull(mode);
+        if (Underwater.OFF.equals(underwater)) {
+            underwater = null;
+        }
+
         rock = rock == null ? Rock.defaults() : rock;
         snow = snow == null ? Snow.defaults() : snow;
     }
 
     public TerrestrialSurface mode(Mode value) {
 
-        return new TerrestrialSurface(value, rock, snow, rockFirst);
+        return new TerrestrialSurface(value, rock, snow, rockFirst, underwater);
     }
 
     public TerrestrialSurface rock(Rock value) {
 
-        return new TerrestrialSurface(mode, value, snow, rockFirst);
+        return new TerrestrialSurface(mode, value, snow, rockFirst, underwater);
     }
 
     public TerrestrialSurface snow(Snow value) {
 
-        return new TerrestrialSurface(mode, rock, value, rockFirst);
+        return new TerrestrialSurface(mode, rock, value, rockFirst, underwater);
     }
 
     public record Options(Target target, String filler, int depth, List<String> eligibleFiller) {
@@ -131,7 +163,7 @@ public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFi
         }
     }
 
-    public record Snow(boolean climate, boolean relative, int height, MountainSnowCover line,
+    public record Snow(boolean climate, boolean relative, int height, SnowLineSettings line,
                        double variation, double scale, double coverage, double patchScale,
                        double detailScale, double detailStrength, TerrainConditions terrain) {
 
@@ -150,11 +182,11 @@ public record TerrestrialSurface(Mode mode, Rock rock, Snow snow, boolean rockFi
 
         public static Snow defaults() {
 
-            return new Snow(false, false, 190, new MountainSnowCover(false, 190, 336, -.45, .15, 48, 12, 3),
+            return new Snow(false, false, 190, new SnowLineSettings(false, 190, 336, -.45, .15, 48, 12, 3),
                 0, 32, 1, 32, 8, .2, null);
         }
 
-        public Snow line(MountainSnowCover value) {
+        public Snow line(SnowLineSettings value) {
 
             return new Snow(climate, relative, height, value, variation, scale, coverage, patchScale, detailScale,
                 detailStrength, terrain);

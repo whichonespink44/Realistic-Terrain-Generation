@@ -22,6 +22,7 @@ import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
 /**
@@ -98,10 +99,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         var terrain = RecipeBook.GSON.toJsonTree(tuning).getAsJsonObject();
         terrain.remove("world");
         var surface = terrain.remove("surface").getAsJsonObject();
-        surface.add("mountain", terrain.remove("mountain"));
         surface.add("oceanFloor", RecipeBook.GSON.toJsonTree(tuning.surface().oceanMaterials()));
         surface.add("undergroundRivers", UndergroundSurfaceDefinitions.document(tuning.world().undergroundRivers()));
-        RockControlDefinitions.named(surface);
         CoastalSurfaceDefinitions.split(terrain, surface);
         var result = new TreeMap<DefinitionKey, JsonObject>();
         result.put(key("surface"), surface);
@@ -126,7 +125,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         var surface = definitions.get(key("surface"));
         if (surface != null) {
-            RockControlDefinitions.named(surface);
             var terrain = definitions.get(key("terrain"));
             if (terrain != null) {
                 CoastalSurfaceDefinitions.split(terrain, surface);
@@ -149,8 +147,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             var surface = document(view, "surface");
             var underground = UndergroundSurfaceDefinitions.resolve(surface, baseline.world().undergroundRivers());
             CoastalSurfaceDefinitions.restore(terrain, surface);
-            RockControlDefinitions.saved(surface);
-            terrain.add("mountain", surface.remove("mountain"));
             if (baseline.surface().oceanFloor() == null && surface.has("oceanFloor")
                 && surface.get("oceanFloor").equals(documents.get(key("surface")).get("oceanFloor"))) {
                 surface.remove("oceanFloor");
@@ -173,10 +169,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             normalize(suppliedDocuments);
             for (String domain : DOMAINS) {
                 var supplied = suppliedDocuments.get(key(domain));
-                if (domain.equals("surface")) {
-                    RockControlDefinitions.named(supplied);
-                }
-
                 validateShape(supplied, normalized.get(key(domain)), domain);
                 validateReferences(normalized.get(key(domain)), documents.get(key(domain)), domain, "");
             }
@@ -199,7 +191,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                 }
             }
 
-            var graph = graph(normalized);
+            var graph = graph(normalized, tuning.surface().ground());
 
             if (!graph.equals(compiledGraph)) {
                 var prepared = TerrainCompilation.compile(registries, tuning, protectCaveEntrances);
@@ -226,7 +218,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
 
         if (value.isJsonObject()) {
-            boolean biomeMap = Set.of("surface/rocks", "surface/ground/biomes",
+            boolean biomeMap = Set.of("surface/ground/biomes",
                     "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow",
                     "surface/ground/initialSnow", "surface/ground/water/overrides",
                     "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
@@ -241,7 +233,16 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                     throw new IllegalArgumentException("Unknown biome " + entry.getKey() + " at " + path);
                 }
 
-                validateReferences(entry.getValue(), old, path + "/" + entry.getKey(), entry.getKey());
+                if (path.endsWith("/treatment/rock/dark")) {
+                    if (!BuiltInRegistries.BLOCK.containsKey(Identifier.parse(entry.getKey()))) {
+                        throw new IllegalArgumentException("Unknown rock " + entry.getKey() + " at " + path);
+                    }
+
+                    validateReferences(entry.getValue(), old, path + "/" + entry.getKey(), "block");
+                }
+                else {
+                    validateReferences(entry.getValue(), old, path + "/" + entry.getKey(), entry.getKey());
+                }
             }
         }
         else if (value.isJsonArray()) {
@@ -252,7 +253,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
             && (Set.of("block", "top", "filler", "woodBlock", "foliageBlock", "materials", "ground").contains(field)
             || (field.equals("blocks") && path.startsWith("surface/ground/initialSnow/"))
-            || path.endsWith("/regional/dark"))) {
+            || path.endsWith("/treatment/rock/base"))) {
             String id = value.getAsString();
             if (id.isEmpty()) {
                 return;
@@ -272,16 +273,26 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
     }
 
-    private static JsonObject graph(Map<DefinitionKey, JsonObject> documents) {
+    private static JsonObject graph(Map<DefinitionKey, JsonObject> documents, SurfaceBook book) {
 
         var result = documents.get(key("terrain")).deepCopy();
         var surface = documents.get(key("surface"));
         result.add("oceanFloor", surface.get("oceanFloor"));
         result.add("coastalCliffs", surface.get("coastalCliffs"));
-        result.add("mountain", surface.get("mountain"));
-        result.add("rocks", surface.get("rocks"));
-        result.add("base", surface.getAsJsonObject("ground").get("base"));
-        result.add("features", surface.getAsJsonObject("ground").get("features"));
+        var ground = surface.getAsJsonObject("ground");
+        result.add("base", ground.get("base"));
+        result.add("features", ground.get("features"));
+
+        // Mixes painted later can change without rebuilding the terrain graph.
+        var mixes = new JsonObject();
+        var biomes = ground.getAsJsonObject("biomes");
+        for (var entry : book.features().entrySet()) {
+            if (entry.getValue().compilesGroundMixes() && biomes.has(entry.getKey())) {
+                mixes.add(entry.getKey(), biomes.get(entry.getKey()));
+            }
+        }
+
+        result.add("mixes", mixes);
         return result;
     }
 
@@ -298,11 +309,6 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         if (supplied.isJsonObject()) {
             for (var entry : supplied.getAsJsonObject().entrySet()) {
-                // Saved experimental packs may still contain the retired warm palette.
-                if (path.startsWith("surface/") && path.endsWith("/regional") && entry.getKey().equals("warm")) {
-                    continue;
-                }
-
                 validateShape(entry.getValue(), normalized.getAsJsonObject().get(entry.getKey()),
                     path + "/" + entry.getKey());
             }

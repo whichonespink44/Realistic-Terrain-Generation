@@ -9,8 +9,6 @@ import com.google.gson.JsonObject;
 
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
-import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
-import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
@@ -100,19 +98,7 @@ public final class TerrainSettingsBuilder {
             router.add("ridges", routing);
         }
 
-        replaceCalcite(settings.getAsJsonObject("surface_rule"));
-        var inheritedSurface = settings.get("surface_rule");
-        var legacy = tuning.surface().ground().legacy();
-
-        settings.add("surface_rule",
-            BaseSurfaceRules.apply(settings.get("surface_rule"), legacy.base(),
-                settings.get("sea_level").getAsInt()));
-        settings.add("surface_rule", BiomeSurfaceRule.wrap(settings.get("surface_rule"),
-            settings.get("sea_level").getAsInt(), legacy));
-        settings.add("surface_rule",
-            RockSurfaceRules.apply(settings.get("surface_rule"), tuning.surface().rocks()));
-
-        settings.add("surface_rule", BiomeSurfaceRule.route(inheritedSurface, settings.get("surface_rule"),
+        settings.add("surface_rule", BiomeSurfaceRule.route(settings.get("surface_rule"),
             settings.get("sea_level").getAsInt(), tuning.surface().ground()));
         settings.add("surface_rule",
             OceanSurfaceRule.apply(settings.get("surface_rule"), settings.get("sea_level").getAsInt(),
@@ -165,23 +151,4 @@ public final class TerrainSettingsBuilder {
 
         return out;
     }
-
-    private static void replaceCalcite(JsonObject rule) {
-
-        if (rule.has("sequence")) {
-            for (JsonElement child : rule.getAsJsonArray("sequence")) {
-                replaceCalcite(child.getAsJsonObject());
-            }
-        }
-        else if (rule.has("if_true")) {
-            replaceCalcite(rule.getAsJsonObject("then_run"));
-        }
-        else if (rule.has("result_state")) {
-            JsonObject state = rule.getAsJsonObject("result_state");
-            if (state.get("Name").getAsString().equals("minecraft:calcite")) {
-                state.addProperty("Name", "minecraft:stone");
-            }
-        }
-    }
-
 }
