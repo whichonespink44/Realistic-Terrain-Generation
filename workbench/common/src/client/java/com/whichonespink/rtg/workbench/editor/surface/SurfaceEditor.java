@@ -985,6 +985,7 @@ public final class SurfaceEditor {
             }
         }
 
+        terrestrial.initialSnowControls();
         view.heading("Stepped snow");
         boolean snowEnabled = session.draft().surface().ground().steppedSnow(key);
         view.row("Stepped snow: " + (snowEnabled ? "ON" : "OFF"), () -> {

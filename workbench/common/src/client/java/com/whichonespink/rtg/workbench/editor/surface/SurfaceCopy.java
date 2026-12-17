@@ -7,7 +7,8 @@ import com.whichonespink.rtg.surface.TerrestrialSurface;
 enum SurfaceCopy {
 
     ALL("Whole terrestrial surface"), BASE("Top and filler"), MIXES("Surface mixes"),
-    COVER("Slope cover"), STRATA("Strata"), ROCK("Rock shading and mixes"), SNOW("Snow cover");
+    COVER("Slope cover"), STRATA("Strata"), ROCK("Rock shading and mixes"), SNOW("Snow cover"),
+    INITIAL_SNOW("Initial snowfall");
 
     final String label;
 
@@ -25,6 +26,13 @@ enum SurfaceCopy {
     }
 
     SurfaceBook copy(SurfaceBook book, String source, String destination) {
+
+        if (this == ALL || this == INITIAL_SNOW) {
+            book = book.initialSnow(destination, book.initialSnow(source));
+            if (this == INITIAL_SNOW) {
+                return book;
+            }
+        }
 
         var from = book.features(source);
         var to = book.features(destination);

@@ -98,8 +98,9 @@ public final class DefaultsPromotion {
         biomePaths(groups, comparable, current, List.of("surface", "ground", "base"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "features"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "steppedSnow"), "surfaces");
+        biomePaths(groups, comparable, current, List.of("surface", "ground", "initialSnow"), "surfaces");
         remainder(groups, comparable, current, List.of("surface", "ground"),
-            Set.of("biomes", "base", "features", "steppedSnow"), "global/surfaces");
+            Set.of("biomes", "base", "features", "steppedSnow", "initialSnow"), "global/surfaces");
         remainder(groups, comparable, current, List.of("surface"), Set.of("rocks", "ground"),
             "global/surfaces");
         biomePaths(groups, comparable, current, List.of("colours", "biomes"), "colours");

@@ -82,6 +82,15 @@ public final class DefaultsPromotionTest {
         check(DefaultsPromotion.selected(surfaceReview, Set.of("minecraft:frozen_peaks/surfaces"))
             .equals(surfaceChange), "Biome surface selection includes only its changed settings");
 
+        JsonObject initialChange = baseline.deepCopy();
+        var initial = initialChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("initialSnow");
+        initial.getAsJsonObject("minecraft:grove").addProperty("mode", "DISABLED");
+        var groveOnly = initialChange.deepCopy();
+        initial.getAsJsonObject("minecraft:frozen_peaks").addProperty("mode", "VANILLA");
+        var initialReview = DefaultsPromotion.review(fixture, new Gson().fromJson(initialChange, GenerationSettings.class));
+        check(DefaultsPromotion.selected(initialReview, Set.of("minecraft:grove/surfaces")).equals(groveOnly),
+            "Initial snowfall can be promoted for one biome");
+
         JsonObject snowChange = baseline.deepCopy();
         JsonObject snow = snowChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("steppedSnow");
         snow.addProperty("minecraft:snowy_slopes", false);

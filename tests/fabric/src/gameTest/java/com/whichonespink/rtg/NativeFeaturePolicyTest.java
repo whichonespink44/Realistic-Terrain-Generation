@@ -58,7 +58,7 @@ public final class NativeFeaturePolicyTest {
         try {
             for (boolean restore : List.of(false, true)) {
                 boolean suppress = !restore;
-                var features = new FeaturePolicies(suppress, suppress, suppress, true, true, true, true, suppress);
+                var features = new FeaturePolicies(suppress, suppress, suppress, true, true, true, suppress);
                 var exposure = new ExposurePolicies(suppress, suppress, suppress, true, true);
                 settingsField.set(null, new WorldgenSettings(savedSettings.suppressAzaleaTreeGen(),
                     savedSettings.suppressAzaleaMarker(), savedSettings.worldCreation(),

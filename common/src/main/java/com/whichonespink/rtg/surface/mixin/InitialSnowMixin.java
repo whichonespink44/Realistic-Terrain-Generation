@@ -16,9 +16,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.generation.GenerationIdentity;
-import com.whichonespink.rtg.surface.InitialSnow;
+import com.whichonespink.rtg.surface.SurfaceRuntime;
 
-/** Filters generation snow after vanilla eligibility, leaving weather and water freezing alone. */
+/**
+ * Filters generation snow after vanilla eligibility, leaving weather and water freezing alone.
+ */
 @Mixin(SnowAndFreezeFeature.class)
 public class InitialSnowMixin {
 
@@ -44,6 +46,12 @@ public class InitialSnowMixin {
             return false;
         }
 
-        return InitialSnow.allowsLayer(at, ground, features.restrictInitialJaggedPeaksSnow());
+        var key = at.unwrapKey().orElse(null);
+        if (key == null) {
+            return true;
+        }
+
+        var book = SurfaceRuntime.book(context.level(), context.chunkGenerator());
+        return book.initialSnow(key.identifier().toString()).allowsLayer(ground);
     }
 }

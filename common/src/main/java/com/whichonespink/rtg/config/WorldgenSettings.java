@@ -93,7 +93,6 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
                 protect_surface_from_carvers: false,
                 protect_surface_from_ravines: true,
                 suppress_initial_iceberg_snow: true,
-                restrict_initial_jagged_peaks_snow: true,
                 suppress_vanilla_icebergs: true,
             },
         }
@@ -148,7 +147,7 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
         Resource ores are unaffected. Detailed deposit authoring stays in data definitions.
         protect_surface_from_carvers: default false. True protects the surface from cave carvers and noise-cave entrances.
         protect_surface_from_ravines: default true. Protects the surface from the canyon carver; underground ravines remain.
-        suppress_initial_iceberg_snow and restrict_initial_jagged_peaks_snow affect generation snow only.
+        suppress_initial_iceberg_snow affects generation snow only.
         Weather and player-placed snow are unchanged.
         suppress_vanilla_icebergs: false restores native icebergs and blue ice.
         Enabling native icebergs alongside RTG iceberg brushes can generate both.
@@ -215,9 +214,6 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
             "Protect the surface from canyon carvers. Underground ravines remain. Default true.");
         help.put("features.suppress_initial_iceberg_snow",
             "Apply RTG iceberg snow suppression during generation. Weather and player-placed snow are unaffected.");
-        help.put("features.restrict_initial_jagged_peaks_snow",
-            "Restrict initial snow in Jagged Peaks, Frozen Peaks and Grove to snow blocks. "
-                + "Weather and player-placed snow are unaffected.");
         help.put("features.suppress_vanilla_icebergs",
             "Suppress native icebergs and blue ice. False can generate native icebergs alongside RTG iceberg brushes.");
         help.put("regional_decoration.size",

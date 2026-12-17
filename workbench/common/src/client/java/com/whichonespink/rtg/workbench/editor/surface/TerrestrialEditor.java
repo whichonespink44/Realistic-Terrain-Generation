@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.workbench.editor.surface;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
@@ -10,6 +11,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.whichonespink.rtg.biome.BiomeIds;
+import com.whichonespink.rtg.surface.InitialSnow;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceBook.Rule;
 import com.whichonespink.rtg.surface.TerrestrialSurface;
@@ -23,7 +25,7 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 final class TerrestrialEditor {
 
-    private enum Page {MAIN, COPY, ROCK, DARK, FILLER, ELIGIBLE}
+    private enum Page {MAIN, COPY, ROCK, DARK, FILLER, ELIGIBLE, SNOW_BLOCKS}
 
     private final WorkbenchEditingSession session;
     private final SurfaceEditorView view;
@@ -396,6 +398,73 @@ final class TerrestrialEditor {
         open(Page.ELIGIBLE);
     }
 
+    void initialSnowControls() {
+
+        var snow = book().initialSnow(key());
+        view.heading("Initial snowfall");
+        String label = switch (snow.mode()) {
+            case VANILLA -> "Vanilla";
+            case DISABLED -> "Disabled";
+            case SNOW_BLOCKS_ONLY -> "Snow blocks only";
+            case ALLOWED_BLOCKS -> "Allowed blocks";
+            case EXCLUDED_BLOCKS -> "Excluded blocks";
+        };
+        view.row("Placement: " + label + " (cycle)", this::cycleInitialSnow);
+        view.note("Filters natural snow layers during generation. Weather, snow brushes and stepped snow are separate.");
+        if (snow.mode() == InitialSnow.Mode.ALLOWED_BLOCKS || snow.mode() == InitialSnow.Mode.EXCLUDED_BLOCKS) {
+            view.row("Select ground blocks (" + snow.blocks().size() + ")", this::snowBlocks);
+            if (snow.blocks().isEmpty()) {
+                if (snow.mode() == InitialSnow.Mode.ALLOWED_BLOCKS) {
+                    view.note("No blocks selected. No initial snow layers will form.");
+                }
+                else {
+                    view.note("No blocks excluded. Vanilla snow placement applies.");
+                }
+            }
+
+            for (String id : snow.blocks()) {
+                view.row("Remove " + id, new SnowBlockChoice(id));
+            }
+        }
+    }
+
+    private void cycleInitialSnow() {
+
+        var snow = book().initialSnow(key());
+        var modes = InitialSnow.Mode.values();
+        var next = modes[(snow.mode().ordinal() + 1) % modes.length];
+        save(book().initialSnow(key(), new InitialSnow(next, snow.blocks())));
+        view.rebuildEditor();
+    }
+
+    private void snowBlocks() {
+
+        open(Page.SNOW_BLOCKS);
+    }
+
+    private final class SnowBlockChoice implements Runnable {
+
+        private final String id;
+
+        SnowBlockChoice(String id) {
+
+            this.id = id;
+        }
+
+        @Override
+        public void run() {
+
+            var snow = book().initialSnow(key());
+            var blocks = new LinkedHashSet<>(snow.blocks());
+            if (!blocks.remove(id)) {
+                blocks.add(id);
+            }
+
+            save(book().initialSnow(key(), new InitialSnow(snow.mode(), blocks)));
+            view.rebuildEditor();
+        }
+    }
+
     private void copy() {
 
         open(Page.COPY);
@@ -424,7 +493,7 @@ final class TerrestrialEditor {
             return false;
         }
 
-        view.row("< Cancel", this::close);
+        view.row(page == Page.SNOW_BLOCKS ? "< Done" : "< Cancel", this::close);
         if (page == Page.COPY) {
             copyPage();
             return true;
@@ -435,7 +504,7 @@ final class TerrestrialEditor {
             return true;
         }
 
-        if (page != Page.ELIGIBLE) {
+        if (page != Page.ELIGIBLE && page != Page.SNOW_BLOCKS) {
             view.row("Inherit", new Choice(""));
         }
 
@@ -445,6 +514,12 @@ final class TerrestrialEditor {
         for (var id : new TreeSet<>(BuiltInRegistries.BLOCK.keySet())) {
             String name = BuiltInRegistries.BLOCK.getValue(id).getName().getString();
             if (id.toString().contains(query) || name.toLowerCase(Locale.ROOT).contains(query)) {
+                if (page == Page.SNOW_BLOCKS) {
+                    String mark = book().initialSnow(key()).blocks().contains(id.toString()) ? "[ON] " : "";
+                    view.row(mark + name + " / " + id, new SnowBlockChoice(id.toString()));
+                    continue;
+                }
+
                 var choice = new Choice(id.toString());
                 if (page == Page.ELIGIBLE) {
                     String mark = options().eligibleFiller().contains(id.toString()) ? "[ON] " : "";
@@ -520,7 +595,7 @@ final class TerrestrialEditor {
 
         if (section == null) {
             for (var part : SurfaceCopy.values()) {
-                if (current() != null || part == SurfaceCopy.ALL) {
+                if (current() != null || part == SurfaceCopy.ALL || part == SurfaceCopy.INITIAL_SNOW) {
                     view.row(part.label, new SectionChoice(part, this));
                 }
             }
@@ -533,6 +608,7 @@ final class TerrestrialEditor {
         var keys = new TreeSet<>(book().features().keySet());
         keys.addAll(book().base().keySet());
         keys.addAll(book().biomes().keySet());
+        keys.addAll(book().initialSnow().keySet());
         for (String id : keys) {
             if (!key().equals(id) && id.contains(search.strip().toLowerCase(Locale.ROOT))
                 && section.available(book().features(id))) {

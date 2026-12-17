@@ -3666,6 +3666,20 @@
         }
       }
     },
+    "initialSnow": {
+      "minecraft:frozen_peaks": {
+        "blocks": [],
+        "mode": "SNOW_BLOCKS_ONLY"
+      },
+      "minecraft:grove": {
+        "blocks": [],
+        "mode": "SNOW_BLOCKS_ONLY"
+      },
+      "minecraft:jagged_peaks": {
+        "blocks": [],
+        "mode": "SNOW_BLOCKS_ONLY"
+      }
+    },
     "steppedSnow": {
       "minecraft:jagged_peaks": false,
       "minecraft:snowy_plains": true,

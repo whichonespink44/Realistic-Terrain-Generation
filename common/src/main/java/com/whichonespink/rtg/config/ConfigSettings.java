@@ -60,8 +60,6 @@ public final class ConfigSettings {
             new JsonPrimitive(false), 0, 0),
         new ConfigSetting("worldgen", "generation", "features.suppress_initial_iceberg_snow", true,
             new JsonPrimitive(true), 0, 0),
-        new ConfigSetting("worldgen", "generation", "features.restrict_initial_jagged_peaks_snow", false,
-            new JsonPrimitive(true), 0, 0),
         new ConfigSetting("worldgen", "generation", "features.suppress_vanilla_icebergs", true, new JsonPrimitive(true),
             0, 0),
         new ConfigSetting("worldgen", "generation", "features.protect_surface_from_ravines", false,

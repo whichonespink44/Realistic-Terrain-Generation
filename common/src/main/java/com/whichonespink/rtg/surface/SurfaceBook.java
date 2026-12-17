@@ -15,17 +15,18 @@ import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.surface.water.WaterSurfaces;
 
 /**
- * Stores per-biome ground mixes, base top and filler overrides, water treatments and stepped-snow choices.
+ * Stores per-biome ground mixes, base top and filler overrides, water treatments and snow choices.
  * It's the configured-feature payload read by SurfaceRuntime and is also embedded in authoring settings.
  *
  * <p>Mix lists retain their authored order, with at most 32 rules per biome. An absent mix or base override
- * leaves the existing surface available. Missing snow choices use the snowy-plains and snowy-slopes defaults.
+ * leaves the existing surface available. Missing initial snowfall settings leave vanilla placement intact.
  * Collections are copied on construction, and edits return a new book. Rule IDs also contribute to mix noise
  * seeds, so changing an ID changes the pattern even when its controls stay the same.
  */
 public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
                           Map<String, Boolean> steppedSnow,
-                          Map<String, BiomeSurfaceSettings> features) implements FeatureConfiguration {
+                          Map<String, BiomeSurfaceSettings> features,
+                          Map<String, InitialSnow> initialSnow) implements FeatureConfiguration {
 
     public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(
         d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class),
@@ -37,6 +38,24 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
         this(biomes, water, base, steppedSnow, null);
     }
 
+    public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
+                       Map<String, Boolean> steppedSnow, Map<String, BiomeSurfaceSettings> features) {
+
+        this(biomes, water, base, steppedSnow, features, Map.of());
+    }
+
+    public InitialSnow initialSnow(String biome) {
+
+        return initialSnow.getOrDefault(biome, InitialSnow.VANILLA);
+    }
+
+    public SurfaceBook initialSnow(String biome, InitialSnow value) {
+
+        var copy = new TreeMap<>(initialSnow);
+        copy.put(biome, value);
+        return new SurfaceBook(biomes, water, base, steppedSnow, features, copy);
+    }
+
     public BiomeSurfaceSettings features(String biome) {
 
         return features.getOrDefault(biome, BiomeSurfaceSettings.defaults());
@@ -46,7 +65,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var copy = new TreeMap<>(features);
         copy.put(biome, value);
-        return new SurfaceBook(biomes, water, base, steppedSnow, copy);
+        return new SurfaceBook(biomes, water, base, steppedSnow, copy, initialSnow);
     }
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base) {
@@ -65,6 +84,11 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
     }
 
     public SurfaceBook {
+
+        initialSnow = initialSnow == null ? Map.of() : Map.copyOf(initialSnow);
+        for (String key : initialSnow.keySet()) {
+            net.minecraft.resources.Identifier.parse(key);
+        }
 
         features = features == null ? Map.of() : Map.copyOf(features);
         for (String key : features.keySet()) {
@@ -112,7 +136,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             return this;
         }
 
-        return new SurfaceBook(biomes, water, bases, steppedSnow, remaining);
+        return new SurfaceBook(biomes, water, bases, steppedSnow, remaining, initialSnow);
     }
 
     public static SurfaceBook empty() {
@@ -129,12 +153,12 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(biomes);
         m.put(biome, rules);
-        return new SurfaceBook(m, water, base, steppedSnow, features);
+        return new SurfaceBook(m, water, base, steppedSnow, features, initialSnow);
     }
 
     public SurfaceBook water(WaterSurfaces v) {
 
-        return new SurfaceBook(biomes, v, base, steppedSnow, features);
+        return new SurfaceBook(biomes, v, base, steppedSnow, features, initialSnow);
     }
 
     public Base base(String biome) {
@@ -152,7 +176,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             m.put(biome, value);
         }
 
-        return new SurfaceBook(biomes, water, m, steppedSnow, features);
+        return new SurfaceBook(biomes, water, m, steppedSnow, features, initialSnow);
     }
 
     public boolean steppedSnow(String biome) {
@@ -164,7 +188,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(steppedSnow);
         m.put(biome, enabled);
-        return new SurfaceBook(biomes, water, base, m, features);
+        return new SurfaceBook(biomes, water, base, m, features, initialSnow);
     }
 
     public record Base(String top, String filler, int depth, Boolean mixesOnly) {

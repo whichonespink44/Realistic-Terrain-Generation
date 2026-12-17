@@ -28674,6 +28674,20 @@
             "rockFirst": false
           }
         }
+      },
+      "initialSnow": {
+        "minecraft:frozen_peaks": {
+          "mode": "SNOW_BLOCKS_ONLY",
+          "blocks": []
+        },
+        "minecraft:grove": {
+          "mode": "SNOW_BLOCKS_ONLY",
+          "blocks": []
+        },
+        "minecraft:jagged_peaks": {
+          "mode": "SNOW_BLOCKS_ONLY",
+          "blocks": []
+        }
       }
     }
   }

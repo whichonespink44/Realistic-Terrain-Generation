@@ -11,12 +11,12 @@ package com.whichonespink.rtg.config;
  */
 public record FeaturePolicies(boolean suppressSandDisks, boolean suppressClayDisks, boolean suppressGravelDisks,
                               boolean restrictStoneDeposits, boolean protectSurfaceFromCarvers,
-                              boolean suppressInitialIcebergSnow, boolean restrictInitialJaggedPeaksSnow,
+                              boolean suppressInitialIcebergSnow,
                               boolean suppressVanillaIcebergs) {
 
     public static FeaturePolicies defaults() {
 
-        return new FeaturePolicies(true, true, true, true, false, true, true, true);
+        return new FeaturePolicies(true, true, true, true, false, true, true);
     }
 
     public static FeaturePolicies read(ConfigValues values) {
@@ -24,7 +24,7 @@ public record FeaturePolicies(boolean suppressSandDisks, boolean suppressClayDis
         return new FeaturePolicies(values.bool("suppress_sand_disks", true), values.bool("suppress_clay_disks", true),
             values.bool("suppress_gravel_disks", true), values.bool("suppress_non_ore_deposits", true),
             values.bool("protect_surface_from_carvers", false), values.bool("suppress_initial_iceberg_snow", true),
-            values.bool("restrict_initial_jagged_peaks_snow", true), values.bool("suppress_vanilla_icebergs", true));
+            values.bool("suppress_vanilla_icebergs", true));
     }
 
     public boolean restores(String feature) {

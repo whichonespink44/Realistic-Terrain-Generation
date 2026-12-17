@@ -49,8 +49,6 @@
   "rtg.config.setting.worldgen.features.protect_surface_from_carvers.help": "Protects the surface from ordinary cave carvers and noise-cave entrances. Ravines have a separate control.",
   "rtg.config.setting.worldgen.features.suppress_initial_iceberg_snow": "Allow initial iceberg snow",
   "rtg.config.setting.worldgen.features.suppress_initial_iceberg_snow.help": "Affects generation snow only; weather and player-placed snow are unchanged.",
-  "rtg.config.setting.worldgen.features.restrict_initial_jagged_peaks_snow": "Restrict initial mountain snow",
-  "rtg.config.setting.worldgen.features.restrict_initial_jagged_peaks_snow.help": "Restricts initial Jagged Peaks and Frozen Peaks snow to snow-block ground; weather is unchanged.",
   "rtg.config.setting.worldgen.features.suppress_vanilla_icebergs": "Allow vanilla icebergs",
   "rtg.config.setting.worldgen.features.suppress_vanilla_icebergs.help": "Enabling alongside RTG iceberg brushes can generate both.",
   "rtg.config.setting.client.snowLayerSmoothLightingFix": "Smooth snow lighting",

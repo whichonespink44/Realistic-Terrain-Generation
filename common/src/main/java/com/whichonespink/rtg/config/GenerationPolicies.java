@@ -37,7 +37,7 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
     public static GenerationPolicies directorsCut() {
 
         return new GenerationPolicies(true, false,
-            new FeaturePolicies(true, true, true, true, true, true, true, true),
+            new FeaturePolicies(true, true, true, true, true, true, true),
             new StructurePolicies(true, false, true, true, true, true),
             new ExposurePolicies(true, true, true, true, true), true);
     }
@@ -71,7 +71,6 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
         featureValues.addProperty("suppress_non_ore_deposits", features.restrictStoneDeposits());
         featureValues.addProperty("protect_surface_from_carvers", features.protectSurfaceFromCarvers());
         featureValues.addProperty("suppress_initial_iceberg_snow", features.suppressInitialIcebergSnow());
-        featureValues.addProperty("restrict_initial_jagged_peaks_snow", features.restrictInitialJaggedPeaksSnow());
         featureValues.addProperty("suppress_vanilla_icebergs", features.suppressVanillaIcebergs());
         featureValues.addProperty("suppress_exposed_water_springs", exposure.suppressWaterSprings());
         featureValues.addProperty("suppress_exposed_lava_springs", exposure.suppressLavaSprings());
@@ -96,8 +95,6 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
                 bool(features, "suppress_non_ore_deposits", fallback.features().restrictStoneDeposits()),
                 bool(features, "protect_surface_from_carvers", fallback.features().protectSurfaceFromCarvers()),
                 bool(features, "suppress_initial_iceberg_snow", fallback.features().suppressInitialIcebergSnow()),
-                bool(features, "restrict_initial_jagged_peaks_snow",
-                    fallback.features().restrictInitialJaggedPeaksSnow()),
                 bool(features, "suppress_vanilla_icebergs", fallback.features().suppressVanillaIcebergs())),
             new StructurePolicies(
                 bool(structures, "suppress_exposed_trail_ruins", fallback.structures().suppressExposedTrailRuins()),

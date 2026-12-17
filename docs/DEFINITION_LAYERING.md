@@ -532,3 +532,33 @@ convert the arctangent of the ratio to degrees and set `degrees` to `true`.
 The default cover already uses degrees.
 
 Changes apply to newly generated or regenerated chunks after world startup.
+
+## Initial snowfall
+
+In `rtg:surface` / `rtg:settings`, set `/ground/initialSnow/<biome ID>` to filter
+the snow layers Minecraft places during generation. For example, to keep stone
+and tuff bare in Grove, set `/ground/initialSnow/minecraft:grove` to
+
+```json
+{
+  "mode": "EXCLUDED_BLOCKS",
+  "blocks": ["minecraft:stone", "minecraft:tuff"]
+}
+```
+
+- `VANILLA` leaves eligible layers alone. This is the default for an absent entry.
+- `DISABLED` prevents all initial layers.
+- `SNOW_BLOCKS_ONLY` permits layers only on `minecraft:snow_block`.
+- `ALLOWED_BLOCKS` permits layers only on listed blocks. An empty list permits none.
+- `EXCLUDED_BLOCKS` skips listed blocks. An empty list excludes nothing.
+
+Use registered block IDs. Only the two list modes consult `blocks`. Vanilla
+snow eligibility and the separate iceberg filter still apply. These settings
+leave terrain snow cover, stepped snow, snow brushes, water freezing and later
+weather unchanged.
+
+The biome tag `rtg:initial_snow_on_snow_blocks` and the worldgen switch
+`features.restrict_initial_jagged_peaks_snow` have been retired. Grove, Jagged
+Peaks and Frozen Peaks now each specify `SNOW_BLOCKS_ONLY`. To reproduce the
+old opt-out, set each to `{"mode":"VANILLA","blocks":[]}`. Apply changes to
+freshly generated or regenerated chunks.

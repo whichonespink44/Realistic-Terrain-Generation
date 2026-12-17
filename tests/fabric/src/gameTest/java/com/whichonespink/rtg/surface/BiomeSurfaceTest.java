@@ -468,9 +468,9 @@ public final class BiomeSurfaceTest {
 
                     test.assertTrue(chunk.getBlockState(pos.set(bx, top - 9, bz)).is(Blocks.STONE),
                         "Stone below the snowpack");
-                    test.assertTrue(InitialSnow.allowsLayer(biome, surface, true) == surface.is(Blocks.SNOW_BLOCK),
+                    test.assertTrue(ground.initialSnow(id).allowsLayer(surface) == surface.is(Blocks.SNOW_BLOCK),
                         "Initial Grove snow only settles on snow blocks");
-                    test.assertTrue(InitialSnow.allowsLayer(biome, surface, false), "Grove snow restriction opt-out");
+                    test.assertTrue(InitialSnow.VANILLA.allowsLayer(surface), "Grove snow restriction opt-out");
                 }
             }
         }
@@ -492,6 +492,30 @@ public final class BiomeSurfaceTest {
     }
 
     @GameTest
+    public void initialSnowFilters(GameTestHelper test) {
+
+        String id = "minecraft:grove";
+        var stone = Blocks.STONE.defaultBlockState();
+        var snow = Blocks.SNOW_BLOCK.defaultBlockState();
+        var allowed = new InitialSnow(InitialSnow.Mode.ALLOWED_BLOCKS, Set.of("stone"));
+        var excluded = new InitialSnow(InitialSnow.Mode.EXCLUDED_BLOCKS, allowed.blocks());
+        var original = SurfaceBook.empty().initialSnow(id, allowed);
+        var book = original.steppedSnow(id, true).initialSnow("minecraft:plains", excluded);
+        var json = SurfaceBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow();
+        var decoded = SurfaceBook.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        test.assertTrue(decoded.equals(book) && decoded.steppedSnow(id), "Independent snow settings round trip");
+        test.assertTrue(decoded.initialSnow(id).allowsLayer(stone) && !allowed.allowsLayer(snow), "Allowed ground");
+        test.assertTrue(!excluded.allowsLayer(stone) && excluded.allowsLayer(snow), "Excluded ground");
+        test.assertTrue(original.initialSnow("minecraft:plains").allowsLayer(stone), "Unconfigured uses vanilla");
+        test.assertTrue(!new InitialSnow(InitialSnow.Mode.DISABLED, Set.of()).allowsLayer(snow), "Disable layers");
+        test.assertTrue(!new InitialSnow(InitialSnow.Mode.ALLOWED_BLOCKS, Set.of()).allowsLayer(stone),
+            "Empty allow list rejects all");
+        test.assertTrue(new InitialSnow(InitialSnow.Mode.EXCLUDED_BLOCKS, Set.of()).allowsLayer(stone),
+            "Empty exclusion list permits all");
+        test.succeed();
+    }
+
+    @GameTest
     public void peaksSnowAndOpenings(GameTestHelper test) throws Exception {
 
         var registry = test.getLevel().registryAccess();
@@ -508,13 +532,14 @@ public final class BiomeSurfaceTest {
         for (var key : List.of(Biomes.JAGGED_PEAKS, Biomes.FROZEN_PEAKS, Biomes.STONY_PEAKS, Biomes.SNOWY_SLOPES)) {
             var biome = biomes.getOrThrow(key);
             boolean restricted = key.equals(Biomes.JAGGED_PEAKS) || key.equals(Biomes.FROZEN_PEAKS);
-            test.assertTrue(InitialSnow.allowsLayer(biome, Blocks.SNOW_BLOCK.defaultBlockState(), true),
+            var policy = settings.surface().ground().initialSnow(key.identifier().toString());
+            test.assertTrue(policy.allowsLayer(Blocks.SNOW_BLOCK.defaultBlockState()),
                 "Painted snow accepts initial layers in " + key);
             for (var block : List.of(Blocks.STONE, Blocks.PACKED_ICE, Blocks.BLUE_ICE)) {
                 var ground = block.defaultBlockState();
-                test.assertTrue(InitialSnow.allowsLayer(biome, ground, true) == !restricted,
+                test.assertTrue(policy.allowsLayer(ground) == !restricted,
                     "Initial snow restriction on " + block + " in " + key);
-                test.assertTrue(InitialSnow.allowsLayer(biome, ground, false), "Initial snow opt-out in " + key);
+                test.assertTrue(InitialSnow.VANILLA.allowsLayer(ground), "Initial snow opt-out in " + key);
             }
 
             var manager = new BiomeManager(new FixedBiomes(biome), 0);

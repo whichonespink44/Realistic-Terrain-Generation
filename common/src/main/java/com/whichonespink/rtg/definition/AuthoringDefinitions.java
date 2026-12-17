@@ -227,7 +227,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
 
         if (value.isJsonObject()) {
             boolean biomeMap = Set.of("surface/rocks", "surface/ground/biomes",
-                    "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow", "surface/ground/water/overrides",
+                    "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow",
+                    "surface/ground/initialSnow", "surface/ground/water/overrides",
                     "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
                 .contains(path);
             for (var entry : value.getAsJsonObject().entrySet()) {
@@ -250,6 +251,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
         else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
             && (Set.of("block", "top", "filler", "woodBlock", "foliageBlock", "materials", "ground").contains(field)
+            || (field.equals("blocks") && path.startsWith("surface/ground/initialSnow/"))
             || path.endsWith("/regional/dark"))) {
             String id = value.getAsString();
             if (id.isEmpty()) {

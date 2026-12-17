@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
@@ -13,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.InitialSnow;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -444,6 +446,47 @@ public final class WorkbenchEditorsTest {
 
         view.clear();
         editor.buildBiome();
+        var surface = session.draft().surface();
+        var beforeCopy = surface.ground().initialSnow("minecraft:grove",
+            new InitialSnow(InitialSnow.Mode.SNOW_BLOCKS_ONLY, Set.of()));
+        session.edit(session.draft().withSurface(surface.ground(beforeCopy)));
+        click(view, editor, "Copy surface or section...");
+        click(view, editor, "Initial snowfall");
+        click(view, editor, "minecraft:grove");
+        click(view, editor, "Confirm replacement");
+        var grove = beforeCopy.initialSnow("minecraft:grove");
+        check(session.draft().surface().ground().equals(beforeCopy.initialSnow(key, grove)),
+            "Copy initial snowfall without changing the rest of the surface");
+        click(view, editor, "Placement: Snow blocks only (cycle)");
+        click(view, editor, "Placement: Allowed blocks (cycle)");
+        click(view, editor, "Placement: Excluded blocks (cycle)");
+        click(view, editor, "Placement: Vanilla (cycle)");
+        click(view, editor, "Placement: Disabled (cycle)");
+        click(view, editor, "Placement: Snow blocks only (cycle)");
+        click(view, editor, "Select ground blocks (0)");
+        view.clear();
+        editor.buildBiome();
+        String stoneRow = "";
+        for (String row : view.rows.keySet()) {
+            if (row.endsWith(" / minecraft:stone")) {
+                stoneRow = row;
+                break;
+            }
+        }
+
+        check(!stoneRow.isEmpty(), "Snow picker offers registered blocks");
+        view.rows.get(stoneRow).run();
+        click(view, editor, "< Done");
+        click(view, editor, "Placement: Allowed blocks (cycle)");
+        check(session.draft().surface().ground().initialSnow(key).blocks().contains("minecraft:stone"),
+            "Snow filters preserve the selection when switching modes");
+        check(session.draft().surface().ground().initialSnow("minecraft:grove").equals(grove),
+            "Editing a copy leaves the source untouched");
+        click(view, editor, "Remove minecraft:stone");
+        click(view, editor, "Placement: Excluded blocks (cycle)");
+        view.clear();
+        editor.buildBiome();
+        check(!view.rows.containsKey("Select ground blocks (0)"), "Vanilla hides the ground picker");
         String snowLabel = session.draft().surface().ground().steppedSnow(
             key) ? "Stepped snow: ON" : "Stepped snow: OFF";
         boolean oldSnow = session.draft().surface().ground().steppedSnow(key);
