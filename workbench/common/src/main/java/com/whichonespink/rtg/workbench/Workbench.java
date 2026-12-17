@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.server.level.TicketType;
 
 import com.whichonespink.rtg.workbench.diagnostics.CacheDiagnostics;
+import com.whichonespink.rtg.workbench.diagnostics.Excavation;
 import com.whichonespink.rtg.workbench.diagnostics.PerformanceRecording;
 import com.whichonespink.rtg.workbench.map.MapChunkCoverage;
 import com.whichonespink.rtg.workbench.nursery.TreeNursery;
@@ -31,6 +32,7 @@ public final class Workbench {
         registerTicket.run();
         ChunkPregenerator.register(hooks, ticket);
         MapChunkCoverage.register(hooks);
+        Excavation.register(hooks);
     }
 
     private Workbench() {

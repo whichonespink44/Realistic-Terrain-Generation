@@ -153,3 +153,16 @@ Layer Cover has two modes. **Scattered patches** retains the original attempts, 
 Coverage mode ignores attempts, scatter, patch strength and layer-thickness controls; these settings are retained when switching back. Biome and regional selection, placement filters, bank targets and water-edge restrictions remain active. A positive snow material weight is required. The brush runs after vegetation so plants placed later in the recipe are also preserved. Ground must pass the biome's normal snow eligibility and block survival checks.
 
 Coverage changes initial generation only. Vanilla weather and exposed-ground snowfall remain unchanged, so a skipped position in a clearing can still receive vanilla snow. Existing chunks are not revisited. Other snow mods may require additional compatibility testing.
+
+## Inspecting deposits
+
+In a disposable world, fly to the centre of the deposit and run
+`/rtg excavate 60 minecraft:powder_snow`. This permanently clears other blocks
+inside a 60-block sphere centred on your starting block, including blocks below
+your feet. There is no undo. Use creative flight or spectator mode.
+
+The command requires game master permissions, a radius of 1–128 and one registered
+block ID. It keeps every state of that block. The entire sphere must be loaded.
+Stay nearby until the completion message. Leaving or unloading chunks can stop
+the job partway through. Normal updates such as flowing water can change the area
+afterwards.

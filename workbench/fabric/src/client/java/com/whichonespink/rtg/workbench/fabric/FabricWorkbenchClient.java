@@ -13,5 +13,6 @@ public final class FabricWorkbenchClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         WorkbenchClient.register(FabricWorkbenchClientHooks.INSTANCE);
+        FabricExcavation.register();
     }
 }

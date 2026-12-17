@@ -20,6 +20,8 @@ import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.Bootstrap;
@@ -119,8 +121,22 @@ public final class WorkbenchLifecycleTest {
         var hooks = new CapturedHooks();
         Workbench.register(hooks, new TicketRegistration(hooks), WorkbenchLifecycleTest::unavailableTicket);
         check(hooks.order.equals(List.of("tick", "stopping", "starting", "started", "stopped",
-                "started", "stopped", "join", "ticket", "started", "tick", "stopping", "stopped", "load", "unload")),
+                "started", "stopped", "join", "ticket", "started", "tick", "stopping", "stopped", "load", "unload",
+                "commands", "tick", "stopped")),
             "bootstrap keeps ticket registration between nursery and pregeneration hooks");
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        var dispatcher = new CommandDispatcher<CommandSourceStack>();
+        var registry = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        hooks.commands.getFirst().register(dispatcher, Commands.createValidationContext(registry),
+            Commands.CommandSelection.ALL);
+        var excavate = dispatcher.getRoot().getChild("rtg").getChild("excavate");
+        var radius = (ArgumentCommandNode<?, ?>) excavate.getChild("radius");
+        var bounds = (IntegerArgumentType) radius.getType();
+        check(bounds.getMinimum() == 1 && bounds.getMaximum() == 128, "Excavation radius is bounded");
+        check(radius.getCommand() == null && radius.getChild("keep").getCommand() != null,
+            "Excavation requires an explicit block to keep");
+
         try (var stream = Workbench.class.getResourceAsStream("Workbench.class")) {
             String bytecode = new String(stream.readAllBytes(), StandardCharsets.ISO_8859_1);
             check(!bytecode.contains("net/fabricmc/") && !bytecode.contains("workbench/fabric/")
