@@ -13,8 +13,10 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
+import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
 import com.whichonespink.rtg.surface.SurfaceMaterial;
+import com.whichonespink.rtg.surface.SurfaceRuntime;
 import com.whichonespink.rtg.surface.biome.SurfaceBleed;
 import com.whichonespink.rtg.surface.water.WaterlineStoneCaps;
 
@@ -49,6 +51,9 @@ public class IcebergSurfaceScopeMixin {
         SurfaceMaterial.REGION.set(w);
         try {
             original.call(w, structures, random, chunk);
+            if (GenerationIdentity.rtg(generator)) {
+                SurfaceRuntime.paintExtensions(w, chunk, SurfaceRuntime.book(w, generator), blend);
+            }
         }
         finally {
             if (previousRegion == null) {

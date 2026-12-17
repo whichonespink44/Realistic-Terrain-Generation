@@ -17,11 +17,13 @@ import com.whichonespink.rtg.decoration.DecorationEngine;
 import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.surface.SnowSurfacePainter;
+import com.whichonespink.rtg.surface.SurfaceRuntime;
 
 /**
  * Connects RTG surface painting and recipe execution to the native decoration pass.
  *
- * <p>For RTG generators, it paints the initial surfaces and installs a chunk context around native
+ * <p>For RTG generators, it repairs water edges and installs a chunk context around native
  * decoration. Feature-seed calls notify DecorationEngine of stage transitions without changing their
  * seed arguments. Any remaining brush phases run after the native pass returns.
  *
@@ -34,13 +36,14 @@ public class DecorationGeneratorMixin {
     @WrapMethod(method = "applyBiomeDecoration")
     private void rtg$recipe(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, Operation<Void> original) {
 
-        if (!GenerationIdentity.rtg((ChunkGenerator) (Object) this)) {
+        var generator = (ChunkGenerator) (Object) this;
+        if (!GenerationIdentity.rtg(generator)) {
             original.call(level, chunk, structures);
             return;
         }
 
-        com.whichonespink.rtg.surface.SurfaceRuntime.paint(level, chunk.getPos().getWorldPosition(), com.whichonespink.rtg.surface.SurfaceRuntime.book(level, (ChunkGenerator) (Object) this));
-        var book = RecipeRegistry.book(level, (ChunkGenerator) (Object) this);
+        SurfaceRuntime.paintWaterEdges(level, chunk.getPos().getWorldPosition(), SurfaceRuntime.book(level, generator));
+        var book = RecipeRegistry.book(level, generator);
         var previous = ChunkDecorationContext.CURRENT.get();
         var frame = new ChunkDecorationContext(book, level, chunk.getPos().getWorldPosition());
         frame.structures = structures;
@@ -59,7 +62,7 @@ public class DecorationGeneratorMixin {
             }
         }
 
-        com.whichonespink.rtg.surface.SnowSurfacePainter.paint(level, chunk, structures, (ChunkGenerator) (Object) this);
+        SnowSurfacePainter.paint(level, chunk, structures, generator);
     }
 
     @WrapOperation(method = "applyBiomeDecoration", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/WorldgenRandom;setFeatureSeed(JII)V"))

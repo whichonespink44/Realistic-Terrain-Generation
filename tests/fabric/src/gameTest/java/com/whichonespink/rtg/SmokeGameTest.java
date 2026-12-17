@@ -20,7 +20,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
@@ -265,17 +267,12 @@ public final class SmokeGameTest {
 
         var rule = SurfaceBook.Rule.forest().block("minecraft:podzol").with(2, 0).with(3,
             1).selection(SurfaceBook.Selection.BELOW);
-        var entries = new HashMap<String, List<SurfaceBook.Rule>>();
-        var features = new HashMap<String, BiomeSurfaceSettings>();
+        var entries = Map.of("minecraft:forest", List.of(rule));
         var extend = new TerrestrialSurface(TerrestrialSurface.Mode.EXTEND, null, null, false);
-        var extended = BiomeSurfaceSettings.defaults().treatment(extend);
-        for (var biome : world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
-            String id = biome.key().identifier().toString();
-            entries.put(id, List.of(rule));
-            features.put(id, extended);
-        }
-
-        SurfaceRuntime.paint(region, position, new SurfaceBook(entries));
+        var features = Map.of("minecraft:forest", BiomeSurfaceSettings.defaults().treatment(extend));
+        var groundChunk = world.getChunk(position);
+        var ground = surfaceBoundary(world, position, groundChunk);
+        SurfaceRuntime.paintExtensions(ground, groundChunk, new SurfaceBook(entries), null);
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 test.assertTrue(world.getBlockState(position.offset(x, 0, z)).is(Blocks.GRASS_BLOCK),
@@ -283,7 +280,8 @@ public final class SmokeGameTest {
             }
         }
 
-        SurfaceRuntime.paint(region, position, new SurfaceBook(entries, null, Map.of(), Map.of(), features));
+        SurfaceRuntime.paintExtensions(ground, groundChunk,
+            new SurfaceBook(entries, null, Map.of(), Map.of(), features), null);
         int painted = 0;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -293,7 +291,7 @@ public final class SmokeGameTest {
             }
         }
 
-        test.assertTrue(painted > 0, "Configured surface material actually reaches eligible ground");
+        test.assertTrue(painted > 0, "Ground uses Forest at the painted block even when the air above is River");
 
         var limit = new TerrainConditions.Condition(230.0, 230.0, false, null);
         var terrain = new TerrainConditions(TerrainConditions.Distribution.TERRAIN,
@@ -301,11 +299,9 @@ public final class SmokeGameTest {
         var match = rule.terrain(terrain).ground(List.of("minecraft:podzol")).block("minecraft:moss_block");
         var reject = match.terrain(terrain.with(TerrainConditions.Signal.ELEVATION,
             new TerrainConditions.Condition(231.0, null, false, null))).block("minecraft:stone");
-        for (String key : entries.keySet()) {
-            entries.put(key, List.of(reject, match, match.block("minecraft:gravel")));
-        }
-
-        SurfaceRuntime.paint(region, position, new SurfaceBook(entries, null, Map.of(), Map.of(), features));
+        entries = Map.of("minecraft:forest", List.of(reject, match, match.block("minecraft:gravel")));
+        SurfaceRuntime.paintExtensions(ground, groundChunk,
+            new SurfaceBook(entries, null, Map.of(), Map.of(), features), null);
         int moss = 0;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -751,9 +747,31 @@ public final class SmokeGameTest {
 
     private static WorldGenRegion region(ServerLevel world, BlockPos position, ChunkAccess centre) {
 
+        var step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES);
+        return new WorldGenRegion(world, cache(world, position, centre), step, centre);
+    }
+
+    private static WorldGenRegion surfaceBoundary(ServerLevel world, BlockPos position, ChunkAccess centre) {
+
+        var step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.SURFACE);
+        var biomes = world.registryAccess().lookupOrThrow(Registries.BIOME);
+        var forest = biomes.getOrThrow(Biomes.FOREST);
+        var river = biomes.getOrThrow(Biomes.RIVER);
+        return new WorldGenRegion(world, cache(world, position, centre), step, centre) {
+
+            @Override
+            public Holder<Biome> getBiome(BlockPos pos) {
+
+                return pos.getY() == position.getY() ? forest : river;
+            }
+        };
+    }
+
+    private static StaticCache2D<GenerationChunkHolder> cache(ServerLevel world, BlockPos position, ChunkAccess centre) {
+
         int cx = position.getX() >> 4, cz = position.getZ() >> 4;
-        var cache = net.minecraft.util.StaticCache2D.<GenerationChunkHolder>create(cx, cz, 8, (x,
-                                                                                               z) -> new GenerationChunkHolder(new ChunkPos(x, z)) {
+        return StaticCache2D.create(cx, cz, 8, (x, z) -> new GenerationChunkHolder(new ChunkPos(x, z)) {
+
             protected void addSaveDependency(java.util.concurrent.CompletableFuture<?> f) {
 
             }
@@ -777,7 +795,5 @@ public final class SmokeGameTest {
                 return x == cx && z == cz ? centre : world.getChunk(x, z);
             }
         });
-        return new WorldGenRegion(world, cache, ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.FEATURES),
-            centre);
     }
 }
