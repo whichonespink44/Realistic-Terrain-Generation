@@ -8,16 +8,16 @@ import com.google.gson.JsonObject;
 public final class SurfaceGraphBaseline {
 
     private int guarded;
-    private int solidSnow;
+    private int nativePowder;
 
     static JsonObject restore(JsonObject settings, int expectedMaterials) {
 
         var baseline = new SurfaceGraphBaseline();
         var copy = settings.deepCopy();
         baseline.visit(copy.getAsJsonObject("surface_rule"), false, false);
-        if (baseline.guarded != expectedMaterials || baseline.solidSnow != 1) {
-            throw new AssertionError("Unexpected guarded materials or solid Grove snow rules: "
-                + baseline.guarded + "/" + baseline.solidSnow);
+        if (baseline.guarded != expectedMaterials || baseline.nativePowder != 2) {
+            throw new AssertionError("Unexpected guarded materials or native Grove powder rules: "
+                + baseline.guarded + "/" + baseline.nativePowder);
         }
 
         return copy;
@@ -61,12 +61,11 @@ public final class SurfaceGraphBaseline {
         }
         else if (grove && powder && rule.has("result_state")) {
             var state = rule.getAsJsonObject("result_state");
-            if (!state.get("Name").getAsString().equals("minecraft:snow_block")) {
-                throw new AssertionError("Grove powder snow must have a solid surface");
+            if (!state.get("Name").getAsString().equals("minecraft:powder_snow")) {
+                throw new AssertionError("Native Grove powder proposals must remain intact");
             }
 
-            // The current terrain fingerprints already include solid Grove snow.
-            solidSnow++;
+            nativePowder++;
         }
     }
 }

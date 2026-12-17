@@ -37,6 +37,7 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import com.whichonespink.rtg.BaselineGenerationTest;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
@@ -406,6 +407,87 @@ public final class BiomeSurfaceTest {
             }
         }
 
+        test.succeed();
+    }
+
+    @GameTest
+    public void groveSnowAndFiller(GameTestHelper test) throws Exception {
+
+        var settings = BaselineGenerationTest.approvedSettings();
+        var ground = settings.surface().ground();
+        String id = "minecraft:grove";
+        var features = ground.features().get(id);
+        test.assertTrue(features.treatment().mode() == Mode.REPLACE && !ground.steppedSnow(id),
+            "Grove uses authored ground without stepped snow");
+        var registry = test.getLevel().registryAccess();
+        var biome = registry.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.GROVE);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var compiled = TerrainCompilation.compile(registry, settings);
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 123L);
+        int outcrops = 0;
+        int steepSnow = 0;
+        // Sample independent noise patches, including both exposed and sheltered slopes.
+        for (int site = 0; site < 24; site++) {
+            int slope = site % 3;
+            var location = new ChunkPos(site * 13, -site * 7);
+            int originX = location.getMinBlockX();
+            int originZ = location.getMinBlockZ();
+            var chunk = fixture(test, slope, location);
+            // Edge slopes also sample the surrounding terrain field.
+            var terrain = new SurfaceTerrain(chunk, Heightmap.Types.OCEAN_FLOOR_WG, random.sampler());
+            var noise = new NoiseChunk(4, random, originX, originZ, compiled.settings().noiseSettings(),
+                Beardifier.EMPTY, compiled.settings(), BiomeSurfaceTest::waterTable, Blender.empty());
+            random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
+                compiled.settings().surfaceRule(), Set.of(biome));
+            var pos = new BlockPos.MutableBlockPos();
+            for (int x = 0; x < 16; x++) {
+                int top = 80 + slope * x;
+                for (int z = 0; z < 16; z++) {
+                    int bx = originX + x;
+                    int bz = originZ + z;
+                    var surface = chunk.getBlockState(pos.set(bx, top, bz));
+                    if (surface.is(Blocks.SNOW_BLOCK)) {
+                        if (terrain.local().slope(bx, bz) >= 1.0) {
+                            steepSnow++;
+                        }
+
+                        for (int depth = 1; depth <= 8; depth++) {
+                            test.assertTrue(chunk.getBlockState(pos.set(bx, top - depth, bz)).is(Blocks.SNOW_BLOCK),
+                                "Grove snow retains all eight filler blocks");
+                        }
+                    }
+                    else {
+                        test.assertTrue(surface.is(Blocks.STONE), "Grove patch material at " + pos + " was " + surface);
+                        test.assertTrue(Math.toDegrees(Math.atan(terrain.local().slope(bx, bz))) >= 35
+                            && terrain.shelter(bx, bz) <= 3, "Grove rock requires steep, exposed terrain");
+                        test.assertTrue(!chunk.getBlockState(pos.set(bx, top - 1, bz)).is(Blocks.SNOW_BLOCK),
+                            "Rock faces have a solid rock backing");
+                        outcrops++;
+                    }
+
+                    test.assertTrue(chunk.getBlockState(pos.set(bx, top - 9, bz)).is(Blocks.STONE),
+                        "Stone below the snowpack");
+                    test.assertTrue(InitialSnow.allowsLayer(biome, surface, true) == surface.is(Blocks.SNOW_BLOCK),
+                        "Initial Grove snow only settles on snow blocks");
+                    test.assertTrue(InitialSnow.allowsLayer(biome, surface, false), "Grove snow restriction opt-out");
+                }
+            }
+        }
+
+        test.assertTrue(!features.cover().enabled() && !features.treatment().rock().enabled(),
+            "Only the surface mix exposes Grove rock");
+        test.assertTrue(steepSnow > 0, "Steep terrain retains snow between patches");
+        test.assertTrue(outcrops > 0, "Exposed Grove slopes have stone patches");
+        var book = new BiomeSurfaceRule.Settings(Map.of(id, features), Map.of(id, ground.base(id)));
+        var rule = new BiomeSurfaceRule(63, book, SurfaceRules.state(Blocks.POWDER_SNOW.defaultBlockState()));
+        var shelf = fixture(test, 0);
+        var gap = new BlockPos(8, 78, 8);
+        shelf.setBlockState(gap, Blocks.CAVE_AIR.defaultBlockState());
+        random.surfaceSystem().buildSurface(random, manager, false, context, shelf, null, rule, Set.of(biome));
+        test.assertTrue(shelf.getBlockState(gap).is(Blocks.CAVE_AIR), "Leave the air gap open");
+        test.assertTrue(shelf.getBlockState(gap.below()).is(Blocks.SNOW_BLOCK),
+            "Native powder on a lower ledge becomes solid snow");
         test.succeed();
     }
 
@@ -820,13 +902,19 @@ public final class BiomeSurfaceTest {
 
     private static ProtoChunk fixture(GameTestHelper test, int slope) {
 
-        var chunk = new ProtoChunk(new ChunkPos(0, 0), UpgradeData.EMPTY, test.getLevel(),
+        return fixture(test, slope, new ChunkPos(0, 0));
+    }
+
+    private static ProtoChunk fixture(GameTestHelper test, int slope, ChunkPos location) {
+
+        var chunk = new ProtoChunk(location, UpgradeData.EMPTY, test.getLevel(),
             PalettedContainerFactory.create(test.getLevel().registryAccess()), null);
         var position = new BlockPos.MutableBlockPos();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 60; y <= 80 + slope * x; y++) {
-                    chunk.setBlockState(position.set(x, y, z), Blocks.STONE.defaultBlockState());
+                    position.set(location.getMinBlockX() + x, y, location.getMinBlockZ() + z);
+                    chunk.setBlockState(position, Blocks.STONE.defaultBlockState());
                 }
             }
         }

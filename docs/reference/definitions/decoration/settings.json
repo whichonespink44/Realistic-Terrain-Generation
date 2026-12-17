@@ -7114,7 +7114,7 @@
                 "attempts": 3.2,
                 "filters": {
                   "ground": [],
-                  "maxStep": -1,
+                  "maxStep": 0,
                   "maxY": 319,
                   "minY": -64
                 },
@@ -7126,7 +7126,7 @@
               "id": "grove/weathered_heights/scattered_highland_spruce",
               "name": "Scattered Highland Spruce",
               "settings": {
-                "spacing": 5,
+                "spacing": 8,
                 "variants": [
                   {
                     "generator": "PICEA_SITCHENSIS",
@@ -7134,6 +7134,12 @@
                     "maxHeight": 12,
                     "minHeight": 7,
                     "palette": "minecraft:spruce",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.3,
                     "weight": 75
                   },
@@ -7143,6 +7149,12 @@
                     "maxHeight": 14,
                     "minHeight": 8,
                     "palette": "minecraft:spruce",
+                    "slender": {
+                      "branchFrequency": 1.0,
+                      "foliageAmount": 1.0,
+                      "leanAmount": 2,
+                      "taperLength": 3
+                    },
                     "trunkShare": 0.35,
                     "weight": 25
                   }

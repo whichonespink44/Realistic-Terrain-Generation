@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import com.google.gson.JsonParser;
-
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.minecraft.core.BlockPos;
@@ -29,7 +27,6 @@ import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.feature.snow.PowderSnowDeposits;
 import com.whichonespink.rtg.decoration.feature.snow.PowderSnowSettings;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
-import com.whichonespink.rtg.surface.rule.GrovePowderSnowRules;
 
 public final class PowderSnowDepositsTest {
 
@@ -137,25 +134,6 @@ public final class PowderSnowDepositsTest {
             }
         }
 
-        test.succeed();
-    }
-
-    @GameTest
-    public void surfaceRules(GameTestHelper test) {
-
-        String powder = "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:powder_snow\"}}";
-        String condition = "{\"type\":\"minecraft:condition\",\"if_true\":{\"type\":\"minecraft:biome\",\"biome_is\":%s},\"then_run\":" + powder + "}";
-        for (String ids : new String[]{"\"minecraft:grove\"", "[\"minecraft:grove\"]"}) {
-            var grove = JsonParser.parseString(String.format(condition, ids)).getAsJsonObject();
-            GrovePowderSnowRules.apply(grove);
-            test.assertTrue(grove.toString().contains("minecraft:snow_block")
-                && !grove.toString().contains("minecraft:powder_snow"), "Replace Grove powder with solid snow");
-        }
-
-        var slopes = JsonParser.parseString(String.format(condition, "\"minecraft:snowy_slopes\"")).getAsJsonObject();
-        String original = slopes.toString();
-        GrovePowderSnowRules.apply(slopes);
-        test.assertTrue(original.equals(slopes.toString()), "Other biomes retain their original rules");
         test.succeed();
     }
 

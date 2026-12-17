@@ -6,14 +6,12 @@ import java.util.Set;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.rock.RockSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BaseSurfaceRules;
 import com.whichonespink.rtg.surface.rule.BiomeSurfaceRule;
-import com.whichonespink.rtg.surface.rule.GrovePowderSnowRules;
 import com.whichonespink.rtg.surface.water.CoastalCliffSurfaceRule;
 import com.whichonespink.rtg.surface.water.OceanSurfaceRule;
 import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
@@ -102,8 +100,7 @@ public final class TerrainSettingsBuilder {
             router.add("ridges", routing);
         }
 
-        applySurfaceDefaults(settings.getAsJsonObject("surface_rule"), false);
-        GrovePowderSnowRules.apply(settings.getAsJsonObject("surface_rule"));
+        replaceCalcite(settings.getAsJsonObject("surface_rule"));
         var inheritedSurface = settings.get("surface_rule");
         var legacy = tuning.surface().ground().legacy();
 
@@ -169,30 +166,15 @@ public final class TerrainSettingsBuilder {
         return out;
     }
 
-    private static void applySurfaceDefaults(JsonObject rule, boolean filler) {
+    private static void replaceCalcite(JsonObject rule) {
 
         if (rule.has("sequence")) {
             for (JsonElement child : rule.getAsJsonArray("sequence")) {
-                applySurfaceDefaults(child.getAsJsonObject(), filler);
+                replaceCalcite(child.getAsJsonObject());
             }
         }
         else if (rule.has("if_true")) {
-            JsonObject condition = rule.getAsJsonObject("if_true");
-            JsonObject next = rule.getAsJsonObject("then_run");
-            String type = condition.get("type").getAsString();
-            if (type.equals("minecraft:stone_depth") && condition.get("surface_type").getAsString().equals("floor")) {
-                filler = condition.get("add_surface_depth").getAsBoolean();
-            }
-
-            if (filler && new JsonPrimitive("minecraft:grove").equals(condition.get("biome_is"))) {
-
-                // Use the vanilla filler fallback. Explicit base-surface overrides take priority later.
-                JsonArray choices = next.getAsJsonArray("sequence");
-                rule.add("then_run", choices.get(choices.size() - 1));
-            }
-            else {
-                applySurfaceDefaults(next, filler);
-            }
+            replaceCalcite(rule.getAsJsonObject("then_run"));
         }
         else if (rule.has("result_state")) {
             JsonObject state = rule.getAsJsonObject("result_state");

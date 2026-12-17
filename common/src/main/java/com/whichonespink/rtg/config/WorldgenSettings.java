@@ -216,7 +216,8 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
         help.put("features.suppress_initial_iceberg_snow",
             "Apply RTG iceberg snow suppression during generation. Weather and player-placed snow are unaffected.");
         help.put("features.restrict_initial_jagged_peaks_snow",
-            "Restrict initial Jagged Peaks and Frozen Peaks snow to snow-block ground. Weather and player-placed snow are unaffected.");
+            "Restrict initial snow in Jagged Peaks, Frozen Peaks and Grove to snow blocks. "
+                + "Weather and player-placed snow are unaffected.");
         help.put("features.suppress_vanilla_icebergs",
             "Suppress native icebergs and blue ice. False can generate native icebergs alongside RTG iceberg brushes.");
         help.put("regional_decoration.size",

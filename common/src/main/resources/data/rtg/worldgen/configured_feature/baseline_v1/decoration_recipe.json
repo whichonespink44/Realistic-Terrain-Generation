@@ -2537,12 +2537,12 @@
                   "filters": {
                     "minY": -64,
                     "maxY": 319,
-                    "maxStep": -1,
+                    "maxStep": 0,
                     "ground": []
                   }
                 },
                 "settings": {
-                  "spacing": 5,
+                  "spacing": 8,
                   "variants": [
                     {
                       "generator": "PICEA_SITCHENSIS",
@@ -2551,7 +2551,13 @@
                       "minHeight": 7,
                       "palette": "minecraft:spruce",
                       "trunkShare": 0.3,
-                      "weight": 75
+                      "weight": 75,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
                     },
                     {
                       "generator": "PICEA_PUNGENS",
@@ -2560,7 +2566,13 @@
                       "minHeight": 8,
                       "palette": "minecraft:spruce",
                       "trunkShare": 0.35,
-                      "weight": 25
+                      "weight": 25,
+                      "slender": {
+                        "branchFrequency": 1.0,
+                        "foliageAmount": 1.0,
+                        "leanAmount": 2,
+                        "taperLength": 3
+                      }
                     }
                   ]
                 }

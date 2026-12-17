@@ -99,6 +99,7 @@ public final class TerrestrialColumn {
         x = bx;
         z = bz;
         top = terrain.local().top(x, z);
+        solidSnowBase = features.treatment().mode() == Mode.REPLACE && base.top().equals("minecraft:snow_block");
         dry = y == top && at(top + 1).isAir();
         if (!dry) {
             return;
@@ -128,7 +129,6 @@ public final class TerrestrialColumn {
             offset = (int) Math.round(strata.strength() * noise.getValue(x / strata.scale(), 0, z / strata.scale()));
         }
 
-        solidSnowBase = base.top().equals("minecraft:snow_block");
         snowDepth = snow(treatment.snow());
         surface = null;
         filler = null;
@@ -193,6 +193,11 @@ public final class TerrestrialColumn {
 
     public BlockState paint(int y, BiomeSurfaceSettings features, BlockState[] beds, BlockState normal) {
 
+        // Native rules can also propose powder on a lower ledge outside the outdoor paint pass.
+        if (solidSnowBase && normal != null && normal.is(Blocks.POWDER_SNOW)) {
+            normal = Blocks.SNOW_BLOCK.defaultBlockState();
+        }
+
         int depth = top - y;
         if (!dry || depth < 0 || access.rtg$stoneDepthAbove() != depth + 1) {
             return normal;
@@ -204,10 +209,8 @@ public final class TerrestrialColumn {
 
         // The native proposal can be translucent, like ice. The actual substrate still has to pass safe().
         if (normal != null && !safe(normal)) {
-            // A solid snow base replaces native powder snow before deposits are placed.
-            boolean replacePowder = solidSnowBase && normal.is(Blocks.POWDER_SNOW);
             if (extend || !unprotected(normal)
-                || (!replacePowder && !normal.isCollisionShapeFullBlock(access.rtg$chunk(), pos.set(x, y, z)))) {
+                || !normal.isCollisionShapeFullBlock(access.rtg$chunk(), pos.set(x, y, z))) {
                 return normal;
             }
         }
