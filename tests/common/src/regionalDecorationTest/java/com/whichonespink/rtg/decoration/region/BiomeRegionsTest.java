@@ -38,6 +38,7 @@ public final class BiomeRegionsTest {
         try {
             report.start("Validation");
             validation();
+            RegionalSurfacesTest.verify();
             report.passed();
             report.start("Distribution and independent patterns");
             distribution();

@@ -23,6 +23,7 @@ import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
 import com.whichonespink.rtg.region.RegionVariant;
+import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
@@ -124,7 +125,7 @@ public final class RecipeEditor {
         return entries;
     }
 
-    private void saveVariants(List<EditorVariant> entries, BiomeRecipe content) {
+    private void saveVariants(List<EditorVariant> entries, BiomeRecipe content, SurfaceBook ground) {
 
         var definitions = new ArrayList<RegionVariant>();
         for (var entry : entries) {
@@ -134,7 +135,8 @@ public final class RecipeEditor {
         var draft = session.draft();
         String biome = BiomeIds.canonical(view.selectedBiome());
         var regions = draft.regions().with(biome, definitions);
-        session.edit(draft.withRegions(regions).withDecorations(draft.decorations().with(biome, content)));
+        session.edit(draft.withRegions(regions).withDecorations(draft.decorations().with(biome, content))
+            .withSurface(draft.surface().ground(ground)));
     }
 
     private EditorVariant variant() {
@@ -205,7 +207,7 @@ public final class RecipeEditor {
             }
         }
 
-        saveVariants(variants, recipe());
+        saveVariants(variants, recipe(), session.draft().surface().ground());
     }
 
     private void openVariants() {
@@ -351,7 +353,10 @@ public final class RecipeEditor {
         }
 
         var content = recipe();
+        var ground = session.draft().surface().ground();
         if (duplicating) {
+            String biome = BiomeIds.canonical(view.selectedBiome());
+            ground = ground.variant(biome, id, ground.variants(biome).get(variant().id()));
             var saved = content.savedVariant(variant().id());
             if (saved != null) {
                 content = content.save(new DecorationVariant(id, saved.inherit(), saved.brushes()));
@@ -359,7 +364,7 @@ public final class RecipeEditor {
         }
 
         variants.add(new EditorVariant(id, newName, 0, content.brushesFor(id)));
-        saveVariants(variants, content);
+        saveVariants(variants, content, ground);
         newName = null;
         newId = null;
         session.error("");
@@ -430,7 +435,9 @@ public final class RecipeEditor {
         var retained = new ArrayList<>(recipe().variants());
         retained.remove(recipe().savedVariant(removed.id()));
         try {
-            saveVariants(variants, recipe().variants(retained));
+            String biome = BiomeIds.canonical(view.selectedBiome());
+            var ground = session.draft().surface().ground().variant(biome, removed.id(), null);
+            saveVariants(variants, recipe().variants(retained), ground);
             session.error("");
             chooseVariant(variants.getFirst().id());
         }

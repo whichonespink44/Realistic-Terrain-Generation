@@ -18,6 +18,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.workbench.promotion.DefaultsPromotion;
 import com.whichonespink.rtg.workbench.promotion.DefaultsPromotionFailureTest;
 import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
@@ -59,6 +60,16 @@ public final class DefaultsPromotionTest {
             "Implicit and explicit defaults compare equally");
         check(DefaultsPromotion.selected(equivalent, Set.of()).equals(baseline),
             "Comparison leaves omitted source defaults untouched");
+        var ground = unchanged.surface().ground();
+        var variant = SurfaceOverride.empty().with("base.depth", 4);
+        var forest = ground.variant("minecraft:forest", "rtg:young_woodland", variant);
+        var both = forest.variant("minecraft:grove", unchanged.regions().variants("minecraft:grove").getFirst().id(),
+            variant);
+        var regional = DefaultsPromotion.review(fixture, unchanged.withSurface(unchanged.surface().ground(both)));
+        var selectedForest = DefaultsPromotion.selected(regional, Set.of("minecraft:forest/surfaces"));
+        var promoted = new Gson().fromJson(selectedForest, GenerationSettings.class);
+        check(promoted.surface().ground().equals(forest), "Surface promotion includes only the chosen biome variants");
+
         JsonObject surfaceChange = baseline.deepCopy();
         JsonObject frozenBase = surfaceChange.getAsJsonObject("surface").getAsJsonObject("ground")
             .getAsJsonObject("base").getAsJsonObject("minecraft:frozen_peaks");
@@ -87,12 +98,14 @@ public final class DefaultsPromotionTest {
         initial.getAsJsonObject("minecraft:grove").addProperty("mode", "DISABLED");
         var groveOnly = initialChange.deepCopy();
         initial.getAsJsonObject("minecraft:frozen_peaks").addProperty("mode", "VANILLA");
-        var initialReview = DefaultsPromotion.review(fixture, new Gson().fromJson(initialChange, GenerationSettings.class));
+        var initialReview = DefaultsPromotion.review(fixture,
+            new Gson().fromJson(initialChange, GenerationSettings.class));
         check(DefaultsPromotion.selected(initialReview, Set.of("minecraft:grove/surfaces")).equals(groveOnly),
             "Initial snowfall can be promoted for one biome");
 
         JsonObject snowChange = baseline.deepCopy();
-        JsonObject snow = snowChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject("steppedSnow");
+        JsonObject snow = snowChange.getAsJsonObject("surface").getAsJsonObject("ground").getAsJsonObject(
+            "steppedSnow");
         snow.addProperty("minecraft:snowy_slopes", false);
         JsonObject slopesOnly = snowChange.deepCopy();
         snow.addProperty("minecraft:snowy_plains", false);

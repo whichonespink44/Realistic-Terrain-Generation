@@ -35,6 +35,7 @@ import com.whichonespink.rtg.definition.MarkerDefinitions;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
+import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.terrain.ProfileSignals;
 import com.whichonespink.rtg.terrain.TerrainMasks;
 import com.whichonespink.rtg.terrain.TerrainSignals;
@@ -170,6 +171,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
     private BiomePlacement placement = new BiomePlacement(definitions, null);
     private boolean definitionsBound;
     private volatile GenerationSettings authoring;
+    private volatile RegionalSurfaces regionalSurfaces;
     private MarkerDefinitions.Settings markers = MarkerDefinitions.defaults();
 
     public MarkerDefinitions.Settings markers() {
@@ -204,12 +206,23 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         authoring = authoring.withColours(colours);
     }
 
+    public RegionalSurfaces regionalSurfaces() {
+
+        return regionalSurfaces;
+    }
+
     public void bindAuthoring(GenerationSettings tuning) {
+
+        bindAuthoring(tuning, RegionalSurfaces.compile(tuning.surface().ground(), tuning.regions()));
+    }
+
+    public void bindAuthoring(GenerationSettings tuning, RegionalSurfaces surfaces) {
 
         if (authoring != null) {
             throw new IllegalStateException("RTG authoring is already bound to this source");
         }
 
+        regionalSurfaces = Objects.requireNonNull(surfaces);
         authoring = Objects.requireNonNull(tuning);
     }
 
@@ -289,6 +302,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             this.registry = p.registry;
             this.definitions = p.definitions;
             this.authoring = p.authoring;
+            this.regionalSurfaces = p.regionalSurfaces;
             this.creation = p.creation;
             this.addonCreation = p.addonCreation;
             this.forcedBiome = p.forcedBiome;

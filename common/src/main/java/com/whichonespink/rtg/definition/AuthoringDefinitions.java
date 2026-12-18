@@ -23,6 +23,8 @@ import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.region.RegionalBook;
+import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
@@ -42,12 +44,15 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
     private final GenerationSettings baseline;
     private final RegistryAccess registries;
     private final Map<DefinitionKey, JsonObject> documents;
+    private RegionalBook compiledRegions;
+    private SurfaceBook compiledBook;
+    private RegionalSurfaces compiledSurfaces;
     private JsonObject compiledGraph;
     private TerrainCompilation compilation;
     private final boolean creationChanged;
     private final boolean protectCaveEntrances;
 
-    public record Resolved(GenerationSettings tuning, TerrainCompilation compilation) {
+    public record Resolved(GenerationSettings tuning, TerrainCompilation compilation, RegionalSurfaces surfaces) {
 
     }
 
@@ -184,7 +189,16 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                 }
             }
 
-            var graph = graph(normalized, tuning.surface().ground());
+            var book = tuning.surface().ground();
+            if (!book.equals(compiledBook) || !tuning.regions().equals(compiledRegions)) {
+                var surfaces = RegionalSurfaces.compile(book, tuning.regions());
+                validateOverrides(book, tuning.regions());
+                compiledSurfaces = surfaces;
+                compiledBook = book;
+                compiledRegions = tuning.regions();
+            }
+
+            var graph = graph(normalized, book);
 
             if (!graph.equals(compiledGraph)) {
                 var prepared = TerrainCompilation.compile(registries, tuning, protectCaveEntrances);
@@ -192,7 +206,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                 compiledGraph = graph;
             }
 
-            return new Resolved(tuning, compilation);
+            return new Resolved(tuning, compilation, compiledSurfaces);
         }
         catch (IOException | RuntimeException exception) {
             throw new IllegalArgumentException("Invalid authoring definitions: " + exception.getMessage(), exception);
@@ -221,9 +235,34 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         validateShape(brush.settings(), brush.normalizedSettings(), "brush/" + brush.id());
     }
 
+    private void validateOverrides(SurfaceBook book, RegionalBook regions) {
+
+        if (book.variants() == null) {
+            return;
+        }
+
+        for (String biome : book.variants().keySet()) {
+            for (var variant : regions.variants(biome)) {
+                var override = book.variants(biome).get(variant.id());
+                if (override == null) {
+                    continue;
+                }
+
+                for (var entry : override.settings().entrySet()) {
+                    if (entry.getValue().active()) {
+                        String key = entry.getKey();
+                        String path = "surface/ground/variants/" + biome + "/" + variant.id() + "/";
+                        validateReferences(entry.getValue().value(), null, path + key.replace('.', '/'),
+                            key.substring(key.lastIndexOf('.') + 1));
+                    }
+                }
+            }
+        }
+    }
+
     private void validateReferences(JsonElement value, JsonElement previous, String path, String field) {
 
-        if (value.equals(previous)) {
+        if (value.equals(previous) || path.equals("surface/ground/variants")) {
             return;
         }
 
@@ -263,7 +302,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
         else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
             && (Set.of("block", "top", "filler", "woodBlock", "foliageBlock", "materials", "ground").contains(field)
-            || (field.equals("blocks") && path.startsWith("surface/ground/initialSnow/"))
+            || (field.equals("blocks") && (path.startsWith("surface/ground/initialSnow/")
+            || path.endsWith("/initialSnow/blocks")))
             || path.endsWith("/treatment/rock/base"))) {
             String id = value.getAsString();
             if (id.isEmpty()) {

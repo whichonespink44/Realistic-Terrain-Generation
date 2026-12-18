@@ -207,7 +207,11 @@ public final class WorldDefinitions {
                     TerraBlenderSurfaces.apply(settings, biomes);
                 }
 
-                source.bindAuthoring(resolved.tuning());
+                for (String warning : resolved.surfaces().warnings()) {
+                    Rtg.LOGGER.warn("RTG definitions: {}. Ignoring its surface overrides.", warning);
+                }
+
+                source.bindAuthoring(resolved.tuning(), resolved.surfaces());
                 source.bindMarkers(MarkerDefinitions.resolve(result.definitions()));
                 WorldSettingsSnapshot.cache(server, resolved.tuning());
                 var attachments = nativeFeatures.resolve(result.definitions());

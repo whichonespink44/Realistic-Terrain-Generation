@@ -3,6 +3,7 @@ package com.whichonespink.rtg.workbench.world;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.google.gson.Gson;
@@ -24,6 +25,7 @@ import com.whichonespink.rtg.biome.colour.GrassColourBook;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.region.RegionalBook;
+import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.SimplexTuning;
 import com.whichonespink.rtg.terrain.TerrainFunctions;
@@ -57,7 +59,8 @@ public final class WorkbenchDataPack {
 
     private static void writePack(Path root, GenerationSettings terrain, boolean metadata) throws IOException {
 
-        var problems = terrain.decorations().orphanedVariants(terrain.regions());
+        var problems = new ArrayList<>(terrain.decorations().orphanedVariants(terrain.regions()));
+        problems.addAll(RegionalSurfaces.compile(terrain.surface().ground(), terrain.regions()).warnings());
         if (!problems.isEmpty()) {
             throw new IOException(String.join(", ", problems));
         }
