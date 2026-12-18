@@ -191,7 +191,7 @@ public final class RecipeEditorTest {
         f.build();
         f.action("Copy brushes");
         f.build();
-        f.row("Plains / Default");
+        f.row("Plains / Plains");
         check(!f.recipe().brushes().equals(source.brushes()), "Copy waits for overwrite confirmation");
         f.build();
         f.row("Confirm replace brushes");
@@ -223,6 +223,11 @@ public final class RecipeEditorTest {
             "Cannot exclude every variant");
         f.row("Duplicate variant");
         f.build();
+        f.row("Review ID");
+        f.build();
+        check(f.view.inputs.get("Variant ID").get().equals("rtg:forest_copy"), "ID suggested from copy name");
+        f.row("Create variant");
+        f.build();
         String biomeId = BiomeIds.canonical(f.view.selectedBiome());
         var variants = f.session.draft().regions().variants(biomeId);
         check(variants.size() == 2 && variants.get(1).weight() == 0, "Duplicate starts inactive");
@@ -248,7 +253,7 @@ public final class RecipeEditorTest {
         f.build();
         f.action("Copy brushes");
         f.build();
-        f.row("Forest / Default");
+        f.row("Forest / Forest");
         f.build();
         f.row("Cancel copy");
         check(!f.recipe().brushesFor(id).getFirst().enabled(), "Cancel preserves destination");
@@ -282,7 +287,30 @@ public final class RecipeEditorTest {
         f.action("Variants");
         f.build();
         f.row("Add variant");
+        f.build();
+        f.view.inputs.get("Variant name").change.accept("Forest");
+        f.row("Review ID");
+        f.build();
+        check(f.view.inputs.get("Variant ID").get().equals("rtg:forest_2"), "Existing ID receives suffix");
+        for (String invalid : List.of("forest", "rtg:forest", "rtg:default", "rtg:Upper Case")) {
+            f.view.inputs.get("Variant ID").change.accept(invalid);
+            f.row("Create variant");
+            check(!f.session.error().isEmpty() && f.session.draft().regions().variants(biomeId).size() == 1,
+                "Invalid or duplicate ID leaves the draft intact");
+        }
+
+        f.row("Cancel");
+        f.build();
+        f.row("Add variant");
+        f.build();
+        f.view.inputs.get("Variant name").change.accept("  Silver  &   Gold! ");
+        f.row("Review ID");
+        f.build();
+        check(f.view.inputs.get("Variant ID").get().equals("rtg:silver_gold"), "Normalised suggestion");
+        f.view.inputs.get("Variant ID").change.accept("example:silver_grove");
+        f.row("Create variant");
         var added = f.session.draft().regions().variants(biomeId).get(1);
+        check(added.id().equals("example:silver_grove"), "Explicit namespaced ID");
         check(added.weight() == 0 && f.recipe().savedVariant(added.id()) == null
             && f.recipe().brushesFor(added.id()).equals(original), "New variant inherits the base at zero weight");
         check(f.session.applied().equals(GenerationSettings.completePreset()),

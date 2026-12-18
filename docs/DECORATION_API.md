@@ -329,7 +329,10 @@ Each biome supports up to 64 variants, with unique namespaced IDs and up to 64 b
 Brush IDs must be unique within a variant; duplicated recipes can retain the same brush IDs.
 Weights are finite relative values from 0 to 1000000 in data, with zero excluding a variant and at
 least one positive weight required. Workbench uses a practical 0-100 slider. Reordering variants
-or renaming display labels does not change ownership; changing IDs or relative weights can.
+or renaming display labels leaves ownership unchanged. Changing an ID can reorder the weighted
+choices and reseed decoration placement. Keep IDs stable once published. For example, Forest
+uses `rtg:original_forest` and `rtg:young_woodland`. The first inherits the base and the second
+has a saved recipe at `/biomes/minecraft:forest/variants/@rtg:young_woodland`.
 
 Change weights and display names in the regional definition. Keep the IDs in both definitions
 in sync when adding or removing recipes. Native feature policy, deposit limits and decoration

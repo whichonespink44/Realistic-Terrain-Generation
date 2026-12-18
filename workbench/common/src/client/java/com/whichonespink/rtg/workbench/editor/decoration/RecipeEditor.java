@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.TreeSet;
-import java.util.UUID;
 
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.biome.BiomeIds;
@@ -48,6 +48,9 @@ public final class RecipeEditor {
     private boolean editingBase;
     private boolean managingVariants, deletingVariant;
     private EditorVariant pendingCopy;
+    private String newName;
+    private String newId;
+    private boolean duplicating;
     private boolean editingBrush, brushPicker, copyRecipe;
 
     public RecipeEditor(WorkbenchEditingSession session, RecipeEditorView view) {
@@ -62,6 +65,8 @@ public final class RecipeEditor {
         brushId = null;
         variantId = null;
         editingBase = false;
+        newName = null;
+        newId = null;
         managingVariants = false;
         deletingVariant = false;
         pendingCopy = null;
@@ -214,6 +219,12 @@ public final class RecipeEditor {
 
     private void closeVariants() {
 
+        if (newName != null) {
+            session.error("");
+        }
+
+        newName = null;
+        newId = null;
         managingVariants = false;
         deletingVariant = false;
         recipeList();
@@ -241,37 +252,137 @@ public final class RecipeEditor {
 
     private void addVariant() {
 
-        createVariant(false);
+        beginVariant("", false);
     }
 
     private void duplicateVariant() {
 
-        createVariant(true);
+        String name = variant().name();
+        beginVariant(name.substring(0, Math.min(name.length(), 75)) + " copy", true);
     }
 
-    private void createVariant(boolean duplicate) {
+    private void beginVariant(String name, boolean duplicate) {
 
-        var variants = new ArrayList<>(variants());
-        if (variants.size() >= 64) {
+        duplicating = duplicate;
+        newName = name;
+        newId = null;
+        deletingVariant = false;
+        view.resetRecipeScroll();
+        view.rebuildEditor();
+    }
+
+    private void cancelCreation() {
+
+        newName = null;
+        newId = null;
+        session.error("");
+        view.rebuildEditor();
+    }
+
+    private void changeName(String name) {
+
+        newName = name;
+    }
+
+    private void changeId(String id) {
+
+        newId = id;
+    }
+
+    private boolean unavailable(String id) {
+
+        if (id.equals("rtg:default") || recipe().savedVariant(id) != null) {
+            return true;
+        }
+
+        for (var definition : session.draft().regions().variants(BiomeIds.canonical(view.selectedBiome()))) {
+            if (definition.id().equals(id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void suggestId() {
+
+        newName = newName.strip();
+        if (newName.isBlank()) {
+            session.error("Enter a variant name.");
             return;
         }
 
-        String id = "rtg:variant_" + UUID.randomUUID();
-        String name = "New variant";
+        String path = newName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        String base = "rtg:" + (path.isEmpty() ? "variant" : path);
+        newId = base;
+        int suffix = 2;
+        while (unavailable(newId)) {
+            newId = base + "_" + suffix++;
+        }
+
+        session.error("");
+        view.rebuildEditor();
+    }
+
+    private void reviseName() {
+
+        newId = null;
+        session.error("");
+        view.rebuildEditor();
+    }
+
+    private void createVariant() {
+
+        String id = newId.strip();
+        if (!RegionVariant.validId(id)) {
+            session.error("Enter a namespaced ID such as rtg:young_woodland.");
+            return;
+        }
+
+        if (unavailable(id)) {
+            session.error("This ID is reserved or already used in this biome.");
+            return;
+        }
+
+        var variants = new ArrayList<>(variants());
+        if (variants.size() >= 64) {
+            session.error("This biome already has 64 variants.");
+            return;
+        }
+
         var content = recipe();
-        if (duplicate) {
-            name = variant().name();
-            name = name.substring(0, Math.min(name.length(), 75)) + " copy";
+        if (duplicating) {
             var saved = content.savedVariant(variant().id());
             if (saved != null) {
                 content = content.save(new DecorationVariant(id, saved.inherit(), saved.brushes()));
             }
         }
 
-        variants.add(new EditorVariant(id, name, 0, content.brushesFor(id)));
+        variants.add(new EditorVariant(id, newName, 0, content.brushesFor(id)));
         saveVariants(variants, content);
+        newName = null;
+        newId = null;
         session.error("");
         chooseVariant(id);
+    }
+
+    private void buildCreation() {
+
+        view.heading(duplicating ? "Duplicate variant" : "Add variant");
+        if (newId == null) {
+            view.textInput("Variant name", newName, 80, "Enter a display name", this::changeName);
+            view.row("Review ID", this::suggestId);
+        }
+        else {
+            view.note(newName);
+            view.heading("Variant ID");
+            view.textInput("Variant ID", newId, 256, "namespace:path", this::changeId);
+            view.note("Changing the display name later keeps this ID. New variants start at zero weight.");
+            view.row("Create variant", this::createVariant);
+            view.row("Change name", this::reviseName);
+        }
+
+        view.row("Cancel", this::cancelCreation);
     }
 
     private void renameVariant(String name) {
@@ -330,6 +441,11 @@ public final class RecipeEditor {
     }
 
     private void buildVariants() {
+
+        if (newName != null) {
+            buildCreation();
+            return;
+        }
 
         view.heading("Decoration variants");
         view.note("Inherited variants share the biome base. Override to edit only this variant.");

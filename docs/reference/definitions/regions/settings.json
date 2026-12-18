@@ -2,7 +2,7 @@
   "biomes": {
     "minecraft:badlands": [
       {
-        "id": "rtg:default",
+        "id": "rtg:cactus_barrens",
         "name": "Cactus Barrens",
         "weight": 100.0
       }
@@ -21,14 +21,14 @@
     ],
     "minecraft:beach": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:beach",
+        "name": "Beach",
         "weight": 1.0
       }
     ],
     "minecraft:birch_forest": [
       {
-        "id": "rtg:default",
+        "id": "rtg:silver_spires",
         "name": "Silver Spires",
         "weight": 50.0
       },
@@ -40,7 +40,7 @@
     ],
     "minecraft:cherry_grove": [
       {
-        "id": "rtg:default",
+        "id": "rtg:petalwood_grove",
         "name": "Petalwood Grove",
         "weight": 33.0
       },
@@ -57,14 +57,14 @@
     ],
     "minecraft:cold_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:cold_ocean",
+        "name": "Cold Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:dark_forest": [
       {
-        "id": "rtg:default",
+        "id": "rtg:dreadwood",
         "name": "Dreadwood",
         "weight": 14.98
       },
@@ -81,42 +81,42 @@
     ],
     "minecraft:deep_cold_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:deep_cold_ocean",
+        "name": "Deep Cold Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:deep_dark": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:deep_dark",
+        "name": "Deep Dark",
         "weight": 1.0
       }
     ],
     "minecraft:deep_frozen_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:deep_frozen_ocean",
+        "name": "Deep Frozen Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:deep_lukewarm_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:deep_lukewarm_ocean",
+        "name": "Deep Lukewarm Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:deep_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:deep_ocean",
+        "name": "Deep Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:desert": [
       {
-        "id": "rtg:default",
+        "id": "rtg:sunbaked_sands",
         "name": "Sunbaked Sands",
         "weight": 64.25
       },
@@ -128,21 +128,21 @@
     ],
     "minecraft:dripstone_caves": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:dripstone_caves",
+        "name": "Dripstone Caves",
         "weight": 1.0
       }
     ],
     "minecraft:eroded_badlands": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:eroded_badlands",
+        "name": "Eroded Badlands",
         "weight": 1.0
       }
     ],
     "minecraft:flower_forest": [
       {
-        "id": "rtg:default",
+        "id": "rtg:rainbow_woodland",
         "name": "Rainbow Woodland",
         "weight": 33.0
       },
@@ -159,40 +159,40 @@
     ],
     "minecraft:forest": [
       {
-        "id": "rtg:default",
+        "id": "rtg:original_forest",
         "name": "Original Forest",
         "weight": 10.02
       },
       {
-        "id": "rtg:variant_ab438da6-3184-4a67-894c-d5aeff23b3d3",
+        "id": "rtg:young_woodland",
         "name": "Young Woodland",
         "weight": 8.09
       }
     ],
     "minecraft:frozen_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:frozen_ocean",
+        "name": "Frozen Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:frozen_peaks": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:frozen_peaks",
+        "name": "Frozen Peaks",
         "weight": 1.0
       }
     ],
     "minecraft:frozen_river": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:frozen_river",
+        "name": "Frozen River",
         "weight": 1.0
       }
     ],
     "minecraft:grove": [
       {
-        "id": "rtg:default",
+        "id": "rtg:alpine_shelter",
         "name": "Alpine Shelter",
         "weight": 50.0
       },
@@ -204,21 +204,21 @@
     ],
     "minecraft:ice_spikes": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:ice_spikes",
+        "name": "Ice Spikes",
         "weight": 1.0
       }
     ],
     "minecraft:jagged_peaks": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:jagged_peaks",
+        "name": "Jagged Peaks",
         "weight": 1.0
       }
     ],
     "minecraft:jungle": [
       {
-        "id": "rtg:default",
+        "id": "rtg:rainforest_giants",
         "name": "Rainforest Giants",
         "weight": 33.0
       },
@@ -235,15 +235,15 @@
     ],
     "minecraft:lukewarm_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:lukewarm_ocean",
+        "name": "Lukewarm Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:lush_caves": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:lush_caves",
+        "name": "Lush Caves",
         "weight": 1.0
       }
     ],
@@ -261,7 +261,7 @@
     ],
     "minecraft:meadow": [
       {
-        "id": "rtg:default",
+        "id": "rtg:wildflower_uplands",
         "name": "Wildflower Uplands",
         "weight": 50.0
       },
@@ -273,7 +273,7 @@
     ],
     "minecraft:mushroom_fields": [
       {
-        "id": "rtg:default",
+        "id": "rtg:socotra_sanctuary",
         "name": "Socotra Sanctuary",
         "weight": 39.98
       },
@@ -290,14 +290,14 @@
     ],
     "minecraft:ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:ocean",
+        "name": "Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:old_growth_birch_forest": [
       {
-        "id": "rtg:default",
+        "id": "rtg:birch_cathedral",
         "name": "Birch Cathedral",
         "weight": 50.0
       },
@@ -309,7 +309,7 @@
     ],
     "minecraft:old_growth_pine_taiga": [
       {
-        "id": "rtg:default",
+        "id": "rtg:ancient_conifer_grove",
         "name": "Ancient Conifer Grove",
         "weight": 33.0
       },
@@ -326,7 +326,7 @@
     ],
     "minecraft:old_growth_spruce_taiga": [
       {
-        "id": "rtg:default",
+        "id": "rtg:ancient_spruce_woodland",
         "name": "Ancient Spruce Woodland",
         "weight": 33.0
       },
@@ -343,7 +343,7 @@
     ],
     "minecraft:pale_garden": [
       {
-        "id": "rtg:default",
+        "id": "rtg:wraithwood",
         "name": "Wraithwood",
         "weight": 50.0
       },
@@ -355,7 +355,7 @@
     ],
     "minecraft:plains": [
       {
-        "id": "rtg:default",
+        "id": "rtg:open_grassland",
         "name": "Open Grassland",
         "weight": 50.0
       },
@@ -367,14 +367,14 @@
     ],
     "minecraft:river": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:river",
+        "name": "River",
         "weight": 1.0
       }
     ],
     "minecraft:savanna": [
       {
-        "id": "rtg:default",
+        "id": "rtg:acacia_grassland",
         "name": "Acacia Grassland",
         "weight": 10.0
       },
@@ -406,7 +406,7 @@
     ],
     "minecraft:savanna_plateau": [
       {
-        "id": "rtg:default",
+        "id": "rtg:acacia_tablelands",
         "name": "Acacia Tablelands",
         "weight": 33.0
       },
@@ -423,28 +423,28 @@
     ],
     "minecraft:snowy_beach": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:snowy_beach",
+        "name": "Snowy Beach",
         "weight": 1.0
       }
     ],
     "minecraft:snowy_plains": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:snowy_plains",
+        "name": "Snowy Plains",
         "weight": 1.0
       }
     ],
     "minecraft:snowy_slopes": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:snowy_slopes",
+        "name": "Snowy Slopes",
         "weight": 1.0
       }
     ],
     "minecraft:snowy_taiga": [
       {
-        "id": "rtg:default",
+        "id": "rtg:winter_woodland",
         "name": "Winter Woodland",
         "weight": 33.0
       },
@@ -473,28 +473,28 @@
     ],
     "minecraft:stony_peaks": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:stony_peaks",
+        "name": "Stony Peaks",
         "weight": 1.0
       }
     ],
     "minecraft:stony_shore": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:stony_shore",
+        "name": "Stony Shore",
         "weight": 1.0
       }
     ],
     "minecraft:sulfur_caves": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:sulfur_caves",
+        "name": "Sulfur Caves",
         "weight": 1.0
       }
     ],
     "minecraft:sunflower_plains": [
       {
-        "id": "rtg:default",
+        "id": "rtg:sunflower_fields",
         "name": "Sunflower Fields",
         "weight": 50.0
       },
@@ -506,7 +506,7 @@
     ],
     "minecraft:swamp": [
       {
-        "id": "rtg:default",
+        "id": "rtg:tangled_fen",
         "name": "Tangled Fen",
         "weight": 54.87
       },
@@ -523,7 +523,7 @@
     ],
     "minecraft:taiga": [
       {
-        "id": "rtg:default",
+        "id": "rtg:northern_timberland",
         "name": "Northern Timberland",
         "weight": 33.0
       },
@@ -540,28 +540,28 @@
     ],
     "minecraft:warm_ocean": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:warm_ocean",
+        "name": "Warm Ocean",
         "weight": 1.0
       }
     ],
     "minecraft:windswept_forest": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:windswept_forest",
+        "name": "Windswept Forest",
         "weight": 1.0
       }
     ],
     "minecraft:windswept_gravelly_hills": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:cairngorms",
+        "name": "Cairngorms",
         "weight": 1.0
       }
     ],
     "minecraft:windswept_hills": [
       {
-        "id": "rtg:default",
+        "id": "rtg:highland_pine_pastures",
         "name": "Highland Pine Pastures",
         "weight": 33.0
       },
@@ -578,14 +578,14 @@
     ],
     "minecraft:windswept_savanna": [
       {
-        "id": "rtg:default",
-        "name": "Default",
+        "id": "rtg:savanna_escarpment",
+        "name": "Savanna Escarpment",
         "weight": 1.0
       }
     ],
     "minecraft:wooded_badlands": [
       {
-        "id": "rtg:default",
+        "id": "rtg:juniper_mesa",
         "name": "Juniper Mesa",
         "weight": 50.0
       },

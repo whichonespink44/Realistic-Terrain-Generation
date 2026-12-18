@@ -46,23 +46,28 @@ final class RegionalDataTest {
             check(RecipeBook.GSON.toJsonTree(fixture).equals(json), "Bundled recipe JSON preserved: " + resource);
             BiomeRecipe forest = fixture.recipe("minecraft:forest");
             var original = forest.brushes();
-            check(!original.isEmpty() && forest.savedVariant("rtg:default") == null, "Forest base promoted");
-            var inherited = forest.brushesFor("rtg:default");
-            var overridden = forest.inherit("rtg:default", false);
+            check(!original.isEmpty() && forest.savedVariant("rtg:original_forest") == null, "Forest base promoted");
+            var inherited = forest.brushesFor("rtg:original_forest");
+            var overridden = forest.inherit("rtg:original_forest", false);
             var changed = overridden.brushes(List.of());
-            check(changed.brushesFor("rtg:default").equals(inherited), "Override independent from base edits");
-            var dormant = changed.inherit("rtg:default", true);
+            check(changed.brushesFor("rtg:original_forest").equals(inherited), "Override independent from base edits");
+            var dormant = changed.inherit("rtg:original_forest", true);
             var loaded = RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(dormant), BiomeRecipe.class);
-            check(loaded.brushesFor("rtg:default").isEmpty(), "Dormant data excluded after reload");
-            check(loaded.inherit("rtg:default", false).brushesFor("rtg:default").equals(original),
+            check(loaded.brushesFor("rtg:original_forest").isEmpty(), "Dormant data excluded after reload");
+            check(loaded.inherit("rtg:original_forest", false).brushesFor("rtg:original_forest").equals(original),
                 "Restored saved override after reload");
-            var empty = forest.save(new DecorationVariant("rtg:default", List.of()));
-            check(empty.brushesFor("rtg:default").isEmpty(), "Empty override suppresses base");
-            check(empty.inherit("rtg:default", true).brushesFor("rtg:default").equals(original),
+            var empty = forest.save(new DecorationVariant("rtg:original_forest", List.of()));
+            check(empty.brushesFor("rtg:original_forest").isEmpty(), "Empty override suppresses base");
+            check(empty.inherit("rtg:original_forest", true).brushesFor("rtg:original_forest").equals(original),
                 "Base remains available after empty override");
             check(forest.variants(List.of()).brushes().equals(original), "Removing variants preserves base");
         }
 
+        var fallback = RegionalBook.empty();
+        check(fallback.variants("minecraft:stony_peaks").getFirst()
+            .equals(new RegionVariant("rtg:stony_peaks", "Stony Peaks", 1)), "Vanilla fallback identity");
+        check(fallback.variants("example:highland/oaks").getFirst()
+            .equals(new RegionVariant("rtg:example/highland/oaks", "Highland Oaks", 1)), "Addon fallback identity");
         var variants = new ArrayList<RegionVariant>();
         variants.add(new RegionVariant("rtg:tall", "Tall forest", 70));
         variants.add(new RegionVariant("rtg:short", "Short forest", 30));

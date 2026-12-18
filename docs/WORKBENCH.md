@@ -173,6 +173,11 @@ In **Decorations > Recipe > Variants**, select the variant whose brushes you wan
 copy of the entire base recipe, or restores a saved override. **Inherit brushes** follows future
 base edits while preserving the override through Apply & Reload. An empty override places no brushes.
 
+Choose **Add variant** or **Duplicate variant**, enter the initial name and choose **Review ID**.
+Workbench suggests a namespaced ID such as `rtg:young_woodland` and adds a numeric suffix if needed.
+You can edit the suggestion before choosing **Create variant**. The ID must be unique in that biome.
+Subsequent display name edits keep the ID and its generation seeds unchanged.
+
 New variants inherit the base. Duplicates retain the source's inheritance choice and any saved brushes.
 Both start at zero weight. Copying into a non-empty recipe and deleting variants require confirmation.
 Native feature controls and generation order remain shared by the biome.

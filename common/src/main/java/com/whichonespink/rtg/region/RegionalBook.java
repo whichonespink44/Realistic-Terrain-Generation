@@ -21,7 +21,6 @@ public record RegionalBook(Map<String, List<RegionVariant>> biomes) implements F
 
     private static final Gson GSON = new Gson();
     public static final Codec<RegionalBook> CODEC = Codec.PASSTHROUGH.xmap(RegionalBook::decode, RegionalBook::encode);
-    private static final List<RegionVariant> DEFAULT = List.of(new RegionVariant("rtg:default", "Default", 1));
     private static final RegionalBook EMPTY = new RegionalBook(Map.of());
 
     public RegionalBook {
@@ -73,7 +72,33 @@ public record RegionalBook(Map<String, List<RegionVariant>> biomes) implements F
 
     public List<RegionVariant> variants(String biome) {
 
-        return biomes.getOrDefault(biome, DEFAULT);
+        var defined = biomes.get(biome);
+        if (defined != null) {
+            return defined;
+        }
+
+        var key = Identifier.parse(biome);
+        String path = key.getPath();
+        String id = "rtg:" + path;
+        if (!key.getNamespace().equals("minecraft")) {
+            id = "rtg:" + key.getNamespace() + "/" + path;
+        }
+
+        StringBuilder label = new StringBuilder();
+        for (String word : path.split("[_./-]+")) {
+            if (word.isEmpty()) {
+                continue;
+            }
+
+            if (!label.isEmpty()) {
+                label.append(' ');
+            }
+
+            label.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+
+        String name = label.isEmpty() ? key.getNamespace() : label.toString();
+        return List.of(new RegionVariant(id, name.substring(0, Math.min(name.length(), 80)), 1));
     }
 
     public List<RegionVariant> eligible(String biome) {
