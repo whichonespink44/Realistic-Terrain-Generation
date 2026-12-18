@@ -38,6 +38,56 @@ These dependency directories are ignored and are not needed by normal builds. Ru
 
 Launch an **RTG + Workbench** profile and enter a disposable singleplayer RTG world. While in the Overworld, press **F7** or run **`/rtgworkbench`** to open the authoring panel.
 
+## Terrain preparation
+
+Open **World > Performance** and select **Terrain preparation**. This setting applies
+to all RTG worlds on this installation. It saves immediately, independently of Apply
+and Discard. Leave the world and open it again to switch modes. You can keep existing
+chunks. **Apply & Reload** regenerates the Overworld and is unnecessary for this setting.
+
+A dedicated server uses its own `config/rtg/performance.json5`. Restart the server
+after editing the file. The server log reports the active mode at startup.
+
+```json
+{
+  "terrain_preparation": "aggressive"
+}
+```
+
+| Value | Behaviour |
+| --- | --- |
+| `aggressive` (default) | Uses the world climate sampler during biome selection where terrain blending is empty. Defers chunk preparation and also releases the cached terrain calculations after carving. |
+| `optimised` | Keeps the normal biome selection path and releases the cached calculations after carving. |
+| `standard` | Leaves preparation and cache lifetime unchanged. |
+
+If a mod that changes biome selection appears to have no effect, try Optimised.
+Aggressive can skip code injected into the original biome generation method.
+If the problem persists, try Standard. Compare fresh chunks at the same coordinates
+in separate test worlds with the same seed and settings. Switching modes cannot
+correct previously saved biomes or prevent a mixin loading failure.
+
+## Authoring a surface
+
+Open **Biome > Surface** and select the biome to edit. Use Extend to add patches
+to the existing terrain or Replace to control the entire terrestrial treatment.
+Switching to Inherit disables the treatment while keeping the edits available.
+
+For example, to put two kinds of dirt in the same patches, add a coarse dirt
+surface mix targeting grass blocks. Select **Noise + Terrain**, set a minimum
+broad slope to keep flatter ground clear, and adjust the patch scale until the
+outline looks right. Then add rooted dirt to that mix's material palette. Give
+coarse dirt weight 60 and rooted dirt weight 40. Adjust the palette scale to
+change the size of the rooted dirt patches inside the original outline.
+
+Use **Move rule up** and **Move rule down** to change priority. Duplicate a rule to edit
+a separate copy. **Copy surface or section** transfers settings to the selected
+biome. Check the destination's ground blocks and height limits before applying.
+Water, stepped snow and decorations have separate controls.
+
+See [terrestrial surface modes and rules](DEFINITION_LAYERING.md#terrestrial-surface-modes)
+for units, precedence and pack examples. Use a disposable world to review new
+settings with Apply & Reload.
+
 ## Editing source defaults
 
 Workbench starts from the current source defaults in your checkout. Edits stay in memory while you
@@ -49,7 +99,7 @@ navigate between editor screens.
   It resets every Overworld chunk; do not use an authoring world for builds you need to preserve.
 
 When saved settings differ from the world's applied settings, Workbench displays
-ìChanges saved. Reload to update the world.î Apply & Reload remains available with no unsaved edits.
+‚ÄúChanges saved. Reload to update the world.‚Äù Apply & Reload remains available with no unsaved edits.
 
 Closing with unapplied edits offers **Apply**, **Discard** or **Cancel**. Apply saves and closes without
 reloading. Discard drops only edits made since the last Apply; it does not revert saved source defaults.
@@ -161,7 +211,7 @@ In a disposable world, fly to the centre of the deposit and run
 inside a 60-block sphere centred on your starting block, including blocks below
 your feet. There is no undo. Use creative flight or spectator mode.
 
-The command requires game master permissions, a radius of 1ñ128 and one registered
+The command requires game master permissions, a radius of 1‚Äì128 and one registered
 block ID. It keeps every state of that block. The entire sphere must be loaded.
 Stay nearby until the completion message. Leaving or unloading chunks can stop
 the job partway through. Normal updates such as flowing water can change the area

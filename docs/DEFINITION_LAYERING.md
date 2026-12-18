@@ -300,7 +300,7 @@ Coastal painting lives in `rtg:surface` / `rtg:settings`, under `/coastalCliffs`
 - `/coastalCliffs/palettes`: the `pale`, `dark`, `warm` and `frozen` palettes.
 
 Each palette contains a `layers` array of `{ "block": "minecraft:calcite", "thickness": 6 }`
-objects. A palette accepts 1–8 layers, each 1–32 blocks thick. Layers repeat vertically;
+objects. A palette accepts 1â€“8 layers, each 1â€“32 blocks thick. Layers repeat vertically;
 changing thickness does not change cliff height. Replace a whole `layers` array to edit
 its ordered contents; these entries do not have stable IDs for array-member paths.
 Block choices use default block states. Badlands retain their own surface treatment.
@@ -445,6 +445,93 @@ Switching to Inherit keeps stored edits for later. Adding a base or a mix alone
 does not activate it. Initial snowfall, stepped snow and water policies have
 separate controls. See the [surface defaults](reference/definitions/surface/settings.json)
 for examples of complete treatments.
+
+### Choosing where a rule applies
+
+Ground mixes live at `/ground/biomes/<biome ID>`. The base top, filler and depth
+live at `/ground/base/<biome ID>`. Rock mixes live in the treatment's `rock.mixes`
+list. Use the biome of the block being painted. An adjacent water or cave biome
+can differ from the biome displayed at player height.
+
+Read each list in order. The first enabled rule that passes its target and
+distribution checks and supplies a usable material wins. `SELECTED` matches
+the block IDs in `ground`. `BASE` targets the base surface or rock. In Extend,
+a ground rule using `BASE` needs a configured top matching the actual block.
+`ANY` still respects eligibility checks, including the base-stone restriction
+on Extend rock mixes.
+
+| `terrain.distribution` | How a rule qualifies |
+| --- | --- |
+| `NOISE` | Uses patch noise alone. Stored terrain conditions are inactive. |
+| `TERRAIN` | All limits must pass. The weighted preference score must reach `minimumSuitability`. With no positive weights, all eligible columns pass. |
+| `NOISE_AND_TERRAIN` | Limits still apply. Preferences shift the patch boundary according to `influence`. Even at full influence the pattern retains noise. |
+
+Both `minimumSuitability` and `influence` default to 0.5. Pack values are fractions
+from 0 to 1. Workbench displays percentages. A suitability of 0.75 is a score
+threshold and does not guarantee 75% coverage.
+
+| Condition | Units and interpretation |
+| --- | --- |
+| `ELEVATION` | Blocks at absolute Y or relative to sea level with `relativeToSea`. |
+| `LOCAL_SLOPE`, `BROAD_SLOPE` | Degrees from 0 to 90. Broad slope describes the surrounding hillside. |
+| `SHELTER` | Blocks. Negative values indicate exposed ridges and positive values indicate sheltered ground. |
+| `ENCLOSURE` | Blocks. Higher values favour rising terrain on at least three sides, sampled 64 blocks away. |
+| `RIVER_INFLUENCE`, `VALLEY_INFLUENCE`, `LAKE_INFLUENCE` | Fractions from 0 to 1 for the channel, wider valley and lake signals respectively. These are terrain signals, not distances to water. |
+
+Each condition accepts inclusive `minimum` and `maximum` limits, a preference,
+or both. Only elevation accepts a sea-level reference. For `HIGHER`, set
+`start < full`. For `LOWER`, set `start > full`. For `RANGE`, use
+`start < full <= upperFull < end`. The middle interval receives full strength.
+A weight of zero disables that preference and preserves the limits.
+
+For example, this `terrain` object keeps patches off gentle ground and favours
+sheltered slopes. The existing rule still supplies its material and patch noise.
+
+```json
+{
+  "distribution": "NOISE_AND_TERRAIN",
+  "conditions": {
+    "BROAD_SLOPE": { "minimum": 12, "relativeToSea": false },
+    "SHELTER": {
+      "relativeToSea": false,
+      "preference": { "direction": "HIGHER", "start": 0, "full": 8, "weight": 1 }
+    }
+  },
+  "influence": 0.5,
+  "minimumSuitability": 0.5
+}
+```
+
+### Materials, depth and exposure
+
+A mix's optional `palette` chooses materials within the accepted region.
+Use a `primaryWeight` and one to fifteen `alternatives`, each with a block ID
+and a weight. Weights are relative integers from 1 to 100. The palette's
+`scale` ranges from 1 to 256 blocks. Keep the rule ID stable to retain its
+material pattern. Local proportions can vary.
+
+An empty mix filler inherits the biome filler. Depth -1 inherits the depth,
+0 disables filling and 1 to 16 specifies the number of blocks below the top.
+Extend preserves existing filler by default. An override stops at the first
+ineligible block. Use `eligibleFiller` to allow additional materials.
+
+In Replace, slope cover exposes the underlying rock or strata. For cover
+thresholds and variation authored in degrees, set `cover.degrees` to true.
+The separate snow cover can still cover exposed rock up to its own maximum
+slope. Use a fixed or climate-driven snowline, a snow depth of 1 to 6 blocks
+and a maximum slope of 0 to 85 degrees. Terrain-only distribution uses
+suitability. Noise-based modes also support coverage, patch and detail controls.
+Initial snow layers and stepped snow remain separate.
+
+Underwater reach defaults to zero. In Replace, `treatment.underwater.reach`
+allows 0 to 16 blocks of water above a bed. Enable `mixes` and `filler`
+independently. `terrestrialFirst` selects terrestrial priority over ordinary
+inland bed treatment. Explicit bed policies take precedence and ocean floors
+retain their separate treatment.
+
+When updating an older alpha pack, move legacy rock settings into each biome's
+treatment and choose a mode explicitly. Retired rock settings have no automatic
+conversion. See [rock controls](ROCK_SURFACE_CONTROLS.md) for a patch example.
 
 ## Badlands strata
 

@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.workbench.editor;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Locale;
 
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
@@ -20,6 +21,7 @@ final class WorldEditor {
 
     private final WorkbenchEditingSession session;
     private final WorkbenchEditorView view;
+    private final Path performanceFile;
     private boolean worldPicker;
     private boolean preparationPicker;
     private TerrainPreparation savedPreparation;
@@ -27,6 +29,12 @@ final class WorldEditor {
 
     WorldEditor(WorkbenchEditingSession session, WorkbenchEditorView view) {
 
+        this(session, view, TerrainPreparationRuntime.path());
+    }
+
+    WorldEditor(WorkbenchEditingSession session, WorkbenchEditorView view, Path performanceFile) {
+
+        this.performanceFile = performanceFile;
         this.session = session;
         this.view = view;
     }
@@ -171,7 +179,7 @@ final class WorldEditor {
     private void preparationControls() {
 
         if (savedPreparation == null) {
-            savedPreparation = TerrainPreparation.load(TerrainPreparationRuntime.path()).settings();
+            savedPreparation = TerrainPreparation.load(performanceFile).settings();
         }
 
         view.heading("Performance (all local RTG worlds)");
@@ -213,7 +221,7 @@ final class WorldEditor {
     private void savePreparation(TerrainPreparation mode) {
 
         try {
-            mode.save(TerrainPreparationRuntime.path());
+            mode.save(performanceFile);
             savedPreparation = mode;
             preparationPicker = false;
             preparationError = null;

@@ -1,5 +1,8 @@
 package com.whichonespink.rtg.workbench.editor;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +16,8 @@ import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 
+import com.whichonespink.rtg.config.TerrainPreparation;
+import com.whichonespink.rtg.generation.TerrainPreparationRuntime;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.InitialSnow;
 import com.whichonespink.rtg.surface.SurfaceBook;
@@ -35,7 +40,7 @@ import com.whichonespink.rtg.workbench.editor.terrain.WorkbenchTerrainControls;
  */
 public final class WorkbenchEditorsTest {
 
-    public static void run() {
+    public static void run() throws IOException {
 
         world();
         terrain();
@@ -71,11 +76,37 @@ public final class WorkbenchEditorsTest {
         return session;
     }
 
-    private static void world() {
+    private static void selectPreparation(View view, WorldEditor editor, Path path, String current,
+                                          String option, TerrainPreparation expected) {
+
+        view.clear();
+        editor.build();
+        view.rows.get("Terrain preparation: " + current).run();
+        view.clear();
+        editor.build();
+        view.rows.get(option).run();
+        check(TerrainPreparation.load(path).settings() == expected, "Saved " + expected.label());
+        check(TerrainPreparationRuntime.active() == TerrainPreparation.AGGRESSIVE, "Active mode remains unchanged");
+    }
+
+    private static void world() throws IOException {
 
         WorkbenchEditingSession session = session();
         View view = new View();
-        WorldEditor editor = new WorldEditor(session, view);
+        Path config = Path.of("build", "world-editor-test", "performance.json5").toAbsolutePath();
+        Files.createDirectories(config.getParent());
+        Files.writeString(config, "{}");
+        WorldEditor editor = new WorldEditor(session, view, config);
+        var initial = session.draft();
+        var active = TerrainPreparationRuntime.active();
+        selectPreparation(view, editor, config, "Aggressive", "Standard - original behaviour", TerrainPreparation.STANDARD);
+        selectPreparation(view, editor, config, "Standard", "Optimised - release after carving",
+            TerrainPreparation.OPTIMISED);
+        selectPreparation(view, editor, config, "Optimised", "Aggressive - also delay preparation",
+            TerrainPreparation.AGGRESSIVE);
+        check(initial.equals(session.draft()), "Performance controls leave world settings unchanged");
+        check(active == TerrainPreparationRuntime.active(), "Saved mode waits for the next world load");
+        view.clear();
         editor.build();
         check(view.numbers.size() == 6, "World control count");
         GenerationSettings before = session.draft();
