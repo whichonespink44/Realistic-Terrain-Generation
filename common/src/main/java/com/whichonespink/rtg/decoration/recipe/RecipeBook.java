@@ -34,7 +34,7 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
     public RecipeBook {
 
-        if (version != 3) {
+        if (version != 4) {
             throw new IllegalArgumentException("Unsupported decoration schema: " + version);
         }
 
@@ -46,7 +46,7 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
     public static RecipeBook empty() {
 
-        return new RecipeBook(3, Map.of());
+        return new RecipeBook(4, Map.of());
     }
 
     // Missing biomes share an immutable default instead of allocating on every lookup.
@@ -62,7 +62,7 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
         var problems = new ArrayList<String>();
         for (var entry : new TreeMap<>(biomes).entrySet()) {
-            if (!entry.getValue().hasExplicitVariants()) {
+            if (entry.getValue().variants().isEmpty()) {
                 continue;
             }
 

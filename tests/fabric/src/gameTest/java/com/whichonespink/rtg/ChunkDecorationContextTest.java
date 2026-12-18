@@ -159,7 +159,7 @@ public final class ChunkDecorationContextTest {
 
     private static void checkPhases(GameTestHelper test, EmptyWorld world) {
 
-        var book = new RecipeBook(3, Map.of("minecraft:plains", BiomeRecipe.empty()));
+        var book = new RecipeBook(4, Map.of("minecraft:plains", BiomeRecipe.empty()));
         var frame = new ChunkDecorationContext(book, world.level, BlockPos.ZERO, GenerationPolicies.directorsCut());
         ChunkDecorationContext.CURRENT.set(frame);
         world.levelReads = 0;

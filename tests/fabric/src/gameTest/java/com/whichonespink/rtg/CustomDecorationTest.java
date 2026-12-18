@@ -247,7 +247,7 @@ public final class CustomDecorationTest implements DecorationContributor {
         String biome = level.getBiome(new BlockPos(8, 240, 8)).unwrapKey().orElseThrow().identifier().toString();
         var configured = brush.distribution(new BrushDistribution(2, 64, 0));
         var recipe = new BiomeRecipe(false, false, Map.of(), List.of(configured));
-        var book = new RecipeBook(3, Map.of(biome, recipe));
+        var book = new RecipeBook(4, Map.of(biome, recipe));
         var first = new ArrayList<BlockPos>();
         for (int run = 0; run < 2; run++) {
             for (int x = 0; x < 16; x++) {
@@ -341,7 +341,10 @@ public final class CustomDecorationTest implements DecorationContributor {
                     "rtg:placement", "rtg:woodland_hosts")).toString().contains("rtg_example:forest_host"),
                 "Public placement contributor supplies a valid group");
             var tuning = adapter.resolve(resolved.definitions()).tuning();
-            for (var variant : tuning.decorations().recipe("minecraft:forest").variants()) {
+            var forest = tuning.decorations().recipe("minecraft:forest");
+            require(forest.brushes().stream().noneMatch(CustomDecorationTest::exampleBrush),
+                "Higher-priority removal wins in the base");
+            for (var variant : forest.variants()) {
                 require(variant.brushes().stream().noneMatch(CustomDecorationTest::exampleBrush),
                     "Higher-priority removal wins");
             }
@@ -355,7 +358,7 @@ public final class CustomDecorationTest implements DecorationContributor {
                     "test:bad", List.of(new DefinitionEdit(
                         DefinitionEdit.Action.ADD,
                         new DefinitionKey("rtg:decoration", "rtg:settings"),
-                        "/biomes/minecraft:forest/variants/@rtg:default/brushes/@test:invalid", invalid, null))),
+                        "/biomes/minecraft:forest/brushes/@test:invalid", invalid, null))),
                 "Bad custom codec rejects the pack transaction");
             var rejected = invalidResolver.freeze();
             require(rejected.accepted().isEmpty() && rejected.warnings().size() == 1,

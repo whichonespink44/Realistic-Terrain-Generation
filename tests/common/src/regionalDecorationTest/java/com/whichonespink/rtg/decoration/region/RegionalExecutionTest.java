@@ -123,6 +123,13 @@ final class RegionalExecutionTest implements InvocationHandler {
                 GenerationPolicies.gameplayFriendly(), regions);
             RegionalRecipeExecutor.execute(single, BIOME, explicit);
             check(actual.equals(expected), "Single eligible variant must retain legacy path");
+            actual.clear();
+            var shared = regions.with(BIOME, List.of(new RegionVariant("rtg:a", 1), new RegionVariant("rtg:b", 1)));
+            var inherited = new ChunkDecorationContext(RecipeBook.empty(), world, origin,
+                GenerationPolicies.gameplayFriendly(), shared);
+            var dormant = recipe.save(new DecorationVariant("rtg:a", true, List.of()));
+            RegionalRecipeExecutor.execute(inherited, BIOME, dormant);
+            check(actual.equals(expected), "Shared base runs once with unchanged random draws");
         }
 
         PLACED.remove();

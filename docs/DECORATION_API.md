@@ -71,8 +71,8 @@ this workflow:
 4. Open an RTG world with the addon and definition pack enabled.
 
 The [rock pile definition pack](../examples/packs/rock-piles/data/rtg_example/rtg/definitions/example.json)
-contains the complete transaction, targeting `rtg:default` (Original Forest). Other variants keep
-their own brush lists. Its brush value is:
+edits Forest's base recipe. Original Forest inherits the rock piles. Young Woodland keeps its own
+brush list. The pack adds the following brush.
 
 ```json
 {
@@ -302,9 +302,10 @@ For example, the value at `biomes → minecraft:forest` could be
 ]
 ```
 
-Recipe-book schema **3** stores the brushes separately in `rtg:decoration` / `rtg:settings`.
-Use either a shared `brushes` list or a `variants` list keyed by those IDs. The corresponding
-biome entry with separate brush lists would look like this.
+Recipe-book schema **4** stores the brushes separately in `rtg:decoration` / `rtg:settings`.
+The biome's `brushes` list is the base. Each entry in the optional `variants` list stores a complete
+replacement. A variant without an entry inherits the base. Here mature woodland inherits and young
+woodland has an explicit empty override.
 
 ```json
 {
@@ -313,15 +314,16 @@ biome entry with separate brush lists would look like this.
   "overrides": {},
   "depositLimits": {},
   "vanillaFirst": false,
+  "brushes": [],
   "variants": [
-    { "id": "example:mature", "brushes": [] },
-    { "id": "example:young", "brushes": [] }
+    { "id": "example:young", "inherit": false, "brushes": [] }
   ]
 }
 ```
 
-Replace the empty lists with normal brushes. Empty lists are valid and intentionally place no RTG
-brush decorations.
+Populate the base list to decorate mature woodland. An empty override still places no RTG brushes.
+Set `inherit` to true to use the current base while retaining saved brushes. Set it back to false to
+restore them. Replacing or removing a variant leaves the biome base intact.
 
 Each biome supports up to 64 variants, with unique namespaced IDs and up to 64 brushes per variant.
 Brush IDs must be unique within a variant; duplicated recipes can retain the same brush IDs.

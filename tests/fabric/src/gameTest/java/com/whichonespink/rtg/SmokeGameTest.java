@@ -554,7 +554,7 @@ public final class SmokeGameTest {
         var entries = new HashMap<String, BiomeRecipe>();
         world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(
             b -> entries.put(b.key().identifier().toString(), recipe));
-        var frame = new ChunkDecorationContext(new RecipeBook(3, entries), region, position);
+        var frame = new ChunkDecorationContext(new RecipeBook(4, entries), region, position);
         ChunkDecorationContext.CURRENT.set(frame);
         try {
             DecorationEngine.decorate(frame);
@@ -611,7 +611,7 @@ public final class SmokeGameTest {
             var wetEntries = new HashMap<String, BiomeRecipe>();
             world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(
                 b -> wetEntries.put(b.key().identifier().toString(), BiomeRecipe.empty().brushes(List.of(brush))));
-            var wetFrame = new ChunkDecorationContext(new RecipeBook(3, wetEntries), wetRegion, wet);
+            var wetFrame = new ChunkDecorationContext(new RecipeBook(4, wetEntries), wetRegion, wet);
             ChunkDecorationContext.CURRENT.set(wetFrame);
             try {
                 DecorationEngine.decorate(wetFrame);

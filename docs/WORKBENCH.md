@@ -169,9 +169,13 @@ regenerate and review their outputs together before committing.
 ## Regional biome variants
 
 In **Decorations > Recipe > Variants**, select the variant whose brushes you want to edit.
-Each variant has an independent ordered brush list. Add an empty variant, duplicate an existing one,
-rename it, or copy brushes from another biome/variant. Copying into a non-empty recipe and deleting
-variants require confirmation. Native-feature controls and generation order remain shared by the biome.
+**Edit biome base** changes all inheriting variants. **Override brushes** starts an independent
+copy of the entire base recipe, or restores a saved override. **Inherit brushes** follows future
+base edits while preserving the override through Apply & Reload. An empty override places no brushes.
+
+New variants inherit the base. Duplicates retain the source's inheritance choice and any saved brushes.
+Both start at zero weight. Copying into a non-empty recipe and deleting variants require confirmation.
+Native feature controls and generation order remain shared by the biome.
 
 **Assignment weight** is relative, not a percentage of land area. The slider spans 0-100; weights of
 70 and 30 give those relative chances when regions choose their owners. Zero excludes a variant,

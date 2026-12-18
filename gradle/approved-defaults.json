@@ -1,7 +1,7 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "0f8e919bef9ad6597c5188c5d4c400e6f2264186c62fccb424b56e415e0729ef",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "3f7abda7ac272b11b1bea71986db99f2be5ac83733d43adf0c6c224c7b794385",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "eb8f2d27c33ac4648f947a4c21bc6ded8cf42eb57a17a44e476c0b7e689a256e",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "f97fc5361fc7f6bd9fedc165e0fe41f37dd2f21eea2060d9994cc155e66bc1e4",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/regional_biomes.json": "05d29a6ad3b913c871d8c2bec82b947e34fe8fcf177070805dce5acf0249253c",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "fca9a646e273de85411282504dd47e5cfe18ea7c03e03f22d0efa21606806a64",

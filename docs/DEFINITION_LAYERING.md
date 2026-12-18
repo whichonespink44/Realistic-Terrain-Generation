@@ -125,11 +125,12 @@ when navigating a nonempty path.
 Object members use their literal names. Array entries use `@` followed by the entry's stable string ID.
 Numeric array positions aren't supported.
 
-For example, `/biomes/minecraft:forest/variants/@rtg:default/brushes/@rtg_example:rock_pile/settings/height`
-selects the rock pile height in the Original Forest variant. To change it, use `replace` with a numeric value.
+For example, `/biomes/minecraft:forest/brushes/@rtg_example:rock_pile/settings/height`
+selects the rock pile height in Forest's base recipe. To change it, use `replace` with a numeric value.
 A patch to the brush's `settings` object could instead supply `{ "height": 3 }`.
-Recipes with explicit variants require the variant ID in the path; legacy recipes still use
-`/biomes/<biome>/brushes/@<brush>` directly.
+A base brush at `/biomes/<biome>/brushes/@<brush>` affects every inheriting variant.
+To edit a saved override, use `/biomes/<biome>/variants/@<variant>/brushes/@<brush>`.
+Only overrides with `inherit` set to false control generation.
 
 Path segments use JSON Pointer escaping:
 

@@ -8,7 +8,12 @@ import com.whichonespink.rtg.decoration.brush.Brush;
 /**
  * Decoration content keyed by a regional variant ID.
  */
-public record DecorationVariant(String id, List<Brush> brushes) {
+public record DecorationVariant(String id, boolean inherit, List<Brush> brushes) {
+
+    public DecorationVariant(String id, List<Brush> brushes) {
+
+        this(id, false, brushes);
+    }
 
     public DecorationVariant {
 
@@ -16,7 +21,7 @@ public record DecorationVariant(String id, List<Brush> brushes) {
             throw new IllegalArgumentException("Expected a namespaced regional variant ID");
         }
 
-        brushes = brushes == null ? List.of() : List.copyOf(brushes);
+        brushes = List.copyOf(brushes);
         if (brushes.size() > 64) {
             throw new IllegalArgumentException("Maximum 64 brushes per variant");
         }
@@ -31,6 +36,6 @@ public record DecorationVariant(String id, List<Brush> brushes) {
 
     public DecorationVariant brushes(List<Brush> replacement) {
 
-        return new DecorationVariant(id, replacement);
+        return new DecorationVariant(id, inherit, replacement);
     }
 }

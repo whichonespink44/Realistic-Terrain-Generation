@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.definition;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -176,20 +177,10 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             for (var entry : tuning.decorations().biomes().entrySet()) {
+                var original = baseline.decorations().recipe(entry.getKey());
+                validateBrushes(entry.getValue().brushes(), original.brushes());
                 for (var variant : entry.getValue().variants()) {
-                    for (var brush : variant.brushes()) {
-                        if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
-                            throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
-                        }
-
-                        if (brush.custom() != null) {
-                            brush.custom().validate(registries);
-                        }
-
-                        if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
-                            validateBrush(brush);
-                        }
-                    }
+                    validateBrushes(variant.brushes(), original.brushesFor(variant.id()));
                 }
             }
 
@@ -205,6 +196,23 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
         catch (IOException | RuntimeException exception) {
             throw new IllegalArgumentException("Invalid authoring definitions: " + exception.getMessage(), exception);
+        }
+    }
+
+    private void validateBrushes(List<Brush> brushes, List<Brush> original) {
+
+        for (var brush : brushes) {
+            if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
+                throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
+            }
+
+            if (brush.custom() != null) {
+                brush.custom().validate(registries);
+            }
+
+            if (!original.contains(brush)) {
+                validateBrush(brush);
+            }
         }
     }
 

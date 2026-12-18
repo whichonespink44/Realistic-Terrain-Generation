@@ -45,6 +45,7 @@ public final class RecipeEditor {
     private final BrushEditor brushEditor;
     private String brushId;
     private String variantId;
+    private boolean editingBase;
     private boolean managingVariants, deletingVariant;
     private EditorVariant pendingCopy;
     private boolean editingBrush, brushPicker, copyRecipe;
@@ -60,6 +61,7 @@ public final class RecipeEditor {
 
         brushId = null;
         variantId = null;
+        editingBase = false;
         managingVariants = false;
         deletingVariant = false;
         pendingCopy = null;
@@ -76,7 +78,7 @@ public final class RecipeEditor {
 
     public String selectionRoute() {
 
-        return variantId + "/" + managingVariants + "/" + brushId + "/" + copyRecipe + "/" + brushEditor.addingVariant() + "/" + editingBrush + "/" + brushPicker;
+        return variantId + "/" + editingBase + "/" + managingVariants + "/" + brushId + "/" + copyRecipe + "/" + brushEditor.addingVariant() + "/" + editingBrush + "/" + brushPicker;
     }
 
     public String brushRoute() {
@@ -117,20 +119,17 @@ public final class RecipeEditor {
         return entries;
     }
 
-    private void saveVariants(List<EditorVariant> entries) {
+    private void saveVariants(List<EditorVariant> entries, BiomeRecipe content) {
 
         var definitions = new ArrayList<RegionVariant>();
-        var content = new ArrayList<DecorationVariant>();
         for (var entry : entries) {
             definitions.add(new RegionVariant(entry.id(), entry.name(), entry.weight()));
-            content.add(new DecorationVariant(entry.id(), entry.brushes()));
         }
 
         var draft = session.draft();
         String biome = BiomeIds.canonical(view.selectedBiome());
         var regions = draft.regions().with(biome, definitions);
-        var decorations = draft.decorations().with(biome, recipe().variants(content));
-        session.edit(draft.withRegions(regions).withDecorations(decorations));
+        session.edit(draft.withRegions(regions).withDecorations(draft.decorations().with(biome, content)));
     }
 
     private EditorVariant variant() {
@@ -150,28 +149,46 @@ public final class RecipeEditor {
         return first;
     }
 
+    private boolean inherited() {
+
+        var saved = recipe().savedVariant(variant().id());
+        return saved == null || saved.inherit();
+    }
+
     private List<Brush> brushes() {
 
-        return variant().brushes();
+        return editingBase ? recipe().brushes() : variant().brushes();
     }
 
     private BiomeRecipe withBrushes(List<Brush> brushes) {
 
-        if (!recipe().hasExplicitVariants()) {
+        if (editingBase || inherited()) {
             return recipe().brushes(brushes);
         }
 
-        var replacement = new ArrayList<>(recipe().variants());
-        String id = variant().id();
-        for (int i = 0; i < replacement.size(); i++) {
-            if (replacement.get(i).id().equals(id)) {
-                replacement.set(i, new DecorationVariant(id, brushes));
-                return recipe().variants(replacement);
-            }
-        }
+        return recipe().save(new DecorationVariant(variant().id(), brushes));
+    }
 
-        replacement.add(new DecorationVariant(id, brushes));
-        return recipe().variants(replacement);
+    private void toggleInheritance() {
+
+        recipe(recipe().inherit(variant().id(), !inherited()));
+        editingBase = false;
+        brushId = null;
+        view.rebuildEditor();
+    }
+
+    private void editBase() {
+
+        editingBase = true;
+        brushId = null;
+        closeVariants();
+    }
+
+    private void editSelected() {
+
+        editingBase = false;
+        brushId = null;
+        closeVariants();
     }
 
     private void replaceVariant(EditorVariant replacement) {
@@ -183,7 +200,7 @@ public final class RecipeEditor {
             }
         }
 
-        saveVariants(variants);
+        saveVariants(variants, recipe());
     }
 
     private void openVariants() {
@@ -206,6 +223,7 @@ public final class RecipeEditor {
 
         view.remember();
         variantId = id;
+        editingBase = false;
         try {
             WorkbenchPreferences.saveRecipeVariant(BiomeIds.canonical(view.selectedBiome()), id);
         }
@@ -240,16 +258,18 @@ public final class RecipeEditor {
 
         String id = "rtg:variant_" + UUID.randomUUID();
         String name = "New variant";
-        List<Brush> brushes = List.of();
+        var content = recipe();
         if (duplicate) {
             name = variant().name();
             name = name.substring(0, Math.min(name.length(), 75)) + " copy";
-            brushes = variant().brushes();
+            var saved = content.savedVariant(variant().id());
+            if (saved != null) {
+                content = content.save(new DecorationVariant(id, saved.inherit(), saved.brushes()));
+            }
         }
 
-        double weight = duplicate ? variant().weight() : 1;
-        variants.add(new EditorVariant(id, name, weight, brushes));
-        saveVariants(variants);
+        variants.add(new EditorVariant(id, name, 0, content.brushesFor(id)));
+        saveVariants(variants, content);
         session.error("");
         chooseVariant(id);
     }
@@ -294,9 +314,12 @@ public final class RecipeEditor {
     private void deleteVariant() {
 
         var variants = new ArrayList<>(variants());
-        variants.remove(variant());
+        var removed = variant();
+        variants.remove(removed);
+        var retained = new ArrayList<>(recipe().variants());
+        retained.remove(recipe().savedVariant(removed.id()));
         try {
-            saveVariants(variants);
+            saveVariants(variants, recipe().variants(retained));
             session.error("");
             chooseVariant(variants.getFirst().id());
         }
@@ -309,7 +332,7 @@ public final class RecipeEditor {
     private void buildVariants() {
 
         view.heading("Decoration variants");
-        view.note("Each variant has its own brushes. Inherited features and generation order are shared.");
+        view.note("Inherited variants share the biome base. Override to edit only this variant.");
         for (var entry : variants()) {
             view.row((entry.id().equals(variant().id()) ? "> " : "") + entry.name(), new VariantAction(entry, false));
         }
@@ -322,7 +345,7 @@ public final class RecipeEditor {
             "Relative chance per region. Zero excludes this variant; at least one must remain positive.",
             this::weight, RecipeEditor::weightLabel, this::resetWeight);
         if (variants().size() < 64) {
-            view.row("Add empty variant", this::addVariant);
+            view.row("Add variant", this::addVariant);
             view.row("Duplicate variant", this::duplicateVariant);
         }
 
@@ -337,7 +360,11 @@ public final class RecipeEditor {
             }
         }
 
-        view.row("Edit selected brushes", this::closeVariants);
+        view.row(inherited() ? "Override brushes" : "Inherit brushes", this::toggleInheritance);
+        view.row("Edit biome base", this::editBase);
+        if (!inherited()) {
+            view.row("Edit selected brushes", this::editSelected);
+        }
     }
 
     private final class VariantAction implements Runnable {
@@ -647,7 +674,13 @@ public final class RecipeEditor {
 
         var b = brush();
         if (!editingBrush || b == null) {
-            view.heading("Variant: " + variant().name());
+            if (editingBase || inherited()) {
+                view.heading("Biome base");
+                view.note("Changes affect every variant inheriting these brushes.");
+            }
+            else {
+                view.heading("Override: " + variant().name());
+            }
             view.heading("Generation order");
             view.row("RTG brushes: " + (recipe().vanillaFirst() ? "After" : "Before") + " vanilla vegetation",
                 this::toggleVanillaFirst);

@@ -45,11 +45,22 @@ final class RegionalDataTest {
 
             check(RecipeBook.GSON.toJsonTree(fixture).equals(json), "Bundled recipe JSON preserved: " + resource);
             BiomeRecipe forest = fixture.recipe("minecraft:forest");
-            if (!forest.brushes().isEmpty()) {
-                var copy = new DecorationVariant("rtg:copy", forest.variants().getFirst().brushes());
-                var changed = copy.brushes(List.of());
-                check(!copy.brushes().isEmpty() && changed.brushes().isEmpty(), "Independent brush edits");
-            }
+            var original = forest.brushes();
+            check(!original.isEmpty() && forest.savedVariant("rtg:default") == null, "Forest base promoted");
+            var inherited = forest.brushesFor("rtg:default");
+            var overridden = forest.inherit("rtg:default", false);
+            var changed = overridden.brushes(List.of());
+            check(changed.brushesFor("rtg:default").equals(inherited), "Override independent from base edits");
+            var dormant = changed.inherit("rtg:default", true);
+            var loaded = RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(dormant), BiomeRecipe.class);
+            check(loaded.brushesFor("rtg:default").isEmpty(), "Dormant data excluded after reload");
+            check(loaded.inherit("rtg:default", false).brushesFor("rtg:default").equals(original),
+                "Restored saved override after reload");
+            var empty = forest.save(new DecorationVariant("rtg:default", List.of()));
+            check(empty.brushesFor("rtg:default").isEmpty(), "Empty override suppresses base");
+            check(empty.inherit("rtg:default", true).brushesFor("rtg:default").equals(original),
+                "Base remains available after empty override");
+            check(forest.variants(List.of()).brushes().equals(original), "Removing variants preserves base");
         }
 
         var variants = new ArrayList<RegionVariant>();
@@ -75,13 +86,13 @@ final class RegionalDataTest {
             && problems.getFirst().contains("minecraft:forest"), "Missing variant diagnostic");
         check(updated.equals(RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(updated), RecipeBook.class)),
             "Brush JSON round trip");
-        check(!RecipeBook.GSON.toJsonTree(regional).getAsJsonObject().has("brushes"),
-            "No duplicate brush representation");
+        check(RecipeBook.GSON.toJsonTree(regional).getAsJsonObject().has("brushes"),
+            "Explicit base alongside overrides");
         check(regional.toggle("minecraft:test", false).vanillaFirst(false).mode(false, true)
             .deposit("minecraft:stone", null).variants().equals(regional.variants()), "Shared edits preserve variants");
         check(regional.brushes(List.of()).variants().get(1).equals(regional.variants().get(1)),
             "Editing preserves other variants");
-        for (int version : List.of(1, 2)) {
+        for (int version : List.of(1, 2, 3)) {
             boolean rejected = false;
             try {
                 new RecipeBook(version, Map.of("minecraft:forest", regional));

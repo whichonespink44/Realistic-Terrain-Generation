@@ -223,12 +223,16 @@ public final class RecipeEditorTest {
             "Cannot exclude every variant");
         f.row("Duplicate variant");
         f.build();
-        check(f.recipe().variants().size() == 2, "Duplicate creates a second variant");
-        String id = f.recipe().variants().get(1).id();
+        String biomeId = BiomeIds.canonical(f.view.selectedBiome());
+        var variants = f.session.draft().regions().variants(biomeId);
+        check(variants.size() == 2 && variants.get(1).weight() == 0, "Duplicate starts inactive");
+        String id = variants.get(1).id();
+        check(f.recipe().savedVariant(id) == null, "Duplicate inherits the base");
+        f.row("Override brushes");
+        f.build();
         f.view.inputs.get("Variant name").change.accept("Short forest");
         f.view.numbers.get("Assignment weight").change.accept(30);
-        check(f.recipe().variants().get(1).id().equals(id), "Rename and weight keep stable identity");
-        String biomeId = BiomeIds.canonical(f.view.selectedBiome());
+        check(f.recipe().savedVariant(id) != null, "Rename and weight keep stable identity");
         var definition = f.session.draft().regions().variants(biomeId).get(1);
         check(definition.id().equals(id) && definition.name().equals("Short forest") && definition.weight() == 30,
             "Name and weight edits update the shared definition");
@@ -239,24 +243,30 @@ public final class RecipeEditorTest {
         reopened.build();
         check(reopened.selectionRoute().startsWith(id + "/"), "Reopened editor restores selected variant");
         f.action("Disable all");
-        check(f.recipe().variants().getFirst().brushes().equals(original), "Variant edits preserve original brushes");
-        check(!f.recipe().variants().get(1).brushes().getFirst().enabled(), "Brush edit targets selected variant");
+        check(f.recipe().brushes().equals(original), "Variant edits preserve original brushes");
+        check(!f.recipe().brushesFor(id).getFirst().enabled(), "Brush edit targets selected variant");
         f.build();
         f.action("Copy brushes");
         f.build();
         f.row("Forest / Default");
         f.build();
         f.row("Cancel copy");
-        check(!f.recipe().variants().get(1).brushes().getFirst().enabled(), "Cancel preserves destination");
+        check(!f.recipe().brushesFor(id).getFirst().enabled(), "Cancel preserves destination");
         f.build();
         f.action("Variants");
         f.build();
+        f.row("Inherit brushes");
+        f.build();
+        check(f.recipe().brushesFor(id).equals(original), "Inherit restores base brushes");
+        f.row("Override brushes");
+        f.build();
+        check(!f.recipe().brushesFor(id).getFirst().enabled(), "Override restores saved brushes");
         f.row("Delete variant");
-        check(f.recipe().variants().size() == 2, "Delete waits for confirmation");
+        check(f.session.draft().regions().variants(biomeId).size() == 2, "Delete waits for confirmation");
         f.build();
         f.row("Confirm delete variant");
         check(f.session.draft().regions().variants(biomeId).size() == 1, "Delete removes the shared definition");
-        check(f.recipe().variants().size() == 1 && f.recipe().variants().getFirst().brushes().equals(original),
+        check(f.recipe().variants().isEmpty() && f.recipe().brushes().equals(original),
             "Deletion keeps remaining variant intact");
         try {
             WorkbenchPreferences.saveRecipeVariant("minecraft:forest", id);
@@ -267,13 +277,14 @@ public final class RecipeEditorTest {
 
         f.editor.resetNavigation();
         f.build();
-        check(f.editor.selectionRoute().startsWith(f.recipe().variants().getFirst().id() + "/"),
+        check(f.editor.selectionRoute().startsWith(variants.getFirst().id() + "/"),
             "Removed saved variant falls back to the remaining recipe");
         f.action("Variants");
         f.build();
-        f.row("Add empty variant");
-        check(f.recipe().variants().size() == 2 && f.recipe().variants().get(1).brushes().isEmpty(),
-            "New variant has independent empty recipe");
+        f.row("Add variant");
+        var added = f.session.draft().regions().variants(biomeId).get(1);
+        check(added.weight() == 0 && f.recipe().savedVariant(added.id()) == null
+            && f.recipe().brushesFor(added.id()).equals(original), "New variant inherits the base at zero weight");
         check(f.session.applied().equals(GenerationSettings.completePreset()),
             "Variant editing leaves applied snapshot alone");
     }
@@ -332,7 +343,8 @@ public final class RecipeEditorTest {
         check(f.editor.brush().equals(before) && f.session.error().startsWith("Invalid ground filter:"),
             "Oversized filter retains the brush and reports an error");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/null/false/false/false/false"), "Selection route resets");
+        check(f.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
+            "Selection route resets");
         check(f.editor.brushRoute().contains("/0/false/false/filters:"), "Selection reset clears ground picker state");
         f.editor.resetGroundNavigation();
         check(f.editor.brushRoute().startsWith("-1/false/false/0/false/false/"),
@@ -1027,7 +1039,7 @@ public final class RecipeEditorTest {
         f.build();
         check(!f.view.inputs.containsKey("Search materials"), "Changing brush family closes shared picker");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+        check(f.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
             "Navigation reset closes shared picker");
     }
 
@@ -1284,7 +1296,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Slab picker leaves shared search untouched");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
             "General navigation clears picker flag");
     }
 
@@ -1461,7 +1473,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Fallen trees preserve shared search");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
             "Navigation resets shared picker");
     }
 

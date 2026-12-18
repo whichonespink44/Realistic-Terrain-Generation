@@ -22,7 +22,7 @@ import com.whichonespink.rtg.decoration.nativefeature.VanillaDecorationBaseline;
 import com.whichonespink.rtg.region.BiomeRegions;
 
 /**
- * Stores a biome's independent decoration variants and shared native-feature policy and deposit limits.
+ * Stores a biome's base brushes, regional overrides and shared native-feature policy and deposit limits.
  *
  * <p>Collections are copied on construction, brush ids must be unique, and a recipe can contain at most
  * 64 brushes per variant. Changing the bulk suppression mode clears individual
@@ -62,35 +62,26 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         }
 
         overrides = overrides == null ? Map.of() : Map.copyOf(overrides);
-        if (variants != null) {
-            variants = List.copyOf(variants);
-            if (variants.isEmpty() || variants.size() > BiomeRegions.MAX_VARIANTS) {
-                throw new IllegalArgumentException("Expected 1 to " + BiomeRegions.MAX_VARIANTS + " variants");
-            }
-
-            if (brushes != null && !brushes.isEmpty()) {
-                throw new IllegalArgumentException("Use either shared brushes or variant brushes, not both");
-            }
-
-            var variantIds = new HashSet<String>();
-            for (DecorationVariant variant : variants) {
-                if (!variantIds.add(variant.id())) {
-                    throw new IllegalArgumentException("Duplicate variant ID " + variant.id());
-                }
-            }
-
-            brushes = null;
+        variants = variants == null ? List.of() : List.copyOf(variants);
+        if (variants.size() > BiomeRegions.MAX_VARIANTS) {
+            throw new IllegalArgumentException("Too many decoration overrides");
         }
-        else {
-            brushes = brushes == null ? List.of() : List.copyOf(brushes);
+
+        var variantIds = new HashSet<String>();
+        for (var variant : variants) {
+            if (!variantIds.add(variant.id())) {
+                throw new IllegalArgumentException("Duplicate variant ID " + variant.id());
+            }
         }
-        if (brushes != null && brushes.size() > 64) {
+
+        brushes = brushes == null ? List.of() : List.copyOf(brushes);
+        if (brushes.size() > 64) {
             throw new IllegalArgumentException("Maximum 64 brushes per biome");
         }
 
         var ids = new HashSet<String>();
-        for (var b : brushes == null ? List.<Brush>of() : brushes) {
-            if (!ids.add(b.id())) {
+        for (var brush : brushes) {
+            if (!ids.add(brush.id())) {
                 throw new IllegalArgumentException("Duplicate brush ID");
             }
         }
@@ -158,60 +149,57 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         return new BiomeRecipe(suppressVanilla, suppressAll, m, brushes, depositLimits, vanillaFirst, variants);
     }
 
-    public BiomeRecipe brushes(List<Brush> b) {
+    public BiomeRecipe brushes(List<Brush> replacement) {
 
-        if (variants == null) {
-            return new BiomeRecipe(suppressVanilla, suppressAll, overrides, b, depositLimits, vanillaFirst);
-        }
-
-        var replacement = new ArrayList<>(variants);
-        replacement.set(0, replacement.getFirst().brushes(b));
-        return variants(replacement);
+        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, replacement, depositLimits, vanillaFirst,
+            variants);
     }
 
-    public List<Brush> brushesFor(String variantId) {
-
-        if (variants == null) {
-            return brushes;
-        }
+    public DecorationVariant savedVariant(String id) {
 
         for (var variant : variants) {
-            if (variant.id().equals(variantId)) {
-                return variant.brushes();
+            if (variant.id().equals(id)) {
+                return variant;
             }
         }
 
-        return List.of();
+        return null;
     }
 
-    public boolean hasExplicitVariants() {
+    public List<Brush> brushesFor(String id) {
 
-        return variants != null;
+        var saved = savedVariant(id);
+        return saved == null || saved.inherit() ? brushes : saved.brushes();
     }
 
-    public List<DecorationVariant> variants() {
+    public BiomeRecipe inherit(String id, boolean inherit) {
 
-        if (variants == null) {
-            return List.of(new DecorationVariant("rtg:default", brushes));
+        var saved = savedVariant(id);
+        if (saved == null && inherit) {
+            return this;
         }
 
-        return variants;
+        return save(new DecorationVariant(id, inherit, saved == null ? brushes : saved.brushes()));
     }
 
-    // Legacy callers address the first variant; variant-aware callers select by ID.
-    public List<Brush> brushes() {
+    public BiomeRecipe save(DecorationVariant replacement) {
 
-        if (variants == null) {
-            return brushes;
+        var updated = new ArrayList<>(variants);
+        for (int i = 0; i < updated.size(); i++) {
+            if (updated.get(i).id().equals(replacement.id())) {
+                updated.set(i, replacement);
+                return variants(updated);
+            }
         }
 
-        return variants.getFirst().brushes();
+        updated.add(replacement);
+        return variants(updated);
     }
 
     public BiomeRecipe variants(List<DecorationVariant> replacement) {
 
-        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, null, depositLimits,
-            vanillaFirst, List.copyOf(replacement));
+        return new BiomeRecipe(suppressVanilla, suppressAll, overrides, brushes, depositLimits,
+            vanillaFirst, replacement);
     }
 
     public static List<String> surfaceStructures(String biome) {
@@ -248,7 +236,8 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         public JsonElement serialize(BiomeRecipe value, Type type, JsonSerializationContext context) {
 
             return context.serialize(new Saved(value.suppressVanilla, value.suppressAll, value.overrides,
-                value.brushes, value.depositLimits, value.vanillaFirst, value.variants));
+                value.brushes, value.depositLimits, value.vanillaFirst,
+                value.variants.isEmpty() ? null : value.variants));
         }
 
         @Override

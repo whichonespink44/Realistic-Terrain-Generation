@@ -13,7 +13,8 @@ public final class RegionalRecipeExecutor {
 
     public static void execute(ChunkDecorationContext frame, String biome, BiomeRecipe recipe) {
 
-        if (!recipe.hasExplicitVariants()) {
+        // Shared recipes keep their original seed even when regions differ only in other settings.
+        if (!hasActiveOverride(frame, biome, recipe)) {
             for (var brush : recipe.brushes()) {
                 BrushExecutor.execute(frame, biome, brush, frame.sites);
             }
@@ -65,5 +66,21 @@ public final class RegionalRecipeExecutor {
                 BrushExecutor.execute(frame, biome, brush, frame.sites, placement);
             }
         }
+    }
+
+    private static boolean hasActiveOverride(ChunkDecorationContext frame, String biome, BiomeRecipe recipe) {
+
+        if (recipe.variants().isEmpty()) {
+            return false;
+        }
+
+        for (var definition : frame.regions.variants(biome)) {
+            var saved = recipe.savedVariant(definition.id());
+            if (definition.weight() > 0 && saved != null && !saved.inherit()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
