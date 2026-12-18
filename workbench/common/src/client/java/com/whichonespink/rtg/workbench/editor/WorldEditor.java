@@ -1,8 +1,11 @@
 package com.whichonespink.rtg.workbench.editor;
 
+import java.io.IOException;
 import java.util.Locale;
 
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
+import com.whichonespink.rtg.config.TerrainPreparation;
+import com.whichonespink.rtg.generation.TerrainPreparationRuntime;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.workbench.editor.terrain.WorkbenchTerrainControls;
 
@@ -18,6 +21,9 @@ final class WorldEditor {
     private final WorkbenchEditingSession session;
     private final WorkbenchEditorView view;
     private boolean worldPicker;
+    private boolean preparationPicker;
+    private TerrainPreparation savedPreparation;
+    private String preparationError;
 
     WorldEditor(WorkbenchEditingSession session, WorkbenchEditorView view) {
 
@@ -32,6 +38,7 @@ final class WorldEditor {
 
     void closePicker() {
 
+        preparationPicker = false;
         worldPicker = false;
     }
 
@@ -81,6 +88,7 @@ final class WorldEditor {
             "Apply & Reopen regenerates all Overworld chunks with this mode. The seed and terrain settings are preserved.");
         view.note(
             "Single-biome mode includes oceans and underground areas. Decorations still require suitable ground. The top biome dropdown edits settings; it does not change the test biome.");
+        preparationControls();
         view.heading("Climate scale experiment");
         view.number("Climate / region breadth", session.draft().world().climateBreadth(), .5, 4,
             "Complete RTG only. Larger values broaden temperature, humidity and terrain regions. Oceans, rivers and profile shapes keep their scale. Landmarks can move; no minimum biome size guarantee.",
@@ -160,4 +168,60 @@ final class WorldEditor {
         view.note("Applied: " + appliedWorld);
     }
 
+    private void preparationControls() {
+
+        if (savedPreparation == null) {
+            savedPreparation = TerrainPreparation.load(TerrainPreparationRuntime.path()).settings();
+        }
+
+        view.heading("Performance (all local RTG worlds)");
+        view.row("Terrain preparation: " + savedPreparation.label(), this::togglePreparation);
+        if (preparationPicker) {
+            view.row("Standard - original behaviour", this::standard);
+            view.row("Optimised - release after carving", this::optimised);
+            view.row("Aggressive - also delay preparation", this::aggressive);
+        }
+
+        view.note("Active: " + TerrainPreparationRuntime.active().label()
+            + ". Saves immediately. Quit and reopen the world to switch. No regeneration needed.");
+        if (preparationError != null) {
+            view.note(preparationError);
+        }
+    }
+
+    private void togglePreparation() {
+
+        preparationPicker = !preparationPicker;
+        view.rebuildEditor();
+    }
+
+    private void standard() {
+
+        savePreparation(TerrainPreparation.STANDARD);
+    }
+
+    private void optimised() {
+
+        savePreparation(TerrainPreparation.OPTIMISED);
+    }
+
+    private void aggressive() {
+
+        savePreparation(TerrainPreparation.AGGRESSIVE);
+    }
+
+    private void savePreparation(TerrainPreparation mode) {
+
+        try {
+            mode.save(TerrainPreparationRuntime.path());
+            savedPreparation = mode;
+            preparationPicker = false;
+            preparationError = null;
+        }
+        catch (IOException exception) {
+            preparationError = "Could not save terrain preparation: " + exception.getMessage();
+        }
+
+        view.rebuildEditor();
+    }
 }

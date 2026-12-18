@@ -6,6 +6,8 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "DensityGraphMappingMixin"
+    "DensityGraphMappingMixin",
+    "NoiseChunkAccessor",
+    "TerrainPreparationMixin"
   ]
 }

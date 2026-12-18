@@ -25,6 +25,7 @@ public final class WorldGenerationSetup {
 
     public static void register() {
 
+        RtgServerLifecycle.starting(TerrainPreparationRuntime::start);
         RtgServerLifecycle.levelLoaded(WorldGenerationSetup::load);
     }
 

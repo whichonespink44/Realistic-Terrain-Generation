@@ -28,11 +28,35 @@ final class SettingsLoaderTest {
             "Dedicated server default accepts false");
         check(!WorldgenSettings.load(underground).settings().worldCreation().undergroundRivers(),
             "Reload retains the explicit server choice");
+        terrainPreparation(directory);
         clientSettings(directory);
         worldgenSettings(directory);
         numericSettings(directory);
         generationPolicies(directory);
         legacyFile(directory);
+    }
+
+    private static void terrainPreparation(Path directory) throws IOException {
+
+        Path path = directory.resolve("performance.json5");
+        var initial = TerrainPreparation.load(path);
+        check(initial.written() && initial.settings() == TerrainPreparation.AGGRESSIVE, "Aggressive first load");
+        check(!TerrainPreparation.load(path).written(), "Unchanged performance settings are stable");
+        Files.writeString(path, "{/*keep*/ extra: true, terrain_preparation: 'Standard'}");
+        check(TerrainPreparation.load(path).settings() == TerrainPreparation.STANDARD, "Case-insensitive mode");
+        for (TerrainPreparation mode : TerrainPreparation.values()) {
+            mode.save(path);
+            check(TerrainPreparation.load(path).settings() == mode, "Saved preparation mode " + mode);
+            check(mode.releaseAfterCarving() == (mode != TerrainPreparation.STANDARD), "Release policy " + mode);
+            check(mode.deferDuringBiomes() == (mode == TerrainPreparation.AGGRESSIVE), "Deferral policy " + mode);
+        }
+
+        String saved = Files.readString(path);
+        check(saved.contains("/*keep*/") && saved.contains("extra"), "Preserved unrelated config");
+        Files.writeString(path, "{terrain_preparation: 'unknown'}");
+        var invalid = TerrainPreparation.load(path);
+        check(invalid.settings() == TerrainPreparation.AGGRESSIVE && !invalid.warnings().isEmpty(), "Invalid mode");
+        check(Files.readString(path).contains("unknown"), "Preserved invalid value");
     }
 
     private static void generationPolicies(Path directory) throws IOException {
