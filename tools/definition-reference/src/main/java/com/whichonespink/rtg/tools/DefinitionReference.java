@@ -56,7 +56,7 @@ public final class DefinitionReference {
         documents.putAll(AuthoringDefinitions.split(settings));
         documents.putAll(MarkerDefinitions.documents());
         documents.putAll(NativeFeatureDefinitions.documents());
-        if (documents.size() != placement.documents().size() + 6) {
+        if (documents.size() != placement.documents().size() + 7) {
             throw new IllegalStateException("Incomplete baseline definition set");
         }
 
@@ -65,7 +65,8 @@ public final class DefinitionReference {
         index.append("Generated from RTG ").append(args[2]).append(" for Minecraft ").append(args[3]);
         index.append(". Don't edit these files by hand.\n\n");
         index.append("These are shipped definition values, not an installable data pack or a resolved world export. ");
-        index.append("World settings, user configuration, third-party contributors and data pack edits aren't applied. ");
+        index.append(
+            "World settings, user configuration, third-party contributors and data pack edits aren't applied. ");
         index.append("Optional-mod entries already present in the approved settings are retained.\n\n");
         index.append("Use the [definition layering guide](../../DEFINITION_LAYERING.md) to write partial overrides. ");
         index.append("The JSON files are document bodies, not transaction resources. ");
@@ -78,7 +79,8 @@ public final class DefinitionReference {
         bop.build();
         index.append("\n## RTG's BOP placement contribution\n\n");
         index.append("This view applies RTG's BOP contributor to the shipped placement baseline. ");
-        index.append("It doesn't load BOP, validate its registries or represent all of BOP or TerraBlender's behaviour.\n\n");
+        index.append(
+            "It doesn't load BOP, validate its registries or represent all of BOP or TerraBlender's behaviour.\n\n");
         index.append("| Type | Definition | Document |\n| --- | --- | --- |\n");
         export(bop.documents(), "integrations/biomesoplenty/", files, index);
         index.append("\n## Underlying resources\n\n");

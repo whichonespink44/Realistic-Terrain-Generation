@@ -1,7 +1,5 @@
 package com.whichonespink.rtg;
 
-import com.whichonespink.rtg.config.GenerationPolicies;
-
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -25,6 +23,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import com.whichonespink.rtg.biome.RtgBiomeSource;
+import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.DecorationEngine;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
@@ -72,6 +72,11 @@ public final class ChunkDecorationContextTest {
             ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.parse("rtg:baseline_v1/terrain")));
         var biome = registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
         var generator = new NoiseBasedChunkGenerator(new FixedBiomeSource(biome), settings);
+        // This generator is created outside world startup.
+        if (generator.getBiomeSource() instanceof RtgBiomeSource source) {
+            source.bindGenerationPolicies(GenerationPolicies.gameplayFriendly());
+        }
+
         Method wrapper = wrapper(ChunkGenerator.class, "rtg$recipe");
         var chunk = test.getLevel().getChunkAt(test.absolutePos(BlockPos.ZERO));
         var structures = test.getLevel().structureManager();
@@ -83,6 +88,8 @@ public final class ChunkDecorationContextTest {
                 var active = ChunkDecorationContext.CURRENT.get();
                 test.assertTrue(active != null && active != parent && active.level == world.level,
                     "The generator installs its own chunk context");
+                test.assertTrue(active.regions.biomes().containsKey("minecraft:forest"),
+                    "The chunk context carries regional definitions from the configured feature");
                 throw FAILURE;
             }
         };
@@ -152,7 +159,7 @@ public final class ChunkDecorationContextTest {
 
     private static void checkPhases(GameTestHelper test, EmptyWorld world) {
 
-        var book = new RecipeBook(1, Map.of("minecraft:plains", BiomeRecipe.empty()));
+        var book = new RecipeBook(3, Map.of("minecraft:plains", BiomeRecipe.empty()));
         var frame = new ChunkDecorationContext(book, world.level, BlockPos.ZERO, GenerationPolicies.directorsCut());
         ChunkDecorationContext.CURRENT.set(frame);
         world.levelReads = 0;

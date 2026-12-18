@@ -22,6 +22,7 @@ import com.whichonespink.rtg.decoration.feature.tree.TreePlacement;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
@@ -45,7 +46,7 @@ public final class RecipeEditor {
     private String brushId;
     private String variantId;
     private boolean managingVariants, deletingVariant;
-    private DecorationVariant pendingCopy;
+    private EditorVariant pendingCopy;
     private boolean editingBrush, brushPicker, copyRecipe;
 
     public RecipeEditor(WorkbenchEditingSession session, RecipeEditorView view) {
@@ -94,19 +95,57 @@ public final class RecipeEditor {
             session.draft().decorations().with(BiomeIds.canonical(view.selectedBiome()), value)));
     }
 
-    private DecorationVariant variant() {
+    private record EditorVariant(String id, String name, double weight, List<Brush> brushes) {
+
+    }
+
+    private List<EditorVariant> variants() {
+
+        return variants(BiomeIds.canonical(view.selectedBiome()));
+    }
+
+    private List<EditorVariant> variants(String biome) {
+
+        var entries = new ArrayList<EditorVariant>();
+        var draft = session.draft();
+        var content = draft.decorations().recipe(biome);
+        for (var definition : draft.regions().variants(biome)) {
+            entries.add(new EditorVariant(definition.id(), definition.name(), definition.weight(),
+                content.brushesFor(definition.id())));
+        }
+
+        return entries;
+    }
+
+    private void saveVariants(List<EditorVariant> entries) {
+
+        var definitions = new ArrayList<RegionVariant>();
+        var content = new ArrayList<DecorationVariant>();
+        for (var entry : entries) {
+            definitions.add(new RegionVariant(entry.id(), entry.name(), entry.weight()));
+            content.add(new DecorationVariant(entry.id(), entry.brushes()));
+        }
+
+        var draft = session.draft();
+        String biome = BiomeIds.canonical(view.selectedBiome());
+        var regions = draft.regions().with(biome, definitions);
+        var decorations = draft.decorations().with(biome, recipe().variants(content));
+        session.edit(draft.withRegions(regions).withDecorations(decorations));
+    }
+
+    private EditorVariant variant() {
 
         if (variantId == null) {
             variantId = WorkbenchPreferences.read().recipeVariants().get(BiomeIds.canonical(view.selectedBiome()));
         }
 
-        for (var variant : recipe().variants()) {
+        for (var variant : variants()) {
             if (variant.id().equals(variantId)) {
                 return variant;
             }
         }
 
-        var first = recipe().variants().getFirst();
+        var first = variants().getFirst();
         variantId = first.id();
         return first;
     }
@@ -122,19 +161,29 @@ public final class RecipeEditor {
             return recipe().brushes(brushes);
         }
 
-        return replaceVariant(variant().brushes(brushes));
+        var replacement = new ArrayList<>(recipe().variants());
+        String id = variant().id();
+        for (int i = 0; i < replacement.size(); i++) {
+            if (replacement.get(i).id().equals(id)) {
+                replacement.set(i, new DecorationVariant(id, brushes));
+                return recipe().variants(replacement);
+            }
+        }
+
+        replacement.add(new DecorationVariant(id, brushes));
+        return recipe().variants(replacement);
     }
 
-    private BiomeRecipe replaceVariant(DecorationVariant replacement) {
+    private void replaceVariant(EditorVariant replacement) {
 
-        var variants = new ArrayList<>(recipe().variants());
+        var variants = new ArrayList<>(variants());
         for (int i = 0; i < variants.size(); i++) {
             if (variants.get(i).id().equals(replacement.id())) {
                 variants.set(i, replacement);
             }
         }
 
-        return recipe().variants(variants);
+        saveVariants(variants);
     }
 
     private void openVariants() {
@@ -184,7 +233,7 @@ public final class RecipeEditor {
 
     private void createVariant(boolean duplicate) {
 
-        var variants = new ArrayList<>(recipe().variants());
+        var variants = new ArrayList<>(variants());
         if (variants.size() >= 64) {
             return;
         }
@@ -199,8 +248,8 @@ public final class RecipeEditor {
         }
 
         double weight = duplicate ? variant().weight() : 1;
-        variants.add(new DecorationVariant(id, name, weight, brushes));
-        recipe(recipe().variants(variants));
+        variants.add(new EditorVariant(id, name, weight, brushes));
+        saveVariants(variants);
         session.error("");
         chooseVariant(id);
     }
@@ -209,7 +258,7 @@ public final class RecipeEditor {
 
         if (!name.isBlank() && name.length() <= 80) {
             var selected = variant();
-            recipe(replaceVariant(new DecorationVariant(selected.id(), name, selected.weight(), selected.brushes())));
+            replaceVariant(new EditorVariant(selected.id(), name, selected.weight(), selected.brushes()));
         }
     }
 
@@ -217,7 +266,7 @@ public final class RecipeEditor {
 
         var selected = variant();
         try {
-            recipe(replaceVariant(new DecorationVariant(selected.id(), selected.name(), weight, selected.brushes())));
+            replaceVariant(new EditorVariant(selected.id(), selected.name(), weight, selected.brushes()));
             session.error("");
         }
         catch (IllegalArgumentException exception) {
@@ -244,10 +293,10 @@ public final class RecipeEditor {
 
     private void deleteVariant() {
 
-        var variants = new ArrayList<>(recipe().variants());
+        var variants = new ArrayList<>(variants());
         variants.remove(variant());
         try {
-            recipe(recipe().variants(variants));
+            saveVariants(variants);
             session.error("");
             chooseVariant(variants.getFirst().id());
         }
@@ -261,7 +310,7 @@ public final class RecipeEditor {
 
         view.heading("Decoration variants");
         view.note("Each variant has its own brushes. Inherited features and generation order are shared.");
-        for (var entry : recipe().variants()) {
+        for (var entry : variants()) {
             view.row((entry.id().equals(variant().id()) ? "> " : "") + entry.name(), new VariantAction(entry, false));
         }
 
@@ -272,12 +321,12 @@ public final class RecipeEditor {
         view.number("Assignment weight", selected.weight(), 0, 100,
             "Relative chance per region. Zero excludes this variant; at least one must remain positive.",
             this::weight, RecipeEditor::weightLabel, this::resetWeight);
-        if (recipe().variants().size() < 64) {
+        if (variants().size() < 64) {
             view.row("Add empty variant", this::addVariant);
             view.row("Duplicate variant", this::duplicateVariant);
         }
 
-        if (recipe().variants().size() > 1) {
+        if (variants().size() > 1) {
             if (deletingVariant) {
                 view.note("Delete this variant and all its brushes?");
                 view.row("Confirm delete variant", this::deleteVariant);
@@ -293,10 +342,10 @@ public final class RecipeEditor {
 
     private final class VariantAction implements Runnable {
 
-        private final DecorationVariant value;
+        private final EditorVariant value;
         private final boolean copy;
 
-        private VariantAction(DecorationVariant value, boolean copy) {
+        private VariantAction(EditorVariant value, boolean copy) {
 
             this.value = value;
             this.copy = copy;
@@ -351,8 +400,9 @@ public final class RecipeEditor {
         }
 
         biomes.addAll(session.draft().decorations().biomes().keySet());
+        biomes.addAll(session.draft().regions().biomes().keySet());
         for (String biome : biomes) {
-            for (var entry : session.draft().decorations().recipe(BiomeIds.canonical(biome)).variants()) {
+            for (var entry : variants(BiomeIds.canonical(biome))) {
                 view.row(WorkbenchScreen.name(biome.replace("minecraft:", "")) + " / " + entry.name(),
                     new VariantAction(entry, true));
             }
@@ -467,8 +517,11 @@ public final class RecipeEditor {
         });
         if (editingBrush) {
             view.recipeAction("Restore settings",
-                selected != null && (selected.type().equals("rtg:rockside_trees") || selected.type().equals("rtg:rockside_shrubs") || UnderwaterBrushes.TYPES.containsKey(selected.type()) || selected.type().equals(
-                    "rtg:icebergs") || selected.type().equals(SlabBoulders.ID) || selected.type().equals(PowderSnowDeposits.ID) || selected.type().equals(
+                selected != null && (selected.type().equals("rtg:rockside_trees") || selected.type().equals(
+                    "rtg:rockside_shrubs") || UnderwaterBrushes.TYPES.containsKey(
+                    selected.type()) || selected.type().equals(
+                    "rtg:icebergs") || selected.type().equals(SlabBoulders.ID) || selected.type().equals(
+                    PowderSnowDeposits.ID) || selected.type().equals(
                     "rtg:shrubs") || selected.type().equals("rtg:fallen_trees") || selected.type().equals(
                     "rtg:trees") || PatchBrushes.TYPES.containsKey(selected.type())), () -> {
                     view.remember();

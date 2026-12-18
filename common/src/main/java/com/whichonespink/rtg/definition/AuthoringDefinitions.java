@@ -26,7 +26,7 @@ import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
 /**
- * Adapts the saved generation settings into terrain, surface, decoration and colour definition documents.
+ * Adapts the saved generation settings into terrain, surface, region, decoration and colour definition documents.
  *
  * <p>WorldDefinitions uses these documents as a baseline that contributions can change. Resolution rebuilds
  * GenerationSettings, validates supplied values and changed registry references, and preserves the baseline's
@@ -37,7 +37,7 @@ import com.whichonespink.rtg.terrain.TerrainCompilation;
  */
 public final class AuthoringDefinitions implements DefinitionResolver.Normalizer {
 
-    private static final Set<String> DOMAINS = Set.of("terrain", "surface", "decoration", "colours");
+    private static final Set<String> DOMAINS = Set.of("terrain", "surface", "regions", "decoration", "colours");
     private final GenerationSettings baseline;
     private final RegistryAccess registries;
     private final Map<DefinitionKey, JsonObject> documents;
@@ -104,6 +104,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         CoastalSurfaceDefinitions.split(terrain, surface);
         var result = new TreeMap<DefinitionKey, JsonObject>();
         result.put(key("surface"), surface);
+        result.put(key("regions"), terrain.remove("regions").getAsJsonObject());
         result.put(key("decoration"), terrain.remove("decorations").getAsJsonObject());
         result.put(key("colours"), terrain.remove("colours").getAsJsonObject());
         result.put(key("terrain"), terrain);
@@ -153,6 +154,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             terrain.add("surface", surface);
+            terrain.add("regions", document(view, "regions"));
             terrain.add("decorations", document(view, "decoration"));
             terrain.add("colours", document(view, "colours"));
 
@@ -221,7 +223,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             boolean biomeMap = Set.of("surface/ground/biomes",
                     "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow",
                     "surface/ground/initialSnow", "surface/ground/water/overrides",
-                    "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
+                    "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes",
+                    "regions/biomes")
                 .contains(path);
             for (var entry : value.getAsJsonObject().entrySet()) {
                 var old = previous != null && previous.isJsonObject()

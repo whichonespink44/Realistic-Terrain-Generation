@@ -11,12 +11,12 @@ import com.google.gson.JsonObject;
  */
 public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppressAzaleaMarker,
                                  FeaturePolicies features, StructurePolicies structures, ExposurePolicies exposure,
-                                 boolean protectSurfaceFromRavines, DecorationRegionSettings regionalDecoration) {
+                                 boolean protectSurfaceFromRavines, RegionalSettings regionalBiomes) {
 
     public GenerationPolicies(boolean tree, boolean marker, FeaturePolicies features,
                               StructurePolicies structures, ExposurePolicies exposure, boolean ravines) {
 
-        this(tree, marker, features, structures, exposure, ravines, DecorationRegionSettings.defaults());
+        this(tree, marker, features, structures, exposure, ravines, RegionalSettings.defaults());
     }
 
     public GenerationPolicies {
@@ -24,14 +24,14 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
         Objects.requireNonNull(features, "features");
         Objects.requireNonNull(structures, "structures");
         Objects.requireNonNull(exposure, "exposure");
-        Objects.requireNonNull(regionalDecoration, "regionalDecoration");
+        Objects.requireNonNull(regionalBiomes, "regionalBiomes");
     }
 
     public static GenerationPolicies fromDefaults(WorldgenSettings settings) {
 
         return new GenerationPolicies(settings.suppressAzaleaTreeGen(), settings.suppressAzaleaMarker(),
             settings.featurePolicies(), settings.structures(), settings.exposure(),
-            settings.protectSurfaceFromRavines(), settings.regionalDecoration());
+            settings.protectSurfaceFromRavines(), settings.regionalBiomes());
     }
 
     public static GenerationPolicies directorsCut() {
@@ -53,7 +53,7 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
         JsonObject root = new JsonObject();
         JsonObject structureValues = new JsonObject();
         JsonObject featureValues = new JsonObject();
-        root.add("regional_decoration", regionalDecoration.toJson());
+        root.add("regional_biomes", regionalBiomes.toJson());
         root.add("structures", structureValues);
         root.add("features", featureValues);
         featureValues.addProperty("suppress_azalea_tree_gen", suppressAzaleaTreeGen);
@@ -111,7 +111,7 @@ public record GenerationPolicies(boolean suppressAzaleaTreeGen, boolean suppress
                 bool(features, "suppress_exposed_sulfur_springs", fallback.exposure().suppressSulfurSprings()),
                 bool(features, "suppress_sulfur_springs_marker", fallback.exposure().suppressSulfurMarker())),
             bool(features, "protect_surface_from_ravines", fallback.protectSurfaceFromRavines()),
-            DecorationRegionSettings.fromJson(section(root, "regional_decoration")));
+            RegionalSettings.fromJson(section(root, "regional_biomes")));
     }
 
     private static JsonObject section(JsonObject root, String name) throws IOException {

@@ -2,6 +2,7 @@ package com.whichonespink.rtg.generation.settings;
 
 import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.surface.SurfaceSettings;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.terrain.SimplexTuning;
@@ -19,7 +20,7 @@ import com.whichonespink.rtg.terrain.SimplexTuning;
  */
 public record GenerationSettings(double elevation, double factor, CoastSettings coast, Profiles profile,
                                  BiomeColourSettings colours, SimplexTuning simplex,
-                                 RecipeBook decorations, WorldLayoutSettings world,
+                                 RecipeBook decorations, RegionalBook regions, WorldLayoutSettings world,
                                  SurfaceSettings surface) {
 
     public static final Range ELEVATION = new Range(0, -.2, .2);
@@ -28,55 +29,61 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
     public GenerationSettings withElevation(double value) {
 
         return new GenerationSettings(value, factor, coast, profile,
-            colours, simplex, decorations, world, surface);
+            colours, simplex, decorations, regions, world, surface);
     }
 
     public GenerationSettings withFactor(double value) {
 
         return new GenerationSettings(elevation, value, coast,
-            profile, colours, simplex, decorations, world, surface);
+            profile, colours, simplex, decorations, regions, world, surface);
     }
 
     public GenerationSettings withCoast(CoastSettings value) {
 
         return new GenerationSettings(elevation, factor, value,
-            profile, colours, simplex, decorations, world, surface);
+            profile, colours, simplex, decorations, regions, world, surface);
     }
 
     public GenerationSettings withProfile(Profiles value) {
 
         return new GenerationSettings(elevation, factor, coast, value,
-            colours, simplex, decorations, world, surface);
+            colours, simplex, decorations, regions, world, surface);
     }
 
     public GenerationSettings withSurface(SurfaceSettings tuning) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, colours, simplex, decorations, world, tuning);
+            profile, colours, simplex, decorations, regions, world, tuning);
     }
 
     public GenerationSettings withWorld(WorldLayoutSettings value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, colours, simplex, decorations, value, surface);
+            profile, colours, simplex, decorations, regions, value, surface);
     }
 
     public GenerationSettings withDecorations(RecipeBook value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, colours, simplex, value, world, surface);
+            profile, colours, simplex, value, regions, world, surface);
+    }
+
+    public GenerationSettings withRegions(RegionalBook value) {
+
+        return new GenerationSettings(elevation, factor, coast, profile, colours, simplex, decorations, value, world,
+            surface);
     }
 
     public GenerationSettings withSimplex(SimplexTuning value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, colours, value, decorations, world, surface);
+            profile, colours, value, decorations, regions, world, surface);
     }
 
     public GenerationSettings withColours(BiomeColourSettings value) {
 
         return new GenerationSettings(elevation, factor, coast,
-            profile, value, simplex, decorations, world, surface);
+            profile, value, simplex, decorations, regions, world, surface);
     }
 
     /**
@@ -261,7 +268,7 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
 
         return new GenerationSettings(0, 1, CoastSettings.defaults(),
             Profiles.defaults(),
-            BiomeColourSettings.defaults(), SimplexTuning.defaults(), RecipeBook.empty(),
+            BiomeColourSettings.defaults(), SimplexTuning.defaults(), RecipeBook.empty(), RegionalBook.empty(),
             WorldLayoutSettings.defaults(), SurfaceSettings.defaults());
     }
 
@@ -273,6 +280,10 @@ public record GenerationSettings(double elevation, double factor, CoastSettings 
 
         if (world == null) {
             world = WorldLayoutSettings.defaults();
+        }
+
+        if (regions == null) {
+            regions = RegionalBook.empty();
         }
 
         if (decorations == null) {

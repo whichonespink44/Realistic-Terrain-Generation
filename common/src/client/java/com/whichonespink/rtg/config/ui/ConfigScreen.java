@@ -222,8 +222,8 @@ public final class ConfigScreen extends AdminScreen implements ConfigPanel {
         }
 
         try {
-            minecraft.setScreenAndShow(new RegionalDecorationScreen(this, session.regionalDecoration(),
-                session::regionalDecoration));
+            minecraft.setScreenAndShow(new RegionalBiomeScreen(this, session.regionalBiomes(),
+                session::regionalBiomes));
         }
         catch (IOException exception) {
             minecraft.setScreenAndShow(new ErrorScreen(this, exception.getMessage()));

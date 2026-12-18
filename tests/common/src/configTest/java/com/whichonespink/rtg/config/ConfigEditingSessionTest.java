@@ -141,45 +141,45 @@ final class ConfigEditingSessionTest {
         ClientSettings.load(directory.resolve("client.json5"));
         var session = new ConfigEditingSession(directory, true);
         var original = Files.readString(world);
-        var regional = new DecorationRegionSettings(2, .3,
-            Map.of("minecraft:forest", new DecorationRegionSettings.Override(.5, null),
-                "example:woodland", new DecorationRegionSettings.Override(null, .1)));
-        session.regionalDecoration(regional);
+        var regional = new RegionalSettings(2, .3,
+            Map.of("minecraft:forest", new RegionalSettings.Override(.5, null),
+                "example:woodland", new RegionalSettings.Override(null, .1)));
+        session.regionalBiomes(regional);
         check(Files.readString(world).equals(original), "Regional draft does not write before save");
         check(session.changes().size() == 3, "Review includes global size, blending and biome overrides");
-        check(session.regionalDecoration().equals(regional), "Regional editor retains independent inheritance");
+        check(session.regionalBiomes().equals(regional), "Regional editor retains independent inheritance");
         check(session.save().successful(), "Regional settings save through shared session");
-        check(WorldgenSettings.load(world).settings().regionalDecoration().equals(regional),
+        check(WorldgenSettings.load(world).settings().regionalBiomes().equals(regional),
             "Saved settings match the generation loader");
         session = new ConfigEditingSession(directory, true);
-        session.regionalDecoration(regional.with("minecraft:forest", null));
+        session.regionalBiomes(regional.with("minecraft:forest", null));
         check(session.save().successful(), "Use defaults removes biome override");
-        check(!WorldgenSettings.load(world).settings().regionalDecoration().biomes().containsKey("minecraft:forest"),
+        check(!WorldgenSettings.load(world).settings().regionalBiomes().biomes().containsKey("minecraft:forest"),
             "Reset did not freeze the inherited value");
-        check(session.regionalDecoration().biomes().containsKey("example:woodland"),
+        check(session.regionalBiomes().biomes().containsKey("example:woodland"),
             "Unavailable mod override survives unrelated edits");
 
         var other = new ConfigEditingSession(directory, true);
-        session.regionalDecoration(new DecorationRegionSettings(3, .3, session.regionalDecoration().biomes()));
-        other.regionalDecoration(new DecorationRegionSettings(4, .3, other.regionalDecoration().biomes()));
+        session.regionalBiomes(new RegionalSettings(3, .3, session.regionalBiomes().biomes()));
+        other.regionalBiomes(new RegionalSettings(4, .3, other.regionalBiomes().biomes()));
         check(other.save().successful(), "Concurrent editor saved");
         var conflict = session.save();
-        check(conflict.conflicts().equals(List.of("worldgen.regional_decoration.size")),
+        check(conflict.conflicts().equals(List.of("worldgen.regional_biomes.size")),
             "Regional edits detect same-field conflicts");
         String id = conflict.conflicts().getFirst();
         check(session.conflictDraftValue(id).equals("3.0") && session.conflictValue(id).equals("4.0"),
             "Conflict review displays both regional values");
         session.resolve(id, false);
-        check(session.save().successful() && session.regionalDecoration().size() == 4,
+        check(session.save().successful() && session.regionalBiomes().size() == 4,
             "Conflict resolution accepts the external regional value");
         session.resetSection("generation");
-        check(session.regionalDecoration().equals(DecorationRegionSettings.defaults()),
+        check(session.regionalBiomes().equals(RegionalSettings.defaults()),
             "Generation reset also resets regional settings");
         session.discard();
-        check(session.regionalDecoration().size() == 4, "Discard restores saved settings");
+        check(session.regionalBiomes().size() == 4, "Discard restores saved settings");
         var remote = new ConfigEditingSession(directory, false);
         try {
-            remote.regionalDecoration(regional);
+            remote.regionalBiomes(regional);
             throw new AssertionError("Read-only session edited regional settings");
         }
         catch (IllegalStateException expected) {

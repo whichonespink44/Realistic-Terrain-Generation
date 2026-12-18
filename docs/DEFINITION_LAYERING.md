@@ -40,6 +40,7 @@ preferences have their own client and server precedence, described in [configura
 | `rtg:placement` | Named placement documents, such as `rtg:woodland_hosts` | Biome selection rules, conditions and candidates. Referenced biomes must already be registered. |
 | `rtg:terrain` | `rtg:settings` | Elevation, factor, jaggedness, hills, coast, terrain/profile controls and simplex settings. World creation values aren't part of this document. |
 | `rtg:surface` | `rtg:settings` | Terrestrial treatments under `ground`, water treatments, coastal cliffs, ocean floors, underground rivers and snowfall. |
+| `rtg:regions` | `rtg:settings` | Ordered regional biome variants with stable IDs, names and assignment weights. |
 | `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes or regional variants. |
 | `rtg:colours` | `rtg:settings` | Authored biome colour defaults and grass variation. |
 | `rtg:markers` | `rtg:settings` | Material and footprint settings for azalea, Trail Ruins and sulfur spring markers. |

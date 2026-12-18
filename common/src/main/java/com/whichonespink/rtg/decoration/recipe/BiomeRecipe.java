@@ -17,15 +17,15 @@ import com.google.gson.annotations.JsonAdapter;
 import net.minecraft.resources.Identifier;
 
 import com.whichonespink.rtg.decoration.brush.Brush;
-import com.whichonespink.rtg.decoration.region.DecorationRegions;
 import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.nativefeature.VanillaDecorationBaseline;
+import com.whichonespink.rtg.region.BiomeRegions;
 
 /**
  * Stores a biome's independent decoration variants and shared native-feature policy and deposit limits.
  *
  * <p>Collections are copied on construction, brush ids must be unique, and a recipe can contain at most
- * 64 brushes per variant. Legacy recipes retain their original JSON shape. Editing methods return new recipes. Changing the bulk suppression mode clears individual
+ * 64 brushes per variant. Changing the bulk suppression mode clears individual
  * vegetation/local-feature overrides, while vanillaFirst selects which decoration phase runs the brushes.
  *
  * <p>Native-feature policy applies to vegetation and the audited local-modification features. Explicit
@@ -64,26 +64,19 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         overrides = overrides == null ? Map.of() : Map.copyOf(overrides);
         if (variants != null) {
             variants = List.copyOf(variants);
-            if (variants.isEmpty() || variants.size() > DecorationRegions.MAX_VARIANTS) {
-                throw new IllegalArgumentException("Expected 1 to " + DecorationRegions.MAX_VARIANTS + " variants");
+            if (variants.isEmpty() || variants.size() > BiomeRegions.MAX_VARIANTS) {
+                throw new IllegalArgumentException("Expected 1 to " + BiomeRegions.MAX_VARIANTS + " variants");
             }
 
             if (brushes != null && !brushes.isEmpty()) {
-                throw new IllegalArgumentException("Use either legacy brushes or variants, not both");
+                throw new IllegalArgumentException("Use either shared brushes or variant brushes, not both");
             }
 
             var variantIds = new HashSet<String>();
-            boolean eligible = false;
             for (DecorationVariant variant : variants) {
                 if (!variantIds.add(variant.id())) {
                     throw new IllegalArgumentException("Duplicate variant ID " + variant.id());
                 }
-
-                eligible |= variant.weight() > 0;
-            }
-
-            if (!eligible) {
-                throw new IllegalArgumentException("At least one variant must have positive weight");
             }
 
             brushes = null;
@@ -176,6 +169,21 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
         return variants(replacement);
     }
 
+    public List<Brush> brushesFor(String variantId) {
+
+        if (variants == null) {
+            return brushes;
+        }
+
+        for (var variant : variants) {
+            if (variant.id().equals(variantId)) {
+                return variant.brushes();
+            }
+        }
+
+        return List.of();
+    }
+
     public boolean hasExplicitVariants() {
 
         return variants != null;
@@ -184,7 +192,7 @@ public record BiomeRecipe(boolean suppressVanilla, boolean suppressAll, Map<Stri
     public List<DecorationVariant> variants() {
 
         if (variants == null) {
-            return List.of(new DecorationVariant("rtg:default", "Default", 1, brushes));
+            return List.of(new DecorationVariant("rtg:default", brushes));
         }
 
         return variants;

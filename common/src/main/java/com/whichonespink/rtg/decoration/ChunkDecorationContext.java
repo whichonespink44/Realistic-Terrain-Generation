@@ -20,6 +20,7 @@ import com.whichonespink.rtg.decoration.helper.UndergroundRiverColumns;
 import com.whichonespink.rtg.decoration.helper.UndergroundRiverFaces;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.decoration.region.RegionalPlacement;
+import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.surface.water.WaterSurfacePainter.BankSite;
 
 /**
@@ -39,6 +40,7 @@ public final class ChunkDecorationContext {
 
     public final Map<String, OreDeposits.Policy> depositLimits;
     public final RecipeBook book;
+    public final RegionalBook regions;
     public final GenerationPolicies generationPolicies;
     public final WorldGenLevel level;
     public final BlockPos origin;
@@ -66,6 +68,13 @@ public final class ChunkDecorationContext {
     public ChunkDecorationContext(RecipeBook recipes, WorldGenLevel world, BlockPos position,
                                   GenerationPolicies policies) {
 
+        this(recipes, world, position, policies, RegionalBook.empty());
+    }
+
+    public ChunkDecorationContext(RecipeBook recipes, WorldGenLevel world, BlockPos position,
+                                  GenerationPolicies policies, RegionalBook regions) {
+
+        this.regions = regions;
         generationPolicies = policies;
         book = recipes;
         level = world;

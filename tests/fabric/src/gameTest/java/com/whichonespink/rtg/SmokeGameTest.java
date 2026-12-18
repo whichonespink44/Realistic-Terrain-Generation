@@ -61,9 +61,9 @@ import com.whichonespink.rtg.decoration.feature.ore.OreDeposits;
 import com.whichonespink.rtg.decoration.feature.tree.TreePlacement;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
 import com.whichonespink.rtg.decoration.feature.tree.helper.TreeCanvas;
+import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.feature.tree.species.betula.TreeBetulaPendulaSnag;
 import com.whichonespink.rtg.decoration.feature.tree.species.pinus.TreePinusPonderosaSnag;
-import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.WorldSettingsTest;
@@ -316,11 +316,13 @@ public final class SmokeGameTest {
         // Exercise the actual native surface builder on a controlled submerged stone shelf.
         var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE,
             world.registryAccess());
-        var vanilla = world.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var vanilla = world.registryAccess().lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(
+            NoiseGeneratorSettings.OVERWORLD).value();
         var json = NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(ops, vanilla).getOrThrow().getAsJsonObject();
         json.addProperty("sea_level", 248);
         json.add("surface_rule",
-            OceanSurfaceRule.apply(com.google.gson.JsonParser.parseString("{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}"), 248));
+            OceanSurfaceRule.apply(com.google.gson.JsonParser.parseString(
+                "{\"type\":\"minecraft:block\",\"result_state\":{\"Name\":\"minecraft:stone\"}}"), 248));
         var settings = NoiseGeneratorSettings.DIRECT_CODEC.parse(ops, json).getOrThrow();
         var warm = world.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.WARM_OCEAN);
         var generator = new NoiseBasedChunkGenerator(new FixedBiomeSource(warm), Holder.direct(settings));
@@ -341,7 +343,8 @@ public final class SmokeGameTest {
         for (int cx = -1; cx <= 1; cx++) {
             for (int cz = -1; cz <= 1; cz++) {
                 world.getChunk((position.getX() >> 4) + cx, (position.getZ() >> 4) + cz).fillBiomesFromNoise((x, y, z,
-                                                                                                              sampler) -> warm, random.sampler());
+                                                                                                              sampler) -> warm,
+                    random.sampler());
             }
         }
 
@@ -549,8 +552,9 @@ public final class SmokeGameTest {
         var recipe = BiomeRecipe.empty().brushes(List.of(tree.distribution(new BrushDistribution(16, 32,
             0)), cover.distribution(new BrushDistribution(32, 32, 0))));
         var entries = new HashMap<String, BiomeRecipe>();
-        world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(b -> entries.put(b.key().identifier().toString(), recipe));
-        var frame = new ChunkDecorationContext(new RecipeBook(1, entries), region, position);
+        world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(
+            b -> entries.put(b.key().identifier().toString(), recipe));
+        var frame = new ChunkDecorationContext(new RecipeBook(3, entries), region, position);
         ChunkDecorationContext.CURRENT.set(frame);
         try {
             DecorationEngine.decorate(frame);
@@ -605,8 +609,9 @@ public final class SmokeGameTest {
             var brush = new Brush(type, template.name(), type, true,
                 new BrushDistribution(32, 32, 0), template.settings());
             var wetEntries = new HashMap<String, BiomeRecipe>();
-            world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(b -> wetEntries.put(b.key().identifier().toString(), BiomeRecipe.empty().brushes(List.of(brush))));
-            var wetFrame = new ChunkDecorationContext(new RecipeBook(1, wetEntries), wetRegion, wet);
+            world.registryAccess().lookupOrThrow(Registries.BIOME).listElements().forEach(
+                b -> wetEntries.put(b.key().identifier().toString(), BiomeRecipe.empty().brushes(List.of(brush))));
+            var wetFrame = new ChunkDecorationContext(new RecipeBook(3, wetEntries), wetRegion, wet);
             ChunkDecorationContext.CURRENT.set(wetFrame);
             try {
                 DecorationEngine.decorate(wetFrame);
@@ -627,7 +632,8 @@ public final class SmokeGameTest {
 
                         if (state.getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
                             kinds.add("stone");
-                            if (state.getValue(net.minecraft.world.level.block.SlabBlock.TYPE) != net.minecraft.world.level.block.state.properties.SlabType.DOUBLE) {
+                            if (state.getValue(
+                                net.minecraft.world.level.block.SlabBlock.TYPE) != net.minecraft.world.level.block.state.properties.SlabType.DOUBLE) {
                                 test.assertTrue(state.getFluidState().isSource(),
                                     "Submerged half slabs retain source water");
                             }
@@ -683,8 +689,12 @@ public final class SmokeGameTest {
     public void generationRepeatability(GameTestHelper test) throws Exception {
 
         var reg = test.getLevel().registryAccess();
-        var biomes = MultiNoiseBiomeSource.createFromPreset(reg.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
-        var settings = reg.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.NOISE_SETTINGS, Rtg.id("baseline_v1/terrain"))).value();
+        var biomes = MultiNoiseBiomeSource.createFromPreset(
+            reg.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getOrThrow(
+                MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings = reg.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(
+            net.minecraft.resources.ResourceKey.create(Registries.NOISE_SETTINGS,
+                Rtg.id("baseline_v1/terrain"))).value();
         var a = new TerrainSampler(reg, biomes, 1234567L, settings);
         var b = new TerrainSampler(reg, biomes, 1234567L, settings);
         var values = new ArrayList<String>();
@@ -767,7 +777,8 @@ public final class SmokeGameTest {
         };
     }
 
-    private static StaticCache2D<GenerationChunkHolder> cache(ServerLevel world, BlockPos position, ChunkAccess centre) {
+    private static StaticCache2D<GenerationChunkHolder> cache(ServerLevel world, BlockPos position,
+                                                              ChunkAccess centre) {
 
         int cx = position.getX() >> 4, cz = position.getZ() >> 4;
         return StaticCache2D.create(cx, cz, 8, (x, z) -> new GenerationChunkHolder(new ChunkPos(x, z)) {

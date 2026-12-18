@@ -1,4 +1,4 @@
-package com.whichonespink.rtg.decoration.region;
+package com.whichonespink.rtg.region;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * Independent per-biome territories with weighted owners and continuous, core-preserving mixtures.
  */
-public final class DecorationRegions {
+public final class BiomeRegions {
 
     public static final int MAX_VARIANTS = 64;
     private static final long X_SALT = 0x9e3779b97f4a7c15L;
@@ -23,7 +23,7 @@ public final class DecorationRegions {
     private final List<RegionVariant> variants;
     private final double totalWeight;
 
-    public DecorationRegions(long worldSeed, String biome, RegionGeometry geometry, List<RegionVariant> variants) {
+    public BiomeRegions(long worldSeed, String biome, RegionGeometry geometry, List<RegionVariant> variants) {
 
         if (biome == null || !biome.matches("[a-z0-9_.-]+:[a-z0-9/._-]+") || geometry == null) {
             throw new IllegalArgumentException("A biome ID and region geometry are required");

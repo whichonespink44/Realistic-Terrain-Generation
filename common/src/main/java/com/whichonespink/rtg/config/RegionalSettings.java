@@ -6,19 +6,19 @@ import java.util.TreeMap;
 
 import com.google.gson.JsonObject;
 
-import com.whichonespink.rtg.decoration.region.RegionGeometry;
+import com.whichonespink.rtg.region.RegionGeometry;
 
 /**
  * Player distribution choices, independent of authored variant recipes and weights.
  */
-public record DecorationRegionSettings(double size, double blending, Map<String, Override> biomes) {
+public record RegionalSettings(double size, double blending, Map<String, Override> biomes) {
 
     public static final CreationSettings.Range SIZE = new CreationSettings.Range("size", 1, .125, 16);
     public static final CreationSettings.Range BLENDING = new CreationSettings.Range("blending", .2, 0,
         RegionGeometry.MAX_BLENDING);
     public static final double BASE_SIZE = 1024;
 
-    public DecorationRegionSettings {
+    public RegionalSettings {
 
         require(SIZE, size);
         require(BLENDING, blending);
@@ -34,9 +34,9 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
         }
     }
 
-    public static DecorationRegionSettings defaults() {
+    public static RegionalSettings defaults() {
 
-        return new DecorationRegionSettings(SIZE.defaultValue(), BLENDING.defaultValue(), Map.of());
+        return new RegionalSettings(SIZE.defaultValue(), BLENDING.defaultValue(), Map.of());
     }
 
     public RegionGeometry geometry(String biome, double biomeRegionSize) {
@@ -58,7 +58,7 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
         return new RegionGeometry(BASE_SIZE * biomeRegionSize * effectiveSize, effectiveBlending);
     }
 
-    public DecorationRegionSettings with(String biome, Override value) {
+    public RegionalSettings with(String biome, Override value) {
 
         var changed = new TreeMap<>(biomes);
         if (value == null || (value.size() == null && value.blending() == null)) {
@@ -68,7 +68,7 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
             changed.put(biome, value);
         }
 
-        return new DecorationRegionSettings(size, blending, changed);
+        return new RegionalSettings(size, blending, changed);
     }
 
     public JsonObject toJson() {
@@ -94,7 +94,7 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
         return result;
     }
 
-    public static DecorationRegionSettings fromJson(JsonObject values) throws IOException {
+    public static RegionalSettings fromJson(JsonObject values) throws IOException {
 
         try {
             var overrides = new TreeMap<String, Override>();
@@ -106,15 +106,15 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
                 }
             }
 
-            return new DecorationRegionSettings(number(values, SIZE, SIZE.defaultValue()),
+            return new RegionalSettings(number(values, SIZE, SIZE.defaultValue()),
                 number(values, BLENDING, BLENDING.defaultValue()), overrides);
         }
         catch (RuntimeException exception) {
-            throw new IOException("Invalid regional_decoration settings: " + exception.getMessage(), exception);
+            throw new IOException("Invalid regional_biomes settings: " + exception.getMessage(), exception);
         }
     }
 
-    public static DecorationRegionSettings read(ConfigValues values) {
+    public static RegionalSettings read(ConfigValues values) {
 
         var overrides = new TreeMap<String, Override>();
         ConfigValues local = values.section("biomes");
@@ -123,7 +123,7 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
                 JsonObject object = entry.getValue().getAsJsonObject();
                 var override = new Override(number(object, SIZE, null), number(object, BLENDING, null));
                 // Validate the key without allowing one malformed entry to erase its neighbours.
-                new DecorationRegionSettings(1, .2, Map.of(entry.getKey(), override));
+                new RegionalSettings(1, .2, Map.of(entry.getKey(), override));
                 if (overrides.size() >= 4096) {
                     local.warn(entry.getKey(), "maximum 4096 overrides; ignoring entry");
                     continue;
@@ -136,7 +136,7 @@ public record DecorationRegionSettings(double size, double blending, Map<String,
             }
         }
 
-        return new DecorationRegionSettings(values.number(SIZE), values.number(BLENDING), overrides);
+        return new RegionalSettings(values.number(SIZE), values.number(BLENDING), overrides);
     }
 
     private static Double number(JsonObject values, CreationSettings.Range range, Double fallback) {

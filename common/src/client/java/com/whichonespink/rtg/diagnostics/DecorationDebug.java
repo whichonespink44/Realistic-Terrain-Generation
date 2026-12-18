@@ -1,6 +1,5 @@
 package com.whichonespink.rtg.diagnostics;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -10,13 +9,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 
 import com.whichonespink.rtg.biome.RtgBiomeSource;
-import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
-import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
-import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
-import com.whichonespink.rtg.decoration.region.DecorationRegions;
-import com.whichonespink.rtg.decoration.region.RegionGeometry;
-import com.whichonespink.rtg.decoration.region.RegionVariant;
-import com.whichonespink.rtg.decoration.region.RegionalRecipeExecutor;
+import com.whichonespink.rtg.region.BiomeRegions;
+import com.whichonespink.rtg.region.RegionGeometry;
+import com.whichonespink.rtg.region.RegionVariant;
+import com.whichonespink.rtg.region.RegionalBook;
+import com.whichonespink.rtg.region.RegionalRegistry;
 
 /**
  * Supplies cached decoration text without loading chunks or reading generation data on the render thread.
@@ -79,11 +76,11 @@ public final class DecorationDebug {
         private volatile boolean pending;
         private volatile Result result;
         // The remaining fields belong exclusively to the server thread.
-        private BiomeRecipe recipe;
+        private RegionalBook book;
         private RegionGeometry geometry;
         private String biome;
-        private DecorationRegions regions;
-        private List<DecorationVariant> variants = List.of();
+        private BiomeRegions regions;
+        private List<RegionVariant> variants = List.of();
     }
 
     private record Result(String biome, int x, int z, String text) {
@@ -112,23 +109,18 @@ public final class DecorationDebug {
                 return;
             }
 
-            var recipe = RecipeRegistry.book(world, generator).recipe(biome);
+            var book = RegionalRegistry.book(world, generator);
             double size = source.creation() == null ? 1 : source.creation().biomeRegionSize();
-            var geometry = source.generationPolicies().regionalDecoration().geometry(biome, size);
-            boolean changed = state.recipe != recipe || !geometry.equals(state.geometry) || !biome.equals(state.biome);
+            var geometry = source.generationPolicies().regionalBiomes().geometry(biome, size);
+            boolean changed = state.book != book || !geometry.equals(state.geometry) || !biome.equals(state.biome);
             if (changed) {
-                state.recipe = recipe;
+                state.book = book;
                 state.geometry = geometry;
                 state.biome = biome;
-                state.variants = RegionalRecipeExecutor.eligible(recipe);
+                state.variants = book.eligible(biome);
                 state.regions = null;
                 if (state.variants.size() > 1) {
-                    var identities = new ArrayList<RegionVariant>();
-                    for (var variant : state.variants) {
-                        identities.add(variant.region());
-                    }
-
-                    state.regions = new DecorationRegions(world.getSeed(), biome, geometry, identities);
+                    state.regions = new BiomeRegions(world.getSeed(), biome, geometry, state.variants);
                 }
             }
 
@@ -138,8 +130,8 @@ public final class DecorationDebug {
             }
 
             String text = "";
-            if (recipe.hasExplicitVariants() && !state.variants.isEmpty()) {
-                var description = new StringBuilder("Decoration variant: ");
+            if (book.biomes().containsKey(biome) && !state.variants.isEmpty()) {
+                var description = new StringBuilder("Regional variant: ");
                 if (state.regions == null) {
                     description.append(state.variants.getFirst().name());
                 }

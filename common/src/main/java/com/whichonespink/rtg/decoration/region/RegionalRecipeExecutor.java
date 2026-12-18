@@ -1,32 +1,15 @@
 package com.whichonespink.rtg.decoration.region;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-
 import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.brush.BrushExecutor;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
-import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
+import com.whichonespink.rtg.region.BiomeRegions;
 
 /**
  * Runs only recipes that can contribute anchors to this chunk's decoration pass.
  */
 public final class RegionalRecipeExecutor {
-
-    public static List<DecorationVariant> eligible(BiomeRecipe recipe) {
-
-        var enabled = new ArrayList<DecorationVariant>();
-        for (var variant : recipe.variants()) {
-            if (variant.weight() > 0) {
-                enabled.add(variant);
-            }
-        }
-
-        enabled.sort(Comparator.comparing(DecorationVariant::id));
-        return List.copyOf(enabled);
-    }
 
     public static void execute(ChunkDecorationContext frame, String biome, BiomeRecipe recipe) {
 
@@ -38,9 +21,9 @@ public final class RegionalRecipeExecutor {
             return;
         }
 
-        var variants = eligible(recipe);
+        var variants = frame.regions.eligible(biome);
         if (variants.size() == 1) {
-            for (var brush : variants.getFirst().brushes()) {
+            for (var brush : recipe.brushesFor(variants.getFirst().id())) {
                 BrushExecutor.execute(frame, biome, brush, frame.sites);
             }
 
@@ -53,13 +36,8 @@ public final class RegionalRecipeExecutor {
             biomeSize = rtg.creation().biomeRegionSize();
         }
 
-        var identities = new ArrayList<RegionVariant>();
-        for (var variant : variants) {
-            identities.add(variant.region());
-        }
-
-        var regions = new DecorationRegions(frame.level.getSeed(), biome,
-            frame.generationPolicies.regionalDecoration().geometry(biome, biomeSize), identities);
+        var regions = new BiomeRegions(frame.level.getSeed(), biome,
+            frame.generationPolicies.regionalBiomes().geometry(biome, biomeSize), variants);
         double centerX = frame.origin.getX() + 7.5;
         double centerZ = frame.origin.getZ() + 7.5;
         double radius = Math.hypot(7.5, 7.5);
@@ -69,7 +47,7 @@ public final class RegionalRecipeExecutor {
 
         int reach = 0;
         for (var variant : variants) {
-            for (var brush : variant.brushes()) {
+            for (var brush : recipe.brushesFor(variant.id())) {
                 if (brush.enabled()) {
                     reach = Math.max(reach, BrushExecutor.anchorReach(brush));
                 }
@@ -82,7 +60,7 @@ public final class RegionalRecipeExecutor {
                 continue;
             }
 
-            for (var brush : variant.brushes()) {
+            for (var brush : recipe.brushesFor(variant.id())) {
                 var placement = new RegionalPlacement(regions, frame.level.getSeed(), biome, variant.id(), brush.id());
                 BrushExecutor.execute(frame, biome, brush, frame.sites, placement);
             }

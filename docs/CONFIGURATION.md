@@ -101,9 +101,9 @@ For a normal configuration option:
 
 Keep defaults and validation aligned across the loader, editor metadata and runtime consumers. Generated config help is the detailed setting reference, so avoid maintaining a second exhaustive catalogue of values in this guide.
 
-## Regional decoration
+## Regional biomes
 
-Open **Regional decoration** in the generation settings for new-world defaults or Current World.
+Open **Regional biomes** in the generation settings for new-world defaults or Current World.
 The controls change distribution, not the contents or relative weights of authored variants.
 Current-world editing retains the normal owner/operator permissions and review/save flow.
 
@@ -115,12 +115,12 @@ Current-world editing retains the normal owner/operator permissions and review/s
 - **Biome overrides:** size and blending inherit independently from the global values. Removing an
   override restores inheritance. A biome without multiple eligible variants has nothing to blend.
 
-For file configuration, use `regional_decoration` in `config/rtg/worldgen.json5` for future-world
+For file configuration, use `regional_biomes` in `config/rtg/worldgen.json5` for future-world
 defaults, or `<world>/rtg/generation.json5` for an existing world's saved policies:
 
 ```json
 {
-  "regional_decoration": {
+  "regional_biomes": {
     "size": 1.0,
     "blending": 0.2,
     "biomes": {

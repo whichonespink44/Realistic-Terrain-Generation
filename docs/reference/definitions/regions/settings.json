@@ -1,0 +1,599 @@
+{
+  "biomes": {
+    "minecraft:badlands": [
+      {
+        "id": "rtg:default",
+        "name": "Cactus Barrens",
+        "weight": 100.0
+      }
+    ],
+    "minecraft:bamboo_jungle": [
+      {
+        "id": "rtg:bamboo_cathedral",
+        "name": "Bamboo Cathedral",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:bamboo_glades",
+        "name": "Bamboo Glades",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:beach": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:birch_forest": [
+      {
+        "id": "rtg:default",
+        "name": "Silver Spires",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:mossy_birchwood",
+        "name": "Mossy Birchwood",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:cherry_grove": [
+      {
+        "id": "rtg:default",
+        "name": "Petalwood Grove",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:blossom_bowers",
+        "name": "Blossom Bowers",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:sakura_meadows",
+        "name": "Sakura Meadows",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:cold_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:dark_forest": [
+      {
+        "id": "rtg:default",
+        "name": "Dreadwood",
+        "weight": 14.98
+      },
+      {
+        "id": "rtg:mossbound_woodland",
+        "name": "Mossbound Woodland",
+        "weight": 54.69
+      },
+      {
+        "id": "rtg:mushroom_hollows",
+        "name": "Mushroom Hollows",
+        "weight": 29.96
+      }
+    ],
+    "minecraft:deep_cold_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:deep_dark": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:deep_frozen_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:deep_lukewarm_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:deep_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:desert": [
+      {
+        "id": "rtg:default",
+        "name": "Sunbaked Sands",
+        "weight": 64.25
+      },
+      {
+        "id": "rtg:cactus_gardens",
+        "name": "Cactus Gardens",
+        "weight": 35.29
+      }
+    ],
+    "minecraft:dripstone_caves": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:eroded_badlands": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:flower_forest": [
+      {
+        "id": "rtg:default",
+        "name": "Rainbow Woodland",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:blossom_glades",
+        "name": "Blossom Glades",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:wildflower_woodland",
+        "name": "Wildflower Woodland",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:forest": [
+      {
+        "id": "rtg:default",
+        "name": "Original Forest",
+        "weight": 10.02
+      },
+      {
+        "id": "rtg:variant_ab438da6-3184-4a67-894c-d5aeff23b3d3",
+        "name": "Young Woodland",
+        "weight": 8.09
+      }
+    ],
+    "minecraft:frozen_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:frozen_peaks": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:frozen_river": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:grove": [
+      {
+        "id": "rtg:default",
+        "name": "Alpine Shelter",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:weathered_heights",
+        "name": "Weathered Heights",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:ice_spikes": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:jagged_peaks": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:jungle": [
+      {
+        "id": "rtg:default",
+        "name": "Rainforest Giants",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:emerald_cathedral",
+        "name": "Emerald Cathedral",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:tangled_wildwood",
+        "name": "Tangled Wildwood",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:lukewarm_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:lush_caves": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:mangrove_swamp": [
+      {
+        "id": "rtg:rootbound_thicket",
+        "name": "Rootbound Thicket",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:tidal_glades",
+        "name": "Tidal Glades",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:meadow": [
+      {
+        "id": "rtg:default",
+        "name": "Wildflower Uplands",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:rocky_pastures",
+        "name": "Rocky Pastures",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:mushroom_fields": [
+      {
+        "id": "rtg:default",
+        "name": "Socotra Sanctuary",
+        "weight": 39.98
+      },
+      {
+        "id": "rtg:sporewood_towers",
+        "name": "Sporewood Towers",
+        "weight": 29.32
+      },
+      {
+        "id": "rtg:toadstool_commons",
+        "name": "Toadstool Commons",
+        "weight": 29.78
+      }
+    ],
+    "minecraft:ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:old_growth_birch_forest": [
+      {
+        "id": "rtg:default",
+        "name": "Birch Cathedral",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:birch_wildwood",
+        "name": "Birch Wildwood",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:old_growth_pine_taiga": [
+      {
+        "id": "rtg:default",
+        "name": "Ancient Conifer Grove",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:pine_colonnade",
+        "name": "Pine Colonnade",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:pine_wildwood",
+        "name": "Pine Wildwood",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:old_growth_spruce_taiga": [
+      {
+        "id": "rtg:default",
+        "name": "Ancient Spruce Woodland",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:spruce_cathedral",
+        "name": "Spruce Cathedral",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:boulderwood",
+        "name": "Boulderwood",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:pale_garden": [
+      {
+        "id": "rtg:default",
+        "name": "Wraithwood",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:mossveil_glades",
+        "name": "Mossveil Glades",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:plains": [
+      {
+        "id": "rtg:default",
+        "name": "Open Grassland",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:oak_pasture",
+        "name": "Oak Pasture",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:river": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:savanna": [
+      {
+        "id": "rtg:default",
+        "name": "Acacia Grassland",
+        "weight": 10.0
+      },
+      {
+        "id": "rtg:acacia_parkland",
+        "name": "Acacia Parkland",
+        "weight": 10.0
+      },
+      {
+        "id": "rtg:rocky_thornveld",
+        "name": "Rocky Thornveld",
+        "weight": 20.0
+      },
+      {
+        "id": "rtg:baobab_country",
+        "name": "Baobab Country",
+        "weight": 20.0
+      },
+      {
+        "id": "rtg:cerrado_mosaic",
+        "name": "Cerrado Mosaic",
+        "weight": 20.0
+      },
+      {
+        "id": "rtg:miombo_woodland",
+        "name": "Miombo Woodland",
+        "weight": 20.0
+      }
+    ],
+    "minecraft:savanna_plateau": [
+      {
+        "id": "rtg:default",
+        "name": "Acacia Tablelands",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:baobab_highlands",
+        "name": "Baobab Highlands",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:rocky_crown_woodland",
+        "name": "Rocky Crown Woodland",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:snowy_beach": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:snowy_plains": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:snowy_slopes": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:snowy_taiga": [
+      {
+        "id": "rtg:default",
+        "name": "Winter Woodland",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:snowbound_spires",
+        "name": "Snowbound Spires",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:frostfell_pines",
+        "name": "Frostfell Pines",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:sparse_jungle": [
+      {
+        "id": "rtg:emerald_parkland",
+        "name": "Emerald Parkland",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:tangled_fringe",
+        "name": "Tangled Fringe",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:stony_peaks": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:stony_shore": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:sulfur_caves": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:sunflower_plains": [
+      {
+        "id": "rtg:default",
+        "name": "Sunflower Fields",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:sunflower_commons",
+        "name": "Sunflower Commons",
+        "weight": 50.0
+      }
+    ],
+    "minecraft:swamp": [
+      {
+        "id": "rtg:default",
+        "name": "Tangled Fen",
+        "weight": 54.87
+      },
+      {
+        "id": "rtg:willow_carr",
+        "name": "Willow Carr",
+        "weight": 19.94
+      },
+      {
+        "id": "rtg:ghostwater_fen",
+        "name": "Ghostwater Fen",
+        "weight": 29.96
+      }
+    ],
+    "minecraft:taiga": [
+      {
+        "id": "rtg:default",
+        "name": "Northern Timberland",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:spruce_glades",
+        "name": "Spruce Glades",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:mossy_taiga",
+        "name": "Mossy Taiga",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:warm_ocean": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:windswept_forest": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:windswept_gravelly_hills": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:windswept_hills": [
+      {
+        "id": "rtg:default",
+        "name": "Highland Pine Pastures",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:weathered_pine_heights",
+        "name": "Weathered Pine Heights",
+        "weight": 33.0
+      },
+      {
+        "id": "rtg:boulder_heath",
+        "name": "Boulder Heath",
+        "weight": 33.0
+      }
+    ],
+    "minecraft:windswept_savanna": [
+      {
+        "id": "rtg:default",
+        "name": "Default",
+        "weight": 1.0
+      }
+    ],
+    "minecraft:wooded_badlands": [
+      {
+        "id": "rtg:default",
+        "name": "Juniper Mesa",
+        "weight": 50.0
+      },
+      {
+        "id": "rtg:relic_oaklands",
+        "name": "Relic Oaklands",
+        "weight": 50.0
+      }
+    ]
+  }
+}

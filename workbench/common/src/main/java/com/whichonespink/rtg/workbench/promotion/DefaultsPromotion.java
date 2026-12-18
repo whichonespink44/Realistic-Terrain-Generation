@@ -79,7 +79,7 @@ public final class DefaultsPromotion {
         Set<String> fields = new TreeSet<>(comparable.keySet());
         fields.addAll(current.keySet());
         for (String field : fields) {
-            if (Set.of("decorations", "surface", "colours").contains(field)) {
+            if (Set.of("decorations", "regions", "surface", "colours").contains(field)) {
                 continue;
             }
 
@@ -87,6 +87,7 @@ public final class DefaultsPromotion {
             group(groups, group, List.of(field));
         }
 
+        biomePaths(groups, comparable, current, List.of("regions", "biomes"), "regions");
         biomePaths(groups, comparable, current, List.of("decorations", "biomes"), "decorations");
         remainder(groups, comparable, current, List.of("decorations"), Set.of("biomes"), "global/decorations");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "biomes"), "surfaces");

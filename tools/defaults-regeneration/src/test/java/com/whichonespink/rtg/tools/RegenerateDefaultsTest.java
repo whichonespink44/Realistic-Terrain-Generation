@@ -144,6 +144,9 @@ public final class RegenerateDefaultsTest {
         JsonObject settings = JsonParser.parseString(Files.readString(fixture.resolve(SNAPSHOT))).getAsJsonObject();
         JsonObject features = JsonParser.parseString(Files.readString(fixture.resolve(RESOURCES
             + "/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json"))).getAsJsonObject();
+        JsonObject regions = JsonParser.parseString(Files.readString(fixture.resolve(RESOURCES
+            + "/data/rtg/worldgen/configured_feature/baseline_v1/regional_biomes.json"))).getAsJsonObject();
+        check(settings.get("regions").equals(regions.get("config")), "Settings and exported regions agree");
         check(settings.get("decorations").equals(features.get("config")), "Settings and exported recipes agree");
     }
 

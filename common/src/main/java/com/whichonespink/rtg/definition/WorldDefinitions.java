@@ -49,6 +49,8 @@ import com.whichonespink.rtg.generation.settings.WorldSettingsBaseline;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.platform.RtgContributors;
 import com.whichonespink.rtg.platform.RtgPlatform;
+import com.whichonespink.rtg.region.RegionalBook;
+import com.whichonespink.rtg.region.RegionalRegistry;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 import com.whichonespink.rtg.surface.mixin.SurfaceRuleSettingsAccessor;
@@ -124,6 +126,11 @@ public final class WorldDefinitions {
                 source.savedGeneration(savedGeneration.policies());
                 var baseline = WorldSettingsBaseline.baseline(server, generator);
                 var features = server.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
+                var regional = features.get(GenerationIdentity.key(generator, RegionalRegistry.KEY));
+                if (regional.isPresent() && regional.get().value().config() instanceof RegionalBook regions) {
+                    baseline = baseline.withRegions(regions);
+                }
+
                 var decoration = features.get(GenerationIdentity.key(generator,
                     RecipeRegistry.KEY));
                 if (decoration.isPresent() && decoration.get().value().config()
@@ -184,6 +191,11 @@ public final class WorldDefinitions {
                 var placement = WorldgenConfig.current().biomeExclusions()
                     .apply(PlacementDefinitions.compile(result.definitions()), biomes);
                 var resolved = authoring.resolve(result.definitions());
+                var tuning = resolved.tuning();
+                for (String warning : tuning.decorations().orphanedVariants(tuning.regions())) {
+                    Rtg.LOGGER.warn("RTG definitions: {}. Ignoring its brushes.", warning);
+                }
+
                 if (resolved.compilation() != null) {
                     var settings = generator.generatorSettings().value();
                     var compiled = resolved.compilation();

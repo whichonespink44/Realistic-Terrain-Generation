@@ -23,9 +23,6 @@ import java.util.function.Supplier;
 import com.google.gson.JsonObject;
 
 import net.minecraft.SharedConstants;
-
-import net.fabricmc.loader.api.FabricLoader;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
@@ -36,6 +33,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 
+import net.fabricmc.loader.api.FabricLoader;
+
+import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.PatchBrushes;
 import com.whichonespink.rtg.decoration.brush.UnderwaterBrushes;
@@ -219,7 +219,8 @@ public final class RecipeEditorTest {
         f.action("Variants");
         f.build();
         f.view.numbers.get("Assignment weight").change.accept(0);
-        check(f.recipe().variants().getFirst().weight() == 1, "Cannot exclude every variant");
+        check(f.session.draft().regions().variants(BiomeIds.canonical(f.view.selectedBiome())).getFirst().weight() == 1,
+            "Cannot exclude every variant");
         f.row("Duplicate variant");
         f.build();
         check(f.recipe().variants().size() == 2, "Duplicate creates a second variant");
@@ -227,6 +228,10 @@ public final class RecipeEditorTest {
         f.view.inputs.get("Variant name").change.accept("Short forest");
         f.view.numbers.get("Assignment weight").change.accept(30);
         check(f.recipe().variants().get(1).id().equals(id), "Rename and weight keep stable identity");
+        String biomeId = BiomeIds.canonical(f.view.selectedBiome());
+        var definition = f.session.draft().regions().variants(biomeId).get(1);
+        check(definition.id().equals(id) && definition.name().equals("Short forest") && definition.weight() == 30,
+            "Name and weight edits update the shared definition");
         f.editor.resetNavigation();
         f.build();
         check(f.editor.selectionRoute().startsWith(id + "/"), "Navigation reset restores selected variant");
@@ -250,6 +255,7 @@ public final class RecipeEditorTest {
         check(f.recipe().variants().size() == 2, "Delete waits for confirmation");
         f.build();
         f.row("Confirm delete variant");
+        check(f.session.draft().regions().variants(biomeId).size() == 1, "Delete removes the shared definition");
         check(f.recipe().variants().size() == 1 && f.recipe().variants().getFirst().brushes().equals(original),
             "Deletion keeps remaining variant intact");
         try {
@@ -695,7 +701,8 @@ public final class RecipeEditorTest {
         f.view.rows.get("Mode: Coverage").run();
         f.build();
         check(f.view.numbers.containsKey("Attempts / chunk")
-                && f.editor.brush().settings(PatchSettings.class).samples() == initial.settings(PatchSettings.class).samples(),
+                && f.editor.brush().settings(PatchSettings.class).samples() == initial.settings(
+                PatchSettings.class).samples(),
             "Returning to scattered mode preserves its settings");
     }
 
@@ -1281,7 +1288,6 @@ public final class RecipeEditorTest {
             "General navigation clears picker flag");
     }
 
-
     private static void fallenTreeControls() {
 
         Brush initial = FallenTrees.create().rename("Fallen test").enabled(false).target(BrushTarget.values()[1])
@@ -1458,7 +1464,6 @@ public final class RecipeEditorTest {
         check(shared.editor.selectionRoute().equals("null/false/null/false/false/false/false"),
             "Navigation resets shared picker");
     }
-
 
     private static void shrubControls() {
 
@@ -1680,7 +1685,6 @@ public final class RecipeEditorTest {
             throw new AssertionError("Cannot check tree selection reset", exception);
         }
     }
-
 
     private static void commonBrushControls() {
 

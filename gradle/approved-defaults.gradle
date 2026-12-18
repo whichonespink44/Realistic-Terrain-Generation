@@ -31,7 +31,8 @@ tasks.register('verifyApprovedDefaults') {
         }
 
         def snapshot = parser.parse(rootProject.file('common/src/main/resources/data/rtg/baseline_v1/approved_settings.json'))
-        def configs = [decoration_recipe: snapshot.decorations, surface_rules: snapshot.surface.ground,
+        def configs = [decoration_recipe: snapshot.decorations, regional_biomes: snapshot.regions,
+                       surface_rules: snapshot.surface.ground,
                        grass_colour_variation: snapshot.colours.grassVariation]
         configs.each { name, expected ->
             def feature = parser.parse(rootProject.file("common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/${name}.json"))

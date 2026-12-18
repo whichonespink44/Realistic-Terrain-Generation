@@ -247,7 +247,7 @@ public final class CustomDecorationTest implements DecorationContributor {
         String biome = level.getBiome(new BlockPos(8, 240, 8)).unwrapKey().orElseThrow().identifier().toString();
         var configured = brush.distribution(new BrushDistribution(2, 64, 0));
         var recipe = new BiomeRecipe(false, false, Map.of(), List.of(configured));
-        var book = new RecipeBook(1, Map.of(biome, recipe));
+        var book = new RecipeBook(3, Map.of(biome, recipe));
         var first = new ArrayList<BlockPos>();
         for (int run = 0; run < 2; run++) {
             for (int x = 0; x < 16; x++) {

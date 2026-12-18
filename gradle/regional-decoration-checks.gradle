@@ -15,7 +15,7 @@ tasks.register('verifyRegionalDecoration', JavaExec) {
     description = 'Checks deterministic decoration regions, ownership, transitions and pure cores.'
     dependsOn 'regionalDecorationTestClasses'
     classpath = sourceSets.regionalDecorationTest.runtimeClasspath
-    mainClass = 'com.whichonespink.rtg.decoration.region.DecorationRegionsTest'
+    mainClass = 'com.whichonespink.rtg.decoration.region.BiomeRegionsTest'
     args layout.buildDirectory.dir('regional-decoration-checks').get().asFile.absolutePath
 }
 

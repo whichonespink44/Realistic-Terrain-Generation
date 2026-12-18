@@ -23,6 +23,7 @@ import com.whichonespink.pinklib.io.AtomicFileWriter;
 import com.whichonespink.rtg.biome.colour.GrassColourBook;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.SimplexTuning;
 import com.whichonespink.rtg.terrain.TerrainFunctions;
@@ -55,6 +56,11 @@ public final class WorkbenchDataPack {
     }
 
     private static void writePack(Path root, GenerationSettings terrain, boolean metadata) throws IOException {
+
+        var problems = terrain.decorations().orphanedVariants(terrain.regions());
+        if (!problems.isEmpty()) {
+            throw new IOException(String.join(", ", problems));
+        }
 
         Path pack = root.resolve("datapacks/rtg-workbench");
         if (metadata) {
@@ -97,6 +103,11 @@ public final class WorkbenchDataPack {
         surfaceFeature.add("config",
             SurfaceBook.CODEC.encodeStart(JsonOps.INSTANCE, terrain.surface().ground()).getOrThrow());
         write(root, pack.resolve("data/rtg/worldgen/configured_feature/surface_rules.json"), surfaceFeature);
+        var regionalFeature = new JsonObject();
+        regionalFeature.addProperty("type", "rtg:regional_biomes");
+        regionalFeature.add("config", RegionalBook.CODEC.encodeStart(JsonOps.INSTANCE, terrain.regions()).getOrThrow());
+        write(root, pack.resolve("data/rtg/worldgen/configured_feature/regional_biomes.json"), regionalFeature);
+
         var recipeFeature = new JsonObject();
         recipeFeature.addProperty("type", "rtg:decoration_recipe");
         recipeFeature.add("config", RecipeBook.CODEC.encodeStart(JsonOps.INSTANCE, terrain.decorations()).getOrThrow());

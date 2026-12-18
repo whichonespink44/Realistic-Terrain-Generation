@@ -43,10 +43,10 @@ import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.biome.placement.definition.BiomeRelationships;
-import com.whichonespink.rtg.config.DecorationRegionSettings;
-import com.whichonespink.rtg.decoration.recipe.RecipeBook;
+import com.whichonespink.rtg.config.RegionalSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.platform.RtgPlatform;
+import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 import com.whichonespink.rtg.workbench.waypoint.Waypoints;
@@ -78,8 +78,8 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         "RTG map coverage"), EXPORT_WORKER = worker("RTG map export");
 
     private record Key(String world, long seed, String settings, int x, int z, int span, int size, MapSlice slice,
-                       RecipeBook recipes,
-                       DecorationRegionSettings regions, double biomeSize) {
+                       RegionalBook variants,
+                       RegionalSettings regions, double biomeSize) {
 
     }
 
@@ -100,7 +100,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
     private Sidebar sidebar = Sidebar.BIOMES;
     private String regionBiome = "minecraft:forest";
-    private DecorationMapOverlay regionOverlay;
+    private RegionalMapOverlay regionOverlay;
     private Key regionKey;
     private int regionPage;
     private int detail = 250, left = 12, top = 65, mapSize, legendX, toolX, toolY, pendingZoom;
@@ -692,7 +692,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
             double biomeSize = activeSource.creation() == null ? 1 : activeSource.creation().biomeRegionSize();
             var key = new Key(root.toAbsolutePath().normalize().toString(), seed,
                 new Gson().toJson(tuning), viewport.x(), viewport.z(), viewport.span(), detail, slice,
-                tuning.decorations(), activeSource.generationPolicies().regionalDecoration(), biomeSize);
+                tuning.regions(), activeSource.generationPolicies().regionalBiomes(), biomeSize);
             long token = revision.get(), generation = MapScoutingSession.generation();
             loading = true;
             status = "Sampling requested area; previous map stays visible...";
@@ -1209,8 +1209,8 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
             return;
         }
 
-        regionOverlay = new DecorationMapOverlay(shownKey.seed, regionBiome,
-            shownKey.recipes.recipe(BiomeIds.canonical(regionBiome)),
+        regionOverlay = new RegionalMapOverlay(shownKey.seed, regionBiome,
+            shownKey.variants.variants(BiomeIds.canonical(regionBiome)),
             shownKey.regions, shownKey.biomeSize);
         regionKey = shownKey;
         regionPage = 0;
@@ -1224,7 +1224,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
 
         int w = width - legendX - 12;
         line(g, BiomeMapData.name(regionBiome), legendX, top + 52, w, 0xFFFFFFFF);
-        line(g, "Applied recipes / blended colours show mixtures", legendX, top + 65, w, 0xFFCBD5C6);
+        line(g, "Applied regions / blended colours show mixtures", legendX, top + 65, w, 0xFFCBD5C6);
         line(g, "Prediction only; other biomes are muted.", legendX, top + 78, w, 0xFFCBD5C6);
         int first = regionPage * regionRows();
         for (int i = first; i < Math.min(first + regionRows(), regionOverlay.variants().size()); i++) {

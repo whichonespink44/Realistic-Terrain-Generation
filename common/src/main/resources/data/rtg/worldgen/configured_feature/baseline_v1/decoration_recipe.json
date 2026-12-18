@@ -1,7 +1,7 @@
 {
   "type": "rtg:decoration_recipe",
   "config": {
-    "version": 2,
+    "version": 3,
     "biomes": {
       "minecraft:old_growth_birch_forest": {
         "suppressVanilla": true,
@@ -14,8 +14,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Birch Cathedral",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "old_growth_birch_forest/birch_cathedral/towering_birch_crowns",
@@ -235,8 +233,6 @@
           },
           {
             "id": "rtg:birch_wildwood",
-            "name": "Birch Wildwood",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "old_growth_birch_forest/birch_wildwood/old_spreading_birches",
@@ -511,8 +507,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Rainforest Giants",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/jungle/00-trees",
@@ -1057,8 +1051,6 @@
           },
           {
             "id": "rtg:emerald_cathedral",
-            "name": "Emerald Cathedral",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "jungle/emerald_cathedral/0",
@@ -1599,8 +1591,6 @@
           },
           {
             "id": "rtg:tangled_wildwood",
-            "name": "Tangled Wildwood",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "jungle/tangled_wildwood/0",
@@ -2304,8 +2294,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Alpine Shelter",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "grove/alpine_shelter/full_alpine_spruce_canopy",
@@ -2521,8 +2509,6 @@
           },
           {
             "id": "rtg:weathered_heights",
-            "name": "Weathered Heights",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "grove/weathered_heights/scattered_highland_spruce",
@@ -2827,8 +2813,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Original Forest",
-            "weight": 10.02,
             "brushes": [
               {
                 "id": "8ac04acf-0330-4eac-8ef4-0fa3ec8a3288",
@@ -3187,8 +3171,6 @@
           },
           {
             "id": "rtg:variant_ab438da6-3184-4a67-894c-d5aeff23b3d3",
-            "name": "Young Woodland",
-            "weight": 8.09,
             "brushes": [
               {
                 "id": "8ac04acf-0330-4eac-8ef4-0fa3ec8a3288",
@@ -3594,8 +3576,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Sunflower Fields",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "sunflower_plains/fields/solitary_field_birches",
@@ -3779,8 +3759,6 @@
           },
           {
             "id": "rtg:sunflower_commons",
-            "name": "Sunflower Commons",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "sunflower_plains/commons/scattered_commons_oaks",
@@ -4407,8 +4385,6 @@
         "variants": [
           {
             "id": "rtg:rootbound_thicket",
-            "name": "Rootbound Thicket",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "mangrove_swamp/rootbound_thicket/trees",
@@ -4794,8 +4770,6 @@
           },
           {
             "id": "rtg:tidal_glades",
-            "name": "Tidal Glades",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "mangrove_swamp/tidal_glades/trees",
@@ -5299,8 +5273,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Sunbaked Sands",
-            "weight": 64.25,
             "brushes": [
               {
                 "id": "desert-bank-trees",
@@ -5498,8 +5470,6 @@
           },
           {
             "id": "rtg:cactus_gardens",
-            "name": "Cactus Gardens",
-            "weight": 35.29,
             "brushes": [
               {
                 "id": "desert-bank-trees",
@@ -5749,8 +5719,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Ancient Conifer Grove",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/old_growth_pine_taiga/00-trees",
@@ -6013,8 +5981,6 @@
           },
           {
             "id": "rtg:pine_colonnade",
-            "name": "Pine Colonnade",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "old_growth_pine_taiga/pine_colonnade/towering_pine_crowns",
@@ -6250,8 +6216,6 @@
           },
           {
             "id": "rtg:pine_wildwood",
-            "name": "Pine Wildwood",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "old_growth_pine_taiga/pine_wildwood/old_spreading_pines",
@@ -6556,8 +6520,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Tangled Fen",
-            "weight": 54.87,
             "brushes": [
               {
                 "id": "starter-v1/swamp/00-trees",
@@ -7216,8 +7178,6 @@
           },
           {
             "id": "rtg:willow_carr",
-            "name": "Willow Carr",
-            "weight": 19.94,
             "brushes": [
               {
                 "id": "swamp/willow_carr/willows",
@@ -7788,8 +7748,6 @@
           },
           {
             "id": "rtg:ghostwater_fen",
-            "name": "Ghostwater Fen",
-            "weight": 29.96,
             "brushes": [
               {
                 "id": "swamp/ghostwater_fen/willows",
@@ -8280,8 +8238,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Rainbow Woodland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/flower_forest/00-trees",
@@ -8525,8 +8481,6 @@
           },
           {
             "id": "rtg:blossom_glades",
-            "name": "Blossom Glades",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "flower_forest/blossom_glades/canopy",
@@ -8801,8 +8755,6 @@
           },
           {
             "id": "rtg:wildflower_woodland",
-            "name": "Wildflower Woodland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "flower_forest/wildflower_woodland/oaks",
@@ -9678,8 +9630,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Juniper Mesa",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "wooded_badlands/juniper_mesa/twisted_junipers",
@@ -9985,8 +9935,6 @@
           },
           {
             "id": "rtg:relic_oaklands",
-            "name": "Relic Oaklands",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "wooded_badlands/relic_oaklands/ancient_oaks",
@@ -10468,8 +10416,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Petalwood Grove",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "16488191-d897-44c4-829d-2203112e6c5b",
@@ -10842,8 +10788,6 @@
           },
           {
             "id": "rtg:blossom_bowers",
-            "name": "Blossom Bowers",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "cherry_grove/blossom_bowers/canopy",
@@ -11177,8 +11121,6 @@
           },
           {
             "id": "rtg:sakura_meadows",
-            "name": "Sakura Meadows",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "cherry_grove/sakura_meadows/canopy",
@@ -11717,8 +11659,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Dreadwood",
-            "weight": 14.98,
             "brushes": [
               {
                 "id": "starter-v1/dark_forest/00-trees",
@@ -12101,8 +12041,6 @@
           },
           {
             "id": "rtg:mossbound_woodland",
-            "name": "Mossbound Woodland",
-            "weight": 54.69,
             "brushes": [
               {
                 "id": "dark_forest/mossbound_woodland/canopy",
@@ -12384,8 +12322,6 @@
           },
           {
             "id": "rtg:mushroom_hollows",
-            "name": "Mushroom Hollows",
-            "weight": 29.96,
             "brushes": [
               {
                 "id": "dark_forest/mushroom_hollows/giant_mushrooms",
@@ -12748,8 +12684,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Highland Pine Pastures",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/windswept_hills/00-trees",
@@ -13020,8 +12954,6 @@
           },
           {
             "id": "rtg:weathered_pine_heights",
-            "name": "Weathered Pine Heights",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "windswept_hills/weathered_pine_heights/pines",
@@ -13314,8 +13246,6 @@
           },
           {
             "id": "rtg:boulder_heath",
-            "name": "Boulder Heath",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "windswept_hills/boulder_heath/outcrops",
@@ -13538,8 +13468,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Winter Woodland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/snowy_taiga/00-trees",
@@ -13852,8 +13780,6 @@
           },
           {
             "id": "rtg:snowbound_spires",
-            "name": "Snowbound Spires",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "snowy_taiga/snowbound_spires/slender_snowbound_spruce",
@@ -14051,8 +13977,6 @@
           },
           {
             "id": "rtg:frostfell_pines",
-            "name": "Frostfell Pines",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "snowy_taiga/frostfell_pines/exposed_fell_boulders",
@@ -15132,8 +15056,6 @@
         "variants": [
           {
             "id": "rtg:bamboo_cathedral",
-            "name": "Bamboo Cathedral",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "bamboo_jungle/bamboo_cathedral/trees",
@@ -15476,8 +15398,6 @@
           },
           {
             "id": "rtg:bamboo_glades",
-            "name": "Bamboo Glades",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "bamboo_jungle/bamboo_glades/trees",
@@ -15805,8 +15725,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Open Grassland",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "starter-v1/plains/00-trees",
@@ -15961,8 +15879,6 @@
           },
           {
             "id": "rtg:oak_pasture",
-            "name": "Oak Pasture",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "plains/oak_pasture/pasture_oaks",
@@ -16232,8 +16148,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Northern Timberland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/taiga/00-trees",
@@ -16491,8 +16405,6 @@
           },
           {
             "id": "rtg:spruce_glades",
-            "name": "Spruce Glades",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "taiga/spruce_glades/spruce_grove_canopy",
@@ -16739,8 +16651,6 @@
           },
           {
             "id": "rtg:mossy_taiga",
-            "name": "Mossy Taiga",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "taiga/mossy_taiga/sheltered_spruce_canopy",
@@ -17060,8 +16970,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Wraithwood",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "pale_garden/wraithwood/canopy",
@@ -17255,8 +17163,6 @@
           },
           {
             "id": "rtg:mossveil_glades",
-            "name": "Mossveil Glades",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "pale_garden/mossveil_glades/canopy",
@@ -17470,8 +17376,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Wildflower Uplands",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "meadow/wildflower_uplands/birches",
@@ -17653,8 +17557,6 @@
           },
           {
             "id": "rtg:rocky_pastures",
-            "name": "Rocky Pastures",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "meadow/rocky_pastures/stones",
@@ -17877,8 +17779,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Ancient Spruce Woodland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/old_growth_spruce_taiga/00-trees",
@@ -18141,8 +18041,6 @@
           },
           {
             "id": "rtg:spruce_cathedral",
-            "name": "Spruce Cathedral",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "old_growth_spruce_taiga/spruce_cathedral/towering_spruce_canopy",
@@ -18408,8 +18306,6 @@
           },
           {
             "id": "rtg:boulderwood",
-            "name": "Boulderwood",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "old_growth_spruce_taiga/boulderwood/mossy_forest_boulders",
@@ -18709,8 +18605,6 @@
         "variants": [
           {
             "id": "rtg:emerald_parkland",
-            "name": "Emerald Parkland",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "sparse_jungle/emerald_parkland/giants",
@@ -19123,8 +19017,6 @@
           },
           {
             "id": "rtg:tangled_fringe",
-            "name": "Tangled Fringe",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "sparse_jungle/tangled_fringe/giants",
@@ -20028,8 +19920,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Silver Spires",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "starter-v1/birch_forest/00-trees",
@@ -20621,8 +20511,6 @@
           },
           {
             "id": "rtg:mossy_birchwood",
-            "name": "Mossy Birchwood",
-            "weight": 50.0,
             "brushes": [
               {
                 "id": "birch_forest/mossy_birchwood/mixed_birch_crowns",
@@ -21020,8 +20908,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Socotra Sanctuary",
-            "weight": 39.98,
             "brushes": [
               {
                 "id": "mushroom-fields-socotra",
@@ -21103,8 +20989,6 @@
           },
           {
             "id": "rtg:sporewood_towers",
-            "name": "Sporewood Towers",
-            "weight": 29.32,
             "brushes": [
               {
                 "id": "mushroom_fields/sporewood_towers/socotra",
@@ -21256,8 +21140,6 @@
           },
           {
             "id": "rtg:toadstool_commons",
-            "name": "Toadstool Commons",
-            "weight": 29.78,
             "brushes": [
               {
                 "id": "mushroom_fields/toadstool_commons/red_groups",
@@ -21380,8 +21262,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Acacia Grassland",
-            "weight": 10.0,
             "brushes": [
               {
                 "id": "starter-v1/savanna/00-trees",
@@ -21625,8 +21505,6 @@
           },
           {
             "id": "rtg:acacia_parkland",
-            "name": "Acacia Parkland",
-            "weight": 10.0,
             "brushes": [
               {
                 "id": "savanna/acacia_parkland/trees",
@@ -21845,8 +21723,6 @@
           },
           {
             "id": "rtg:rocky_thornveld",
-            "name": "Rocky Thornveld",
-            "weight": 20.0,
             "brushes": [
               {
                 "id": "savanna/rocky_thornveld/trees",
@@ -22087,8 +21963,6 @@
           },
           {
             "id": "rtg:baobab_country",
-            "name": "Baobab Country",
-            "weight": 20.0,
             "brushes": [
               {
                 "id": "savanna/baobab_country/ancients",
@@ -22330,8 +22204,6 @@
           },
           {
             "id": "rtg:cerrado_mosaic",
-            "name": "Cerrado Mosaic",
-            "weight": 20.0,
             "brushes": [
               {
                 "id": "savanna/cerrado_mosaic/crooked",
@@ -22603,8 +22475,6 @@
           },
           {
             "id": "rtg:miombo_woodland",
-            "name": "Miombo Woodland",
-            "weight": 20.0,
             "brushes": [
               {
                 "id": "savanna/miombo_woodland/canopy",
@@ -22821,8 +22691,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Acacia Tablelands",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "starter-v1/savanna_plateau/00-trees",
@@ -23194,8 +23062,6 @@
           },
           {
             "id": "rtg:baobab_highlands",
-            "name": "Baobab Highlands",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "savanna_plateau/baobab_highlands/feature_0",
@@ -23565,8 +23431,6 @@
           },
           {
             "id": "rtg:rocky_crown_woodland",
-            "name": "Rocky Crown Woodland",
-            "weight": 33.0,
             "brushes": [
               {
                 "id": "savanna_plateau/rocky_crown_woodland/canopy",
@@ -23919,8 +23783,6 @@
         "variants": [
           {
             "id": "rtg:default",
-            "name": "Cactus Barrens",
-            "weight": 100.0,
             "brushes": [
               {
                 "id": "starter-v1/badlands/00-trees",

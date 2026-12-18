@@ -14,17 +14,17 @@ import com.whichonespink.rtg.client.gui.AdminButton;
 import com.whichonespink.rtg.client.gui.AdminScreen;
 import com.whichonespink.rtg.client.gui.AdminTheme;
 import com.whichonespink.rtg.config.CreationSettings;
-import com.whichonespink.rtg.config.DecorationRegionSettings;
+import com.whichonespink.rtg.config.RegionalSettings;
 
 /**
  * Edits distribution only; the parent owns review, persistence and world permissions.
  */
-final class RegionalDecorationScreen extends AdminScreen implements ConfigPanel {
+final class RegionalBiomeScreen extends AdminScreen implements ConfigPanel {
 
     private final Screen parent;
-    private final DecorationRegionSettings original;
-    private final Consumer<DecorationRegionSettings> accept;
-    private DecorationRegionSettings draft;
+    private final RegionalSettings original;
+    private final Consumer<RegionalSettings> accept;
+    private RegionalSettings draft;
     private ColourBiomeCatalogue catalogue;
     private String biome = "";
     private String query = "";
@@ -35,8 +35,8 @@ final class RegionalDecorationScreen extends AdminScreen implements ConfigPanel 
     private int pages;
     private Button done;
 
-    RegionalDecorationScreen(Screen parent, DecorationRegionSettings settings,
-                             Consumer<DecorationRegionSettings> accept) {
+    RegionalBiomeScreen(Screen parent, RegionalSettings settings,
+                        Consumer<RegionalSettings> accept) {
 
         super(label("title"));
         this.parent = parent;
@@ -134,7 +134,7 @@ final class RegionalDecorationScreen extends AdminScreen implements ConfigPanel 
                 blendingText = text;
             }
 
-            if (validNumber(text, size ? DecorationRegionSettings.SIZE : DecorationRegionSettings.BLENDING)) {
+            if (validNumber(text, size ? RegionalSettings.SIZE : RegionalSettings.BLENDING)) {
                 set(Double.parseDouble(text));
             }
 
@@ -150,18 +150,18 @@ final class RegionalDecorationScreen extends AdminScreen implements ConfigPanel 
             }
 
             if (biome.isEmpty()) {
-                var range = size ? DecorationRegionSettings.SIZE : DecorationRegionSettings.BLENDING;
+                var range = size ? RegionalSettings.SIZE : RegionalSettings.BLENDING;
                 double number = range.defaultValue();
                 if (value != null) {
                     number = value;
                 }
 
-                draft = new DecorationRegionSettings(size ? number : draft.size(),
+                draft = new RegionalSettings(size ? number : draft.size(),
                     size ? draft.blending() : number, draft.biomes());
             }
             else {
-                var local = draft.biomes().getOrDefault(biome, new DecorationRegionSettings.Override(null, null));
-                draft = draft.with(biome, new DecorationRegionSettings.Override(size ? value : local.size(),
+                var local = draft.biomes().getOrDefault(biome, new RegionalSettings.Override(null, null));
+                draft = draft.with(biome, new RegionalSettings.Override(size ? value : local.size(),
                     size ? local.blending() : value));
             }
         }
@@ -194,8 +194,8 @@ final class RegionalDecorationScreen extends AdminScreen implements ConfigPanel 
 
     private boolean valid() {
 
-        return validNumber(sizeText, DecorationRegionSettings.SIZE)
-            && validNumber(blendingText, DecorationRegionSettings.BLENDING);
+        return validNumber(sizeText, RegionalSettings.SIZE)
+            && validNumber(blendingText, RegionalSettings.BLENDING);
     }
 
     private void global(Button button) {

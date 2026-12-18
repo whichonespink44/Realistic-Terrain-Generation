@@ -1,4 +1,4 @@
-package com.whichonespink.rtg.decoration.region;
+package com.whichonespink.rtg.region;
 
 /**
  * Cell spacing in blocks and transition reach as a fraction of that spacing.

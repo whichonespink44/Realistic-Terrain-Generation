@@ -166,7 +166,7 @@ and requires the first run to leave every resource and manifest byte unchanged. 
 checked-in exports that checksum verification alone cannot detect. After changing generation builders,
 regenerate and review their outputs together before committing.
 
-## Regional decoration variants
+## Regional biome variants
 
 In **Decorations > Recipe > Variants**, select the variant whose brushes you want to edit.
 Each variant has an independent ordered brush list. Add an empty variant, duplicate an existing one,
@@ -190,7 +190,7 @@ blended colours indicate mixtures. Hover for region identity and local variant p
 pages through larger variant sets. This is a prediction from applied settings, not a scan of existing
 vegetation, and unapplied recipe edits are not shown. Existing chunks can differ.
 
-Region size and blending are player generation settings, described in [configuration](CONFIGURATION.md#regional-decoration).
+Region size and blending are player generation settings, described in [configuration](CONFIGURATION.md#regional-biomes).
 They do not change the authored brushes or assignment weights. This first implementation varies
 RTG recipe decorations only; it does not regionally select surface rules or inherited native features.
 

@@ -42,6 +42,8 @@ public final class DefinitionReferenceTest {
 
         var approved = JsonParser.parseString(Files.readString(root.resolve(
             "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json"))).getAsJsonObject();
+        check(approved.get("regions").equals(JsonParser.parseString(
+            Files.readString(output.resolve("regions/settings.json")))), "Regional identities and authored order");
         check(approved.get("decorations").equals(JsonParser.parseString(
             Files.readString(output.resolve("decoration/settings.json")))), "Decoration values and brush order");
         var gson = new Gson();
@@ -49,9 +51,11 @@ public final class DefinitionReferenceTest {
         check(colours.equals(JsonParser.parseString(
             Files.readString(output.resolve("colours/settings.json")))), "Colour settings");
         var surface = approved.getAsJsonObject("surface").deepCopy();
-        var exported = JsonParser.parseString(Files.readString(output.resolve("surface/settings.json"))).getAsJsonObject();
+        var exported = JsonParser.parseString(
+            Files.readString(output.resolve("surface/settings.json"))).getAsJsonObject();
         check(!exported.has("badlandsStrata") && !exported.has("badlandsSlopes"), "Only per-biome strata and cover");
-        check(exported.remove("oceanFloor").equals(gson.toJsonTree(OceanFloorMaterials.defaults())), "Ocean material defaults");
+        check(exported.remove("oceanFloor").equals(gson.toJsonTree(OceanFloorMaterials.defaults())),
+            "Ocean material defaults");
         var underground = exported.remove("undergroundRivers").getAsJsonObject().getAsJsonObject("palette");
         var world = gson.fromJson(approved.get("world"), WorldLayoutSettings.class);
         check(underground.get("base").getAsString().equals(world.undergroundRivers().palette().get(0))
@@ -64,10 +68,12 @@ public final class DefinitionReferenceTest {
         check(coastal.get("surfaces").equals(gson.toJsonTree(coast.cliffs().surfaces())), "Cliff surface mode");
         check(surface.equals(exported),
             "Surface mapping");
-        var terrain = JsonParser.parseString(Files.readString(output.resolve("terrain/settings.json"))).getAsJsonObject();
-        check(!terrain.has("world") && !terrain.has("mountain") && !terrain.has("decorations"),
+        var terrain = JsonParser.parseString(
+            Files.readString(output.resolve("terrain/settings.json"))).getAsJsonObject();
+        check(
+            !terrain.has("world") && !terrain.has("mountain") && !terrain.has("decorations") && !terrain.has("regions"),
             "Terrain domain boundaries");
-        check(first.size() == 86, "45 baseline documents, 39 BOP placement documents, index and manifest");
+        check(first.size() == 87, "46 baseline documents, 39 BOP placement documents, index and manifest");
         System.out.println("Definition reference checks passed.");
     }
 

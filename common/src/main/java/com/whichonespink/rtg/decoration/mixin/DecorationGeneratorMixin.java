@@ -12,11 +12,13 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
+import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.decoration.ChunkDecorationContext;
 import com.whichonespink.rtg.decoration.DecorationEngine;
 import com.whichonespink.rtg.decoration.feature.snow.SnowCoverage;
 import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.region.RegionalRegistry;
 import com.whichonespink.rtg.surface.SnowSurfacePainter;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 
@@ -34,7 +36,8 @@ import com.whichonespink.rtg.surface.SurfaceRuntime;
 public class DecorationGeneratorMixin {
 
     @WrapMethod(method = "applyBiomeDecoration")
-    private void rtg$recipe(WorldGenLevel level, ChunkAccess chunk, StructureManager structures, Operation<Void> original) {
+    private void rtg$recipe(WorldGenLevel level, ChunkAccess chunk, StructureManager structures,
+                            Operation<Void> original) {
 
         var generator = (ChunkGenerator) (Object) this;
         if (!GenerationIdentity.rtg(generator)) {
@@ -45,7 +48,8 @@ public class DecorationGeneratorMixin {
         SurfaceRuntime.paintWaterEdges(level, chunk.getPos().getWorldPosition(), SurfaceRuntime.book(level, generator));
         var book = RecipeRegistry.book(level, generator);
         var previous = ChunkDecorationContext.CURRENT.get();
-        var frame = new ChunkDecorationContext(book, level, chunk.getPos().getWorldPosition());
+        var frame = new ChunkDecorationContext(book, level, chunk.getPos().getWorldPosition(),
+            WorldGenerationPolicies.get(generator), RegionalRegistry.book(level, generator));
         frame.structures = structures;
         ChunkDecorationContext.CURRENT.set(frame);
         try {

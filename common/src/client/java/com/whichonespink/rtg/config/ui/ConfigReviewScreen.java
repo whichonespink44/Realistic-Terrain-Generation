@@ -1,10 +1,5 @@
 package com.whichonespink.rtg.config.ui;
 
-import com.whichonespink.rtg.config.ConfigSetting;
-import com.whichonespink.rtg.config.ConfigSettings;
-
-import com.whichonespink.rtg.config.edit.ConfigEditingSession;
-
 import java.util.List;
 
 import com.google.gson.JsonElement;
@@ -22,6 +17,9 @@ import com.whichonespink.rtg.client.gui.AdminButton;
 import com.whichonespink.rtg.client.gui.AdminScreen;
 import com.whichonespink.rtg.client.gui.AdminScrollbar;
 import com.whichonespink.rtg.client.gui.AdminTheme;
+import com.whichonespink.rtg.config.ConfigSetting;
+import com.whichonespink.rtg.config.ConfigSettings;
+import com.whichonespink.rtg.config.edit.ConfigEditingSession;
 
 /**
  * Shows a snapshot of pending changes before the shared configuration session is saved.
@@ -92,7 +90,7 @@ final class ConfigReviewScreen extends AdminScreen implements ConfigPanel {
             }
         }
 
-        if (change.path().getFirst().equals("regional_decoration")) {
+        if (change.path().getFirst().equals("regional_biomes")) {
             return Component.translatable("rtg.regional.title").getString() + " / " + change.path().getLast();
         }
 

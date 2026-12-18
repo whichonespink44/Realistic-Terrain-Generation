@@ -292,9 +292,19 @@ suitable ground, clearance, biome membership and block survival before the line 
 
 ## Regional recipe format
 
-Recipe-book schema **2** supports independent regional variants. Schema 1 legacy `brushes` recipes
-remain readable, and schema 2 may also contain legacy recipes. Within a biome, use either `brushes`
-or `variants`, not both. For example, a schema-2 biome entry can contain:
+Use `rtg:regions` / `rtg:settings` to define the ordered list of variants for a biome.
+For example, the value at `biomes → minecraft:forest` could be
+
+```json
+[
+  { "id": "example:mature", "name": "Mature woodland", "weight": 70 },
+  { "id": "example:young", "name": "Young woodland", "weight": 30 }
+]
+```
+
+Recipe-book schema **3** stores the brushes separately in `rtg:decoration` / `rtg:settings`.
+Use either a shared `brushes` list or a `variants` list keyed by those IDs. The corresponding
+biome entry with separate brush lists would look like this.
 
 ```json
 {
@@ -304,14 +314,14 @@ or `variants`, not both. For example, a schema-2 biome entry can contain:
   "depositLimits": {},
   "vanillaFirst": false,
   "variants": [
-    { "id": "example:mature", "name": "Mature woodland", "weight": 70, "brushes": [] },
-    { "id": "example:young", "name": "Young woodland", "weight": 30, "brushes": [] }
+    { "id": "example:mature", "brushes": [] },
+    { "id": "example:young", "brushes": [] }
   ]
 }
 ```
 
 Replace the empty lists with normal brushes. Empty lists are valid and intentionally place no RTG
-brush decorations. The book's top-level `version` must be 2 when explicit variants are used.
+brush decorations.
 
 Each biome supports up to 64 variants, with unique namespaced IDs and up to 64 brushes per variant.
 Brush IDs must be unique within a variant; duplicated recipes can retain the same brush IDs.
@@ -319,12 +329,11 @@ Weights are finite relative values from 0 to 1000000 in data, with zero excludin
 least one positive weight required. Workbench uses a practical 0-100 slider. Reordering variants
 or renaming display labels does not change ownership; changing IDs or relative weights can.
 
-Use the existing `rtg:decoration` / `rtg:settings` definition transactions to edit variant recipes
-and weights. When converting a legacy recipe, remove its `brushes` property and supply `variants`
-with schema version 2 in the same transaction. Native-feature policy, deposit limits and decoration
+Change weights and display names in the regional definition. Keep the IDs in both definitions
+in sync when adding or removing recipes. Native feature policy, deposit limits and decoration
 order remain biome-wide. Regional surface recipes and regional native-feature selection are not included.
 
 Multiple eligible variants are blended at placement anchors using deterministic world-coordinate
 weights, not chunk-wide recipe switches. An object uses one variant's recipe; its shape is not
-interpolated between recipes. Existing legacy recipes and a single eligible variant bypass regional
-sampling. Player distribution settings are documented in [configuration](CONFIGURATION.md#regional-decoration).
+interpolated between recipes. Shared brush lists and a single eligible variant bypass regional
+sampling. Player distribution settings are documented in [configuration](CONFIGURATION.md#regional-biomes).

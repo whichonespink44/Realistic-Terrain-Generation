@@ -4,18 +4,16 @@ import java.util.HashSet;
 import java.util.List;
 
 import com.whichonespink.rtg.decoration.brush.Brush;
-import com.whichonespink.rtg.decoration.region.RegionVariant;
 
 /**
- * An independently editable brush composition with a stable regional identity.
+ * Decoration content keyed by a regional variant ID.
  */
-public record DecorationVariant(String id, String name, double weight, List<Brush> brushes) {
+public record DecorationVariant(String id, List<Brush> brushes) {
 
     public DecorationVariant {
 
-        new RegionVariant(id, weight);
-        if (name == null || name.isBlank() || name.length() > 80) {
-            throw new IllegalArgumentException("Variant name must contain 1 to 80 characters");
+        if (id == null || !id.matches("[a-z0-9_.-]+:[a-z0-9/._-]+")) {
+            throw new IllegalArgumentException("Expected a namespaced regional variant ID");
         }
 
         brushes = brushes == null ? List.of() : List.copyOf(brushes);
@@ -33,16 +31,6 @@ public record DecorationVariant(String id, String name, double weight, List<Brus
 
     public DecorationVariant brushes(List<Brush> replacement) {
 
-        return new DecorationVariant(id, name, weight, replacement);
-    }
-
-    public DecorationVariant copy(String newId, String newName) {
-
-        return new DecorationVariant(newId, newName, weight, brushes);
-    }
-
-    public RegionVariant region() {
-
-        return new RegionVariant(id, weight);
+        return new DecorationVariant(id, replacement);
     }
 }

@@ -1,11 +1,20 @@
-package com.whichonespink.rtg.decoration.region;
+package com.whichonespink.rtg.region;
 
 /**
  * A stable regional identity and its relative assignment frequency.
  */
-public record RegionVariant(String id, double weight) implements Comparable<RegionVariant> {
+public record RegionVariant(String id, String name, double weight) implements Comparable<RegionVariant> {
+
+    public RegionVariant(String id, double weight) {
+
+        this(id, id, weight);
+    }
 
     public RegionVariant {
+
+        if (name == null || name.isBlank() || name.length() > 80) {
+            throw new IllegalArgumentException("Variant name must contain 1 to 80 characters");
+        }
 
         if (id == null || !id.matches("[a-z0-9_.-]+:[a-z0-9/._-]+")) {
             throw new IllegalArgumentException("Variant requires a namespaced ID");

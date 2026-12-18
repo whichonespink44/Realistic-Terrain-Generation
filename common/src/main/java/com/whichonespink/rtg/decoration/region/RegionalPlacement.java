@@ -1,17 +1,18 @@
 package com.whichonespink.rtg.decoration.region;
 
 import com.whichonespink.rtg.generation.GenerationSeed;
+import com.whichonespink.rtg.region.BiomeRegions;
 
 /**
  * Candidate thinning uses a separate stream and never consumes a brush's shape randomness.
  */
 public final class RegionalPlacement {
 
-    private final DecorationRegions regions;
+    private final BiomeRegions regions;
     private final String variant;
     private final long seed;
 
-    public RegionalPlacement(DecorationRegions regions, long worldSeed, String biome, String variant, String brush) {
+    public RegionalPlacement(BiomeRegions regions, long worldSeed, String biome, String variant, String brush) {
 
         this.regions = regions;
         this.variant = variant;

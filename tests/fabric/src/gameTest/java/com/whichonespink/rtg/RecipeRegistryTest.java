@@ -89,7 +89,7 @@ public final class RecipeRegistryTest {
         test.assertTrue(RecipeRegistry.book(world.level, generator).biomes().isEmpty(), "Wrong config type is empty");
         test.assertTrue(world.reads.equals(expectedReads), "Wrong config types do not trigger another lookup");
 
-        var bound = new RecipeBook(1, Map.of("minecraft:plains", BiomeRecipe.empty()));
+        var bound = new RecipeBook(3, Map.of("minecraft:plains", BiomeRecipe.empty()));
         ((RtgBiomeSource) generator.getBiomeSource()).bindAuthoring(
             GenerationSettings.completePreset().withDecorations(bound));
         world.reads.clear();
