@@ -145,9 +145,23 @@ public final class TerrestrialColumn {
         boolean matched = false;
         String block = base.filler();
         fillerDepth = base.depth();
+        String groundId = null;
         for (Rule rule : mixes) {
-            if (!rule.enabled() || !matches(rule, surface)
-                || !SurfaceRuntime.accepts(rule, terrain, seed, x, z, sea)) {
+            if (!rule.enabled()) {
+                continue;
+            }
+
+            if (rule.target() == Target.SELECTED) {
+                if (groundId == null) {
+                    groundId = BuiltInRegistries.BLOCK.getKey(surface.getBlock()).toString();
+                }
+
+                if (!rule.ground().contains(groundId)) {
+                    continue;
+                }
+            }
+
+            if (!SurfaceRuntime.accepts(rule, terrain, seed, x, z, sea)) {
                 continue;
             }
 

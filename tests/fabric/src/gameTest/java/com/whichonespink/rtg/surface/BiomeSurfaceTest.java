@@ -40,6 +40,7 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.blending.Blender;
 
@@ -959,6 +960,80 @@ public final class BiomeSurfaceTest {
             compiled.settings(), BiomeSurfaceTest::waterTable, Blender.empty());
         random.surfaceSystem().buildSurface(random, manager, false, context, chunk, noise,
             compiled.settings().surfaceRule(), Set.of(biome));
+        return chunk;
+    }
+
+    @GameTest
+    public void selectedGroundPerColumn(GameTestHelper test) throws Exception {
+
+        var disabled = groundRule("minecraft:stone", "minecraft:gold_block").enabled(false);
+        var otherNamespace = groundRule("example:stone", "minecraft:diamond_block");
+        var stone = groundRule("minecraft:stone", "minecraft:andesite");
+        var dirt = groundRule("minecraft:dirt", "minecraft:podzol");
+        var fallback = groundRule("minecraft:clay", "minecraft:gravel").options(Options.defaults(Target.ANY));
+        var chunk = paintGround(test, List.of(disabled, otherNamespace, stone, dirt, fallback));
+
+        // The native proposal changes at Y 88 within the same surface walk.
+        for (int x = 0; x < 16; x++) {
+            var expected = x < 8 ? Blocks.ANDESITE : Blocks.PODZOL;
+            for (int z = 0; z < 16; z++) {
+                test.assertTrue(chunk.getBlockState(new BlockPos(x, 80 + x, z)).is(expected),
+                    "Selected ground at " + x + ", " + z);
+            }
+        }
+
+        test.succeed();
+    }
+
+    @GameTest
+    public void mixedGroundTargets(GameTestHelper test) throws Exception {
+
+        var miss = groundRule("minecraft:grass_block", "minecraft:gold_block");
+        var dirt = groundRule("minecraft:dirt", "minecraft:podzol");
+        var base = groundRule("minecraft:clay", "minecraft:tuff").options(Options.defaults(Target.BASE));
+        var later = groundRule("minecraft:stone", "minecraft:andesite");
+        var chunk = paintGround(test, List.of(miss, dirt, base, later));
+        test.assertTrue(chunk.getBlockState(new BlockPos(3, 83, 8)).is(Blocks.TUFF),
+            "Base applies after selected misses and wins over a later match");
+        test.assertTrue(chunk.getBlockState(new BlockPos(9, 89, 8)).is(Blocks.PODZOL),
+            "Selected match wins before base");
+
+        var any = base.options(Options.defaults(Target.ANY));
+        var unrestricted = paintGround(test, List.of(any, dirt));
+        test.assertTrue(unrestricted.getBlockState(new BlockPos(9, 89, 8)).is(Blocks.TUFF),
+            "Any ignores the selected block list");
+
+        var unchanged = paintGround(test, List.of(miss, dirt));
+        test.assertTrue(unchanged.getBlockState(new BlockPos(3, 83, 8)).is(Blocks.STONE),
+            "All misses retain the native proposal");
+        test.succeed();
+    }
+
+    private static SurfaceBook.Rule groundRule(String ground, String block) {
+
+        return new SurfaceBook.Rule(block, true, block, List.of(ground),
+            32, 8, 0, -1, -1, SurfaceBook.Selection.ABOVE);
+    }
+
+    private static ProtoChunk paintGround(GameTestHelper test, List<SurfaceBook.Rule> mixes) throws Exception {
+
+        var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(),
+            GenerationSettings.completePreset());
+        var random = RandomState.create(compiled.settings(), compiled.noises(), 4229393607241102979L);
+        var biome = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+        var manager = new BiomeManager(new FixedBiomes(biome), 0);
+        var context = new WorldGenerationContext(test.getLevel().getChunkSource().getGenerator(), test.getLevel());
+        var treatment = new TerrestrialSurface(Mode.REPLACE, null, null, false);
+        var features = new BiomeSurfaceSettings(null, null, treatment);
+        var settings = new BiomeSurfaceRule.Settings(Map.of("minecraft:plains", features),
+            Map.of("minecraft:plains", new SurfaceBook.Base("", "", 0)), Map.of("minecraft:plains", mixes));
+        var normal = SurfaceRules.sequence(
+            SurfaceRules.ifTrue(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(88), 0),
+                SurfaceRules.state(Blocks.DIRT.defaultBlockState())),
+            SurfaceRules.state(Blocks.STONE.defaultBlockState()));
+        var rule = new BiomeSurfaceRule(63, settings, normal);
+        var chunk = fixture(test, 1);
+        random.surfaceSystem().buildSurface(random, manager, false, context, chunk, null, rule, Set.of(biome));
         return chunk;
     }
 
