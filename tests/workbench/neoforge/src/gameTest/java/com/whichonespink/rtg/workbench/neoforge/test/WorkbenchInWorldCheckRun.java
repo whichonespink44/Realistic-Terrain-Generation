@@ -35,7 +35,8 @@ final class WorkbenchInWorldCheckRun {
             report = new CheckReport(name, Path.of(System.getProperty("rtg.test.report")),
                 Path.of(System.getProperty("rtg.test.xml")),
                 List.of("Startup", "World creation", "Editor sections", "Biome map", "Terrain preview",
-                    "Waypoints", "Colour preview", "Colour save", "Apply and reopen", "Disconnect cleanup",
+                    "Waypoints", "Colour preview", "Colour save", "Apply", "Apply & Reload",
+                    "Disconnect cleanup",
                     "Nursery creation", "Nursery join", "Nursery reopen", "Nursery cleanup", "Shutdown"));
             begin("Startup");
             NeoForge.EVENT_BUS.addListener(WorkbenchInWorldCheckRun::stopped);

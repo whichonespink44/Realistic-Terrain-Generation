@@ -28,6 +28,7 @@ sourceSets {
 }
 tasks.named('compileSmokeJava', JavaCompile) {
     source rootProject.file('tests/common/src/testSupport/java/com/whichonespink/rtg/test/CheckReport.java')
+    source rootProject.file('tests/common/src/testFixtures/java/com/whichonespink/rtgtest/workbench/ForestSurfaceCheck.java')
     options.release = 25
     options.compilerArgs.add('-proc:none')
 }

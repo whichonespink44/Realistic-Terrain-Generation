@@ -47,6 +47,7 @@ import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 import com.whichonespink.rtg.workbench.waypoint.Waypoints;
 import com.whichonespink.rtg.workbench.world.WorldRegeneration;
+import com.whichonespink.rtgtest.workbench.ForestSurfaceCheck;
 
 /**
  * Drives real authoring callbacks in disposable integrated worlds, including close and reopen.
@@ -59,6 +60,7 @@ public final class NeoForgeWorkbenchInWorldTest {
     private String folder, waypoint;
     private WorkbenchScreen screen;
     private IntegratedServer previousServer;
+    private CompletableFuture<Integer> forestMarkers;
     private GenerationSettings expected;
     private CompletableFuture<Waypoints.State> waypoints;
     private CompletableFuture<Boolean> nurseryCheck;
@@ -86,6 +88,8 @@ public final class NeoForgeWorkbenchInWorldTest {
             if (stage == 0 && ticks > 100 && client.gui.overlay() == null && client.gui.screen() instanceof TitleScreen) {
                 if (Boolean.getBoolean("rtg.test.workbenchInWorld")) {
                     Path fixture = Path.of(System.getProperty("rtg.test.fixture")).toRealPath();
+                    check(GenerationSettingsStore.project().toRealPath().equals(fixture.resolve("source").toRealPath()),
+                        "Isolated authoring source");
                     check(RtgPlatform.getGameDir().toRealPath().equals(fixture), "Isolated game directory");
                     check(RtgPlatform.getConfigDir().toAbsolutePath().normalize().equals(fixture.resolve("config")),
                         "Isolated config directory");
@@ -250,14 +254,27 @@ public final class NeoForgeWorkbenchInWorldTest {
                 client.gui.setScreen(new WorkbenchScreen());
                 screen = (WorkbenchScreen) client.gui.screen();
                 var editing = (WorkbenchEditingSession) field(screen, "session");
-                editing.edit(expected);
-                previousServer = server;
-                Button apply = (Button) field(screen, "apply");
-                check(apply.active, "Apply & Reopen enabled");
                 checkWorldDirectory(client);
-                WorkbenchInWorldCheckRun.begin("Apply and reopen");
+                WorkbenchInWorldCheckRun.begin("Apply");
+                previousServer = server;
+                var before = WorldSettingsSnapshot.applied(server);
+                editing.edit(expected);
+                Button apply = (Button) field(screen, "apply");
+                check(apply.active, "Apply enabled");
                 apply.onPress(null);
-                check(WorldRegeneration.busy(), "Apply starts close/reset/reopen");
+                check(!WorldRegeneration.busy() && client.getSingleplayerServer() == server,
+                    "Apply keeps the world open");
+                check(WorldSettingsSnapshot.applied(server).equals(before), "Apply preserves the running settings");
+                check(GenerationSettingsStore.source(GenerationSettingsStore.project()).equals(expected),
+                    "Apply writes the draft to the fixture");
+
+                WorkbenchInWorldCheckRun.begin("Apply & Reload");
+                expected = ForestSurfaceCheck.withMarker(expected);
+                editing.edit(expected);
+                Button reload = (Button) field(screen, "reload");
+                check(reload.active, "Apply & Reload enabled");
+                reload.onPress(null);
+                check(WorldRegeneration.busy(), "Apply & Reload starts regeneration");
                 next(11);
             }
             else if (stage == 11) {
@@ -270,10 +287,17 @@ public final class NeoForgeWorkbenchInWorldTest {
                         "Complete draft applied after reopen");
                     check(GenerationSettingsStore.read(server.overworld().getSeed(), server).equals(expected),
                         "Saved authoring draft preserved");
-                    preview(client);
-                    disconnect(client);
-                    next(12);
+                    check(GenerationSettingsStore.source(GenerationSettingsStore.project()).equals(expected),
+                        "Apply & Reload writes the updated source");
+                    forestMarkers = server.submit(new ForestSurfaceCheck(server));
+                    next(13);
                 }
+            }
+            else if (stage == 13 && forestMarkers.isDone()) {
+                check(forestMarkers.join() > 0, "Fresh Forest terrain uses the saved mix");
+                preview(client);
+                disconnect(client);
+                next(12);
             }
             else if (stage == 12 && disconnected(client)) {
                 check(field(LiveColourOverlay.class, "session") == null, "Disconnect clears live preview");

@@ -299,6 +299,9 @@ if (providers.gradleProperty('forgeWorkbenchClient').isPresent()) {
         workingDir = fixture
         systemProperty 'rtg.test.workbenchClient', (!inworld).toString()
         systemProperty 'rtg.test.workbenchInWorld', inworld.toString()
+        if (inworld) {
+            systemProperty 'rtg.workbench.sourceRoot', new File(fixture, 'source').absolutePath
+        }
         systemProperty 'rtg.workbench.inworld', inworld.toString()
         systemProperty 'rtg.test.fixture', fixture.absolutePath
         systemProperty 'rtg.test.invocation', invocation
@@ -313,6 +316,19 @@ if (providers.gradleProperty('forgeWorkbenchClient').isPresent()) {
         timeout = java.time.Duration.ofMinutes(inworld ? 12 : 4)
         doFirst {
             fixture.mkdirs()
+            if (inworld) {
+                def sourceFixture = new File(fixture, 'source')
+                new File(sourceFixture, 'workbench/common').mkdirs()
+                new File(sourceFixture, 'settings.gradle').text = '// Disposable source fixture\n'
+                copy {
+                    from rootProject.file('common/src/main/resources/data/rtg')
+                    into new File(sourceFixture, 'common/src/main/resources/data/rtg')
+                }
+                copy {
+                    from rootProject.file('gradle/approved-defaults.json')
+                    into new File(sourceFixture, 'gradle')
+                }
+            }
             new File(fixture, 'options.txt').text = 'onboardAccessibility:false\npauseOnLostFocus:false\nmaxFps:60\n'
             copy {
                 from project(':workbench:forge').tasks.named('jar'), project(':workbench:forge').tasks.named('smokeJar')
