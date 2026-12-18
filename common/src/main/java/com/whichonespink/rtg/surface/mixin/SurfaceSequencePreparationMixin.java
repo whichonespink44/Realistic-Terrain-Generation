@@ -18,7 +18,7 @@ import com.whichonespink.rtg.surface.rule.IndexedSurfaceSequence;
  * Known empty rules are removed without changing the order of the remaining rules.
  *
  * <p>An empty result becomes EmptySurfaceRule, a single result is returned directly, and multiple results
- * use IndexedSurfaceSequence. Only sequences exposed by the accessor with a random-access list qualify.
+ * use direct calls or indexed traversal. Only random-access lists exposed by the accessor qualify.
  * Unrecognised sequences and calls outside the scope keep their original implementation.
  */
 @Mixin(targets = "net.minecraft.world.level.levelgen.SurfaceRules$SequenceRuleSource")
@@ -56,6 +56,6 @@ public abstract class SurfaceSequencePreparationMixin {
             return retained.getFirst();
         }
 
-        return new IndexedSurfaceSequence(List.copyOf(retained));
+        return IndexedSurfaceSequence.prepare(retained);
     }
 }

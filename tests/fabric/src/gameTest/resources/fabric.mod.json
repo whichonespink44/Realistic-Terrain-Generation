@@ -27,6 +27,7 @@
       "com.whichonespink.rtg.surface.CoastalCliffSurfaceTest",
       "com.whichonespink.rtg.surface.BiomeSurfaceTest",
       "com.whichonespink.rtg.surface.biome.SurfaceBiomeLookupTest",
+      "com.whichonespink.rtg.surface.rule.SurfaceSequenceTest",
       "com.whichonespink.rtg.surface.TerrestrialMigrationTest",
       "com.whichonespink.rtg.surface.rock.RegionalRockPaletteTest",
       "com.whichonespink.rtg.terrain.NativeNoiseCacheTest",
