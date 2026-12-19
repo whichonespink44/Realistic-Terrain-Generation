@@ -110,7 +110,7 @@ final class BrushEditor {
             brush(brush().target(brush().target().next()));
             view.rebuildEditor();
         });
-        view.row(showPlacementFilters ? "Hide placement filters" : "Placement filters", () -> {
+        view.inspectionLink(showPlacementFilters ? "Hide placement filters" : "Placement filters", () -> {
             view.remember();
             showPlacementFilters = !showPlacementFilters;
             placementFilterEditor.resetNavigation();

@@ -10,12 +10,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -30,7 +29,11 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
 import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
 import com.whichonespink.rtg.workbench.diagnostics.WorldReadoutScreen;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
+import com.whichonespink.rtg.workbench.editor.WorkbenchSlider;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.editor.terrain.WorkbenchTerrainControls;
 import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
@@ -245,7 +248,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
     private Button button(String label, int x, int y, int w, Runnable action) {
 
         return addRenderableWidget(
-            Button.builder(Component.literal(label), b -> action.run()).bounds(x, y, w, 20).build());
+            new WorkbenchButton(Component.literal(label), b -> action.run(), x, y, w, 20));
     }
 
     private void matchPlayerView() {
@@ -260,7 +263,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
     private void coordinate(int x, int y, boolean isX) {
 
         var box = addRenderableWidget(
-            new EditBox(font, x + 12, y, 62, 20, Component.literal(isX ? "Centre X" : "Centre Z")));
+            new WorkbenchField(font, x + 12, y, 62, 20, Component.literal(isX ? "Centre X" : "Centre Z")));
         box.setMaxLength(10);
         box.setValue(Integer.toString(isX ? centreX : centreZ));
         box.setResponder(value -> {
@@ -277,7 +280,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
                     centreZ = n;
                 }
 
-                box.setTextColor(0xFFEFF2E7);
+                box.setTextColor(0xFFF1F4EF);
                 schedule();
             }
             catch (Exception e) {
@@ -510,7 +513,7 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
         return camera;
     }
 
-    private final class Control extends AbstractSliderButton {
+    private final class Control extends WorkbenchSlider {
 
         private final WorkbenchTerrainControls.ControlDef controlDef;
 
@@ -550,24 +553,24 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
+        g.fill(0, 0, width, height, 0xFF141818);
         g.fill(0, 32, side, height - 34, 0xFF29302A);
         String terrainLabel = "RTG complete terrain";
 
-        g.text(font, terrainLabel, 8, 38, 0xFFEFF2E7, false);
+        g.text(font, WorkbenchText.label(terrainLabel), 8, 38, 0xFFF1F4EF, false);
         var controlDefs = WorkbenchTerrainControls.forSettings(draft);
         for (int i = page * perPage; i < Math.min(controlDefs.length, (page + 1) * perPage); i++) {
             var controlDef = controlDefs[i];
-            g.text(font, controlDef.label, 8,
-                60 + (i - page * perPage) * 43, 0xFFEFF2E7,
+            g.text(font, WorkbenchText.label(controlDef.label), 8,
+                60 + (i - page * perPage) * 43, 0xFFF1F4EF,
                 false);
         }
 
-        g.text(font, (page * perPage + 1) + "-" + Math.min(controlDefs.length,
-                (page + 1) * perPage) + " / " + controlDefs.length, 42, height - 59, 0xFFB5C0AF,
+        g.text(font, WorkbenchText.label((page * perPage + 1) + "-" + Math.min(controlDefs.length,
+                (page + 1) * perPage) + " / " + controlDefs.length), 42, height - 59, 0xFFBBC6C3,
             false);
-        g.text(font, "X", side + 10, 66, 0xFFEFF2E7, false);
-        g.text(font, "Z", side + 88, 66, 0xFFEFF2E7, false);
+        g.text(font, WorkbenchText.label("X"), side + 10, 66, 0xFFF1F4EF, false);
+        g.text(font, WorkbenchText.label("Z"), side + 88, 66, 0xFFF1F4EF, false);
         int left = side + 8, top = 99, right = width - 8, bottom = height - 60;
         if (right > left && bottom > top) {
             g.fill(left, top, right, bottom, 0xFF151D19);
@@ -576,17 +579,17 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
                 renderMesh(p, right - left, bottom - top);
                 g.blit(TEXTURE, left, top, right, bottom, 0, 1, 0, 1);
                 String label = (showReference ? p.referenceName : "Edits") + " | " + p.span + "x" + p.span + " blocks | Y scale 1:1";
-                g.text(font, font.plainSubstrByWidth(label, right - left), left, top - 12, 0xFFB5C0AF, false);
+                g.text(font, WorkbenchText.fit(font, label, right - left), left, top - 12, 0xFFBBC6C3, false);
             }
 
             compass(g, right - 31, top + 30);
-            g.text(font, font.plainSubstrByWidth("Drag: orbit | Right-drag: pan | Wheel: zoom", right - left), left,
-                bottom + 4, 0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.fit(font, "Drag: orbit | Right-drag: pan | Wheel: zoom", right - left), left,
+                bottom + 4, 0xFFBBC6C3, false);
         }
 
         String message = error != null ? error : status;
-        g.text(font, font.plainSubstrByWidth(message, width - 16), 8, height - 43,
-            error != null ? 0xFFFF8585 : 0xFFB5C0AF, false);
+        g.text(font, WorkbenchText.fit(font, message, width - 16), 8, height - 43,
+            error != null ? 0xFFFF8585 : 0xFFBBC6C3, false);
         super.extractRenderState(g, mx, my, delta);
     }
 
@@ -597,18 +600,20 @@ public final class TerrainPreviewScreen extends PinkScreen implements WorkbenchP
         int[] dx = {0, 1, 0, -1}, dz = {-1, 0, 1, 0};
         for (int i = 0; i < 4; i++) {
             double px = camera.compassX(dx[i], dz[i]), py = camera.compassY(dx[i], dz[i]);
-            int colour = i == 0 ? 0xFFFFAD83 : 0xFFEFF2E7;
+            int colour = i == 0 ? 0xFFFFAD83 : 0xFFF1F4EF;
             for (int r = 3; r < 15; r += 3) {
                 int xx = x + (int) Math.round(px * r), yy = y + (int) Math.round(py * r);
                 g.fill(xx, yy, xx + 1, yy + 1, colour);
             }
 
-            g.text(font, names[i], x + (int) Math.round(px * 21) - font.width(names[i]) / 2,
+            g.text(font, WorkbenchText.label(names[i]),
+                x + (int) Math.round(px * 21) - font.width(WorkbenchText.label(names[i])) / 2,
                 y + (int) Math.round(py * 21) - 4, colour, false);
         }
 
         String label = "View " + camera.heading();
-        g.text(font, label, x - font.width(label) / 2, y + 28, 0xFFB5C0AF, false);
+        g.text(font, WorkbenchText.label(label), x - font.width(WorkbenchText.label(label)) / 2, y + 28, 0xFFBBC6C3,
+            false);
     }
 
     private void renderMesh(Plot p, int width, int height) {

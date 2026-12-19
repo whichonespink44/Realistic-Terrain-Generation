@@ -71,12 +71,15 @@ public final class BiomeSurfaceEditor {
 
         var features = current();
         view.heading("Slope cover");
+        variants.scalar("features.cover.enabled");
         view.row("Slope cover: " + (features.cover().enabled() ? "ON" : "OFF"), this::toggleCover);
         if (features.cover().enabled()) {
+            variants.scalar("features.cover.threshold");
             var threshold = new NumberControl(0);
             view.number("Top / filler slope threshold (degrees)", features.cover().angular().threshold(), 0, 90,
                 "At or above this angle the normal top, filler and surface mixes stop, exposing stone or strata.",
                 threshold::change, BiomeSurfaceEditor::decimal, threshold::reset);
+            variants.scalar("features.cover.variation");
             var variation = new NumberControl(1);
             view.number("Slope edge variation (degrees)", features.cover().angular().variation(), 0, 90,
                 "Zero gives a strict cutoff. Higher values soften the edge with small variations.",
@@ -206,10 +209,22 @@ public final class BiomeSurfaceEditor {
 
         var range = new HeightControls(strata);
         var heights = range.current();
+        if (!strata) {
+            variants.scalar("features.cover.heights.relativeToSea");
+        }
+
         view.row("Height mode: " + (heights.relativeToSea() ? "Relative to sea level" : "Absolute Y"), range::toggle);
+        if (!strata) {
+            variants.scalar("features.cover.heights.minimum");
+        }
+
         view.number("Minimum height", heights.minimum(), -4096, 4096,
             "Inclusive lower boundary, in the selected height mode.", range::minimum,
             BiomeSurfaceEditor::integer, range::resetMinimum);
+        if (!strata) {
+            variants.scalar("features.cover.heights.maximum");
+        }
+
         view.number("Maximum height", heights.maximum(), -4096, 4096,
             "Inclusive upper boundary. 4096 is above the supported world ceiling.", range::maximum,
             BiomeSurfaceEditor::integer, range::resetMaximum);

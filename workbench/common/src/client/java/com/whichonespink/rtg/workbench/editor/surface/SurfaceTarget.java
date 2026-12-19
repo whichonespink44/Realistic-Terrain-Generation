@@ -3,6 +3,7 @@ package com.whichonespink.rtg.workbench.editor.surface;
 import java.util.TreeMap;
 
 import com.whichonespink.rtg.biome.BiomeIds;
+import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceBook;
@@ -37,17 +38,36 @@ final class SurfaceTarget {
         return view.selectedBiome() != null && session.surfaceVariant(biome());
     }
 
-    void switchTarget() {
-
-        session.surfaceVariant(biome(), !regional());
-    }
-
     RegionVariant selected() {
 
         return session.selectedVariant(biome());
     }
 
-    private SurfaceBook original() {
+    RegionalBook regions() {
+
+        return session.draft().regions();
+    }
+
+    void copy(SurfaceOverride changes) {
+
+        try {
+            if (regional()) {
+                var merged = new TreeMap<>(saved().settings());
+                merged.putAll(changes.settings());
+                apply(new SurfaceOverride(merged));
+            }
+            else {
+                var value = changes.resolve(base());
+                save(original().base(biome(), value.base()).with(biome(), value.mixes())
+                    .features(biome(), value.features()).initialSnow(biome(), value.initialSnow()));
+            }
+        }
+        catch (RuntimeException invalid) {
+            session.error("These settings are incompatible with the destination. " + invalid.getMessage());
+        }
+    }
+
+    SurfaceBook original() {
 
         return session.draft().surface().ground();
     }

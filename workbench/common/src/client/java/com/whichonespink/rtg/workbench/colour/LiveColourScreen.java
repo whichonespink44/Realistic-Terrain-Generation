@@ -8,7 +8,6 @@ import java.util.function.DoubleConsumer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -20,6 +19,10 @@ import net.minecraft.network.chat.Component;
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.biome.colour.GrassVariation;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
+import com.whichonespink.rtg.workbench.editor.WorkbenchSlider;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.settings.WorkbenchPreferences;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 
@@ -75,11 +78,11 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
 
     private void button(String label, int x, int y, int w, Runnable action) {
 
-        addRenderableWidget(Button.builder(Component.literal(label), b -> {
+        addRenderableWidget(new WorkbenchButton(Component.literal(label), b -> {
             if (!session.saving) {
                 action.run();
             }
-        }).bounds(x, y, w, 20).build());
+        }, x, y, w, 20));
     }
 
     private void addTab(int index) {
@@ -96,7 +99,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
                 selectTab(index);
             }
         };
-        addRenderableWidget(Button.builder(label, action).bounds(16 + index * 64, 34, 60, 20).build());
+        addRenderableWidget(new WorkbenchButton(label, action, 16 + index * 64, 34, 60, 20));
     }
 
     private void selectTab(int index) {
@@ -119,11 +122,11 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
 
     private void rowButton(String label, Runnable action) {
 
-        var b = Button.builder(Component.literal(label), v -> {
+        var b = new WorkbenchButton(Component.literal(label), v -> {
             if (!session.saving) {
                 action.run();
             }
-        }).bounds(16, row, 252, 20).build();
+        }, 16, row, 252, 20);
         addRow(b);
     }
 
@@ -137,7 +140,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
 
     private void slider(String label, double value, double min, double max, DoubleConsumer action) {
 
-        var b = new AbstractSliderButton(16, row, 252, 20, Component.empty(), (value - min) / (max - min)) {
+        var b = new WorkbenchSlider(16, row, 252, 20, Component.empty(), (value - min) / (max - min)) {
             {
                 updateMessage();
             }
@@ -232,7 +235,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
             rebuildWidgets();
         });
         if (choosing) {
-            var search = new EditBox(font, 16, row, 252, 20, Component.literal("Filter biomes"));
+            var search = new WorkbenchField(font, 16, row, 252, 20, Component.literal("Filter biomes"));
             search.setHint(Component.literal("Filter biomes..."));
             search.setValue(filter);
             search.setResponder(v -> filter = v.toLowerCase(Locale.ROOT));
@@ -284,7 +287,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         }
 
         rowButton("Colour controls: " + CONTROL_NAMES[controlMode] + " (switch)", this::switchControls);
-        var hex = new EditBox(font, 16, row, 252, 20,
+        var hex = new WorkbenchField(font, 16, row, 252, 20,
             Component.literal(tab == 3 ? "Secondary tint #RRGGBB" : "Colour #RRGGBB"));
         hex.setMaxLength(32);
         hex.setValue(String.format(Locale.ROOT, "#%06X", colour()));
@@ -484,7 +487,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         g.fill(px - 1, py - 1, px + 2, py + 2, 0xff000000 | colour());
     }
 
-    private final class BrightnessSlider extends AbstractSliderButton {
+    private final class BrightnessSlider extends WorkbenchSlider {
 
         BrightnessSlider() {
 
@@ -606,7 +609,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         hslRgb = rgb;
     }
 
-    private final class HslSlider extends AbstractSliderButton {
+    private final class HslSlider extends WorkbenchSlider {
 
         final int channel;
         final EditBox hex;
@@ -629,7 +632,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         protected void updateMessage() {
 
             setMessage(Component.literal(new String[]{"Hue", "Saturation", "Lightness"}[channel] + ": " + Math.round(
-                value * (channel == 0 ? 360 : 100)) + (channel == 0 ? "°" : "%")));
+                value * (channel == 0 ? 360 : 100)) + (channel == 0 ? "Ãƒâ€šÃ‚Â°" : "%")));
         }
 
         @Override
@@ -654,7 +657,7 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
         }
     }
 
-    private final class RgbSlider extends AbstractSliderButton {
+    private final class RgbSlider extends WorkbenchSlider {
 
         final int channel, shift;
         final EditBox hex;
@@ -753,16 +756,16 @@ final class LiveColourScreen extends Screen implements WorkbenchPanel {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float dt) {
 
         g.fill(8, 8, 276, panelHeight + 8, ((int) (opacity * 255) << 24) | 0x18221c);
-        g.text(font, Component.literal("Editing: " + TAB_NAMES[tab]), 16, 13, 0xffeff2e7, false);
+        g.text(font, WorkbenchText.label("Editing: " + TAB_NAMES[tab]), 16, 13, 0xffeff2e7, false);
         g.fill(250, 12, 268, 22, 0xff000000 | colour());
         String name = session.selected.replace("minecraft:", "");
-        g.text(font, font.plainSubstrByWidth(name, 250), 16, 24, 0xffb9d69b, false);
+        g.text(font, WorkbenchText.fit(font, name, 250), 16, 24, 0xffb9d69b, false);
         String status = session.error.isEmpty() ? colourSource() : session.error;
         if (!hexError.isEmpty()) {
             status = hexError;
         }
 
-        g.text(font, font.plainSubstrByWidth(status, 250), 16,
+        g.text(font, WorkbenchText.fit(font, status, 250), 16,
             panelHeight - 13, 0xffeff2e7, false);
         drawWheel(g);
         super.extractRenderState(g, mx, my, dt);

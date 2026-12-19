@@ -12,6 +12,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.surface.InitialSnow;
+import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
+import com.whichonespink.rtg.surface.SurfaceOverride;
+import com.whichonespink.rtg.workbench.editor.CopySelection;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceBook.Rule;
 import com.whichonespink.rtg.surface.TerrestrialSurface;
@@ -34,7 +37,9 @@ final class TerrestrialEditor {
     private final SnowCoverEditor snow;
     private Page page = Page.MAIN;
     private SurfaceCopy section;
-    private String source;
+    private SourceChoice source;
+    private boolean customised;
+    private CopySelection selection;
     private String search = "";
     private String normalRock;
 
@@ -61,7 +66,7 @@ final class TerrestrialEditor {
 
     String route() {
 
-        return page + "/" + section + "/" + source;
+        return page + "/" + section + "/" + (source == null ? "" : source.label());
     }
 
     private String key() {
@@ -102,7 +107,16 @@ final class TerrestrialEditor {
     void header() {
 
         var t = current();
-        view.heading("Terrestrial surface");
+        String mode = switch (t.mode()) {
+            case INHERIT -> "Inherit";
+            case EXTEND -> "Extend";
+            case REPLACE -> "Replace";
+        };
+        if (!view.group("Terrestrial surface", mode)) {
+            return;
+        }
+
+        variants.scalar("features.treatment.mode");
         switch (t.mode()) {
             case INHERIT -> {
                 view.row("Mode: Inherit (cycle)", this::extend);
@@ -118,6 +132,7 @@ final class TerrestrialEditor {
                 view.row("Mode: Replace (cycle)", this::inherit);
                 view.note("Inherited top and filler come from the native surface. First matching mix wins.");
                 String fallback = book().base(key()).requiresMix() ? "Expose rock or strata" : "Use base surface";
+                variants.scalar("base.mixesOnly");
                 view.row("Between mixes: " + fallback, this::toggleMixesOnly);
                 underwater(t.shallows());
                 var f = book().features(key());
@@ -131,6 +146,7 @@ final class TerrestrialEditor {
 
     private void underwater(Underwater water) {
 
+        variants.scalar("features.treatment.underwater.reach");
         view.number("Underwater reach", water.reach(), 0, Underwater.MAX_REACH,
             "Maximum water depth in blocks above the bed. Zero keeps the surface on dry land.",
             this::reach, TerrestrialEditor::integer, this::resetReach);
@@ -138,9 +154,12 @@ final class TerrestrialEditor {
             return;
         }
 
+        variants.scalar("features.treatment.underwater.mixes");
         view.row("Include surface mixes: " + state(water.mixes()), this::wetMixes);
+        variants.scalar("features.treatment.underwater.filler");
         view.row("Include filler: " + state(water.filler()), this::wetFiller);
         String first = water.terrestrialFirst() ? "Terrestrial surface" : "Water treatment";
+        variants.scalar("features.treatment.underwater.terrestrialFirst");
         view.row("Inland bed priority: " + first, this::wetPriority);
         view.note("Explicit inland bed policies take priority. Ocean floors keep their own treatment.");
     }
@@ -222,15 +241,21 @@ final class TerrestrialEditor {
 
         var t = current();
         var r = t.rock();
-        view.heading("Rock shading");
+        if (!view.group("Rock shading", state(r.enabled()))) {
+            return r.enabled();
+        }
+
+        variants.scalar("features.treatment.rock.enabled");
         view.row("Rock shading: " + state(r.enabled()), this::toggleRock);
         if (!r.enabled()) {
             return false;
         }
 
         if (t.mode() == Mode.REPLACE) {
+            variants.scalar("features.treatment.rock.base");
             view.row("Base rock: " + (r.base().isEmpty() ? "Inherit underlying rock" : r.base()), this::chooseRock);
             if (book().features(key()).strata().enabled()) {
+                variants.scalar("features.treatment.rockFirst");
                 view.row("Priority: " + (t.rockFirst() ? "Rock shading" : "Strata"), this::priority);
             }
         }
@@ -239,6 +264,7 @@ final class TerrestrialEditor {
             view.row("Dark regional palette", this::openPalette);
         }
 
+        variants.scalar("features.treatment.rock.depth");
         view.number("Rock depth", r.depth(), 1, 64, "Maximum depth from ground level, including the top.",
             this::rockDepth, TerrestrialEditor::integer, this::defaultRockDepth);
         return true;
@@ -426,7 +452,6 @@ final class TerrestrialEditor {
     void initialSnowControls() {
 
         var snow = book().initialSnow(key());
-        view.heading("Initial snowfall");
         String label = switch (snow.mode()) {
             case VANILLA -> "Vanilla";
             case DISABLED -> "Disabled";
@@ -434,6 +459,11 @@ final class TerrestrialEditor {
             case ALLOWED_BLOCKS -> "Allowed blocks";
             case EXCLUDED_BLOCKS -> "Excluded blocks";
         };
+        if (!view.group("Initial snowfall", label)) {
+            return;
+        }
+
+        variants.scalar("initialSnow.mode");
         view.row("Placement: " + label + " (cycle)", this::cycleInitialSnow);
         view.note(
             "Filters natural snow layers during generation. Weather, snow brushes and stepped snow are separate.");
@@ -618,16 +648,58 @@ final class TerrestrialEditor {
         }
     }
 
+    void copyMix(boolean rock) {
+
+        reset();
+        page = Page.COPY;
+        section = rock ? SurfaceCopy.ROCK_MIXES : SurfaceCopy.MIXES;
+        view.rebuildEditor();
+    }
+
     private void copyPage() {
 
+        String destination = target.regional() ? target.selected().name() : "Biome base";
+        view.heading("Copy to " + key() + " / " + destination);
         if (source != null) {
-            view.note("Replace " + section.label + " in " + key() + " with settings from " + source + "?");
-            if (target.regional()) {
-                view.note("Different settings and collections will become overrides for " + target.selected().name());
+            view.note(section.label + " from " + source.label());
+            if (section == SurfaceCopy.ALL && source.settings() != null) {
+                view.row(customised ? "Customised settings only" : "Include inherited settings", this::toggleScope);
+                if (customised && (source.settings().paused() || source.settings().settings().values().stream().noneMatch(
+                    SurfaceOverride.Choice::active))) {
+                    view.note("No active custom settings. Include inherited settings to copy the whole surface.");
+                    return;
+                }
             }
 
-            view.note("Water, stepped snow and decorations stay unchanged.");
-            view.row("Confirm replacement", this::confirm);
+            if (target.regional()) {
+                view.note("Copied settings stop following the base. Any saved overrides for them will be replaced.");
+                for (var choice : target.saved().settings().values()) {
+                    if (!choice.active()) {
+                        view.note(
+                            "This variant has saved settings that are currently switched off. Check before replacing them.");
+                        break;
+                    }
+                }
+
+                if (section.collection()) {
+                    view.note("The entire resulting list belongs to this variant, including any retained mixes.");
+                }
+            }
+
+            view.note("Water policies, stepped snow and decorations stay unchanged.");
+            if (selection != null) {
+                var names = new ArrayList<String>();
+                for (var rule : section.entries(source.value())) {
+                    names.add(rule.block());
+                }
+
+                if (!selection.preview(names, section.entries(Treatment.from(book(), key())).size(), 32)) {
+                    return;
+                }
+            }
+
+            boolean append = selection != null && selection.append();
+            view.row(append ? "Confirm append" : "Confirm replacement", this::confirm);
             return;
         }
 
@@ -641,18 +713,51 @@ final class TerrestrialEditor {
             return;
         }
 
-        view.search(search, "Search biome", this::search);
-        view.row("Search biomes", view::rebuildEditor);
-        var keys = new TreeSet<>(book().features().keySet());
-        keys.addAll(book().base().keySet());
-        keys.addAll(book().biomes().keySet());
-        keys.addAll(book().initialSnow().keySet());
+        view.search(search, "Search biomes and variants", this::search);
+        var original = target.original();
+        var keys = new TreeSet<>(original.features().keySet());
+        keys.addAll(original.base().keySet());
+        keys.addAll(original.biomes().keySet());
+        keys.addAll(original.initialSnow().keySet());
+        if (original.variants() != null) {
+            keys.addAll(original.variants().keySet());
+        }
+
+        keys.addAll(target.regions().biomes().keySet());
+        keys.add(key());
         for (String id : keys) {
-            if (!key().equals(id) && id.contains(search.strip().toLowerCase(Locale.ROOT))
-                && (section == SurfaceCopy.INITIAL_SNOW || book().features().containsKey(id))) {
-                view.row(id, new SourceChoice(id, this));
+            if (target.regional() || !key().equals(id)) {
+                offer(id, id, null);
+            }
+
+            for (var variant : target.regions().variants(id)) {
+                if (target.regional() && id.equals(key()) && variant.id().equals(target.selected().id())) {
+                    continue;
+                }
+
+                var settings = original.variants(id).getOrDefault(variant.id(), SurfaceOverride.empty());
+                offer(id, id + " / " + variant.name(), settings);
             }
         }
+    }
+
+    private void offer(String id, String label, SurfaceOverride settings) {
+
+        String query = search.strip().toLowerCase(Locale.ROOT).replace(' ', '_');
+        if (!label.toLowerCase(Locale.ROOT).replace(' ', '_').contains(query)) {
+            return;
+        }
+
+        var choice = new SourceChoice(id, label, settings, this);
+        if (!section.collection() || !section.entries(choice.value()).isEmpty()) {
+            view.row(label, choice);
+        }
+    }
+
+    private void toggleScope() {
+
+        customised = !customised;
+        view.rebuildEditor();
     }
 
     private record SectionChoice(SurfaceCopy value, TerrestrialEditor editor) implements Runnable {
@@ -665,19 +770,38 @@ final class TerrestrialEditor {
         }
     }
 
-    private record SourceChoice(String value, TerrestrialEditor editor) implements Runnable {
+    private record SourceChoice(String id, String label, SurfaceOverride settings, TerrestrialEditor editor)
+        implements Runnable {
+
+        Treatment value() {
+
+            var base = Treatment.from(editor.target.original(), id);
+            return settings == null ? base : settings.resolve(base);
+        }
 
         @Override
         public void run() {
 
-            editor.source = value;
+            editor.source = this;
+            editor.customised = settings != null && editor.section == SurfaceCopy.ALL;
+            editor.selection = null;
+            if (editor.section.collection()) {
+                var destination = Treatment.from(editor.book(), editor.key());
+                editor.selection = new CopySelection(editor.view, editor.section.entries(value()).size(),
+                    !editor.section.entries(destination).isEmpty());
+            }
+
             editor.view.rebuildEditor();
         }
     }
 
     private void confirm() {
 
-        save(section.copy(book(), source, key()));
+        var from = source.value();
+        var to = Treatment.from(book(), key());
+        List<Rule> selected = selection == null ? List.of() : selection.collect(section.entries(from));
+        var custom = customised ? source.settings() : null;
+        target.copy(section.changes(from, custom, to, selected, selection != null && selection.append()));
         close();
     }
 }

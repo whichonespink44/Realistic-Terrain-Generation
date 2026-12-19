@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.workbench.editor.decoration;
 
+import java.util.Locale;
 import java.util.TreeSet;
 
 import com.whichonespink.rtg.biome.BiomeIds;
@@ -25,7 +26,19 @@ public final class DepositEditor {
         depositFeature = null;
     }
 
+    private String query = "";
     private final WorkbenchEditingSession session;
+
+    private void filter(String value) {
+
+        query = value;
+    }
+
+    private boolean matches(String id) {
+
+        return id.contains(query.strip().toLowerCase(Locale.ROOT).replace(' ', '_'));
+    }
+
     private final NativeDecorationEditorView view;
 
     public DepositEditor(WorkbenchEditingSession session, NativeDecorationEditorView view) {
@@ -54,7 +67,8 @@ public final class DepositEditor {
         view.heading("Ore / stone deposit limits");
         view.note("Per-biome restrictions on native ore features. Unlisted features inherit normal generation.");
         view.note("Limits clip individual blocks; they do not increase native height ranges or frequency.");
-        view.note("RTG globally caps dirt, gravel, granite, diorite and andesite deposits at Y60, regardless of overrides.");
+        view.note(
+            "RTG globally caps dirt, gravel, granite, diorite and andesite deposits at Y60, regardless of overrides.");
         view.note("Ocean variants additionally disable these deposits at all heights by default.");
         view.note("Vanilla ore placement and mods using it are supported. Custom generators may bypass these limits.");
         if (depositFeature != null) {
@@ -92,7 +106,12 @@ public final class DepositEditor {
 
         ids.addAll(OreDeposits.defaults(biomeKey()).keySet());
         ids.addAll(recipe().depositLimits().keySet());
+        view.filter(query, "Filter deposits by name or mod ID", this::filter);
         for (String id : ids) {
+            if (!matches(id)) {
+                continue;
+            }
+
             var limit = OreDeposits.limit(session.draft().decorations(), biomeKey(), id);
             view.row(id + " [" + (limit.enabled() ? limit.minY() + " to " + limit.maxY() : "OFF") + "]", () -> {
                 depositFeature = id;
@@ -110,7 +129,8 @@ public final class DepositEditor {
         view.depositHeight(minimum, value, text -> {
             int next = Integer.parseInt(text.trim());
             var current = OreDeposits.limit(session.draft().decorations(), biomeKey(), id);
-            var limit = new OreDeposits.Limit(current.enabled(), minimum ? next : current.minY(), minimum ? current.maxY() : next);
+            var limit = new OreDeposits.Limit(current.enabled(), minimum ? next : current.minY(),
+                minimum ? current.maxY() : next);
             recipe(recipe().deposit(id, limit));
             session.error("");
             view.rebuildEditor();

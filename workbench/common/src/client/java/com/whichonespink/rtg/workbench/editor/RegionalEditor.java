@@ -18,6 +18,7 @@ import com.whichonespink.rtg.workbench.editor.decoration.RecipeEditorView;
 public final class RegionalEditor {
 
     private final WorkbenchEditingSession session;
+    private String query = "";
     private final RecipeEditorView view;
     private boolean deletingVariant;
     private boolean duplicating;
@@ -37,6 +38,7 @@ public final class RegionalEditor {
             session.error("");
         }
 
+        query = "";
         newName = null;
         newId = null;
         renaming = false;
@@ -206,6 +208,7 @@ public final class RegionalEditor {
 
     private void openRecipe() {
 
+        session.surfaceVariant(biome(), true);
         view.select(WorkbenchSection.DECORATIONS);
     }
 
@@ -408,6 +411,11 @@ public final class RegionalEditor {
         }
     }
 
+    private void filter(String value) {
+
+        query = value;
+    }
+
     public void build() {
 
         if (renaming) {
@@ -429,12 +437,30 @@ public final class RegionalEditor {
         }
 
         view.heading("Regional variants");
-        view.note("Choose a variant for both Surface and Recipe. Each inherits its own biome defaults.");
+        view.note("Choose the variant to use in Surface and Decorations.");
+        if (variants().size() > 5) {
+            view.filter(query, "Search variant names and IDs", this::filter);
+        }
+
         for (var entry : variants()) {
+            String text = entry.name() + " " + entry.id();
+            if (variants().size() > 5 && !text.toLowerCase(Locale.ROOT).contains(
+                query.strip().toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+
             view.row((entry.id().equals(variant().id()) ? "> " : "") + entry.name(), new Select(this, entry.id()));
         }
 
         var selected = variant();
+        view.heading("Identity and distribution");
+        double total = 0;
+        for (var entry : variants()) {
+            total += entry.weight();
+        }
+
+        view.note(String.format(Locale.ROOT, "Relative share %.1f%% of regions in this biome",
+            100 * selected.weight() / total));
         view.note("ID: " + selected.id());
         view.row("Rename ID", this::beginRename);
         view.textInput("Variant name", selected.name(), 80, "Renaming does not change regional assignments.",
@@ -451,9 +477,9 @@ public final class RegionalEditor {
             view.row("Delete variant", this::requestDeleteVariant);
         }
 
-        view.heading("Recipe");
+        view.heading("Decorations");
         view.note(inherited() ? "Inheriting biome brushes" : "Using independent brushes");
-        view.row(inherited() ? "Override brushes" : "Inherit brushes", this::toggleInheritance);
+        view.row(inherited() ? "Override entire recipe" : "Inherit brushes", this::toggleInheritance);
         view.row("Open recipe", this::openRecipe);
         view.heading("Surface");
         surfaceSummary(session, view, biome());

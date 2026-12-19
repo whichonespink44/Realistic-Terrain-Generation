@@ -20,6 +20,7 @@ import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
 import com.whichonespink.rtg.region.RegionVariant;
+import com.whichonespink.rtg.workbench.editor.CopySelection;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
@@ -40,8 +41,9 @@ public final class RecipeEditor {
     private final RecipeEditorView view;
     private final BrushEditor brushEditor;
     private String brushId;
-    private boolean editingBase;
+    private String query = "";
     private EditorVariant pendingCopy;
+    private CopySelection selection;
     private boolean editingBrush, brushPicker, copyRecipe;
 
     public RecipeEditor(WorkbenchEditingSession session, RecipeEditorView view) {
@@ -54,7 +56,7 @@ public final class RecipeEditor {
     public void resetNavigation() {
 
         brushId = null;
-        editingBase = false;
+        query = "";
         pendingCopy = null;
         editingBrush = false;
         brushPicker = false;
@@ -67,13 +69,35 @@ public final class RecipeEditor {
         brushEditor.resetGroundNavigation();
     }
 
+    public String inspector() {
+
+        if (brushId == null) {
+            return "";
+        }
+
+        return (editingBrush ? "edit/" : "list/") + brushId;
+    }
+
+    public void restoreInspector(String value) {
+
+        if (value.startsWith("edit/") || value.startsWith("list/")) {
+            brushId = value.substring(5);
+            if (brush() == null) {
+                brushId = null;
+            }
+            else {
+                editingBrush = value.startsWith("edit/");
+            }
+        }
+    }
+
     public String selectionRoute() {
 
         if (session.draft() == null) {
             return "";
         }
 
-        return variant().id() + "/" + editingBase + "/" + brushId + "/" + copyRecipe
+        return variant().id() + "/" + editingBase() + "/" + brushId + "/" + copyRecipe
             + "/" + brushEditor.addingVariant() + "/" + editingBrush + "/" + brushPicker;
     }
 
@@ -123,13 +147,17 @@ public final class RecipeEditor {
 
     private List<Brush> brushes() {
 
-        return editingBase ? recipe().brushes() : recipe().brushesFor(variant().id());
+        return editingBase() ? recipe().brushes() : recipe().brushesFor(variant().id());
     }
 
     private BiomeRecipe withBrushes(List<Brush> brushes) {
 
-        if (editingBase || inherited()) {
+        if (editingBase()) {
             return recipe().brushes(brushes);
+        }
+
+        if (inherited()) {
+            throw new IllegalStateException("Override the entire recipe before editing variant brushes.");
         }
 
         return recipe().save(new DecorationVariant(variant().id(), brushes));
@@ -140,11 +168,75 @@ public final class RecipeEditor {
         view.select(WorkbenchSection.REGIONS);
     }
 
-    private void switchTarget() {
+    private String biome() {
 
-        editingBase = !editingBase;
-        brushId = null;
-        recipeList();
+        return BiomeIds.canonical(view.selectedBiome());
+    }
+
+    private boolean editingBase() {
+
+        return !session.surfaceVariant(biome());
+    }
+
+    private boolean readOnly() {
+
+        return !editingBase() && inherited();
+    }
+
+    private void selectTarget(String id) {
+
+        view.remember();
+        if (id.isEmpty() || id.equals(variant().id())) {
+            session.surfaceVariant(biome(), !id.isEmpty());
+        }
+        else {
+            session.chooseVariant(biome(), id);
+        }
+
+        resetNavigation();
+        view.resetRecipeScroll();
+        view.rebuildEditor();
+    }
+
+    private void toggleInheritance() {
+
+        recipe(recipe().inherit(variant().id(), !inherited()));
+        resetNavigation();
+        view.rebuildEditor();
+    }
+
+    private void filter(String value) {
+
+        query = value;
+    }
+
+    private boolean matches(String name) {
+
+        return name.toLowerCase(java.util.Locale.ROOT).contains(query.strip().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private final class SelectBrush implements Runnable {
+
+        private final Brush entry;
+
+        SelectBrush(Brush entry) {
+
+            this.entry = entry;
+        }
+
+        boolean selected() {
+
+            return entry.id().equals(brushId);
+        }
+
+        @Override
+        public void run() {
+
+            view.remember();
+            brushId = entry.id();
+            brushEditor.resetBrushNavigation();
+            view.rebuildEditor();
+        }
     }
 
     private final class CopyAction implements Runnable {
@@ -160,40 +252,68 @@ public final class RecipeEditor {
         public void run() {
 
             pendingCopy = source;
-            if (brushes().isEmpty()) {
-                confirmCopy();
-            }
-            else {
-                view.rebuildEditor();
-            }
+            selection = new CopySelection(view, source.brushes().size(), !brushes().isEmpty());
+            view.rebuildEditor();
         }
     }
 
     private void cancelCopy() {
 
         pendingCopy = null;
+        query = "";
         recipeList();
     }
 
     private void confirmCopy() {
 
-        recipe(withBrushes(pendingCopy.brushes()));
-        pendingCopy = null;
+        var result = new ArrayList<Brush>();
+        if (selection.append()) {
+            result.addAll(brushes());
+        }
+
+        for (var entry : selection.collect(pendingCopy.brushes())) {
+            result.add(entry.duplicate().rename(entry.name()));
+        }
+
+        if (readOnly()) {
+            recipe(recipe().save(new DecorationVariant(variant().id(), result)));
+        }
+        else {
+            recipe(withBrushes(result));
+        }
+
         brushId = null;
-        recipeList();
+        cancelCopy();
     }
 
     private void buildCopy() {
 
-        view.heading("Copy all brushes");
-        view.note("The current editing target receives the brushes. Shared biome policies are retained.");
+        view.heading("Copy brushes");
+        String destination = editingBase() ? "Biome base" : variant().name();
+        view.note("To " + biome() + " / " + destination + ". Shared generation settings stay unchanged.");
+        view.row("Cancel copy", this::cancelCopy);
         if (pendingCopy != null) {
-            view.note("Replace the current brushes with " + pendingCopy.name() + "?");
-            view.row("Confirm replace brushes", this::confirmCopy);
-            view.row("Cancel copy", this::cancelCopy);
+            view.note("From " + pendingCopy.name());
+            if (readOnly()) {
+                view.note("This creates an independent recipe. Future base changes will no longer apply.");
+                if (recipe().savedVariant(variant().id()) != null) {
+                    view.note("The saved recipe for this variant will be overwritten.");
+                }
+            }
+
+            var names = new ArrayList<String>();
+            for (var entry : pendingCopy.brushes()) {
+                names.add(entry.name());
+            }
+
+            if (selection.preview(names, brushes().size(), 64)) {
+                view.row(selection.append() ? "Confirm append brushes" : "Confirm replace brushes", this::confirmCopy);
+            }
+
             return;
         }
 
+        view.filter(query, "Filter source biomes and variants", this::filter);
         var biomes = new TreeSet<String>();
         for (String id : BiomeRelationships.defaults().group("catalogue")) {
             biomes.add(BiomeIds.canonical(id));
@@ -202,9 +322,15 @@ public final class RecipeEditor {
         biomes.addAll(session.draft().decorations().biomes().keySet());
         biomes.addAll(session.draft().regions().biomes().keySet());
         for (String biome : biomes) {
-            for (var entry : variants(BiomeIds.canonical(biome))) {
-                view.row(WorkbenchScreen.name(biome.replace("minecraft:", "")) + " / " + entry.name(),
-                    new CopyAction(entry));
+            String name = WorkbenchScreen.name(biome.replace("minecraft:", ""));
+            var sources = new ArrayList<EditorVariant>();
+            sources.add(new EditorVariant("Biome base", session.draft().decorations().recipe(biome).brushes()));
+            sources.addAll(variants(biome));
+            for (var entry : sources) {
+                String title = name + " / " + entry.name();
+                if (!entry.brushes().isEmpty() && matches(title + " " + biome)) {
+                    view.row(title, new CopyAction(new EditorVariant(title, entry.brushes())));
+                }
             }
         }
     }
@@ -262,7 +388,27 @@ public final class RecipeEditor {
             view.recipeAction("< Recipe", true, this::recipeList);
         }
 
+        if (editingBrush) {
+            int i = 0;
+            for (var entry : brushes()) {
+                var link = new SelectBrush(entry);
+                view.brushLink(++i + ". " + entry.name(), link::selected, link);
+            }
+        }
+
         view.recipeAction("Variants", true, this::openVariants);
+        if (readOnly()) {
+            if (!subpage) {
+                view.recipeAction("Inspect brush", brush() != null, this::inspect);
+            }
+
+            if (!copyRecipe) {
+                view.recipeAction("Copy brushes", true, this::startCopy);
+            }
+
+            return;
+        }
+
         view.recipeAction("Add brush", brushes().size() < 64, () -> {
             view.remember();
             brushEditor.resetBrushNavigation();
@@ -354,12 +500,7 @@ public final class RecipeEditor {
                 });
         }
         else {
-            view.recipeAction("Copy brushes", true, () -> {
-                view.remember();
-                copyRecipe = true;
-                view.resetRecipeScroll();
-                view.rebuildEditor();
-            });
+            view.recipeAction("Copy brushes", true, this::startCopy);
             view.recipeAction("Enable all", !brushes().isEmpty(), this::enableAll);
             view.recipeAction("Disable all", !brushes().isEmpty(), this::disableAll);
             view.recipeAction("Inherited", true, () -> view.select(WorkbenchSection.INHERITED));
@@ -405,7 +546,21 @@ public final class RecipeEditor {
         view.rebuildEditor();
     }
 
+    private void startCopy() {
+
+        view.remember();
+        query = "";
+        copyRecipe = true;
+        view.resetRecipeScroll();
+        view.rebuildEditor();
+    }
+
     public void build() {
+
+        if (!brushPicker && !copyRecipe && !editingBrush) {
+            view.surfaceTargets(session.draft().regions().variants(biome()), variant().id(), !editingBase(),
+                this::selectTarget);
+        }
 
         recipeSidebar();
         if (brushPicker) {
@@ -437,42 +592,68 @@ public final class RecipeEditor {
 
         var b = brush();
         if (!editingBrush || b == null) {
-            if (inherited()) {
-                view.note(
-                    variant().name() + " inherits these brushes. Override in Regional variants to edit separately.");
-            }
-            else {
-                view.row(editingBase ? "Edit " + variant().name() : "Edit biome base", this::switchTarget);
-            }
-
-            if (editingBase || inherited()) {
+            if (editingBase()) {
                 view.heading("Biome base");
                 view.note("Changes affect every variant inheriting these brushes.");
             }
-            else {
-                view.heading("Override: " + variant().name());
-            }
-
-            view.heading("Generation order");
-            view.row("RTG brushes: " + (recipe().vanillaFirst() ? "After" : "Before") + " vanilla vegetation",
-                this::toggleVanillaFirst);
-            view.note("Earlier brushes place first. Surface painting always runs before vegetation.");
-
-            int i = 0;
-            for (var entry : brushes()) {
-                view.selectableRow((++i) + ". " + (entry.enabled() ? "[ON] " : "[OFF] ") + entry.name(),
-                    entry.name(), () -> entry.id().equals(brushId), () -> {
-                        view.remember();
-                        brushId = entry.id();
-                        brushEditor.resetBrushNavigation();
-                        view.rebuildEditor();
-                    });
-                if (entry.type().equals("rtg:icebergs")) {
-                    view.note("Regional placement / "
-                        + Math.round(entry.settings(IcebergSettings.class).siteChance() * 100) + "% site occupancy");
+            else if (inherited()) {
+                view.heading("Inherited brushes");
+                var saved = recipe().savedVariant(variant().id());
+                if (saved == null) {
+                    view.note("Inspect any brush below. Override the whole recipe to edit a separate copy.");
+                    view.row("Override entire recipe", this::toggleInheritance);
                 }
                 else {
-                    view.note(entry.attempts() + " attempts/chunk");
+                    view.note("This variant follows the biome base. Its previous brushes are saved.");
+                    view.row("Restore saved recipe", this::toggleInheritance);
+                }
+            }
+            else {
+                view.heading("Independent brushes");
+                view.note("Inherit to follow the biome base again. Your current brushes will be saved.");
+                view.row("Inherit brushes", this::toggleInheritance);
+            }
+
+            view.heading("Generation order (all variants)");
+            String order = recipe().vanillaFirst() ? "After" : "Before";
+            if (editingBase()) {
+                view.row("RTG brushes: " + order + " vanilla vegetation", this::toggleVanillaFirst);
+            }
+            else {
+                view.note(order + " vanilla vegetation. Change this on the Biome base tab.");
+            }
+            view.note("Earlier brushes place first. Surface painting always runs before vegetation.");
+            view.heading("Decoration brushes");
+
+            view.filter(query, "Filter brushes by name or type", this::filter);
+            int i = 0;
+            int shown = 0;
+            for (var entry : brushes()) {
+                i++;
+                if (!matches(entry.name() + " " + entry.type())) {
+                    continue;
+                }
+
+                shown++;
+                var choice = new SelectBrush(entry);
+                String status = entry.enabled() ? "" : " (off)";
+                view.selectableRow(i + ". " + entry.name() + status, entry.name(), choice::selected, choice);
+            }
+
+            if (shown == 0 && !brushes().isEmpty()) {
+                view.note("No matching brushes.");
+            }
+
+            if (b != null) {
+                view.heading(b.name());
+                view.note(b.enabled() ? "Enabled" : "Disabled");
+                view.note("Placement / " + b.target().label);
+                if (b.type().equals("rtg:icebergs")) {
+                    view.note(Math.round(b.settings(IcebergSettings.class).siteChance() * 100) + "% site occupancy");
+                }
+                else {
+                    view.note(b.attempts() + " attempts per chunk");
+                    view.note("Patch scale " + b.patchScale() + " blocks / Strength " + b.patchStrength());
                 }
             }
 
@@ -484,7 +665,28 @@ public final class RecipeEditor {
             return;
         }
 
-        brushEditor.build(b);
+        if (readOnly()) {
+            view.heading("Inherited brush / Read only");
+            view.note("Return to the recipe and override it to edit this variant.");
+            view.inspect(true);
+            try {
+                brushEditor.build(b);
+            }
+            finally {
+                view.inspect(false);
+            }
+        }
+        else {
+            brushEditor.build(b);
+        }
+    }
+
+    private void inspect() {
+
+        view.remember();
+        editingBrush = true;
+        view.resetRecipeScroll();
+        view.rebuildEditor();
     }
 
     private void moveBrush(int direction) {

@@ -105,6 +105,11 @@ public final class WorkbenchEditingSession {
         }
     }
 
+    Map<String, Boolean> targets() {
+
+        return surfaceTargets;
+    }
+
     public boolean surfaceVariant(String biome) {
 
         return surfaceTargets.getOrDefault(biome, false);

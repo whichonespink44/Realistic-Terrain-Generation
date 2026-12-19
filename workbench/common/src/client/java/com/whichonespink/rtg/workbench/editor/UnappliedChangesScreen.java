@@ -28,11 +28,10 @@ public final class UnappliedChangesScreen extends Screen {
         int x = width / 2 - 155;
         int y = height / 2;
         addRenderableWidget(
-            Button.builder(Component.literal("Apply"), this::applyClicked).bounds(x, y, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Discard"), this::discardClicked)
-            .bounds(x + 105, y, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), this::cancelClicked)
-            .bounds(x + 210, y, 100, 20).build());
+            new WorkbenchButton(Component.literal("Apply"), this::applyClicked, x, y, 100, 20));
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal("Discard"), this::discardClicked, x + 105, y, 100, 20));
+        addRenderableWidget(new WorkbenchButton(Component.literal("Cancel"), this::cancelClicked, x + 210, y, 100, 20));
     }
 
     private void applyClicked(Button button) {
@@ -60,8 +59,9 @@ public final class UnappliedChangesScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.centeredText(font, title, width / 2, height / 2 - 48, 0xFFFFFFFF);
-        graphics.centeredText(font, "Apply saves source defaults without reloading this world.", width / 2,
+        graphics.centeredText(font, WorkbenchText.label(title.getString()), width / 2, height / 2 - 48, 0xFFB8DB85);
+        graphics.centeredText(font, WorkbenchText.label("Apply saves source defaults without reloading this world."),
+            width / 2,
             height / 2 - 28, 0xFFFFFFFF);
     }
 }

@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 import com.whichonespink.pinklib.client.gui.PinkScreen;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 
 /**
@@ -29,7 +31,8 @@ public final class PregenerationScreen extends PinkScreen implements WorkbenchPa
     private Button button(String text, int column, Runnable action) {
 
         int w = (width - 28) / 4;
-        return addRenderableWidget(Button.builder(Component.literal(text), b -> action.run()).bounds(8 + column * (w + 4), 36, w, 20).build());
+        return addRenderableWidget(
+            new WorkbenchButton(Component.literal(text), b -> action.run(), 8 + column * (w + 4), 36, w, 20));
     }
 
     @Override
@@ -40,11 +43,12 @@ public final class PregenerationScreen extends PinkScreen implements WorkbenchPa
             selectedSide = job.side();
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose()).bounds(8, 8, 80, 20).build());
-        size = addRenderableWidget(Button.builder(Component.literal(selectedSide + " x " + selectedSide + " chunks"), b -> {
-            selectedSide = selectedSide == 64 ? 128 : 64;
-            rebuildWidgets();
-        }).bounds(96, 8, 140, 20).build());
+        addRenderableWidget(new WorkbenchButton(Component.literal("Back"), b -> onClose(), 8, 8, 80, 20));
+        size = addRenderableWidget(
+            new WorkbenchButton(Component.literal(selectedSide + " x " + selectedSide + " chunks"), b -> {
+                selectedSide = selectedSide == 64 ? 128 : 64;
+                rebuildWidgets();
+            }, 96, 8, 140, 20));
         start = button("Start", 0, () -> command("Start"));
         pause = button("Pause", 1, () -> command("Pause"));
         resume = button("Resume", 2, () -> command("Resume"));
@@ -89,14 +93,15 @@ public final class PregenerationScreen extends PinkScreen implements WorkbenchPa
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
+        g.fill(0, 0, width, height, 0xFF141818);
         var v = ChunkPregenerator.view();
         long eta = v.remainingSeconds();
         int side = v.state().equals("Idle") ? selectedSide : v.side(), total = side * side;
         String[] lines = {(side * 16) + " x " + (side * 16) + " blocks, centred on you when started.",
             "Applied settings only. Existing chunks are kept.",
             v.state() + ": " + v.done() + " / " + total + " (" + (v.done() * 100 / total) + "%) | checkpoint: " + v.saved(),
-            v.detail(), v.state().equals("Idle") ? "Centre captured when you press Start." : "X " + v.minX() * 16 + " to " + ((v.minX() + side) * 16 - 1) + ", Z " + v.minZ() * 16 + " to " + ((v.minZ() + side) * 16 - 1),
+            v.detail(), v.state().equals(
+            "Idle") ? "Centre captured when you press Start." : "X " + v.minX() * 16 + " to " + ((v.minX() + side) * 16 - 1) + ", Z " + v.minZ() * 16 + " to " + ((v.minZ() + side) * 16 - 1),
             "Active: " + v.seconds() / 60 + "m | remaining: " + (eta < 0 ? "estimating" : "~" + eta / 60 + "m (variable)"),
             "One target at a time, plus native generation neighbours.",
             "Waits automatically for memory, tick load and unloading.",
@@ -107,7 +112,7 @@ public final class PregenerationScreen extends PinkScreen implements WorkbenchPa
             "Apply & Reopen clears this job with the old chunks."};
         float scale = Math.min(1f, (height - 70f) / (lines.length * 12));
         for (String line : lines) {
-            scale = Math.min(scale, (width - 20f) / Math.max(1, font.width(line)));
+            scale = Math.min(scale, (width - 20f) / Math.max(1, font.width(WorkbenchText.label(line))));
         }
 
         g.pose().pushMatrix();
@@ -115,7 +120,7 @@ public final class PregenerationScreen extends PinkScreen implements WorkbenchPa
         g.pose().scale(scale, scale);
         int y = 0;
         for (String line : lines) {
-            g.text(font, line, 0, y, 0xFFEFF2E7, false);
+            g.text(font, WorkbenchText.label(line), 0, y, 0xFFF1F4EF, false);
             y += 12;
         }
 

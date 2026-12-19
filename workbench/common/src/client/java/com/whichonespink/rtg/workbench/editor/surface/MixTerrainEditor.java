@@ -230,7 +230,8 @@ final class MixTerrainEditor {
                 view.note("Negative values indicate exposed ridges. Positive values indicate sheltered hollows.");
             }
             else if (signal == Signal.ENCLOSURE) {
-                view.note("Higher values favour bowls with rising ground on at least three sides, sampled 64 blocks away.");
+                view.note(
+                    "Higher values favour bowls with rising ground on at least three sides, sampled 64 blocks away.");
             }
             else if (signal == Signal.RIVER_INFLUENCE) {
                 view.note("Higher values favour the river channel. Try Valley influence for a wider area.");
@@ -344,7 +345,7 @@ final class MixTerrainEditor {
                 }
 
                 return switch (signal) {
-                    case LOCAL_SLOPE, BROAD_SLOPE -> String.format(Locale.ROOT, "%.2fÃƒâ€šÃ‚Â°", value);
+                    case LOCAL_SLOPE, BROAD_SLOPE -> String.format(Locale.ROOT, "%.2f\u00b0", value);
                     case RIVER_INFLUENCE, VALLEY_INFLUENCE, LAKE_INFLUENCE -> percent(value * 100);
                     case ELEVATION -> String.format(Locale.ROOT, "%.0f blocks", value);
                     case SHELTER, ENCLOSURE -> String.format(Locale.ROOT, "%.2f blocks", value);

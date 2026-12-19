@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.workbench.editor;
 
+import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
@@ -12,6 +13,16 @@ import java.util.function.DoubleFunction;
 public interface WorkbenchEditorView {
 
     void heading(String text);
+
+    default boolean group(String title, String summary) {
+
+        heading(title);
+        return true;
+    }
+
+    default void filter(String value, String hint, Consumer<String> change) {
+
+    }
 
     void note(String text);
 

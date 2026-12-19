@@ -61,6 +61,7 @@ import com.whichonespink.rtg.decoration.feature.tree.helper.TreePalette;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.workbench.editor.RegionalEditor;
@@ -102,6 +103,7 @@ public final class RecipeEditorTest {
 
     private static void runChecks() {
 
+        ownership();
         actions();
         commonBrushControls();
         copying();
@@ -130,6 +132,35 @@ public final class RecipeEditorTest {
         shrubMaterials();
         pickerRoutes();
         limitsAndUnknown();
+    }
+
+    private static void ownership() {
+
+        Fixture f = new Fixture(List.of(FallenTrees.create()));
+        f.build();
+        String id = f.session.selectedVariant("minecraft:forest").id();
+        f.view.targetChoice.accept(id);
+        f.build();
+        check(!f.view.actions.containsKey("Add brush"), "Inherited recipe is read only");
+        f.view.filterChange.accept("missing brush");
+        f.build();
+        check(f.view.entries.isEmpty(), "Filter hides unrelated brushes");
+        f.view.filterChange.accept("");
+        f.build();
+        f.view.entries.getFirst().run();
+        f.build();
+        f.action("Inspect brush");
+        f.build();
+        check(f.original.equals(f.session.draft()), "Inspection keeps the draft unchanged");
+        f.action("< Recipe");
+        f.build();
+        f.row("Override entire recipe");
+        f.build();
+        f.view.entries.getFirst().run();
+        f.build();
+        f.action("Disable brush");
+        check(f.recipe().brushes().getFirst().enabled() && !f.recipe().brushesFor(id).getFirst().enabled(),
+            "Overriding brushes protects the base recipe");
     }
 
     private static void actions() {
@@ -199,9 +230,12 @@ public final class RecipeEditorTest {
         f.row("Plains / Plains");
         check(!f.recipe().brushes().equals(source.brushes()), "Copy waits for overwrite confirmation");
         f.build();
+        f.row("Mode: Append");
+        f.build();
         f.row("Confirm replace brushes");
-        check(f.recipe().brushes().equals(source.brushes()) && f.editor.brush() == null,
-            "Copy includes brushes and IDs");
+        check(f.recipe().brushes().getFirst().settings().equals(source.brushes().getFirst().settings())
+            && !f.recipe().brushes().getFirst().id().equals(source.brushes().getFirst().id())
+            && f.editor.brush() == null, "Copy keeps settings with an independent identity");
         check(!f.recipe().suppressVanilla() && !f.recipe().vanillaFirst() && f.recipe().depositLimits().isEmpty(),
             "Copy retains destination shared policies");
         check(f.session.draft().decorations().recipe("minecraft:plains").equals(source),
@@ -304,7 +338,7 @@ public final class RecipeEditorTest {
         check(variants.size() == 2 && variants.get(1).weight() == 0, "Duplicate starts inactive");
         String id = variants.get(1).id();
         check(f.recipe().savedVariant(id) == null, "Duplicate inherits the base");
-        f.row("Override brushes");
+        f.row("Override entire recipe");
         f.build();
         f.view.inputs.get("Variant name").change.accept("Short forest");
         f.view.numbers.get("Assignment weight").change.accept(30);
@@ -335,7 +369,7 @@ public final class RecipeEditorTest {
         f.row("Inherit brushes");
         f.build();
         check(f.recipe().brushesFor(id).equals(original), "Inherit restores base brushes");
-        f.row("Override brushes");
+        f.row("Override entire recipe");
         f.build();
         check(!f.recipe().brushesFor(id).getFirst().enabled(), "Override restores saved brushes");
         f.row("Delete variant");
@@ -445,7 +479,7 @@ public final class RecipeEditorTest {
         check(f.editor.brush().equals(before) && f.session.error().startsWith("Invalid ground filter:"),
             "Oversized filter retains the brush and reports an error");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
+        check(f.editor.selectionRoute().endsWith("/true/null/false/false/false/false"),
             "Selection route resets");
         check(f.editor.brushRoute().contains("/0/false/false/filters:"), "Selection reset clears ground picker state");
         f.editor.resetGroundNavigation();
@@ -1141,7 +1175,7 @@ public final class RecipeEditorTest {
         f.build();
         check(!f.view.inputs.containsKey("Search materials"), "Changing brush family closes shared picker");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
+        check(f.editor.selectionRoute().endsWith("/true/null/false/false/false/false"),
             "Navigation reset closes shared picker");
     }
 
@@ -1398,7 +1432,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Slab picker leaves shared search untouched");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().endsWith("/true/null/false/false/false/false"),
             "General navigation clears picker flag");
     }
 
@@ -1575,7 +1609,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Fallen trees preserve shared search");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().endsWith("/true/null/false/false/false/false"),
             "Navigation resets shared picker");
     }
 
@@ -2116,6 +2150,23 @@ public final class RecipeEditorTest {
 
             return "forest";
         }
+
+        @Override
+        public void filter(String value, String hint, Consumer<String> change) {
+
+            filterChange = change;
+        }
+
+        private Consumer<String> filterChange;
+
+        @Override
+        public void surfaceTargets(List<RegionVariant> variants, String current,
+                                   boolean regional, Consumer<String> select) {
+
+            targetChoice = select;
+        }
+
+        private Consumer<String> targetChoice;
 
         @Override
         public void recipeAction(String title, boolean enabled, Runnable action) {

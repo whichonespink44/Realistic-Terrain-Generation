@@ -93,78 +93,95 @@ final class WorldEditor {
         }
 
         view.note(
-            "Apply & Reopen regenerates all Overworld chunks with this mode. The seed and terrain settings are preserved.");
+            "Apply & Reload regenerates all Overworld chunks with this mode. The seed and terrain settings are preserved.");
         view.note(
-            "Single-biome mode includes oceans and underground areas. Decorations still require suitable ground. The top biome dropdown edits settings; it does not change the test biome.");
+            "Single-biome mode includes oceans and caves. The biome menu above only selects what you edit.");
         preparationControls();
-        view.heading("Climate scale experiment");
-        view.number("Climate / region breadth", session.draft().world().climateBreadth(), .5, 4,
-            "Complete RTG only. Larger values broaden temperature, humidity and terrain regions. Oceans, rivers and profile shapes keep their scale. Landmarks can move; no minimum biome size guarantee.",
-            v -> session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(v))),
-            v -> String.format(Locale.ROOT, "%.2fx", v),
-            () -> session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(1))));
-        view.row("Load 2x climate experiment", () -> {
-            session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(2)));
-            view.rebuildEditor();
-        });
-        view.note("Applied climate breadth: " + String.format(Locale.ROOT, "%.2fx",
-            session.applied().world().climateBreadth()) + ". Use Normal RTG world to compare biome sizes.");
-        view.heading("Land and ocean organisation");
-        view.number("continentality spread", session.draft().world().continentalAdjustment(), -20, 20,
-            "0 = original. Negative = smaller land/ocean regions; positive = broader regions. -20 = 0.25x, +20 = 4x. Does not deliberately change land/water balance. Climate and river scales stay independent.",
-            v -> session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(WorldLayoutSettings.breadth(v)))),
-            v -> String.format(Locale.ROOT, "%+.2f (%.2fx)", v, WorldLayoutSettings.breadth(v)),
-            () -> session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(1))));
-        view.row("Load continentality +10 (2x)", () -> {
-            session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(2)));
-            view.rebuildEditor();
-        });
-        view.note("Applied continentality breadth: " + String.format(Locale.ROOT, "%.2fx",
-            session.applied().world().continentalBreadth()) + ". Landward bias is preserved; set it to zero for a scale-only comparison.");
-        view.heading("Land / ocean balance experiment");
-        view.number("Landward adjustment", session.draft().world().landAdjustment(), -20, 20,
-            "0 = original. Negative favours oceans; positive favours land. Each step offsets continentality by 0.03. Extremes may be mostly ocean or land. Does not change noise frequency.",
-            v -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(v * .03))),
-            v -> String.format(Locale.ROOT, "%+.2f", v),
-            () -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(0))));
-        view.row("Load landward +3.33 (bias +0.10)", () -> {
-            session.edit(session.draft().withWorld(session.draft().world().withLandBias(.10)));
-            view.rebuildEditor();
-        });
-        view.note("Applied landward bias: " + String.format(Locale.ROOT, "%+.2f",
-            session.applied().world().landBias()) + ". Apply & Reopen before generating a comparison map.");
-        view.heading("Ocean depth experiment");
-        view.number("Ocean basin depth change", session.draft().oceanDepthAdjustment(), -20, 60,
-            "Blocks relative to the original basin height Y30. Positive = deeper; negative = shallower. Sea level stays Y63. Local seabed relief remains; very deep settings may reach the existing Y-48 profile limit.",
-            v -> session.edit(session.draft().withOceanDepthAdjustment(v)),
-            v -> String.format(Locale.ROOT, "%+.1f blocks (Y%.1f)", v, 30 - v),
-            () -> session.edit(session.draft().withOceanDepthAdjustment(0)));
-        view.number("Ocean shelf depth change", session.draft().shelfDepthAdjustment(), -8, 40,
-            "Blocks relative to the original shelf height Y54. Positive = deeper; negative = shallower. Lower shelves can move coasts, steepen underwater approaches and change ocean biome variants. This is a nominal height, not exact water depth.",
-            v -> session.edit(session.draft().withShelfDepthAdjustment(v)),
-            v -> String.format(Locale.ROOT, "%+.1f blocks (Y%.1f)", v, 54 - v),
-            () -> session.edit(session.draft().withShelfDepthAdjustment(0)));
-        view.row("Load deeper oceans (+15 basin / +8 shelf)", () -> {
-            session.edit(session.draft().withOceanDepthAdjustment(15).withShelfDepthAdjustment(8));
-            view.rebuildEditor();
-        });
-        view.note("Applied basin / shelf depth changes: " + String.format(Locale.ROOT, "%+.1f / %+.1f blocks",
-            session.applied().oceanDepthAdjustment(),
-            session.applied().shelfDepthAdjustment()) + ". Apply & Reopen to regenerate. Same settings as the height controls in Terrain.");
-        view.heading("River corridor spread experiment");
-        view.row("Load river spacing pass", () -> {
-            session.edit(session.draft().withWorld(WorkbenchTerrainControls.riverSpacingPreset(session.draft().world())));
-            view.rebuildEditor();
-        });
-        view.note(
-            "Authored pass: wider spacing between river corridors, with approximate channel-width compensation. Keeps accepted landmasses, climate, ocean depth and biome rules. Existing river locations move.");
-        view.number("River corridor spread", session.draft().world().riverSpread(), -20, 20,
-            "0 = original. Negative brings corridors closer; positive spreads them apart. -20 = 0.25x, +20 = 4x spacing. Width compensation is approximate; river mouths and valley shapes move. Mountain noise stays unchanged.",
-            v -> session.edit(session.draft().withWorld(session.draft().world().withRiverSpread(v))),
-            v -> String.format(Locale.ROOT, "%+.2f (%.2fx)", v, WorldLayoutSettings.breadth(v)),
-            () -> session.edit(session.draft().withWorld(session.draft().world().withRiverSpread(0))));
-        view.note("Applied river spread: " + String.format(Locale.ROOT, "%+.2f",
-            session.applied().world().riverSpread()) + ". Zero each adjustment to restore the pre-experiment geography (climate breadth is separate).");
+
+        if (view.group("Climate regions",
+            String.format(Locale.ROOT, "%.2fx", session.draft().world().climateBreadth()))) {
+            view.number("Climate / region breadth", session.draft().world().climateBreadth(), .5, 4,
+                "Complete RTG only. Larger values broaden temperature, humidity and terrain regions. Oceans, rivers and profile shapes keep their scale. Landmarks can move; no minimum biome size guarantee.",
+                v -> session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(v))),
+                v -> String.format(Locale.ROOT, "%.2fx", v),
+                () -> session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(1))));
+            view.row("Load 2x climate experiment", () -> {
+                session.edit(session.draft().withWorld(session.draft().world().withClimateBreadth(2)));
+                view.rebuildEditor();
+            });
+            view.note("Applied climate breadth: " + String.format(Locale.ROOT, "%.2fx",
+                session.applied().world().climateBreadth()) + ". Use Normal RTG world to compare biome sizes.");
+        }
+
+        if (view.group("Land and ocean size",
+            String.format(Locale.ROOT, "%.2fx", session.draft().world().continentalBreadth()))) {
+            view.number("continentality spread", session.draft().world().continentalAdjustment(), -20, 20,
+                "0 = original. Lower values give smaller land and ocean regions. Higher values make them broader. -20 = 0.25x, +20 = 4x. Does not deliberately change land/water balance. Climate and river scales stay independent.",
+                v -> session.edit(session.draft().withWorld(
+                    session.draft().world().withContinentalBreadth(WorldLayoutSettings.breadth(v)))),
+                v -> String.format(Locale.ROOT, "%+.2f (%.2fx)", v, WorldLayoutSettings.breadth(v)),
+                () -> session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(1))));
+            view.row("Load continentality +10 (2x)", () -> {
+                session.edit(session.draft().withWorld(session.draft().world().withContinentalBreadth(2)));
+                view.rebuildEditor();
+            });
+            view.note("Applied continentality breadth: " + String.format(Locale.ROOT, "%.2fx",
+                session.applied().world().continentalBreadth()) + ". Landward bias is preserved; set it to zero for a scale-only comparison.");
+        }
+
+        if (view.group("Land and ocean balance",
+            String.format(Locale.ROOT, "%+.2f", session.draft().world().landAdjustment()))) {
+            view.number("Landward adjustment", session.draft().world().landAdjustment(), -20, 20,
+                "0 = original. Negative favours oceans; positive favours land. Each step offsets continentality by 0.03. Extremes may be mostly ocean or land. Does not change noise frequency.",
+                v -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(v * .03))),
+                v -> String.format(Locale.ROOT, "%+.2f", v),
+                () -> session.edit(session.draft().withWorld(session.draft().world().withLandBias(0))));
+            view.row("Load landward +3.33 (bias +0.10)", () -> {
+                session.edit(session.draft().withWorld(session.draft().world().withLandBias(.10)));
+                view.rebuildEditor();
+            });
+            view.note("Applied landward bias: " + String.format(Locale.ROOT, "%+.2f",
+                session.applied().world().landBias()) + ". Apply & Reload before generating a comparison map.");
+        }
+
+        if (view.group("Ocean depth",
+            String.format(Locale.ROOT, "%+.1f blocks in deep ocean", session.draft().oceanDepthAdjustment()))) {
+            view.number("Ocean basin depth change", session.draft().oceanDepthAdjustment(), -20, 60,
+                "Blocks relative to the original basin height Y30. Positive = deeper; negative = shallower. Sea level stays Y63. Local seabed relief remains; very deep settings may reach the existing Y-48 profile limit.",
+                v -> session.edit(session.draft().withOceanDepthAdjustment(v)),
+                v -> String.format(Locale.ROOT, "%+.1f blocks (Y%.1f)", v, 30 - v),
+                () -> session.edit(session.draft().withOceanDepthAdjustment(0)));
+            view.number("Ocean shelf depth change", session.draft().shelfDepthAdjustment(), -8, 40,
+                "Blocks relative to the original shelf height Y54. Positive = deeper; negative = shallower. Lower shelves can move coasts, steepen underwater approaches and change ocean biome variants. This is a nominal height, not exact water depth.",
+                v -> session.edit(session.draft().withShelfDepthAdjustment(v)),
+                v -> String.format(Locale.ROOT, "%+.1f blocks (Y%.1f)", v, 54 - v),
+                () -> session.edit(session.draft().withShelfDepthAdjustment(0)));
+            view.row("Load deeper oceans (+15 basin / +8 shelf)", () -> {
+                session.edit(session.draft().withOceanDepthAdjustment(15).withShelfDepthAdjustment(8));
+                view.rebuildEditor();
+            });
+            view.note("Applied basin / shelf depth changes: " + String.format(Locale.ROOT, "%+.1f / %+.1f blocks",
+                session.applied().oceanDepthAdjustment(),
+                session.applied().shelfDepthAdjustment()) + ". Apply & Reload to regenerate. Same settings as the height controls in Terrain.");
+        }
+
+        if (view.group("River spacing",
+            String.format(Locale.ROOT, "%.2fx", WorldLayoutSettings.breadth(session.draft().world().riverSpread())))) {
+            view.row("Load river spacing pass", () -> {
+                session.edit(
+                    session.draft().withWorld(WorkbenchTerrainControls.riverSpacingPreset(session.draft().world())));
+                view.rebuildEditor();
+            });
+            view.note(
+                "Authored pass: wider spacing between river corridors, with approximate channel-width compensation. Keeps accepted landmasses, climate, ocean depth and biome rules. Existing river locations move.");
+            view.number("River corridor spread", session.draft().world().riverSpread(), -20, 20,
+                "0 = original. Lower values bring rivers closer together. Higher values spread them apart. -20 = 0.25x, +20 = 4x spacing. Width compensation is approximate; river mouths and valley shapes move. Mountain noise stays unchanged.",
+                v -> session.edit(session.draft().withWorld(session.draft().world().withRiverSpread(v))),
+                v -> String.format(Locale.ROOT, "%+.2f (%.2fx)", v, WorldLayoutSettings.breadth(v)),
+                () -> session.edit(session.draft().withWorld(session.draft().world().withRiverSpread(0))));
+            view.note("Applied river spread: " + String.format(Locale.ROOT, "%+.2f",
+                session.applied().world().riverSpread()) + ". Zero each adjustment to restore the pre-experiment geography (climate breadth is separate).");
+        }
         String appliedWorld;
         if (session.applied().world().singleBiome()) {
             appliedWorld = "Single biome / " + WorkbenchScreen.name(session.applied().world().biome());
@@ -182,7 +199,10 @@ final class WorldEditor {
             savedPreparation = TerrainPreparation.load(performanceFile).settings();
         }
 
-        view.heading("Performance (all local RTG worlds)");
+        if (!view.group("Performance (all local RTG worlds)", savedPreparation.label())) {
+            return;
+        }
+
         view.row("Terrain preparation: " + savedPreparation.label(), this::togglePreparation);
         if (preparationPicker) {
             view.row("Standard - original behaviour", this::standard);

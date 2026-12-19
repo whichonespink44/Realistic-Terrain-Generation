@@ -8,7 +8,6 @@ import com.whichonespink.rtg.biome.BiomeIds;
 import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.workbench.editor.RegionalEditor;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
-import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
 
 final class VariantSurfaceEditor {
 
@@ -39,36 +38,42 @@ final class VariantSurfaceEditor {
 
     String route() {
 
-        return target.regional() + "/" + managing + "/" + field + "/" + pending;
+        String scope = target.regional() ? target.selected().id() : "base";
+        return scope + "/" + managing + "/" + field + "/" + pending;
     }
 
-    private void switchTarget() {
+    private void selectTarget(String id) {
 
         view.remember();
-        target.switchTarget();
+        String key = BiomeIds.canonical(view.selectedBiome());
+        if (id.isEmpty()) {
+            session.surfaceVariant(key, false);
+        }
+        else if (target.selected().id().equals(id)) {
+            session.surfaceVariant(key, true);
+        }
+        else {
+            session.chooseVariant(key, id);
+        }
+
         reset();
         view.rebuildEditor();
     }
 
-    private void regions() {
-
-        view.select(WorkbenchSection.REGIONS);
-    }
-
     boolean header() {
 
-        String name = target.selected().name();
+        String key = BiomeIds.canonical(view.selectedBiome());
+        var selected = target.selected();
+        view.surfaceTargets(session.draft().regions().variants(key), selected.id(), target.regional(),
+            this::selectTarget);
         if (!target.regional()) {
-            view.heading("Biome base");
-            RegionalEditor.surfaceSummary(session, view, BiomeIds.canonical(view.selectedBiome()));
-            view.row("Edit variant / " + name, this::switchTarget);
-            view.row("Regional variants", this::regions);
+            view.heading("Shared settings");
+            view.note("Changes here affect every variant that inherits the setting.");
+            RegionalEditor.surfaceSummary(session, view, key);
             return true;
         }
 
-        view.heading("Variant / " + name);
-        view.row("Edit biome base", this::switchTarget);
-        view.row("Regional variants", this::regions);
+        view.heading("Surface inheritance");
         var saved = target.saved();
         int collections = 0;
         int settings = 0;
@@ -84,12 +89,13 @@ final class VariantSurfaceEditor {
         }
 
         if (saved.isEmpty()) {
-            view.note("Inherits the biome surface. Editing a setting creates its override.");
+            view.note("This variant follows the biome base. Edit a setting to customise it here.");
         }
         else {
             view.row(saved.paused() ? "Customise surface" : "Inherit entire surface", this::toggleMaster);
-            view.note("Selected overrides / " + settings + " settings, " + collections + " collections. "
-                + (saved.settings().size() - settings - collections) + " inactive.");
+            String state = saved.paused() ? "Paused" : "Customised";
+            view.note(state + " / Settings " + settings + " / Collections " + collections
+                + " / Saved for later " + (saved.settings().size() - settings - collections));
         }
 
         view.row("Manage overrides", this::manage);
@@ -98,8 +104,37 @@ final class VariantSurfaceEditor {
             return false;
         }
 
-        view.note("Only changed settings are overridden. Stepped snow and water policies belong to the biome base.");
+        view.note("Edit stepped snow and water policies on the Biome base tab.");
         return true;
+    }
+
+    boolean inherited(String key) {
+
+        if (!target.regional()) {
+            return false;
+        }
+
+        var saved = target.saved();
+        var choice = saved.settings().get(key);
+        return saved.paused() || choice == null || !choice.active();
+    }
+
+    void scalar(String key) {
+
+        if (!target.regional()) {
+            return;
+        }
+
+        var choice = target.saved().settings().get(key);
+        if (choice == null) {
+            view.note("From biome base");
+        }
+        else if (choice.active()) {
+            view.origin("Customised here", "Inherit " + label(key), new Toggle(key));
+        }
+        else {
+            view.origin("From biome base", "Restore " + label(key), new Toggle(key));
+        }
     }
 
     boolean editable(String key, String label) {
@@ -108,13 +143,30 @@ final class VariantSurfaceEditor {
             return true;
         }
 
+        if (target.saved().paused()) {
+            view.note("From biome base. Resume customisation to change this list.");
+            return false;
+        }
+
         var choice = target.saved().settings().get(key);
         if (choice != null && choice.active()) {
-            view.row("Inherit " + label, new Toggle(key));
+            view.origin("Independent list", "Inherit " + label, new Toggle(key));
             return true;
         }
 
-        view.row((choice == null ? "Override " : "Restore ") + label, new Toggle(key));
+        String action = (choice == null ? "Override " : "Restore ") + label;
+        if (choice == null && (key.equals("mixes") || key.equals("features.treatment.rock.mixes"))) {
+            action = "Override all mixes";
+        }
+
+        view.origin("From biome base", action, new Toggle(key));
+        if (choice != null) {
+            view.note("Restore brings back the saved copy, including any previous edits.");
+        }
+        else if (action.equals("Override all mixes")) {
+            view.note("Overriding copies the whole list. Future changes to the base list will no longer apply here.");
+        }
+
         return false;
     }
 
@@ -220,6 +272,12 @@ final class VariantSurfaceEditor {
 
         return switch (key) {
             case "mixes" -> "Surface mixes";
+            case "base.top" -> "Top block";
+            case "base.filler" -> "Filler block";
+            case "base.mixesOnly" -> "Between mixes";
+            case "initialSnow.mode" -> "Initial snowfall";
+            case "features.treatment.rock.enabled" -> "Rock shading";
+            case "features.treatment.rock.mixes" -> "Rock mixes";
             case "features.treatment.rock.dark" -> "Dark regional palette";
             case "features.treatment.snow.terrain" -> "Snow terrain conditions";
             case "initialSnow.blocks" -> "Initial snow blocks";
