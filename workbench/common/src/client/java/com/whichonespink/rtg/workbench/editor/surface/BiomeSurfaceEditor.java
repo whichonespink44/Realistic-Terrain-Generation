@@ -16,14 +16,14 @@ import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Heights;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Layer;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Strata;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
-import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
  * Edits biome cover and beds without duplicating the normal top, filler or mix palette.
  */
 public final class BiomeSurfaceEditor {
 
-    private final WorkbenchEditingSession session;
+    private final SurfaceTarget target;
+    private final VariantSurfaceEditor variants;
     private final SurfaceEditorView view;
     private boolean editingStrata;
     private String pending;
@@ -31,9 +31,10 @@ public final class BiomeSurfaceEditor {
     private int picking = -1;
     private String search = "";
 
-    public BiomeSurfaceEditor(WorkbenchEditingSession session, SurfaceEditorView view) {
+    BiomeSurfaceEditor(SurfaceTarget target, VariantSurfaceEditor variants, SurfaceEditorView view) {
 
-        this.session = session;
+        this.target = target;
+        this.variants = variants;
         this.view = view;
     }
 
@@ -58,13 +59,12 @@ public final class BiomeSurfaceEditor {
 
     private BiomeSurfaceSettings current() {
 
-        return session.draft().surface().ground().features(biome());
+        return target.book().features(biome());
     }
 
     private void save(BiomeSurfaceSettings value) {
 
-        var surface = session.draft().surface();
-        session.edit(session.draft().withSurface(surface.ground(surface.ground().features(biome(), value))));
+        target.save(target.book().features(biome(), value));
     }
 
     public void build() {
@@ -87,6 +87,12 @@ public final class BiomeSurfaceEditor {
         }
 
         view.heading("Strata");
+        if (!variants.editable("features.strata", "strata")) {
+            view.note("Inherited strata / " + (features.strata().enabled() ? "On" : "Off")
+                + " / " + features.strata().layers().size() + " layers");
+            return;
+        }
+
         view.row("Strata: " + (features.strata().enabled() ? "ON" : "OFF"), this::toggleStrata);
         if (features.strata().enabled()) {
             view.row("Configure strata layers and height", this::openStrata);
@@ -233,7 +239,7 @@ public final class BiomeSurfaceEditor {
         view.row("Search", view::rebuildEditor);
         String query = search.toLowerCase(Locale.ROOT);
         if (copying) {
-            var keys = new TreeSet<>(session.draft().surface().ground().features().keySet());
+            var keys = new TreeSet<>(target.book().features().keySet());
             for (String key : keys) {
                 if (!key.equals(biome()) && key.toLowerCase(Locale.ROOT).contains(query)) {
                     view.row(key, new CopyChoice(key, this));
@@ -428,7 +434,7 @@ public final class BiomeSurfaceEditor {
 
     private void confirmCopy() {
 
-        save(current().strata(session.draft().surface().ground().features(pending).strata()));
+        save(current().strata(target.book().features(pending).strata()));
         closePicker();
     }
 

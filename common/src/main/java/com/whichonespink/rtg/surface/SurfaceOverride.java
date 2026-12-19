@@ -14,7 +14,7 @@ import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 /**
  * Saved choices are independent of their switches. Only complete collections can be replaced.
  */
-public record SurfaceOverride(Map<String, Choice> settings) {
+public record SurfaceOverride(Map<String, Choice> settings, Boolean inherit) {
 
     private static final Set<String> FIELDS = Set.of(
         "base.top", "base.filler", "base.depth", "base.mixesOnly", "mixes",
@@ -51,6 +51,11 @@ public record SurfaceOverride(Map<String, Choice> settings) {
 
             return value.deepCopy();
         }
+    }
+
+    public SurfaceOverride(Map<String, Choice> settings) {
+
+        this(settings, null);
     }
 
     public SurfaceOverride {
@@ -112,14 +117,14 @@ public record SurfaceOverride(Map<String, Choice> settings) {
 
         var copy = new TreeMap<>(settings);
         copy.remove(field);
-        return new SurfaceOverride(copy);
+        return new SurfaceOverride(copy, inherit);
     }
 
     private SurfaceOverride replace(String field, Choice choice) {
 
         var copy = new TreeMap<>(settings);
         copy.put(field, choice);
-        return new SurfaceOverride(copy);
+        return new SurfaceOverride(copy, inherit);
     }
 
     private static JsonObject parent(JsonObject root, String field) {
@@ -161,7 +166,34 @@ public record SurfaceOverride(Map<String, Choice> settings) {
         return field.equals("features.cover.threshold") || field.equals("features.cover.variation");
     }
 
+    public boolean paused() {
+
+        return Boolean.TRUE.equals(inherit);
+    }
+
+    public SurfaceOverride paused(boolean value) {
+
+        return new SurfaceOverride(settings, value ? Boolean.TRUE : null);
+    }
+
+    public static Map<String, JsonElement> values(Treatment treatment) {
+
+        var source = document(treatment);
+        source.getAsJsonObject("features").add("cover",
+            RecipeBook.GSON.toJsonTree(treatment.features().cover().angular()));
+        var values = new TreeMap<String, JsonElement>();
+        for (String field : FIELDS) {
+            values.put(field, parent(source, field).get(key(field)));
+        }
+
+        return values;
+    }
+
     public Treatment resolve(Treatment base) {
+
+        if (paused()) {
+            return base;
+        }
 
         JsonObject root = null;
         var cover = base.features().cover();

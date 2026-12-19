@@ -8,6 +8,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.google.gson.Gson;
@@ -18,6 +19,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.workbench.promotion.DefaultsPromotion;
 import com.whichonespink.rtg.workbench.promotion.DefaultsPromotionFailureTest;
@@ -257,6 +259,13 @@ public final class DefaultsPromotionTest {
             "common/src/main/resources/data/rtg/worldgen/noise_settings/baseline_v1/terrain.json");
         JsonObject noiseBefore = JsonParser.parseString(Files.readString(noise)).getAsJsonObject();
         GenerationSettings next = new Gson().fromJson(edited, GenerationSettings.class);
+        String biome = "minecraft:forest";
+        String id = next.regions().variants(biome).getFirst().id();
+        var base = Treatment.from(next.surface().ground(), biome);
+        var overrides = SurfaceOverride.empty().with("base.depth", 4).with("mixes", List.of())
+            .active("mixes", false, base).paused(true);
+        var book = next.surface().ground().variant(biome, id, overrides);
+        next = next.withSurface(next.surface().ground(book));
         GenerationSettingsStore.save(seed, next);
         check(Arrays.equals(before, Files.readAllBytes(snapshot)), "Editing does not write source files");
         check(GenerationSettingsStore.changed(seed, next), "Unapplied edits are detected");
@@ -283,6 +292,8 @@ public final class DefaultsPromotionTest {
         check(GenerationSettingsStore.changed(seed, initial), "Edits after Apply are unsaved");
         GenerationSettingsStore.discard(seed);
         var reopened = GenerationSettingsStore.open(seed, fixture);
+        check(overrides.equals(reopened.surface().ground().variants(biome).get(id)),
+            "Apply and reopen retain master inheritance and individual switches");
         check(new Gson().toJsonTree(reopened).equals(new Gson().toJsonTree(next)),
             "Discard after Apply retains the saved defaults");
         check(!GenerationSettingsStore.changed(seed, reopened), "Reopening saved defaults does not prompt to Apply");

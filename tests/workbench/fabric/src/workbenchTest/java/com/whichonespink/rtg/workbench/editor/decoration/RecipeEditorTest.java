@@ -61,6 +61,10 @@ import com.whichonespink.rtg.decoration.feature.tree.helper.TreePalette;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
+import com.whichonespink.rtg.surface.SurfaceOverride;
+import com.whichonespink.rtg.workbench.editor.RegionalEditor;
+import com.whichonespink.rtg.workbench.editor.RegionalPatchScale;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
 import com.whichonespink.rtg.workbench.nursery.TreeDetailModel;
@@ -102,6 +106,7 @@ public final class RecipeEditorTest {
         commonBrushControls();
         copying();
         regionalVariants();
+        regionalIdentity();
         brushEdits();
         variants();
         detailDraft();
@@ -211,6 +216,72 @@ public final class RecipeEditorTest {
             "Editing the copy doesn't mutate its source");
     }
 
+    private static void regionalIdentity() {
+
+        Fixture f = new Fixture(List.of(FallenTrees.create()));
+        String biome = "minecraft:forest";
+        var draft = f.session.draft();
+        var original = f.session.selectedVariant(biome);
+        var saved = SurfaceOverride.empty().with("base.depth", 5)
+            .with("base.top", "minecraft:podzol").active("base.top", false,
+                Treatment.from(draft.surface().ground(), biome));
+        var ground = draft.surface().ground().variant(biome, original.id(), saved);
+        var recipe = f.recipe().inherit(original.id(), false).inherit(original.id(), true);
+        f.session.edit(draft.withSurface(draft.surface().ground(ground))
+            .withDecorations(draft.decorations().with(biome, recipe)));
+        f.build();
+        f.action("Variants");
+        f.build();
+        f.row("Duplicate variant");
+        f.build();
+        f.row("Review ID");
+        f.build();
+        f.row("Create variant");
+        f.build();
+        String prior = f.session.selectedVariant(biome).id();
+        f.row("Rename ID");
+        f.build();
+        var before = f.session.draft();
+        for (String invalid : List.of(original.id(), "rtg:default", "bad id", prior)) {
+            f.view.inputs.get("Variant ID").change.accept(invalid);
+            f.row("Confirm rename ID");
+            check(f.session.draft() == before, "Rejected ID changed the draft");
+        }
+
+        String id = "example:woodland";
+        f.view.inputs.get("Variant ID").change.accept(id);
+        f.row("Confirm rename ID");
+        f.build();
+        var renamed = f.session.selectedVariant(biome);
+        var overrides = f.session.draft().surface().ground().variants(biome);
+        check(renamed.id().equals(id) && renamed.weight() == 0, "Renamed selection or weight lost");
+        var reopened = new WorkbenchEditingSession();
+        reopened.edit(f.session.draft());
+        reopened.restoreSelections(WorkbenchPreferences.read().recipeVariants());
+        check(reopened.selectedVariant(biome).equals(renamed), "Stored selection lost");
+        check(saved.equals(overrides.get(id)) && saved.equals(overrides.get(original.id()))
+            && !overrides.containsKey(prior), "Renamed active and dormant surface choices");
+        check(f.recipe().savedVariant(prior) == null && f.recipe().savedVariant(id).inherit()
+                && f.recipe().savedVariant(id).brushes().equals(recipe.savedVariant(original.id()).brushes()),
+            "Dormant brush override lost");
+
+        f.row("Override patch scale");
+        f.build();
+        f.view.numbers.get("Patch scale").change.accept(56);
+        new RegionalPatchScale(f.session, f.view, null).build();
+        f.view.numbers.get("Default patch scale").change.accept(24);
+        var book = f.session.draft().surface().ground();
+        check(book.patchScale(biome) == 56 && book.patchScale("minecraft:plains") == 24, "Patch scales coupled");
+        f.row("Inherit patch scale");
+        check(f.session.draft().surface().ground().patchScale(biome) == 24, "Scale did not return to inheritance");
+        f.build();
+        f.row("Delete variant");
+        f.build();
+        f.row("Confirm delete variant");
+        check(f.session.draft().surface().ground().variants(biome).size() == 1
+            && f.session.selectedVariant(biome).equals(original), "Delete left an orphan or changed the base");
+    }
+
     private static void regionalVariants() {
 
         Fixture f = new Fixture(List.of(FallenTrees.create()));
@@ -241,6 +312,7 @@ public final class RecipeEditorTest {
         var definition = f.session.draft().regions().variants(biomeId).get(1);
         check(definition.id().equals(id) && definition.name().equals("Short forest") && definition.weight() == 30,
             "Name and weight edits update the shared definition");
+        f.view.select(WorkbenchSection.DECORATIONS);
         f.editor.resetNavigation();
         f.build();
         check(f.editor.selectionRoute().startsWith(id + "/"), "Navigation reset restores selected variant");
@@ -275,11 +347,13 @@ public final class RecipeEditorTest {
             "Deletion keeps remaining variant intact");
         try {
             WorkbenchPreferences.saveRecipeVariant("minecraft:forest", id);
+            f.session.restoreSelections(WorkbenchPreferences.read().recipeVariants());
         }
         catch (IOException exception) {
             throw new AssertionError(exception);
         }
 
+        f.view.select(WorkbenchSection.DECORATIONS);
         f.editor.resetNavigation();
         f.build();
         check(f.editor.selectionRoute().startsWith(variants.getFirst().id() + "/"),
@@ -371,7 +445,7 @@ public final class RecipeEditorTest {
         check(f.editor.brush().equals(before) && f.session.error().startsWith("Invalid ground filter:"),
             "Oversized filter retains the brush and reports an error");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
+        check(f.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
             "Selection route resets");
         check(f.editor.brushRoute().contains("/0/false/false/filters:"), "Selection reset clears ground picker state");
         f.editor.resetGroundNavigation();
@@ -1067,7 +1141,7 @@ public final class RecipeEditorTest {
         f.build();
         check(!f.view.inputs.containsKey("Search materials"), "Changing brush family closes shared picker");
         f.editor.resetNavigation();
-        check(f.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
+        check(f.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
             "Navigation reset closes shared picker");
     }
 
@@ -1324,7 +1398,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Slab picker leaves shared search untouched");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
             "General navigation clears picker flag");
     }
 
@@ -1501,7 +1575,7 @@ public final class RecipeEditorTest {
         shared.build();
         check(sharedSearch(shared).equals("stone"), "Fallen trees preserve shared search");
         shared.editor.resetNavigation();
-        check(shared.editor.selectionRoute().equals("null/false/false/null/false/false/false/false"),
+        check(shared.editor.selectionRoute().endsWith("/false/null/false/false/false/false"),
             "Navigation resets shared picker");
     }
 
@@ -1870,6 +1944,7 @@ public final class RecipeEditorTest {
 
         final WorkbenchEditingSession session = new WorkbenchEditingSession();
         final View view = new View();
+        final RegionalEditor regional = new RegionalEditor(session, view);
         final RecipeEditor editor = new RecipeEditor(session, view);
         final GenerationSettings original;
 
@@ -1917,7 +1992,13 @@ public final class RecipeEditorTest {
             view.entries.clear();
             view.inputs.clear();
             view.numbers.clear();
-            editor.build();
+            if (view.section == WorkbenchSection.REGIONS) {
+                regional.build();
+            }
+            else {
+                editor.build();
+            }
+
             view.pickerRows();
         }
 
@@ -1971,6 +2052,8 @@ public final class RecipeEditorTest {
     }
 
     private static final class View implements RecipeEditorView {
+
+        private WorkbenchSection section = WorkbenchSection.DECORATIONS;
 
         final Map<String, Runnable> rows = new LinkedHashMap<>();
         final Map<String, Action> actions = new LinkedHashMap<>();
@@ -2098,6 +2181,7 @@ public final class RecipeEditorTest {
         @Override
         public void select(WorkbenchSection section) {
 
+            this.section = section;
         }
 
         @Override

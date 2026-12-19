@@ -11,13 +11,15 @@ import com.whichonespink.rtg.surface.SnowLineSettings;
 
 final class SnowCoverEditor {
 
+    private final VariantSurfaceEditor variants;
     private final SurfaceEditorView view;
     private final Supplier<Snow> read;
     private final Consumer<Snow> save;
     private final MixTerrainEditor terrain;
 
-    SnowCoverEditor(SurfaceEditorView view, Supplier<Snow> read, Consumer<Snow> save) {
+    SnowCoverEditor(VariantSurfaceEditor variants, SurfaceEditorView view, Supplier<Snow> read, Consumer<Snow> save) {
 
+        this.variants = variants;
         this.view = view;
         this.read = read;
         this.save = save;
@@ -70,7 +72,13 @@ final class SnowCoverEditor {
             slider(Field.SCALE, "Slope variation scale", 2, 256, "Scale of the variation in blocks.");
         }
 
-        terrain.build();
+        if (variants.editable("features.treatment.snow.terrain", "snow terrain conditions")) {
+            terrain.build();
+        }
+        else {
+            view.note("Inherited distribution / " + s.terrain().distribution());
+        }
+
         if (s.terrain().distribution() != Distribution.TERRAIN) {
             slider(Field.COVERAGE, "Coverage (%)", 0, 100, "Approximate coverage of eligible ground.");
             if (s.coverage() > 0 && s.coverage() < 1) {

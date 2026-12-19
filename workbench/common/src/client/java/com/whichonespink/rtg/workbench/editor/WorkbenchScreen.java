@@ -118,6 +118,7 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
     private final ColourEditor colourEditor = new ColourEditor(session, this);
     private final DepositEditor depositEditor = new DepositEditor(session, this);
     private final InheritedDecorationEditor inheritedEditor = new InheritedDecorationEditor(session, this);
+    private final RegionalEditor regionalEditor = new RegionalEditor(session, this);
     private final RecipeEditor recipeEditor = new RecipeEditor(session, this);
     private boolean picker;
     private WorkbenchSection section = WorkbenchSection.MOUNTAINS;
@@ -129,6 +130,7 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
 
         super(Component.literal("RTG Workbench"), null);
         var view = WorkbenchPreferences.read();
+        session.restoreSelections(view.recipeVariants());
         biome = view.selectedBiome();
         section = WorkbenchSection.valueOf(view.selectedSection()).editorSection();
     }
@@ -175,6 +177,10 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
             route += "/" + terrainEditor.selectedFamily();
         }
 
+        if (section == WorkbenchSection.REGIONS) {
+            route += "/" + regionalEditor.route();
+        }
+
         return route;
     }
 
@@ -200,6 +206,7 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
         saveView();
         picker = false;
         worldEditor.closePicker();
+        regionalEditor.resetNavigation();
         recipeEditor.resetNavigation();
         rebuildWidgets();
         for (var p : navControls) {
@@ -300,6 +307,7 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
                     saveView();
                     picker = false;
                     worldEditor.closePicker();
+                    regionalEditor.resetNavigation();
                     recipeEditor.resetNavigation();
                     rebuildWidgets();
                 });
@@ -316,6 +324,7 @@ public final class WorkbenchScreen extends PinkScreen implements WorkbenchPanel,
                     row("Open biome map", () -> open(new BiomeMapScreen(this)));
                 }
 
+                case REGIONS -> regionalEditor.build();
                 case DECORATIONS -> recipeEditor.build();
                 case INHERITED -> inheritedEditor.build();
                 case DEPOSITS -> depositEditor.build();

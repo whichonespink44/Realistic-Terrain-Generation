@@ -1,12 +1,18 @@
 package com.whichonespink.rtg.workbench.editor;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.LongSupplier;
 
 import net.minecraft.client.server.IntegratedServer;
 
+import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
+import com.whichonespink.rtg.workbench.settings.WorkbenchPreferences;
 import com.whichonespink.rtg.workbench.world.WorkbenchWorldAccess;
 
 /**
@@ -18,6 +24,8 @@ import com.whichonespink.rtg.workbench.world.WorkbenchWorldAccess;
 public final class WorkbenchEditingSession {
 
     private static final long AUTOSAVE_DELAY = 700_000_000L;
+    private final Map<String, Boolean> surfaceTargets = new HashMap<>();
+    private final Map<String, String> selections = new HashMap<>();
     private final LongSupplier clock;
     private final DraftWriter writer;
     private GenerationSettings draft, applied;
@@ -94,6 +102,50 @@ public final class WorkbenchEditingSession {
             error(e.getMessage());
             readable = false;
             draft = applied = GenerationSettings.completePreset();
+        }
+    }
+
+    public boolean surfaceVariant(String biome) {
+
+        return surfaceTargets.getOrDefault(biome, false);
+    }
+
+    public void surfaceVariant(String biome, boolean variant) {
+
+        surfaceTargets.put(biome, variant);
+    }
+
+    public void restoreSelections(Map<String, String> saved) {
+
+        selections.clear();
+        selections.putAll(saved);
+    }
+
+    public RegionVariant selectedVariant(String biome) {
+
+        var variants = draft.regions().variants(biome);
+        String id = selections.get(biome);
+
+        for (var variant : variants) {
+            if (variant.id().equals(id)) {
+                return variant;
+            }
+        }
+
+        var first = variants.getFirst();
+        selections.put(biome, first.id());
+        return first;
+    }
+
+    public void chooseVariant(String biome, String id) {
+
+        surfaceVariant(biome, true);
+        selections.put(biome, id);
+        try {
+            WorkbenchPreferences.saveRecipeVariant(biome, id);
+        }
+        catch (IOException exception) {
+            Rtg.LOGGER.warn("Could not save Workbench variant selection", exception);
         }
     }
 

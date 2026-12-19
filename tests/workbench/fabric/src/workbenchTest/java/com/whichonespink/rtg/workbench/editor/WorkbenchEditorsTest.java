@@ -20,6 +20,7 @@ import com.whichonespink.rtg.config.TerrainPreparation;
 import com.whichonespink.rtg.generation.TerrainPreparationRuntime;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.surface.InitialSnow;
+import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -48,6 +49,8 @@ public final class WorkbenchEditorsTest {
         underground();
         profiles();
         surface();
+        variantSurface();
+        beachSurface();
     }
 
     private static WorkbenchEditingSession session() {
@@ -99,7 +102,8 @@ public final class WorkbenchEditorsTest {
         WorldEditor editor = new WorldEditor(session, view, config);
         var initial = session.draft();
         var active = TerrainPreparationRuntime.active();
-        selectPreparation(view, editor, config, "Aggressive", "Standard - original behaviour", TerrainPreparation.STANDARD);
+        selectPreparation(view, editor, config, "Aggressive", "Standard - original behaviour",
+            TerrainPreparation.STANDARD);
         selectPreparation(view, editor, config, "Standard", "Optimised - release after carving",
             TerrainPreparation.OPTIMISED);
         selectPreparation(view, editor, config, "Optimised", "Aggressive - also delay preparation",
@@ -140,7 +144,8 @@ public final class WorkbenchEditorsTest {
                 && session.draft().world().biome().equals("forest"),
             "Selecting a biome updates settings and closes picker");
         check(view.rebuilds > 0, "Editor requests screen rebuilds");
-        check(session.applied().equals(GenerationSettings.completePreset()), "World edits leave applied settings unchanged");
+        check(session.applied().equals(GenerationSettings.completePreset()),
+            "World edits leave applied settings unchanged");
     }
 
     private static void terrain() {
@@ -354,6 +359,101 @@ public final class WorkbenchEditorsTest {
             view.rows.get("< All terrain profiles").run();
             check(editor.selectedFamily() == null && view.remembers == 2, "Return remembers the profile route");
         }
+    }
+
+    private static void beachSurface() {
+
+        var session = session();
+        var view = new View();
+        view.biome = "beach";
+        view.section = WorkbenchSection.SURFACE;
+        String biome = "minecraft:beach";
+        var original = session.draft();
+        var selected = session.selectedVariant(biome);
+        var editor = new SurfaceEditor(session, view);
+        click(view, editor, "Edit variant / " + selected.name());
+        var base = Treatment.from(original.surface().ground(), biome);
+        for (int i = 0; i < 2; i++) {
+            view.clear();
+            editor.buildBiome();
+            if (view.rows.containsKey("Mode: Replace (cycle)")) {
+                break;
+            }
+
+            if (view.rows.containsKey("Mode: Inherit (cycle)")) {
+                click(view, editor, "Mode: Inherit (cycle)");
+            }
+            else {
+                click(view, editor, "Mode: Extend (cycle)");
+            }
+        }
+
+        view.clear();
+        editor.buildBiome();
+        view.numbers.get("Underwater reach").change.accept(3);
+        click(view, editor, "Override strata");
+        click(view, editor, "Inherit strata");
+        click(view, editor, "Override surface mixes");
+        click(view, editor, "Inherit surface mixes");
+        var result = session.draft();
+        var book = result.surface().ground();
+        var saved = book.variants(biome).get(selected.id());
+        check(saved.resolve(base).features().treatment().shallows().reach() == 3
+            && !saved.settings().get("features.strata").active()
+            && !saved.settings().get("mixes").active(), "Beach keeps dormant collections and independent reach");
+        check(base.equals(Treatment.from(book, biome)) && result.decorations().equals(original.decorations())
+            && result.regions().equals(original.regions()), "Beach surface edits leave other definitions alone");
+    }
+
+    private static void variantSurface() {
+
+        var session = session();
+        var view = new View();
+        view.biome = "forest";
+        view.section = WorkbenchSection.SURFACE;
+        String biome = "minecraft:forest";
+        var selected = session.selectedVariant(biome);
+        String id = selected.id();
+        var editor = new SurfaceEditor(session, view);
+        var base = Treatment.from(session.draft().surface().ground(), biome);
+        click(view, editor, "Edit variant / " + selected.name());
+        click(view, editor, "Mode: Inherit (cycle)");
+        click(view, editor, "Override surface mixes");
+        click(view, editor, "Add surface mix");
+        editor.resetNavigation();
+        click(view, editor, "Inherit surface mixes");
+        check(!view.rows.containsKey("Stepped snow: OFF"), "Variant excludes biome-wide controls");
+        click(view, editor, "Inherit entire surface");
+        check(!view.rows.containsKey("Add surface mix"), "Inherited mixes are read-only");
+        var saved = session.draft().surface().ground().variants(biome).get(id);
+        check(saved.paused() && saved.resolve(base).equals(base) && saved.settings().size() == 2,
+            "Master switch suspends selected overrides without capturing other settings");
+        click(view, editor, "Edit biome base");
+        click(view, editor, "Placement: Vanilla (cycle)");
+        click(view, editor, "Edit variant / " + selected.name());
+        click(view, editor, "Customise surface");
+        click(view, editor, "Restore surface mixes");
+        var book = session.draft().surface().ground();
+        var changed = Treatment.from(book, biome);
+        var own = book.variants(biome).get(id).resolve(changed);
+        check(changed.mixes().equals(base.mixes()) && own.mixes().size() == base.mixes().size() + 1
+                && own.initialSnow().mode() == InitialSnow.Mode.DISABLED,
+            "Restored collection stays independent while inherited values follow base edits");
+        click(view, editor, "Manage overrides");
+        click(view, editor, "Own / Terrestrial mode / EXTEND");
+        click(view, editor, "Inherit from base");
+        click(view, editor, "Restore override");
+        click(view, editor, "Clear override");
+        click(view, editor, "Cancel");
+        click(view, editor, "< All settings");
+        click(view, editor, "Reset all from base");
+        click(view, editor, "Confirm reset");
+        var reset = session.draft().surface().ground().variants(biome).get(id);
+        check(reset.settings().size() == 2 && reset.resolve(changed).equals(changed),
+            "Reset keeps the selected overrides");
+        click(view, editor, "Clear all overrides");
+        click(view, editor, "Confirm clear");
+        check(session.draft().surface().ground().variants(biome).isEmpty(), "Clear removes stored settings");
     }
 
     private static void surface() {

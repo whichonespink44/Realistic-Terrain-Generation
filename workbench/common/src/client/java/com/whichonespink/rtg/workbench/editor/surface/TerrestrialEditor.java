@@ -21,13 +21,13 @@ import com.whichonespink.rtg.surface.TerrestrialSurface.Rock;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Snow;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Underwater;
-import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 final class TerrestrialEditor {
 
     private enum Page {MAIN, COPY, ROCK, DARK, FILLER, ELIGIBLE, SNOW_BLOCKS}
 
-    private final WorkbenchEditingSession session;
+    private final SurfaceTarget target;
+    private final VariantSurfaceEditor variants;
     private final SurfaceEditorView view;
     private final Supplier<Rule> rule;
     private final Consumer<Rule> replace;
@@ -38,14 +38,15 @@ final class TerrestrialEditor {
     private String search = "";
     private String normalRock;
 
-    TerrestrialEditor(WorkbenchEditingSession session, SurfaceEditorView view, Supplier<Rule> rule,
+    TerrestrialEditor(SurfaceTarget target, VariantSurfaceEditor variants, SurfaceEditorView view, Supplier<Rule> rule,
                       Consumer<Rule> replace) {
 
-        this.session = session;
+        this.target = target;
+        this.variants = variants;
         this.view = view;
         this.rule = rule;
         this.replace = replace;
-        snow = new SnowCoverEditor(view, this::snow, this::saveSnow);
+        snow = new SnowCoverEditor(variants, view, this::snow, this::saveSnow);
     }
 
     void reset() {
@@ -70,7 +71,7 @@ final class TerrestrialEditor {
 
     private SurfaceBook book() {
 
-        return session.draft().surface().ground();
+        return target.book();
     }
 
     TerrestrialSurface current() {
@@ -80,7 +81,7 @@ final class TerrestrialEditor {
 
     private void save(SurfaceBook book) {
 
-        session.edit(session.draft().withSurface(session.draft().surface().ground(book)));
+        target.save(book);
     }
 
     private void save(TerrestrialSurface value) {
@@ -234,7 +235,10 @@ final class TerrestrialEditor {
             }
         }
 
-        view.row("Dark regional palette", this::openPalette);
+        if (variants.editable("features.treatment.rock.dark", "dark palette")) {
+            view.row("Dark regional palette", this::openPalette);
+        }
+
         view.number("Rock depth", r.depth(), 1, 64, "Maximum depth from ground level, including the top.",
             this::rockDepth, TerrestrialEditor::integer, this::defaultRockDepth);
         return true;
@@ -431,8 +435,17 @@ final class TerrestrialEditor {
             case EXCLUDED_BLOCKS -> "Excluded blocks";
         };
         view.row("Placement: " + label + " (cycle)", this::cycleInitialSnow);
-        view.note("Filters natural snow layers during generation. Weather, snow brushes and stepped snow are separate.");
+        view.note(
+            "Filters natural snow layers during generation. Weather, snow brushes and stepped snow are separate.");
         if (snow.mode() == InitialSnow.Mode.ALLOWED_BLOCKS || snow.mode() == InitialSnow.Mode.EXCLUDED_BLOCKS) {
+            if (!variants.editable("initialSnow.blocks", "snow blocks")) {
+                for (String id : snow.blocks()) {
+                    view.note(id);
+                }
+
+                return;
+            }
+
             view.row("Select ground blocks (" + snow.blocks().size() + ")", this::snowBlocks);
             if (snow.blocks().isEmpty()) {
                 if (snow.mode() == InitialSnow.Mode.ALLOWED_BLOCKS) {
@@ -609,6 +622,10 @@ final class TerrestrialEditor {
 
         if (source != null) {
             view.note("Replace " + section.label + " in " + key() + " with settings from " + source + "?");
+            if (target.regional()) {
+                view.note("Different settings and collections will become overrides for " + target.selected().name());
+            }
+
             view.note("Water, stepped snow and decorations stay unchanged.");
             view.row("Confirm replacement", this::confirm);
             return;
