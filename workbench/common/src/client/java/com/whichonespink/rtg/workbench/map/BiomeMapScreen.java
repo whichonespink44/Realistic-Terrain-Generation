@@ -106,6 +106,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
     private RegionalMapOverlay regionOverlay;
     private Key regionKey;
     private int regionPage;
+    private RegionLegendLayout regionLayout;
     private boolean compactMap;
     private boolean filtersOpen;
     private int legendPage;
@@ -276,6 +277,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         }
 
         top = toolY + 28;
+        regionLayout = RegionLegendLayout.fit(top, mapFooter());
         compactMap = height - top < 250;
         int reserved = 125;
         if (compactMap) {
@@ -319,7 +321,9 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         if (sidebar == Sidebar.REGIONS) {
             button("< Biome", legendX, top + 25, 65, this::previousRegionBiome);
             button("Biome >", legendX + 68, top + 25, 65, this::nextRegionBiome);
-            button("Next variants", legendX + 136, top + 25, 88, this::nextRegionPage);
+            var next = button("Next variants", legendX + 136, top + 25, 88, this::nextRegionPage);
+            help(next, "Show the next page of variants. Blended colours show where variants meet. "
+                + "The map predicts the applied settings and dims other biomes.");
         }
 
         teleport = button("Teleport to Y" + slice.teleportY(), width - 145, height - 27, 137, this::teleport);
@@ -1269,14 +1273,13 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
     private void nextRegionPage() {
 
         if (regionOverlay != null) {
-            regionPage = (regionPage + 1) % Math.max(1,
-                (regionOverlay.variants().size() + regionRows() - 1) / regionRows());
+            regionPage = (regionPage + 1) % regionLayout.pages(regionOverlay.variants().size());
         }
     }
 
-    private int regionRows() {
+    private int mapFooter() {
 
-        return Math.max(1, (height - top - 180) / 22);
+        return height - 65;
     }
 
     private void prepareRegionOverlay() {
@@ -1292,24 +1295,46 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         regionPage = 0;
     }
 
-    private void regionLegend(GuiGraphicsExtractor g) {
+    private void regionLegend(GuiGraphicsExtractor g, int mx, int my) {
 
         if (map == null || regionOverlay == null) {
             return;
         }
 
         int w = width - legendX - 12;
-        line(g, BiomeMapData.name(regionBiome), legendX, top + 52, w, 0xFFFFFFFF);
-        line(g, "Applied regions / blended colours show mixtures", legendX, top + 65, w, 0xFFCBD5C6);
-        line(g, "Prediction only; other biomes are muted.", legendX, top + 78, w, 0xFFCBD5C6);
-        int first = regionPage * regionRows();
-        for (int i = first; i < Math.min(first + regionRows(), regionOverlay.variants().size()); i++) {
+        int count = regionOverlay.variants().size();
+        int pages = regionLayout.pages(count);
+        regionPage = Math.min(regionPage, pages - 1);
+        String name = BiomeMapData.name(regionBiome);
+        if (regionLayout.heading()) {
+            String title = name;
+            if (pages > 1) {
+                title += "  (" + (regionPage + 1) + "/" + pages + ")";
+            }
+
+            line(g, title, legendX, top + 50, w, 0xFFFFFFFF);
+        }
+
+        if (!regionLayout.compact()) {
+            line(g, "Applied regions / blended colours show mixtures", legendX, top + 65, w, 0xFFCBD5C6);
+            line(g, "Prediction only. Other biomes are muted.", legendX, top + 78, w, 0xFFCBD5C6);
+        }
+
+        int first = regionPage * regionLayout.rows();
+        for (int i = first; i < Math.min(first + regionLayout.rows(), count); i++) {
             var variant = regionOverlay.variants().get(i);
-            int y = top + 96 + (i - first) * 22;
+            int y = regionLayout.firstY() + (i - first) * regionLayout.pitch();
+            String label = (i + 1) + ". " + variant.name() + " (weight " + variant.weight() + ")";
             g.fill(legendX, y, legendX + 8, y + 8, regionOverlay.colour(variant.id()));
-            line(g, (i + 1) + ". " + variant.name() + " (weight " + variant.weight() + ")", legendX + 12, y, w - 12,
-                0xFFFFFFFF);
-            line(g, variant.id(), legendX + 12, y + 10, w - 12, 0xFFCBD5C6);
+            line(g, label, legendX + 12, y, w - 12, 0xFFFFFFFF);
+            if (!regionLayout.compact()) {
+                line(g, variant.id(), legendX + 12, y + 10, w - 12, 0xFFCBD5C6);
+            }
+
+            if (mx >= legendX && mx < legendX + w && my >= y && my < y + regionLayout.pitch()) {
+                var details = WorkbenchText.label(name + "\n" + label + "\n" + variant.id());
+                g.setTooltipForNextFrame(font, font.split(details, Math.min(300, width - 24)), mx, my);
+            }
         }
     }
 
@@ -1563,7 +1588,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
         }
 
         if (sidebar == Sidebar.REGIONS) {
-            regionLegend(g);
+            regionLegend(g, mx, my);
         }
 
         if (view == MapTerrain.View.TERRAIN && sidebar == Sidebar.TERRAIN) {
@@ -1571,7 +1596,7 @@ public final class BiomeMapScreen extends PinkScreen implements WorkbenchPanel {
                 0xFFBBC8B5);
         }
 
-        line(g, showLoaded && !coverageStatus.isBlank() ? coverageStatus : status, 8, height - 65, width - 16,
+        line(g, showLoaded && !coverageStatus.isBlank() ? coverageStatus : status, 8, mapFooter(), width - 16,
             0xFFBBC8B5);
         String mapNotice = notice;
         if (notice.isBlank()) {

@@ -13,6 +13,7 @@ public final class RegionalMapOverlayTest {
 
     public static void run() {
 
+        checkLegend();
         var identities = new ArrayList<RegionVariant>();
         for (int i = 0; i < 10; i++) {
             identities.add(new RegionVariant("rtg:v" + i, "Style " + i, i + 1));
@@ -67,6 +68,21 @@ public final class RegionalMapOverlayTest {
         var edited = List.of(new RegionVariant("rtg:replacement", "Replacement", 1));
         new RegionalMapOverlay(42, "minecraft:forest", edited, settings, 1.5);
         check(overlay.sample(100, 200).equals(snapshot), "Separate drafts cannot mutate an existing overlay");
+    }
+
+    private static void checkLegend() {
+
+        var compact = RegionLegendLayout.fit(84, 175);
+        check(compact.compact() && compact.rows() == 2 && compact.pages(2) == 1,
+            "Both Forest entries fit above the compact map footer");
+        check(compact.pages(5) == 3, "Partial last page remains reachable");
+        var wide = RegionLegendLayout.fit(84, 415);
+        check(!wide.compact() && wide.heading(), "Roomy maps keep the help and IDs");
+        for (int space = 60; space <= 700; space++) {
+            var layout = RegionLegendLayout.fit(84, 84 + space);
+            check(layout.rows() > 0 && layout.firstY() + layout.rows() * layout.pitch() <= 84 + space,
+                "Variant legend fits above footer at height " + space);
+        }
     }
 
     private static void check(boolean value, String message) {
