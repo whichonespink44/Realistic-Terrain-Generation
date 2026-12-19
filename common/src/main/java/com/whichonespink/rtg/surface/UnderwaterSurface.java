@@ -22,20 +22,23 @@ public final class UnderwaterSurface {
     private final WorldGenLevel world;
     private final SurfaceBook book;
     private final int maximum;
+    private final RegionalPainter painter;
     private SurfaceTerrain terrain;
     private SurfaceBleed blend;
     private boolean checkedBlend;
 
-    private UnderwaterSurface(WorldGenLevel world, SurfaceBook book, int maximum) {
+    private UnderwaterSurface(WorldGenLevel world, SurfaceBook book, int maximum, RegionalPainter painter) {
 
         this.world = world;
         this.book = book;
         this.maximum = maximum;
+        this.painter = painter;
     }
 
     public static UnderwaterSurface create(WorldGenLevel world, SurfaceBook book) {
 
-        int maximum = 0;
+        var painter = book.variants() == null ? null : RegionalPainter.forWorld(world);
+        int maximum = painter == null ? 0 : painter.reach();
         for (var features : book.features().values()) {
             var treatment = features.treatment();
             if (features.compilesGroundMixes()) {
@@ -43,10 +46,10 @@ public final class UnderwaterSurface {
             }
         }
 
-        return maximum == 0 ? null : new UnderwaterSurface(world, book, maximum);
+        return maximum == 0 ? null : new UnderwaterSurface(world, book, maximum, painter);
     }
 
-    public record Bed(BlockPos position, String biome, Underwater settings) {
+    public record Bed(BlockPos position, String biome, Underwater settings, RegionalSurfaces.Compiled selected) {
 
     }
 
@@ -87,13 +90,15 @@ public final class UnderwaterSurface {
             }
         }
 
-        var features = book.features().get(biome);
+        var selected = painter == null ? null : painter.select(biome, x, z);
+        var features = selected == null ? book.features().get(biome) : selected.treatment().features();
         if (features == null || !features.compilesGroundMixes()) {
             return null;
         }
 
         var settings = features.treatment().shallows();
-        if (depth > settings.reach() || (!outdoor && world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) != water + 1)
+        if (depth > settings.reach() || (!outdoor && world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x,
+            z) != water + 1)
             || !world.getBlockState(pos.above(depth + 1)).isAir()) {
             return null;
         }
@@ -111,7 +116,7 @@ public final class UnderwaterSurface {
             }
         }
 
-        return new Bed(pos, biome, settings);
+        return new Bed(pos, biome, settings, selected);
     }
 
     private boolean eligible(BlockState state) {
@@ -127,7 +132,7 @@ public final class UnderwaterSurface {
             return false;
         }
 
-        var base = book.base(bed.biome());
+        var base = bed.selected() == null ? book.base(bed.biome()) : bed.selected().treatment().base();
         var surface = base.top().isEmpty() ? actual : SurfaceMaterial.resolve(base.top());
         if (surface == null) {
             return false;
@@ -139,7 +144,8 @@ public final class UnderwaterSurface {
         if (bed.settings().mixes()) {
             int x = pos.getX();
             int z = pos.getZ();
-            for (var rule : book.rules(bed.biome())) {
+            var rules = bed.selected() == null ? book.rules(bed.biome()) : bed.selected().ground();
+            for (var rule : rules) {
                 if (!rule.enabled() || !TerrestrialColumn.matches(rule, surface)) {
                     continue;
                 }

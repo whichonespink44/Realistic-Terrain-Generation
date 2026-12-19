@@ -28,13 +28,40 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
                           Map<String, Boolean> steppedSnow,
                           Map<String, BiomeSurfaceSettings> features,
                           Map<String, InitialSnow> initialSnow,
-                          Map<String, Map<String, SurfaceOverride>> variants) implements FeatureConfiguration {
+                          Map<String, Map<String, SurfaceOverride>> variants,
+                          PatchScale patchScale) implements FeatureConfiguration {
+
+    public record PatchScale(double blocks, Map<String, Double> biomes) {
+
+        public PatchScale {
+
+            validate(blocks);
+            biomes = biomes == null ? Map.of() : Map.copyOf(biomes);
+            for (var entry : biomes.entrySet()) {
+                Identifier.parse(entry.getKey());
+                validate(entry.getValue());
+            }
+        }
+
+        private static void validate(double value) {
+
+            if (!Double.isFinite(value) || value < 1 || value > 1024) {
+                throw new IllegalArgumentException("Regional surface patch scale must be between 1 and 1024 blocks");
+            }
+        }
+    }
+
+    public double patchScale(String biome) {
+
+        return patchScale == null ? 32 : patchScale.biomes().getOrDefault(biome, patchScale.blocks());
+    }
+
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
                        Map<String, Boolean> steppedSnow, Map<String, BiomeSurfaceSettings> features,
                        Map<String, InitialSnow> initialSnow) {
 
-        this(biomes, water, base, steppedSnow, features, initialSnow, null);
+        this(biomes, water, base, steppedSnow, features, initialSnow, null, null);
     }
 
     public Map<String, SurfaceOverride> variants(String biome) {
@@ -64,7 +91,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             all.put(biome, entries);
         }
 
-        return new SurfaceBook(biomes, water, base, steppedSnow, features, initialSnow, all);
+        return new SurfaceBook(biomes, water, base, steppedSnow, features, initialSnow, all, patchScale);
     }
 
 
@@ -93,7 +120,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var copy = new TreeMap<>(initialSnow);
         copy.put(biome, value);
-        return new SurfaceBook(biomes, water, base, steppedSnow, features, copy, variants);
+        return new SurfaceBook(biomes, water, base, steppedSnow, features, copy, variants, patchScale);
     }
 
     public BiomeSurfaceSettings features(String biome) {
@@ -105,7 +132,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var copy = new TreeMap<>(features);
         copy.put(biome, value);
-        return new SurfaceBook(biomes, water, base, steppedSnow, copy, initialSnow, variants);
+        return new SurfaceBook(biomes, water, base, steppedSnow, copy, initialSnow, variants, patchScale);
     }
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base) {
@@ -211,12 +238,12 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(biomes);
         m.put(biome, rules);
-        return new SurfaceBook(m, water, base, steppedSnow, features, initialSnow, variants);
+        return new SurfaceBook(m, water, base, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public SurfaceBook water(WaterSurfaces v) {
 
-        return new SurfaceBook(biomes, v, base, steppedSnow, features, initialSnow, variants);
+        return new SurfaceBook(biomes, v, base, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public Base base(String biome) {
@@ -234,7 +261,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             m.put(biome, value);
         }
 
-        return new SurfaceBook(biomes, water, m, steppedSnow, features, initialSnow, variants);
+        return new SurfaceBook(biomes, water, m, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public boolean steppedSnow(String biome) {
@@ -246,7 +273,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(steppedSnow);
         m.put(biome, enabled);
-        return new SurfaceBook(biomes, water, base, m, features, initialSnow, variants);
+        return new SurfaceBook(biomes, water, base, m, features, initialSnow, variants, patchScale);
     }
 
     public record Base(String top, String filler, int depth, Boolean mixesOnly) {

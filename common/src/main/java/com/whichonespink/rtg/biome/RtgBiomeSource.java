@@ -31,10 +31,12 @@ import com.whichonespink.rtg.compat.biolith.BiolithBiomes;
 import com.whichonespink.rtg.compat.wilderwild.WilderWildBiomes;
 import com.whichonespink.rtg.config.CreationSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
+import com.whichonespink.rtg.config.RegionalSettings;
 import com.whichonespink.rtg.definition.MarkerDefinitions;
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
+import com.whichonespink.rtg.surface.RegionalPainter;
 import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.terrain.ProfileSignals;
 import com.whichonespink.rtg.terrain.TerrainMasks;
@@ -172,6 +174,8 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
     private boolean definitionsBound;
     private volatile GenerationSettings authoring;
     private volatile RegionalSurfaces regionalSurfaces;
+    private volatile RegionalPainter regionalPainter;
+    private RegionalSettings regionalSettings;
     private MarkerDefinitions.Settings markers = MarkerDefinitions.defaults();
 
     public MarkerDefinitions.Settings markers() {
@@ -206,6 +210,23 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         authoring = authoring.withColours(colours);
     }
 
+    public RegionalPainter regionalPainter(long seed) {
+
+        var settings = authoring;
+        if (settings == null || settings.surface().ground().variants() == null) {
+            return null;
+        }
+
+        var painter = regionalPainter;
+        if (painter == null || painter.seed() != seed) {
+            painter = new RegionalPainter(seed, settings.surface().ground(), settings.regions(), regionalSurfaces,
+                regionalSettings, creation == null ? 1 : creation.biomeRegionSize());
+            regionalPainter = painter;
+        }
+
+        return painter;
+    }
+
     public RegionalSurfaces regionalSurfaces() {
 
         return regionalSurfaces;
@@ -222,6 +243,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             throw new IllegalStateException("RTG authoring is already bound to this source");
         }
 
+        regionalSettings = generationPolicies == null ? RegionalSettings.defaults() : generationPolicies.regionalBiomes();
         regionalSurfaces = Objects.requireNonNull(surfaces);
         authoring = Objects.requireNonNull(tuning);
     }
@@ -303,6 +325,8 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             this.definitions = p.definitions;
             this.authoring = p.authoring;
             this.regionalSurfaces = p.regionalSurfaces;
+            this.regionalPainter = p.regionalPainter;
+            this.regionalSettings = p.regionalSettings;
             this.creation = p.creation;
             this.addonCreation = p.addonCreation;
             this.forcedBiome = p.forcedBiome;

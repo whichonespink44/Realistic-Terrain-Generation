@@ -131,8 +131,14 @@ public final class SurfaceRuntime {
 
     public static void paintExtensions(WorldGenLevel world, ChunkAccess chunk, SurfaceBook book, SurfaceBleed blend) {
 
-        boolean active = false;
+        var painter = book.variants() == null ? null : RegionalPainter.forWorld(world);
+        boolean active = painter != null && painter.extensions();
         SurfaceTerrain terrain = null;
+        if (painter != null && painter.terrain()) {
+            terrain = new SurfaceTerrain(chunk, Heightmap.Types.OCEAN_FLOOR_WG,
+                world.getLevel().getChunkSource().randomState().sampler());
+        }
+
         for (var entry : book.biomes().entrySet()) {
             var settings = book.features().get(entry.getKey());
             if (settings == null || settings.treatment().mode() != Mode.EXTEND) {
@@ -145,7 +151,7 @@ public final class SurfaceRuntime {
                 }
 
                 active = true;
-                if (rule.conditions().distribution() != Distribution.NOISE) {
+                if (terrain == null && rule.conditions().distribution() != Distribution.NOISE) {
                     // Capture heights before any replacement can change the heightmap.
                     terrain = new SurfaceTerrain(chunk, Heightmap.Types.OCEAN_FLOOR_WG,
                         world.getLevel().getChunkSource().randomState().sampler());
@@ -183,19 +189,24 @@ public final class SurfaceRuntime {
                     biome = blend.palette(biome, x, z);
                 }
 
-                var settings = book.features().get(biome);
+                var selected = painter == null ? null : painter.select(biome, x, z);
+                var settings = selected == null ? book.features().get(biome) : selected.treatment().features();
                 if (settings == null || settings.treatment().mode() != Mode.EXTEND) {
                     continue;
                 }
 
                 String material = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                for (var rule : book.rules(biome)) {
+                var rules = selected == null ? book.rules(biome) : selected.extensions();
+                for (var rule : rules) {
                     if (!rule.enabled() || rule.target() == Target.SELECTED && !rule.ground().contains(material)) {
                         continue;
                     }
 
-                    if (rule.target() == Target.BASE && !book.base(biome).top().equals(material)) {
-                        continue;
+                    if (rule.target() == Target.BASE) {
+                        var base = selected == null ? book.base(biome) : selected.treatment().base();
+                        if (!base.top().equals(material)) {
+                            continue;
+                        }
                     }
 
                     if (rule.target() == Target.ANY && !natural(state)) {

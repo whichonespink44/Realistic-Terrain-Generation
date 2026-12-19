@@ -75,6 +75,11 @@ public final class RegionalSurfaces {
         }
     }
 
+    Map<String, Plan> plans() {
+
+        return plans;
+    }
+
     public Plan plan(String biome) {
 
         return plans.get(biome);

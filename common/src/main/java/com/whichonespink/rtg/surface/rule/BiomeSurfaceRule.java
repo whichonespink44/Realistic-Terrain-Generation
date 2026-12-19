@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.surface.rule;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -16,6 +17,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.SurfaceRules;
@@ -23,7 +25,9 @@ import net.minecraft.world.level.levelgen.SurfaceRules;
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
+import com.whichonespink.rtg.surface.RegionalPainter;
 import com.whichonespink.rtg.surface.SurfaceBook;
+import com.whichonespink.rtg.surface.SurfaceMaterial;
 import com.whichonespink.rtg.surface.TerrestrialColumn;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.mixin.SurfaceContextAccessor;
@@ -62,20 +66,23 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
 
         var access = (SurfaceContextAccessor) (Object) context;
         var delegate = normal.apply(context);
+        var painter = SurfaceMaterial.REGION.get() instanceof WorldGenLevel world ? RegionalPainter.forWorld(
+            world) : null;
 
         return new SurfaceRules.SurfaceRule() {
 
+            private RegionalPainter.Field field;
             private TerrestrialColumn column;
             private SurfaceBook.Base base;
             private List<SurfaceBook.Rule> mixes;
             private ResourceKey<Biome> lastBiome;
             private BiomeSurfaceSettings features;
-            private Map<String, BlockState[]> beds;
+            private Map<BiomeSurfaceSettings, BlockState[]> beds;
             private BlockState[] layers;
             private int lastX;
             private int lastZ;
 
-            private BlockState[] layersFor(String id) {
+            private BlockState[] layersFor() {
 
                 if (!features.strata().enabled() || !features.compilesGroundMixes()) {
                     return null;
@@ -83,13 +90,13 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
 
                 // Resolve only the strata encountered in this chunk.
                 if (beds == null) {
-                    beds = new TreeMap<>();
+                    beds = new IdentityHashMap<>();
                 }
 
-                var layersForBiome = beds.get(id);
+                var layersForBiome = beds.get(features);
                 if (layersForBiome == null) {
                     layersForBiome = features.strata().beds();
-                    beds.put(id, layersForBiome);
+                    beds.put(features, layersForBiome);
                 }
 
                 return layersForBiome;
@@ -104,12 +111,24 @@ public record BiomeSurfaceRule(int seaLevel, Settings book, SurfaceRules.RuleSou
                 if (changed) {
                     lastBiome = biome;
                     String id = biome.identifier().toString();
+                    field = painter == null ? null : painter.field(id);
                     features = book.features().get(id);
-                    if (features != null) {
+                    if (features != null && field == null) {
                         base = book.base(id);
                         mixes = book.mixes().getOrDefault(id, List.of());
-                        layers = layersFor(id);
+                        layers = layersFor();
                     }
+                }
+
+                if (field != null && (changed || x != lastX || z != lastZ)) {
+                    var selected = field.select(x, z);
+                    features = selected.treatment().features();
+                    base = selected.treatment().base();
+                    mixes = selected.ground();
+                    layers = layersFor();
+                    changed = true;
+                    lastX = x;
+                    lastZ = z;
                 }
 
                 var state = delegate.tryApply(x, y, z);

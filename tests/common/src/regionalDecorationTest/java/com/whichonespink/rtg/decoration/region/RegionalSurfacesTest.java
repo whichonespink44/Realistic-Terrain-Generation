@@ -6,10 +6,13 @@ import java.util.Set;
 
 import com.mojang.serialization.JsonOps;
 
+import com.whichonespink.rtg.config.RegionalSettings;
+import com.whichonespink.rtg.region.BiomeRegions;
 import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.region.RegionalBook;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
 import com.whichonespink.rtg.surface.InitialSnow;
+import com.whichonespink.rtg.surface.RegionalPainter;
 import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceBook;
@@ -80,6 +83,7 @@ final class RegionalSurfacesTest {
         check(water.reach() == 4 && water.terrestrialFirst(), "Underwater settings lost");
         check(custom.initialSnow().blocks().isEmpty() && custom.features().cover().angular().threshold() == 42,
             "Initial exclusions or slope lost");
+        selection(book);
         var orphan = RegionalSurfaces.compile(book.variant(BIOME, "rtg:missing", distinct), regions);
         check(orphan.warnings().size() == 1 && !orphan.plan(BIOME).needsSampling(), "Orphan participated");
         try {
@@ -89,6 +93,53 @@ final class RegionalSurfacesTest {
         catch (IllegalArgumentException expected) {
             check(expected.getMessage().contains(BIOME) && expected.getMessage().contains(C), "Missing diagnostic");
         }
+    }
+
+    private static void selection(SurfaceBook book) {
+
+        var variants = List.of(new RegionVariant(A, 1), new RegionVariant(B, 1), new RegionVariant(C, 1),
+            new RegionVariant("rtg:d", 1));
+        var regions = new RegionalBook(Map.of(BIOME, variants));
+        var settings = new RegionalSettings(.125, .4, Map.of());
+        var custom = book.variant(BIOME, B, SurfaceOverride.empty().with("base.depth", 4))
+            .variant(BIOME, C, SurfaceOverride.empty().with("base.depth", 5));
+        var plans = RegionalSurfaces.compile(custom, regions);
+        var indices = plans.plan(BIOME).indices();
+        var scratch = new BiomeRegions.Scratch();
+        int mixed = 0;
+        int junctions = 0;
+        for (long seed : new long[]{0, 17, -991}) {
+            var painter = new RegionalPainter(seed, custom, regions, plans, settings, 1);
+            var field = painter.field(BIOME);
+            var reordered = new RegionalBook(Map.of(BIOME, variants.reversed()));
+            var reversed = new RegionalPainter(seed, custom, reordered, RegionalSurfaces.compile(custom, reordered),
+                settings, 1);
+            for (int x = -512; x < 512; x += 7) {
+                for (int z = -512; z < 512; z += 9) {
+                    var sample = field.regions().sample(x, z);
+                    int sole = field.regions().accumulate(x, z, indices, scratch);
+                    double[] expected = {sample.weight(A) + sample.weight("rtg:d"), sample.weight(B), sample.weight(C)};
+                    int group = painter.select(BIOME, x, z).treatment().base().depth() - 3;
+                    check(expected[group] > 0, "Absent treatment selected");
+                    check(reversed.select(BIOME, x, z).equals(field.select(x, z)), "Order-dependent patch");
+                    if (sole >= 0) {
+                        check(sole == group && Math.abs(1 - expected[group]) < 1e-12, "Pure core changed");
+                        continue;
+                    }
+
+                    mixed++;
+                    if (expected[0] > 0 && expected[1] > 0 && expected[2] > 0) {
+                        junctions++;
+                    }
+
+                    for (int i = 0; i < expected.length; i++) {
+                        check(Math.abs(expected[i] - scratch.weight(i)) < 1e-12, "Region weights diverged");
+                    }
+                }
+            }
+        }
+
+        check(mixed > 1000 && junctions > 100, "Insufficient mixed samples");
     }
 
     private static void check(boolean condition, String message) {
