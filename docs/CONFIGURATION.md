@@ -104,7 +104,10 @@ Keep defaults and validation aligned across the loader, editor metadata and runt
 ## Regional biomes
 
 Open **Regional biomes** in the generation settings for new-world defaults or Current World.
-The controls change distribution, not the contents or relative weights of authored variants.
+Surface treatments and decoration recipes use the same regional distribution. Increasing region
+size gives each variant more room. Increasing blending gives neighbouring variants more room to
+mix near a boundary. Neither changes the recipe or its assignment weight. The size of individual
+ground patches is a separate [pack setting](DEFINITION_LAYERING.md#regional-surfaces).
 Current-world editing retains the normal owner/operator permissions and review/save flow.
 
 - **Region size:** multiplier from 0.125 to 16, default 1. Larger values produce broader territories.
@@ -133,5 +136,6 @@ defaults, or `<world>/rtg/generation.json5` for an existing world's saved polici
 
 Merge this section into the appropriate existing document; do not replace its other settings.
 Saved current-world changes take effect after reopening/restarting, and only newly generated chunks
-receive the new decorations. Existing vegetation is not rewritten. Changing region geometry, weights
-or variant identities can change future assignments; use disposable worlds for authoring comparisons.
+receive the new surfaces and decorations. Existing ground and vegetation stay in place.
+Changing region geometry, weights or IDs can move future assignments. Use a disposable world
+to compare changes.

@@ -12,9 +12,17 @@ Playing an older Minecraft version? See [Legacy RTG](#legacy-rtg) for **1.7.10, 
 
 ## Alpha status
 
-The current development version is **8.0.0-alpha.2**. Terrain, biome placement, surfaces, decorations and configuration are implemented, but the landscapes and their settings are still being refined.
+The current development version is **8.0.0-alpha.3**. Terrain, biome placement, surfaces, decorations and configuration are implemented, but the landscapes and their settings are still being refined.
 
 World generation may change between alpha builds. Use new worlds for testing and keep backups of worlds you want to keep. Updating RTG doesn't regenerate existing chunks, so generation changes can produce visible boundaries where new terrain meets old terrain.
+
+Forest and Windswept Hills now have regional ground treatments. For example, Young Woodland
+can have patches of rooted dirt while Elderwood retains the podzol patches from Forest. Both are still
+Minecraft Forest. [Regional biome settings](docs/CONFIGURATION.md#regional-biomes) control how
+large these areas are and how widely they blend.
+
+Pack authors upgrading from earlier alphas should [review the new definition paths](docs/DEFINITION_LAYERING.md#regional-surfaces)
+before loading a world. Older variant IDs and embedded region definitions have no automatic migration.
 
 ## Requirements
 
@@ -26,14 +34,15 @@ Use **Minecraft 26.2** and **Java 25**. Choose one loader and install the corres
 | NeoForge | NeoForge 26.2.0.90 or newer for Minecraft 26.2, and PinkLib 0.3.1 or newer for Minecraft 26.2 and NeoForge. |
 | Forge | Forge 26.2-65.1.3 or newer for Minecraft 26.2, and PinkLib 0.3.1 or newer for Minecraft 26.2 and Forge. |
 
+This development build was tested with PinkLib 0.3.2 for Minecraft 26.2.
 PinkLib is a separate required download on all three loaders. Fabric API is required only on Fabric. Don't install multiple RTG loader builds in the same instance.
 
 The current JAR names are:
 
 ```text
-RTG-26.2-8.0.0-alpha.2-fabric.jar
-RTG-26.2-8.0.0-alpha.2-neoforge.jar
-RTG-26.2-8.0.0-alpha.2-forge.jar
+RTG-26.2-8.0.0-alpha.3-fabric.jar
+RTG-26.2-8.0.0-alpha.3-neoforge.jar
+RTG-26.2-8.0.0-alpha.3-forge.jar
 ```
 
 Modern Forge builds target Minecraft 26.2. The older Forge releases are listed under Legacy RTG.

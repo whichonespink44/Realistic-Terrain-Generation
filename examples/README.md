@@ -16,6 +16,7 @@ root. Enable it and restart the world/server. For a new world, select packs duri
 | `packs/markers` | Change the azalea clue to a small coarse-dirt patch; underground roots remain native. |
 | `packs/rock-controls` | Reduce Stony Peaks rock shading depth to four blocks and use basalt for stone in dark regions. |
 | `packs/surface` | Change only the Badlands sand slope threshold. |
+| `packs/regional-surface` | Replace rooted dirt with coarse dirt in Young Woodland. Elderwood keeps the Forest base. See [regional surfaces](../docs/DEFINITION_LAYERING.md#regional-surfaces). |
 | `packs/native-attachments` | Attach the native sunflower placed feature to Forest, retaining its modifiers. |
 | `packs/native-configured` | Attach configured sunflowers to Birch Forest with an explicit modifier pipeline. |
 | `packs/native-features` | Admit Forest's already-registered native flower placed feature without repeating modifiers. |

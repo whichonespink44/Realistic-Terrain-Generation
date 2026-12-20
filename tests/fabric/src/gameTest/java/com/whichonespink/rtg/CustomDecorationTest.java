@@ -310,7 +310,7 @@ public final class CustomDecorationTest implements DecorationContributor {
             resolver.contributors(Map.of("rtg_example:definitions", new ForestPlacement()));
             int priority = 0;
             for (String name : List.of("placement", "surface", "markers", "native-features", "native-attachments",
-                "native-configured", "rock-piles", "rock-piles-higher",
+                "native-configured", "regional-surface", "rock-piles", "rock-piles-higher",
                 "rock-piles-remove")) {
                 var path = Path.of(System.getProperty("rtg.examples"), "packs", name,
                     "data/rtg_example/rtg/definitions/example.json");
@@ -340,7 +340,16 @@ public final class CustomDecorationTest implements DecorationContributor {
             require(placement.documents().get(new DefinitionKey(
                     "rtg:placement", "rtg:woodland_hosts")).toString().contains("rtg_example:forest_host"),
                 "Public placement contributor supplies a valid group");
-            var tuning = adapter.resolve(resolved.definitions()).tuning();
+            var authored = adapter.resolve(resolved.definitions());
+            var tuning = authored.tuning();
+            var surfaces = authored.surfaces().plan("minecraft:forest");
+            var woodland = surfaces.variant("rtg:young_woodland").treatment();
+            require(woodland.mixes().getFirst().block().equals("minecraft:coarse_dirt"),
+                "Regional pack changes the Young Woodland mix");
+            var inherited = surfaces.variant("rtg:elderwood").treatment();
+            require(inherited.mixes().equals(tuning.surface().ground().rules("minecraft:forest")),
+                "Elderwood still inherits the Forest mixes");
+
             var forest = tuning.decorations().recipe("minecraft:forest");
             require(forest.brushes().stream().noneMatch(CustomDecorationTest::exampleBrush),
                 "Higher-priority removal wins in the base");

@@ -120,9 +120,9 @@ threads and shared between biome entries. Keep them immutable and thread-safe.
 
 The context exposes the anchor through `origin()`, the biome ID through `biome()`, and a random generator
 through `random()`. Use that supplied generator. RTG seeds each brush's stream from the world seed,
-biome, brush ID and chunk, independently of native generation. In legacy/single-eligible-variant
-recipes, random calls can affect later attempts of the same brush. With multiple eligible regional
-variants, streams also include variant identity, and object randomness is separate from regional
+biome, brush ID and chunk, independently of native generation. With one eligible variant,
+random calls can affect later attempts of the same brush. With multiple eligible regional variants,
+streams also include variant identity, and object randomness is separate from regional
 acceptance. Don't retain the generator or context after returning.
 
 ### Block access
@@ -334,9 +334,10 @@ choices and reseed decoration placement. Keep IDs stable once published. For exa
 uses `rtg:elderwood` and `rtg:young_woodland`. The first inherits the base and the second
 has a saved recipe at `/biomes/minecraft:forest/variants/@rtg:young_woodland`.
 
-Change weights and display names in the regional definition. Keep the IDs in both definitions
-in sync when adding or removing recipes. Native feature policy, deposit limits and decoration
-order remain biome-wide. Regional surface recipes and regional native-feature selection are not included.
+Change weights and display names in the regional definition. Update recipe and
+[surface overrides](DEFINITION_LAYERING.md#regional-surfaces) that reference a renamed or removed ID.
+A variant can customise either one independently. Native feature policy, deposit limits and
+decoration order remain biome-wide.
 
 Multiple eligible variants are blended at placement anchors using deterministic world-coordinate
 weights, not chunk-wide recipe switches. An object uses one variant's recipe; its shape is not

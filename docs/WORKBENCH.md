@@ -70,7 +70,9 @@ correct previously saved biomes or prevent a mixin loading failure.
 
 Open **Biome > Surface** and select the biome to edit. Use Extend to add patches
 to the existing terrain or Replace to control the entire terrestrial treatment.
-Switching to Inherit disables the treatment while keeping the edits available.
+The **Inherit** surface mode uses the native surface and keeps your edits available.
+On a variant, **Inherit entire surface** instead follows the biome base. For example,
+Elderwood inherits Forest's Extend treatment, so it can still have podzol patches.
 
 For example, to put two kinds of dirt in the same patches, add a coarse dirt
 surface mix targeting grass blocks. Select **Noise + Terrain**, set a minimum
@@ -168,11 +170,11 @@ regenerate and review their outputs together before committing.
 
 ## Regional biome variants
 
-In **Biome > Regional variants**, select a variant for Surface and Recipe. You can manage variants
+In **Biome > Regional variants**, select a variant for Surface and Decorations. You can manage variants
 even when the biome has no decorations. **Open surface** takes you to the selected variant.
-In Surface, check the heading before editing. **Biome base** changes shared defaults. **Edit variant**
-switches to the selected variant. Changing a simple value creates its override automatically.
-For collections such as surface mixes, choose **Override surface mixes** before editing the list.
+In Surface, check the heading before editing. **Biome base** changes shared defaults. Choose the named variant tab
+to edit just that variant. Changing a simple value creates its override automatically.
+For collections such as surface mixes, choose **Override all mixes** before editing the list.
 
 **Manage overrides** shows each setting's source and effective value. Select a setting to compare it
 with the biome base. **Inherit from base** keeps your saved value. **Restore override** brings it back.
@@ -180,8 +182,8 @@ with the biome base. **Inherit from base** keeps your saved value. **Restore ove
 **Customise surface** resumes them. Reset copies current base values into saved overrides. Clear
 removes saved values and returns to inheritance. Both actions require confirmation.
 
-In Recipe, select the brushes you want to edit.
-**Edit biome base** changes all inheriting variants. **Override brushes** starts an independent
+In **Biome > Decorations**, choose **Biome base** to edit the brushes shared by inheriting variants.
+On a variant tab, **Override entire recipe** starts an independent
 copy of the entire base recipe, or restores a saved override. **Inherit brushes** follows future
 base edits while preserving the override through Apply & Reload. An empty override places no brushes.
 
@@ -193,7 +195,7 @@ Subsequent display name edits keep the ID and its generation seeds unchanged.
 New variants inherit the base. Duplicates retain inheritance choices and saved brushes and surfaces.
 Use **Rename ID** to move those settings to a new ID. This can move territories and decorations.
 Update references in external packs separately.
-Both start at zero weight. Copying into a non-empty recipe and deleting variants require confirmation.
+New and duplicated variants start at zero weight. Copying into a non-empty recipe and deleting variants require confirmation.
 Native feature controls and generation order remain shared by the biome.
 
 **Assignment weight** is relative, not a percentage of land area. The slider spans 0-100; weights of
@@ -203,15 +205,16 @@ The selected variant is remembered per biome in the profile's `config/rtg/workbe
 including across Apply & Reload. If it has been removed, the editor selects the first remaining variant.
 
 To author one variant in isolation, set its weight positive and the others to zero, then use
-**Apply & Reload** in a disposable world. A single eligible variant decorates the whole biome;
-regional variants also work in single-biome RTG worlds. Restore the intended weights before testing
+**Apply & Reload** in a disposable world. A single eligible variant supplies the surface and
+decorations throughout the biome. This also works in single-biome RTG worlds. Restore the intended weights before testing
 transitions or sharing the authored defaults. Workbench saves these weights in the regional definitions.
-Apply alone does not replace decorations in existing chunks.
+Apply alone leaves existing chunks unchanged.
 
 In the **Biome Map > Variants** tab, choose the biome to inspect. Solid colours indicate pure areas;
 blended colours indicate mixtures. Hover for region identity and local variant proportions. The legend
 pages through larger variant sets. This is a prediction from applied settings, not a scan of existing
-vegetation, and unapplied recipe edits are not shown. Existing chunks can differ.
+terrain. Several variants can share one surface. The map shows their proportions even where
+the ground looks identical. Unapplied edits and previously generated chunks can differ from the map.
 
 Region size and blending are player generation settings, described in [configuration](CONFIGURATION.md#regional-biomes).
 Surface and recipe variants share territories. In **Surface defaults**, set the patch scale in blocks
