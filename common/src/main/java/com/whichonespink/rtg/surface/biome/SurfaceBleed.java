@@ -20,7 +20,6 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.whichonespink.rtg.generation.protection.GenerationProtection;
-import com.whichonespink.rtg.noise.OpenSimplex2S;
 
 /**
  * Blends beach and stony-shore painting palettes across one chunk without changing its stored biomes.
@@ -37,7 +36,7 @@ public final class SurfaceBleed {
 
     public static final ThreadLocal<SurfaceBleed> CURRENT = new ThreadLocal<>();
     private static final int CELL = 4;
-    private static final int REACH = 24;
+    private static final int REACH = ShorePatches.REACH;
     private static final int HALO = REACH + CELL;
     private static final int SIDE = (16 + 2 * HALO) / CELL;
     private static final int NO_PATCH = 1;
@@ -344,12 +343,10 @@ public final class SurfaceBleed {
             return firstReach < secondReach ? FIRST : SECOND;
         }
 
-        // Broad outcrops carry the transition, with smaller chips around their margins.
-        double bias = (secondReach - firstReach) / REACH;
-        double outcrops = OpenSimplex2S.noise2(seed ^ 0x53484f52454cL, x / 12.0, z / 12.0);
-        double clumps = OpenSimplex2S.noise2(seed ^ 0x5041544348L, x / 5.0, z / 5.0);
-        double flecks = OpenSimplex2S.noise2(seed ^ 0x464c45434bL, x / 1.8, z / 1.8);
-        double texture = 0.68 * outcrops + 0.20 * clumps + 0.12 * flecks;
-        return bias * Math.abs(bias) + texture >= 0 ? FIRST : SECOND;
+        if (ShorePatches.beach(seed, x, z, firstReach, secondReach)) {
+            return FIRST;
+        }
+
+        return SECOND;
     }
 }

@@ -18,6 +18,7 @@ import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.surface.TerrestrialSurface;
+import com.whichonespink.rtg.surface.biome.ShorePatchesTest;
 
 final class RegionalSurfacesTest {
 
@@ -32,6 +33,7 @@ final class RegionalSurfacesTest {
 
     static void verify() {
 
+        ShorePatchesTest.verify();
         var regions = new RegionalBook(Map.of(BIOME, List.of(
             new RegionVariant(C, 0), new RegionVariant(B, 2), new RegionVariant(A, 1))));
         var rule = SurfaceBook.Rule.forest();
@@ -106,6 +108,7 @@ final class RegionalSurfacesTest {
         var plans = RegionalSurfaces.compile(custom, regions);
         var indices = plans.plan(BIOME).indices();
         var scratch = new BiomeRegions.Scratch();
+        long fingerprint = 0;
         int mixed = 0;
         int junctions = 0;
         for (long seed : new long[]{0, 17, -991}) {
@@ -120,6 +123,7 @@ final class RegionalSurfacesTest {
                     int sole = field.regions().accumulate(x, z, indices, scratch);
                     double[] expected = {sample.weight(A) + sample.weight("rtg:d"), sample.weight(B), sample.weight(C)};
                     int group = painter.select(BIOME, x, z).treatment().base().depth() - 3;
+                    fingerprint = 31 * fingerprint + group;
                     check(expected[group] > 0, "Absent treatment selected");
                     check(reversed.select(BIOME, x, z).equals(field.select(x, z)), "Order-dependent patch");
                     if (sole >= 0) {
@@ -139,6 +143,7 @@ final class RegionalSurfacesTest {
             }
         }
 
+        check(fingerprint == -2436037844949817430L, "Regional patch selection changed");
         check(mixed > 1000 && junctions > 100, "Insufficient mixed samples");
     }
 
