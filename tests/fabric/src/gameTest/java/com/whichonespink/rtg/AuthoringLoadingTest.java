@@ -1,7 +1,6 @@
 package com.whichonespink.rtg;
 
 import java.util.List;
-import java.util.Map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -120,15 +119,20 @@ public final class AuthoringLoadingTest {
     private static void regionalOverrides(AuthoringDefinitions adapter, AuthoringDefinitions.Resolved original) {
 
         String biome = "minecraft:forest";
-        String id = original.tuning().regions().eligible(biome).getFirst().id();
+        String id = "rtg:elderwood";
+        var originalPlan = original.surfaces().plan(biome);
+        var inherited = originalPlan.variant(id).treatment();
+        var neighbour = originalPlan.variant("rtg:young_woodland").treatment();
+        require(!inherited.base().top().equals("minecraft:rooted_dirt"), "Fixture needs a distinct override");
+
         var surface = new DefinitionKey("rtg:surface", "rtg:settings");
         var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
         var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:regional");
         var custom = SurfaceOverride.empty().with("base.top", "minecraft:rooted_dirt");
-        var edits = RecipeBook.GSON.toJsonTree(Map.of(biome, Map.of(id, custom)));
+        String target = "/ground/variants/" + biome + "/" + id;
         require(resolver.apply(origin, "test:surface", List.of(new DefinitionEdit(DefinitionEdit.Action.ADD,
-            surface, "/ground/variants", edits, null))), "Regional surface overrides accepted");
-        String path = "/ground/variants/" + biome + "/" + id + "/settings/base.top/value";
+            surface, target, RecipeBook.GSON.toJsonTree(custom), null))), "Regional surface overrides accepted");
+        String path = target + "/settings/base.top/value";
         require(!resolver.apply(origin, "test:invalid", List.of(new DefinitionEdit(DefinitionEdit.Action.REPLACE,
             surface, path, new JsonPrimitive("test:missing_rock"), null))), "Unknown regional block rejected");
 
@@ -136,7 +140,8 @@ public final class AuthoringLoadingTest {
         var plan = applied.surfaces().plan(biome);
         require(plan.needsSampling() && plan.variant(id).treatment().base().top().equals("minecraft:rooted_dirt"),
             "Valid surface override retained after rejected edit");
-        require(!original.surfaces().plan(biome).needsSampling(), "Original plan unchanged");
+        require(original.surfaces().plan(biome).variant(id).treatment().equals(inherited), "Original plan unchanged");
+        require(plan.variant("rtg:young_woodland").treatment().equals(neighbour), "Sibling override preserved");
         require(applied.compilation() == original.compilation(), "Regional edits preserved the biome base graph");
     }
 
