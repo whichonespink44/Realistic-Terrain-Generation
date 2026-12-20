@@ -2,11 +2,11 @@
   "type": "rtg:regional_biomes",
   "config": {
     "biomes": {
-      "minecraft:badlands": [
+      "minecraft:ocean": [
         {
-          "id": "rtg:cactus_barrens",
-          "name": "Cactus Barrens",
-          "weight": 100.0
+          "id": "rtg:ocean",
+          "name": "Ocean",
+          "weight": 1.0
         }
       ],
       "minecraft:bamboo_jungle": [
@@ -21,243 +21,51 @@
           "weight": 50.0
         }
       ],
-      "minecraft:beach": [
+      "minecraft:plains": [
         {
-          "id": "rtg:beach",
-          "name": "Beach",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:birch_forest": [
-        {
-          "id": "rtg:silver_spires",
-          "name": "Silver Spires",
+          "id": "rtg:open_grassland",
+          "name": "Open Grassland",
           "weight": 50.0
         },
         {
-          "id": "rtg:mossy_birchwood",
-          "name": "Mossy Birchwood",
+          "id": "rtg:oak_pasture",
+          "name": "Oak Pasture",
           "weight": 50.0
         }
       ],
-      "minecraft:cherry_grove": [
+      "minecraft:taiga": [
         {
-          "id": "rtg:petalwood_grove",
-          "name": "Petalwood Grove",
+          "id": "rtg:northern_timberland",
+          "name": "Northern Timberland",
           "weight": 33.0
         },
         {
-          "id": "rtg:blossom_bowers",
-          "name": "Blossom Bowers",
+          "id": "rtg:spruce_glades",
+          "name": "Spruce Glades",
           "weight": 33.0
         },
         {
-          "id": "rtg:sakura_meadows",
-          "name": "Sakura Meadows",
+          "id": "rtg:mossy_taiga",
+          "name": "Mossy Taiga",
           "weight": 33.0
         }
       ],
-      "minecraft:cold_ocean": [
+      "minecraft:stony_shore": [
         {
-          "id": "rtg:cold_ocean",
-          "name": "Cold Ocean",
-          "weight": 1.0
+          "id": "rtg:rocky_coast",
+          "name": "Rocky Coast",
+          "weight": 80.0
         }
       ],
-      "minecraft:dark_forest": [
+      "minecraft:pale_garden": [
         {
-          "id": "rtg:dreadwood",
-          "name": "Dreadwood",
-          "weight": 14.98
-        },
-        {
-          "id": "rtg:mossbound_woodland",
-          "name": "Mossbound Woodland",
-          "weight": 54.69
-        },
-        {
-          "id": "rtg:mushroom_hollows",
-          "name": "Mushroom Hollows",
-          "weight": 29.96
-        }
-      ],
-      "minecraft:deep_cold_ocean": [
-        {
-          "id": "rtg:deep_cold_ocean",
-          "name": "Deep Cold Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:deep_dark": [
-        {
-          "id": "rtg:deep_dark",
-          "name": "Deep Dark",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:deep_frozen_ocean": [
-        {
-          "id": "rtg:deep_frozen_ocean",
-          "name": "Deep Frozen Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:deep_lukewarm_ocean": [
-        {
-          "id": "rtg:deep_lukewarm_ocean",
-          "name": "Deep Lukewarm Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:deep_ocean": [
-        {
-          "id": "rtg:deep_ocean",
-          "name": "Deep Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:desert": [
-        {
-          "id": "rtg:sunbaked_sands",
-          "name": "Sunbaked Sands",
-          "weight": 64.25
-        },
-        {
-          "id": "rtg:cactus_gardens",
-          "name": "Cactus Gardens",
-          "weight": 35.29
-        }
-      ],
-      "minecraft:dripstone_caves": [
-        {
-          "id": "rtg:dripstone_caves",
-          "name": "Dripstone Caves",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:eroded_badlands": [
-        {
-          "id": "rtg:eroded_badlands",
-          "name": "Eroded Badlands",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:flower_forest": [
-        {
-          "id": "rtg:rainbow_woodland",
-          "name": "Rainbow Woodland",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:blossom_glades",
-          "name": "Blossom Glades",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:wildflower_woodland",
-          "name": "Wildflower Woodland",
-          "weight": 33.0
-        }
-      ],
-      "minecraft:forest": [
-        {
-          "id": "rtg:original_forest",
-          "name": "Original Forest",
-          "weight": 10.02
-        },
-        {
-          "id": "rtg:young_woodland",
-          "name": "Young Woodland",
-          "weight": 8.09
-        }
-      ],
-      "minecraft:frozen_ocean": [
-        {
-          "id": "rtg:frozen_ocean",
-          "name": "Frozen Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:frozen_peaks": [
-        {
-          "id": "rtg:frozen_peaks",
-          "name": "Frozen Peaks",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:frozen_river": [
-        {
-          "id": "rtg:frozen_river",
-          "name": "Frozen River",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:grove": [
-        {
-          "id": "rtg:alpine_shelter",
-          "name": "Alpine Shelter",
+          "id": "rtg:wraithwood",
+          "name": "Wraithwood",
           "weight": 50.0
         },
         {
-          "id": "rtg:weathered_heights",
-          "name": "Weathered Heights",
-          "weight": 50.0
-        }
-      ],
-      "minecraft:ice_spikes": [
-        {
-          "id": "rtg:ice_spikes",
-          "name": "Ice Spikes",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:jagged_peaks": [
-        {
-          "id": "rtg:jagged_peaks",
-          "name": "Jagged Peaks",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:jungle": [
-        {
-          "id": "rtg:rainforest_giants",
-          "name": "Rainforest Giants",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:emerald_cathedral",
-          "name": "Emerald Cathedral",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:tangled_wildwood",
-          "name": "Tangled Wildwood",
-          "weight": 33.0
-        }
-      ],
-      "minecraft:lukewarm_ocean": [
-        {
-          "id": "rtg:lukewarm_ocean",
-          "name": "Lukewarm Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:lush_caves": [
-        {
-          "id": "rtg:lush_caves",
-          "name": "Lush Caves",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:mangrove_swamp": [
-        {
-          "id": "rtg:rootbound_thicket",
-          "name": "Rootbound Thicket",
-          "weight": 50.0
-        },
-        {
-          "id": "rtg:tidal_glades",
-          "name": "Tidal Glades",
+          "id": "rtg:mossveil_glades",
+          "name": "Mossveil Glades",
           "weight": 50.0
         }
       ],
@@ -273,57 +81,11 @@
           "weight": 50.0
         }
       ],
-      "minecraft:mushroom_fields": [
+      "minecraft:frozen_peaks": [
         {
-          "id": "rtg:socotra_sanctuary",
-          "name": "Socotra Sanctuary",
-          "weight": 39.98
-        },
-        {
-          "id": "rtg:sporewood_towers",
-          "name": "Sporewood Towers",
-          "weight": 29.32
-        },
-        {
-          "id": "rtg:toadstool_commons",
-          "name": "Toadstool Commons",
-          "weight": 29.78
-        }
-      ],
-      "minecraft:ocean": [
-        {
-          "id": "rtg:ocean",
-          "name": "Ocean",
+          "id": "rtg:frozen_peaks",
+          "name": "Frozen Peaks",
           "weight": 1.0
-        }
-      ],
-      "minecraft:old_growth_birch_forest": [
-        {
-          "id": "rtg:birch_cathedral",
-          "name": "Birch Cathedral",
-          "weight": 50.0
-        },
-        {
-          "id": "rtg:birch_wildwood",
-          "name": "Birch Wildwood",
-          "weight": 50.0
-        }
-      ],
-      "minecraft:old_growth_pine_taiga": [
-        {
-          "id": "rtg:ancient_conifer_grove",
-          "name": "Ancient Conifer Grove",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:pine_colonnade",
-          "name": "Pine Colonnade",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:pine_wildwood",
-          "name": "Pine Wildwood",
-          "weight": 33.0
         }
       ],
       "minecraft:old_growth_spruce_taiga": [
@@ -343,34 +105,65 @@
           "weight": 33.0
         }
       ],
-      "minecraft:pale_garden": [
+      "minecraft:sparse_jungle": [
         {
-          "id": "rtg:wraithwood",
-          "name": "Wraithwood",
+          "id": "rtg:emerald_parkland",
+          "name": "Emerald Parkland",
           "weight": 50.0
         },
         {
-          "id": "rtg:mossveil_glades",
-          "name": "Mossveil Glades",
+          "id": "rtg:tangled_fringe",
+          "name": "Tangled Fringe",
           "weight": 50.0
         }
       ],
-      "minecraft:plains": [
+      "minecraft:windswept_savanna": [
         {
-          "id": "rtg:open_grassland",
-          "name": "Open Grassland",
+          "id": "rtg:savanna_escarpment",
+          "name": "Savanna Escarpment",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:birch_forest": [
+        {
+          "id": "rtg:silver_spires",
+          "name": "Silver Spires",
           "weight": 50.0
         },
         {
-          "id": "rtg:oak_pasture",
-          "name": "Oak Pasture",
+          "id": "rtg:mossy_birchwood",
+          "name": "Mossy Birchwood",
           "weight": 50.0
         }
       ],
-      "minecraft:river": [
+      "minecraft:snowy_slopes": [
         {
-          "id": "rtg:river",
-          "name": "River",
+          "id": "rtg:snowy_slopes",
+          "name": "Snowy Slopes",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:mushroom_fields": [
+        {
+          "id": "rtg:socotra_sanctuary",
+          "name": "Socotra Sanctuary",
+          "weight": 39.98
+        },
+        {
+          "id": "rtg:sporewood_towers",
+          "name": "Sporewood Towers",
+          "weight": 29.32
+        },
+        {
+          "id": "rtg:toadstool_commons",
+          "name": "Toadstool Commons",
+          "weight": 29.78
+        }
+      ],
+      "minecraft:snowy_plains": [
+        {
+          "id": "rtg:snowy_plains",
+          "name": "Snowy Plains",
           "weight": 1.0
         }
       ],
@@ -423,68 +216,54 @@
           "weight": 33.0
         }
       ],
-      "minecraft:snowy_beach": [
+      "minecraft:badlands": [
         {
-          "id": "rtg:snowy_beach",
-          "name": "Snowy Beach",
+          "id": "rtg:cactus_barrens",
+          "name": "Cactus Barrens",
+          "weight": 100.0
+        }
+      ],
+      "minecraft:deep_dark": [
+        {
+          "id": "rtg:deep_dark",
+          "name": "Deep Dark",
           "weight": 1.0
         }
       ],
-      "minecraft:snowy_plains": [
+      "minecraft:lush_caves": [
         {
-          "id": "rtg:snowy_plains",
-          "name": "Snowy Plains",
+          "id": "rtg:lush_caves",
+          "name": "Lush Caves",
           "weight": 1.0
         }
       ],
-      "minecraft:snowy_slopes": [
+      "minecraft:old_growth_birch_forest": [
         {
-          "id": "rtg:snowy_slopes",
-          "name": "Snowy Slopes",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:snowy_taiga": [
-        {
-          "id": "rtg:winter_woodland",
-          "name": "Winter Woodland",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:snowbound_spires",
-          "name": "Snowbound Spires",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:frostfell_pines",
-          "name": "Frostfell Pines",
-          "weight": 33.0
-        }
-      ],
-      "minecraft:sparse_jungle": [
-        {
-          "id": "rtg:emerald_parkland",
-          "name": "Emerald Parkland",
+          "id": "rtg:birch_cathedral",
+          "name": "Birch Cathedral",
           "weight": 50.0
         },
         {
-          "id": "rtg:tangled_fringe",
-          "name": "Tangled Fringe",
+          "id": "rtg:birch_wildwood",
+          "name": "Birch Wildwood",
           "weight": 50.0
         }
       ],
-      "minecraft:stony_peaks": [
+      "minecraft:jungle": [
         {
-          "id": "rtg:stony_peaks",
-          "name": "Stony Peaks",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:stony_shore": [
+          "id": "rtg:rainforest_giants",
+          "name": "Rainforest Giants",
+          "weight": 33.0
+        },
         {
-          "id": "rtg:stony_shore",
-          "name": "Stony Shore",
-          "weight": 1.0
+          "id": "rtg:emerald_cathedral",
+          "name": "Emerald Cathedral",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:tangled_wildwood",
+          "name": "Tangled Wildwood",
+          "weight": 33.0
         }
       ],
       "minecraft:sulfur_caves": [
@@ -492,6 +271,37 @@
           "id": "rtg:sulfur_caves",
           "name": "Sulfur Caves",
           "weight": 1.0
+        }
+      ],
+      "minecraft:ice_spikes": [
+        {
+          "id": "rtg:ice_spikes",
+          "name": "Ice Spikes",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:forest": [
+        {
+          "id": "rtg:elderwood",
+          "name": "Elderwood",
+          "weight": 10.02
+        },
+        {
+          "id": "rtg:young_woodland",
+          "name": "Young Woodland",
+          "weight": 8.09
+        }
+      ],
+      "minecraft:grove": [
+        {
+          "id": "rtg:alpine_shelter",
+          "name": "Alpine Shelter",
+          "weight": 50.0
+        },
+        {
+          "id": "rtg:weathered_heights",
+          "name": "Weathered Heights",
+          "weight": 50.0
         }
       ],
       "minecraft:sunflower_plains": [
@@ -504,6 +314,123 @@
           "id": "rtg:sunflower_commons",
           "name": "Sunflower Commons",
           "weight": 50.0
+        }
+      ],
+      "minecraft:snowy_beach": [
+        {
+          "id": "rtg:snowy_beach",
+          "name": "Snowy Beach",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:cherry_grove": [
+        {
+          "id": "rtg:petalwood_grove",
+          "name": "Petalwood Grove",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:blossom_bowers",
+          "name": "Blossom Bowers",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:sakura_meadows",
+          "name": "Sakura Meadows",
+          "weight": 33.0
+        }
+      ],
+      "minecraft:desert": [
+        {
+          "id": "rtg:sunbaked_sands",
+          "name": "Sunbaked Sands",
+          "weight": 64.25
+        },
+        {
+          "id": "rtg:cactus_gardens",
+          "name": "Cactus Gardens",
+          "weight": 35.29
+        }
+      ],
+      "minecraft:eroded_badlands": [
+        {
+          "id": "rtg:eroded_badlands",
+          "name": "Eroded Badlands",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:deep_lukewarm_ocean": [
+        {
+          "id": "rtg:deep_lukewarm_ocean",
+          "name": "Deep Lukewarm Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:frozen_river": [
+        {
+          "id": "rtg:frozen_river",
+          "name": "Frozen River",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:mangrove_swamp": [
+        {
+          "id": "rtg:rootbound_thicket",
+          "name": "Rootbound Thicket",
+          "weight": 50.0
+        },
+        {
+          "id": "rtg:tidal_glades",
+          "name": "Tidal Glades",
+          "weight": 50.0
+        }
+      ],
+      "minecraft:old_growth_pine_taiga": [
+        {
+          "id": "rtg:ancient_conifer_grove",
+          "name": "Ancient Conifer Grove",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:pine_colonnade",
+          "name": "Pine Colonnade",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:pine_wildwood",
+          "name": "Pine Wildwood",
+          "weight": 33.0
+        }
+      ],
+      "minecraft:river": [
+        {
+          "id": "rtg:river",
+          "name": "River",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:flower_forest": [
+        {
+          "id": "rtg:rainbow_woodland",
+          "name": "Rainbow Woodland",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:blossom_glades",
+          "name": "Blossom Glades",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:wildflower_woodland",
+          "name": "Wildflower Woodland",
+          "weight": 33.0
+        }
+      ],
+      "minecraft:stony_peaks": [
+        {
+          "id": "rtg:stony_peaks",
+          "name": "Stony Peaks",
+          "weight": 1.0
         }
       ],
       "minecraft:swamp": [
@@ -523,34 +450,10 @@
           "weight": 29.96
         }
       ],
-      "minecraft:taiga": [
+      "minecraft:deep_frozen_ocean": [
         {
-          "id": "rtg:northern_timberland",
-          "name": "Northern Timberland",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:spruce_glades",
-          "name": "Spruce Glades",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:mossy_taiga",
-          "name": "Mossy Taiga",
-          "weight": 33.0
-        }
-      ],
-      "minecraft:warm_ocean": [
-        {
-          "id": "rtg:warm_ocean",
-          "name": "Warm Ocean",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:windswept_forest": [
-        {
-          "id": "rtg:windswept_forest",
-          "name": "Windswept Forest",
+          "id": "rtg:deep_frozen_ocean",
+          "name": "Deep Frozen Ocean",
           "weight": 1.0
         }
       ],
@@ -558,30 +461,6 @@
         {
           "id": "rtg:cairngorms",
           "name": "Cairngorms",
-          "weight": 1.0
-        }
-      ],
-      "minecraft:windswept_hills": [
-        {
-          "id": "rtg:highland_pine_pastures",
-          "name": "Highland Pine Pastures",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:weathered_pine_heights",
-          "name": "Weathered Pine Heights",
-          "weight": 33.0
-        },
-        {
-          "id": "rtg:boulder_heath",
-          "name": "Boulder Heath",
-          "weight": 33.0
-        }
-      ],
-      "minecraft:windswept_savanna": [
-        {
-          "id": "rtg:savanna_escarpment",
-          "name": "Savanna Escarpment",
           "weight": 1.0
         }
       ],
@@ -595,6 +474,127 @@
           "id": "rtg:relic_oaklands",
           "name": "Relic Oaklands",
           "weight": 50.0
+        }
+      ],
+      "minecraft:dripstone_caves": [
+        {
+          "id": "rtg:dripstone_caves",
+          "name": "Dripstone Caves",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:dark_forest": [
+        {
+          "id": "rtg:dreadwood",
+          "name": "Dreadwood",
+          "weight": 14.98
+        },
+        {
+          "id": "rtg:mossbound_woodland",
+          "name": "Mossbound Woodland",
+          "weight": 54.69
+        },
+        {
+          "id": "rtg:mushroom_hollows",
+          "name": "Mushroom Hollows",
+          "weight": 29.96
+        }
+      ],
+      "minecraft:deep_cold_ocean": [
+        {
+          "id": "rtg:deep_cold_ocean",
+          "name": "Deep Cold Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:warm_ocean": [
+        {
+          "id": "rtg:warm_ocean",
+          "name": "Warm Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:deep_ocean": [
+        {
+          "id": "rtg:deep_ocean",
+          "name": "Deep Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:windswept_hills": [
+        {
+          "id": "rtg:highland_pine_pastures",
+          "name": "Highland Pine Pastures",
+          "weight": 50.0
+        },
+        {
+          "id": "rtg:weathered_pine_heights",
+          "name": "Weathered Pine Heights",
+          "weight": 30.0
+        },
+        {
+          "id": "rtg:boulder_heath",
+          "name": "Boulder Heath",
+          "weight": 20.0
+        }
+      ],
+      "minecraft:snowy_taiga": [
+        {
+          "id": "rtg:winter_woodland",
+          "name": "Winter Woodland",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:snowbound_spires",
+          "name": "Snowbound Spires",
+          "weight": 33.0
+        },
+        {
+          "id": "rtg:frostfell_pines",
+          "name": "Frostfell Pines",
+          "weight": 33.0
+        }
+      ],
+      "minecraft:windswept_forest": [
+        {
+          "id": "rtg:windswept_forest",
+          "name": "Windswept Forest",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:beach": [
+        {
+          "id": "rtg:sandy_beach",
+          "name": "Sandy Beach",
+          "weight": 50.0
+        }
+      ],
+      "minecraft:cold_ocean": [
+        {
+          "id": "rtg:cold_ocean",
+          "name": "Cold Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:jagged_peaks": [
+        {
+          "id": "rtg:jagged_peaks",
+          "name": "Jagged Peaks",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:frozen_ocean": [
+        {
+          "id": "rtg:frozen_ocean",
+          "name": "Frozen Ocean",
+          "weight": 1.0
+        }
+      ],
+      "minecraft:lukewarm_ocean": [
+        {
+          "id": "rtg:lukewarm_ocean",
+          "name": "Lukewarm Ocean",
+          "weight": 1.0
         }
       ]
     }

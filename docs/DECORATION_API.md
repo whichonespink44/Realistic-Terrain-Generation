@@ -71,7 +71,7 @@ this workflow:
 4. Open an RTG world with the addon and definition pack enabled.
 
 The [rock pile definition pack](../examples/packs/rock-piles/data/rtg_example/rtg/definitions/example.json)
-edits Forest's base recipe. Original Forest inherits the rock piles. Young Woodland keeps its own
+edits Forest's base recipe. Elderwood inherits the rock piles. Young Woodland keeps its own
 brush list. The pack adds the following brush.
 
 ```json
@@ -331,7 +331,7 @@ Weights are finite relative values from 0 to 1000000 in data, with zero excludin
 least one positive weight required. Workbench uses a practical 0-100 slider. Reordering variants
 or renaming display labels leaves ownership unchanged. Changing an ID can reorder the weighted
 choices and reseed decoration placement. Keep IDs stable once published. For example, Forest
-uses `rtg:original_forest` and `rtg:young_woodland`. The first inherits the base and the second
+uses `rtg:elderwood` and `rtg:young_woodland`. The first inherits the base and the second
 has a saved recipe at `/biomes/minecraft:forest/variants/@rtg:young_woodland`.
 
 Change weights and display names in the regional definition. Keep the IDs in both definitions

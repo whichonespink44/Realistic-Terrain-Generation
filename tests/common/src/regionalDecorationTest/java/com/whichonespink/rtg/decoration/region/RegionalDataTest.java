@@ -46,19 +46,19 @@ final class RegionalDataTest {
             check(RecipeBook.GSON.toJsonTree(fixture).equals(json), "Bundled recipe JSON preserved: " + resource);
             BiomeRecipe forest = fixture.recipe("minecraft:forest");
             var original = forest.brushes();
-            check(!original.isEmpty() && forest.savedVariant("rtg:original_forest") == null, "Forest base promoted");
-            var inherited = forest.brushesFor("rtg:original_forest");
-            var overridden = forest.inherit("rtg:original_forest", false);
+            check(!original.isEmpty() && forest.savedVariant("rtg:elderwood") == null, "Forest base promoted");
+            var inherited = forest.brushesFor("rtg:elderwood");
+            var overridden = forest.inherit("rtg:elderwood", false);
             var changed = overridden.brushes(List.of());
-            check(changed.brushesFor("rtg:original_forest").equals(inherited), "Override independent from base edits");
-            var dormant = changed.inherit("rtg:original_forest", true);
+            check(changed.brushesFor("rtg:elderwood").equals(inherited), "Override independent from base edits");
+            var dormant = changed.inherit("rtg:elderwood", true);
             var loaded = RecipeBook.GSON.fromJson(RecipeBook.GSON.toJson(dormant), BiomeRecipe.class);
-            check(loaded.brushesFor("rtg:original_forest").isEmpty(), "Dormant data excluded after reload");
-            check(loaded.inherit("rtg:original_forest", false).brushesFor("rtg:original_forest").equals(original),
+            check(loaded.brushesFor("rtg:elderwood").isEmpty(), "Dormant data excluded after reload");
+            check(loaded.inherit("rtg:elderwood", false).brushesFor("rtg:elderwood").equals(original),
                 "Restored saved override after reload");
-            var empty = forest.save(new DecorationVariant("rtg:original_forest", List.of()));
-            check(empty.brushesFor("rtg:original_forest").isEmpty(), "Empty override suppresses base");
-            check(empty.inherit("rtg:original_forest", true).brushesFor("rtg:original_forest").equals(original),
+            var empty = forest.save(new DecorationVariant("rtg:elderwood", List.of()));
+            check(empty.brushesFor("rtg:elderwood").isEmpty(), "Empty override suppresses base");
+            check(empty.inherit("rtg:elderwood", true).brushesFor("rtg:elderwood").equals(original),
                 "Base remains available after empty override");
             check(forest.variants(List.of()).brushes().equals(original), "Removing variants preserves base");
         }

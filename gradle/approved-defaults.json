@@ -1,10 +1,10 @@
 {
   "files": {
-    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "33262a02b6a930d41da5238a264b71c6dc349744c4b916ebd754c8ef8246618a",
+    "common/src/main/resources/data/rtg/baseline_v1/approved_settings.json": "78f9c18049e9a61ae643d1d22a1804d183af4435bb76d2ecb5b0e6398ddeb5ff",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/decoration_recipe.json": "20ac31ea787da5c3981b8b5391da31ed2d32896a76e624889d44ad0d30440c41",
     "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/grass_colour_variation.json": "0cf4d2cd19eff457d19105560a47df6d88b0797b9b67557fea08294c3c6981ea",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/regional_biomes.json": "b15fdac5d1e1c2ae02f6e629e03232d73771086d2e3c500c4e5a43e0946316b6",
-    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "fca9a646e273de85411282504dd47e5cfe18ea7c03e03f22d0efa21606806a64",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/regional_biomes.json": "4108e7d991d95d39b97788e0ee5cf9c9c23dd8c24a3fc6cb0e56571a089fc4f2",
+    "common/src/main/resources/data/rtg/worldgen/configured_feature/baseline_v1/surface_rules.json": "e26e58bdbbbe21bc16f74b573f10f81d51aee90957a2a48bf18dc6ed436c745e",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/entrances.json": "850a316906d56ad6ee0677a352063fbd914d60048d38578a84b27afdeba005e3",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/noodle.json": "7b16ef0ed85406170ddcc89d45fcf0500e6cb5c0ac7b94d541e350c7a365dee7",
     "common/src/main/resources/data/rtg/worldgen/density_function/baseline_v1/terrain/base/caves/pillars.json": "24ce67322f2d163fe3f8b6cb9c88b08cfa47f7524c1012566b1b0ce01ba12c90",
