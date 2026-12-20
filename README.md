@@ -10,11 +10,11 @@ RTG uses existing biomes and blocks. It doesn't add new blocks, items or mobs, a
 
 Playing an older Minecraft version? See [Legacy RTG](#legacy-rtg) for **1.7.10, 1.8.9, 1.10.2 and 1.12.2**. Their downloads, dependencies and installation instructions differ from modern RTG.
 
-## Alpha status
+## Beta testing
 
-The current development version is **8.0.0-alpha.3**. Terrain, biome placement, surfaces, decorations and configuration are implemented, but the landscapes and their settings are still being refined.
+**8.0.0-beta.1** is the first beta build for Minecraft 26.2. For testing, create a new world with the RTG preset.
 
-World generation may change between alpha builds. Use new worlds for testing and keep backups of worlds you want to keep. Updating RTG doesn't regenerate existing chunks, so generation changes can produce visible boundaries where new terrain meets old terrain.
+Back up any worlds you want to keep before updating. Existing chunks keep their terrain, surfaces and vegetation. Newly generated chunks can look different, particularly along the edges of areas explored in Alpha.
 
 Forest and Windswept Hills now have regional ground treatments. For example, Young Woodland
 can have patches of rooted dirt while Elderwood retains the podzol patches from Forest. Both are still
@@ -24,25 +24,32 @@ large these areas are and how widely they blend.
 Pack authors upgrading from earlier alphas should [review the new definition paths](docs/DEFINITION_LAYERING.md#regional-surfaces)
 before loading a world. Older variant IDs and embedded region definitions have no automatic migration.
 
+## Updating a world
+
+Starting with the first stable 8.x release, patch updates preserve world generation under
+matching conditions. A change to the major or minor number can introduce visible boundaries
+between old and new chunks. A world can still load successfully even if generation changes.
+For Minecraft upgrades, check the tested version pair in the release notes.
+See [RTG versioning and world compatibility](docs/VERSIONING.md) for examples and limits.
+
 ## Requirements
 
 Use **Minecraft 26.2** and **Java 25**. Choose one loader and install the corresponding RTG and PinkLib builds.
 
-| Loader | Required mods and loader version |
+| Loader | Recommended Beta test setup |
 | --- | --- |
-| Fabric | Fabric Loader 0.19.3 or newer, Fabric API for Minecraft 26.2, and PinkLib 0.3.1 or newer for Minecraft 26.2 and Fabric. |
-| NeoForge | NeoForge 26.2.0.90 or newer for Minecraft 26.2, and PinkLib 0.3.1 or newer for Minecraft 26.2 and NeoForge. |
-| Forge | Forge 26.2-65.1.3 or newer for Minecraft 26.2, and PinkLib 0.3.1 or newer for Minecraft 26.2 and Forge. |
+| Fabric | Fabric Loader 0.19.3 or newer, Fabric API for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and Fabric. |
+| NeoForge | NeoForge 26.2.0.90 or newer for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and NeoForge. |
+| Forge | Forge 26.2-65.1.3 or newer for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and Forge. |
 
-This development build was tested with PinkLib 0.3.2 for Minecraft 26.2.
 PinkLib is a separate required download on all three loaders. Fabric API is required only on Fabric. Don't install multiple RTG loader builds in the same instance.
 
-The current JAR names are:
+Choose the JAR for your loader.
 
 ```text
-RTG-26.2-8.0.0-alpha.3-fabric.jar
-RTG-26.2-8.0.0-alpha.3-neoforge.jar
-RTG-26.2-8.0.0-alpha.3-forge.jar
+RTG-26.2-8.0.0-beta.1-fabric.jar
+RTG-26.2-8.0.0-beta.1-neoforge.jar
+RTG-26.2-8.0.0-beta.1-forge.jar
 ```
 
 Modern Forge builds target Minecraft 26.2. The older Forge releases are listed under Legacy RTG.
@@ -130,6 +137,7 @@ RTG stores its settings under `config/rtg`:
 | `worldgen.json5` | World-creation defaults, generation policies and biome exclusions. |
 | `biome-colours.json5` | Local colour preferences on a client, or server colour preferences on a dedicated server. |
 | `client.json5` | Client rendering and diagnostic preferences. |
+| `performance.json5` | [Terrain preparation](docs/CONFIGURATION.md#terrain-preparation) for all RTG worlds on this installation. |
 
 The files include explanations of their settings. Stop the game or server before editing startup settings directly, and keep a backup of configurations you want to preserve. Dedicated-server colour changes require a restart and are sent when players connect.
 
@@ -137,7 +145,9 @@ In multiplayer, the server controls world generation. Editing your client's conf
 
 ## Performance
 
-RTG's normal performance optimisations are enabled by default. No special JVM arguments are needed to enable them.
+RTG uses Aggressive terrain preparation by default. No special JVM arguments are needed.
+If another mod's biome changes seem to be missing, try the [compatibility settings](docs/CONFIGURATION.md#terrain-preparation)
+and include the mode you tested in your report.
 
 Generating new chunks takes more work than travelling through existing terrain. If exploration causes stalls, try reducing render distance or the server's view distance. Pre-generating an area can reduce generation work during later play.
 

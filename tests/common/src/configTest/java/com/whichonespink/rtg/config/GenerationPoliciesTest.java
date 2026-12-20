@@ -3,6 +3,7 @@ package com.whichonespink.rtg.config;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 
 import com.google.gson.JsonObject;
 
@@ -28,6 +29,7 @@ public final class GenerationPoliciesTest {
 
         require(GenerationPreset.identify(friendly) == GenerationPreset.GAMEPLAY_FRIENDLY, "Friendly identity");
         require(GenerationPreset.identify(director) == GenerationPreset.DIRECTORS_CUT, "Director identity");
+        verifyRegionalIndependence(directory, friendly, director);
         JsonObject changed = friendly.toJson();
         changed.getAsJsonObject("features").addProperty("suppress_sand_disks", false);
         GenerationPolicies custom = GenerationPolicies.fromJson(changed);
@@ -97,6 +99,34 @@ public final class GenerationPoliciesTest {
             require(rejected, "Reject invalid saved choices");
             require(Files.readString(file).equals(text), "Never overwrite invalid saved choices");
         }
+    }
+
+    private static void verifyRegionalIndependence(Path directory, GenerationPolicies friendly,
+                                                   GenerationPolicies director) throws IOException {
+
+        RegionalSettings regions = new RegionalSettings(2, .3, Map.of(
+            "minecraft:forest", new RegionalSettings.Override(null, .35),
+            "minecraft:plains", new RegionalSettings.Override(.5, null)));
+        JsonObject values = friendly.toJson();
+        values.add("regional_biomes", regions.toJson());
+        GenerationPolicies initial = GenerationPolicies.fromJson(values);
+        require(!initial.equals(friendly), "Regional edits remain detectable");
+        require(GenerationPreset.identify(initial) == GenerationPreset.GAMEPLAY_FRIENDLY, "Regional friendly identity");
+
+        GenerationPolicies switched = GenerationPreset.DIRECTORS_CUT.applyTo(initial);
+        JsonObject expected = director.toJson();
+        expected.add("regional_biomes", regions.toJson());
+        require(switched.equals(GenerationPolicies.fromJson(expected)), "Only restrictions change");
+        require(GenerationPreset.identify(switched) == GenerationPreset.DIRECTORS_CUT, "Regional director identity");
+
+        Path world = directory.resolve("regional-preset");
+        WorldGenerationFile.load(world, friendly).save(switched);
+        GenerationPolicies saved = WorldGenerationFile.load(world, friendly).policies();
+        require(saved.equals(switched), "Regional overrides survive save and reopen");
+        expected.getAsJsonObject("features").addProperty("suppress_sand_disks", false);
+        GenerationPolicies custom = GenerationPolicies.fromJson(expected);
+        require(GenerationPreset.identify(custom) == GenerationPreset.CUSTOM, "Custom restrictions with regions");
+        require(GenerationPreset.GAMEPLAY_FRIENDLY.applyTo(custom).equals(initial), "Restore friendly with overrides");
     }
 
     private static void require(boolean condition, String message) {

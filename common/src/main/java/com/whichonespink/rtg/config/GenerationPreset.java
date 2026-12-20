@@ -17,13 +17,21 @@ public enum GenerationPreset {
         };
     }
 
+    public GenerationPolicies applyTo(GenerationPolicies current) {
+
+        GenerationPolicies preset = policies();
+        return new GenerationPolicies(preset.suppressAzaleaTreeGen(), preset.suppressAzaleaMarker(),
+            preset.features(), preset.structures(), preset.exposure(), preset.protectSurfaceFromRavines(),
+            current.regionalBiomes());
+    }
+
     public static GenerationPreset identify(GenerationPolicies policies) {
 
-        if (GenerationPolicies.gameplayFriendly().equals(policies)) {
+        if (GAMEPLAY_FRIENDLY.applyTo(policies).equals(policies)) {
             return GAMEPLAY_FRIENDLY;
         }
 
-        if (GenerationPolicies.directorsCut().equals(policies)) {
+        if (DIRECTORS_CUT.applyTo(policies).equals(policies)) {
             return DIRECTORS_CUT;
         }
 

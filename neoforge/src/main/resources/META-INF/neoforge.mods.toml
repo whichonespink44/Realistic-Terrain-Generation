@@ -22,7 +22,7 @@ side="BOTH"
 [[dependencies.rtg]]
 modId="pinklib"
 type="required"
-versionRange="[0.3.0,)"
+versionRange="[0.3.2,)"
 side="BOTH"
 
 [[mixins]]

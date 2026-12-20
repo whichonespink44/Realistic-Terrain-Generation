@@ -1,6 +1,6 @@
 {
   "files": {
-    "DEFINITION_REFERENCE.md": "b1ae1828422046bc8dced79432d0c7568dcb340a203630581fc0ab4940b197a3",
+    "DEFINITION_REFERENCE.md": "0ad2c3dd66052906d1c5744c83e196d8eb3bf3a1bd11023a0767dc25034ee6f6",
     "colours/settings.json": "6d90e92be62b3668c95e175e378c41d67c5cbcbe848b348d972ffbf4eea69d38",
     "decoration/settings.json": "fb3f3bfe157e3ffa5685da1dbbb4bd04cd85295c75d2c7135c8d551b9fb5231a",
     "integrations/biomesoplenty/placement/beach_hosts.json": "c93d64e0ed1ae3170050932b3030797cb19a162db661f2144d8bd78879557fa9",
@@ -695,6 +695,6 @@
     "tools/definition-reference/src/main/resources/META-INF/services/com.whichonespink.rtg.platform.ContributorDiscovery": "68f84d48799cd289dfe6b779bc9804632ef16579060a7ff9281c9ba63a46da27"
   },
   "minecraftVersion": "26.2",
-  "rtgVersion": "8.0.0-alpha.3",
+  "rtgVersion": "8.0.0-beta.1",
   "scope": "shipped defaults and explicit RTG BOP placement contribution"
 }

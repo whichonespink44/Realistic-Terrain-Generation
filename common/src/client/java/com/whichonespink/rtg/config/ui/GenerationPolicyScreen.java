@@ -347,13 +347,13 @@ public final class GenerationPolicyScreen extends AdminScreen implements ConfigP
 
     private void gameplay(Button button) {
 
-        draft = GenerationPolicies.gameplayFriendly();
+        draft = GenerationPreset.GAMEPLAY_FRIENDLY.applyTo(draft);
         rebuildWidgets();
     }
 
     private void director(Button button) {
 
-        draft = GenerationPolicies.directorsCut();
+        draft = GenerationPreset.DIRECTORS_CUT.applyTo(draft);
         rebuildWidgets();
     }
 

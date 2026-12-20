@@ -27,6 +27,7 @@ import com.whichonespink.rtg.api.creation.CreationSettingsExtension;
 import com.whichonespink.rtg.client.gui.AdminScrollbar;
 import com.whichonespink.rtg.config.CreationSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
+import com.whichonespink.rtg.config.GenerationPreset;
 import com.whichonespink.rtg.config.ui.ConfigPanel;
 import com.whichonespink.rtg.config.ui.ConfigScreen;
 import com.whichonespink.rtg.config.ui.GenerationPolicyScreen;
@@ -51,6 +52,7 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
     private final double[] values = new double[4];
     private boolean undergroundRivers;
     private GenerationPolicies generation;
+    private GenerationPreset selectedPreset;
     private final List<AbstractWidget> content = new ArrayList<>();
     private final List<Integer> positions = new ArrayList<>();
     private final AdminScrollbar scrollbar = new AdminScrollbar();
@@ -65,7 +67,7 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
 
         super(Component.translatable("rtg.creation.title"));
         this.parent = parent;
-        generation = ((CreationSelection) parent).rtg$generation();
+        generation(((CreationSelection) parent).rtg$generation());
         addons.putAll(((CreationSelection) parent).rtg$addons());
         set(((CreationSelection) parent).rtg$creation());
     }
@@ -105,8 +107,8 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
             font.split(Component.translatable("rtg.creation.gameplay_description"), columnWidth - 16).size(),
             font.split(Component.translatable("rtg.creation.director_description"), columnWidth - 16).size());
         cardHeight = 34 + lines * (font.lineHeight + 2);
-        addContent(new PresetButton(GenerationPolicies.gameplayFriendly(), left + 5, cardsY + 5));
-        addContent(new PresetButton(GenerationPolicies.directorsCut(), left + columnWidth + 15, cardsY + 5));
+        addContent(new PresetButton(GenerationPreset.GAMEPLAY_FRIENDLY, left + 5, cardsY + 5));
+        addContent(new PresetButton(GenerationPreset.DIRECTORS_CUT, left + columnWidth + 15, cardsY + 5));
         customY = cardsY + cardHeight + SECTION_GAP - 14;
         int customiseY = customY + font.lineHeight + SECTION_GAP;
         addContent(Button.builder(Component.translatable("rtg.creation.customise"), this::presets)
@@ -205,19 +207,19 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
 
     private final class PresetButton extends Button {
 
-        private final GenerationPolicies policies;
+        private final GenerationPreset preset;
 
-        private PresetButton(GenerationPolicies policies, int x, int y) {
+        private PresetButton(GenerationPreset preset, int x, int y) {
 
-            super(x, y, columnWidth - 10, 20, GenerationPolicyScreen.presetName(policies),
+            super(x, y, columnWidth - 10, 20, GenerationPolicyScreen.presetName(preset.policies()),
                 CreationSettingsScreen.this::selectPreset, DEFAULT_NARRATION);
-            this.policies = policies;
+            this.preset = preset;
         }
 
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 
-            boolean selected = policies.equals(generation);
+            boolean selected = preset == selectedPreset;
             int background = selected ? 0xff303030 : 0xff666666;
             int border = selected ? 0xffa8c48b : 0xff999999;
             if (isHoveredOrFocused()) {
@@ -232,7 +234,7 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
 
     private void selectPreset(Button button) {
 
-        generation = ((PresetButton) button).policies;
+        generation(((PresetButton) button).preset.applyTo(generation));
     }
 
     private final class OpenSection implements Button.OnPress {
@@ -285,6 +287,7 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
     private void generation(GenerationPolicies policies) {
 
         generation = policies;
+        selectedPreset = GenerationPreset.identify(policies);
     }
 
     private void reset(Button button) {
@@ -322,11 +325,10 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
         int offset = scrollbar.value();
         graphics.centeredText(font, Component.translatable("rtg.generation.creation"), width / 2, generationY - offset,
             0xffffffff);
-        renderCard(graphics, left, "rtg.creation.gameplay_description", GenerationPolicies.gameplayFriendly());
+        renderCard(graphics, left, "rtg.creation.gameplay_description", GenerationPreset.GAMEPLAY_FRIENDLY);
         renderCard(graphics, left + columnWidth + 10, "rtg.creation.director_description",
-            GenerationPolicies.directorsCut());
-        if (!generation.equals(GenerationPolicies.gameplayFriendly()) && !generation.equals(
-            GenerationPolicies.directorsCut())) {
+            GenerationPreset.DIRECTORS_CUT);
+        if (selectedPreset == GenerationPreset.CUSTOM) {
             graphics.centeredText(font, Component.translatable("rtg.creation.custom_settings"), width / 2,
                 customY - offset, 0xffffffff);
         }
@@ -336,10 +338,10 @@ public final class CreationSettingsScreen extends Screen implements ConfigPanel 
         graphics.centeredText(font, title, width / 2, 15, 0xffffffff);
     }
 
-    private void renderCard(GuiGraphicsExtractor graphics, int x, String description, GenerationPolicies policies) {
+    private void renderCard(GuiGraphicsExtractor graphics, int x, String description, GenerationPreset preset) {
 
         int y = cardsY - scrollbar.value();
-        graphics.outline(x, y, columnWidth, cardHeight, policies.equals(generation) ? 0xffa8c48b : 0xff777777);
+        graphics.outline(x, y, columnWidth, cardHeight, preset == selectedPreset ? 0xffa8c48b : 0xff777777);
         int textY = y + 30;
         for (var line : font.split(Component.translatable(description), columnWidth - 16)) {
             graphics.text(font, line, x + 8, textY, 0xffdddddd, false);
