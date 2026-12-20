@@ -102,6 +102,12 @@ public final class GenerationSettingsStore {
         EDITS.get(seed).current = value;
     }
 
+    public static synchronized GenerationSettings baseline(long seed) {
+
+        var state = EDITS.get(seed);
+        return state == null ? null : state.baseline;
+    }
+
     public static synchronized boolean changed(long seed, GenerationSettings value) {
 
         EditingState state = EDITS.get(seed);

@@ -1,6 +1,7 @@
 package com.whichonespink.rtg.definition;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -22,11 +23,13 @@ import com.whichonespink.rtg.decoration.brush.Brush;
 import com.whichonespink.rtg.decoration.brush.BrushRegistry;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.region.RegionalBook;
+import com.whichonespink.rtg.surface.RegionalSurfaces;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
 /**
- * Adapts the saved generation settings into terrain, surface, decoration and colour definition documents.
+ * Adapts the saved generation settings into terrain, surface, region, decoration and colour definition documents.
  *
  * <p>WorldDefinitions uses these documents as a baseline that contributions can change. Resolution rebuilds
  * GenerationSettings, validates supplied values and changed registry references, and preserves the baseline's
@@ -37,16 +40,19 @@ import com.whichonespink.rtg.terrain.TerrainCompilation;
  */
 public final class AuthoringDefinitions implements DefinitionResolver.Normalizer {
 
-    private static final Set<String> DOMAINS = Set.of("terrain", "surface", "decoration", "colours");
+    private static final Set<String> DOMAINS = Set.of("terrain", "surface", "regions", "decoration", "colours");
     private final GenerationSettings baseline;
     private final RegistryAccess registries;
     private final Map<DefinitionKey, JsonObject> documents;
+    private RegionalBook compiledRegions;
+    private SurfaceBook compiledBook;
+    private RegionalSurfaces compiledSurfaces;
     private JsonObject compiledGraph;
     private TerrainCompilation compilation;
     private final boolean creationChanged;
     private final boolean protectCaveEntrances;
 
-    public record Resolved(GenerationSettings tuning, TerrainCompilation compilation) {
+    public record Resolved(GenerationSettings tuning, TerrainCompilation compilation, RegionalSurfaces surfaces) {
 
     }
 
@@ -104,6 +110,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         CoastalSurfaceDefinitions.split(terrain, surface);
         var result = new TreeMap<DefinitionKey, JsonObject>();
         result.put(key("surface"), surface);
+        result.put(key("regions"), terrain.remove("regions").getAsJsonObject());
         result.put(key("decoration"), terrain.remove("decorations").getAsJsonObject());
         result.put(key("colours"), terrain.remove("colours").getAsJsonObject());
         result.put(key("terrain"), terrain);
@@ -153,6 +160,7 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             terrain.add("surface", surface);
+            terrain.add("regions", document(view, "regions"));
             terrain.add("decorations", document(view, "decoration"));
             terrain.add("colours", document(view, "colours"));
 
@@ -174,24 +182,23 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             }
 
             for (var entry : tuning.decorations().biomes().entrySet()) {
+                var original = baseline.decorations().recipe(entry.getKey());
+                validateBrushes(entry.getValue().brushes(), original.brushes());
                 for (var variant : entry.getValue().variants()) {
-                    for (var brush : variant.brushes()) {
-                        if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
-                            throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
-                        }
-
-                        if (brush.custom() != null) {
-                            brush.custom().validate(registries);
-                        }
-
-                        if (!baseline.decorations().recipe(entry.getKey()).brushes().contains(brush)) {
-                            validateBrush(brush);
-                        }
-                    }
+                    validateBrushes(variant.brushes(), original.brushesFor(variant.id()));
                 }
             }
 
-            var graph = graph(normalized, tuning.surface().ground());
+            var book = tuning.surface().ground();
+            if (!book.equals(compiledBook) || !tuning.regions().equals(compiledRegions)) {
+                var surfaces = RegionalSurfaces.compile(book, tuning.regions());
+                validateOverrides(book, tuning.regions());
+                compiledSurfaces = surfaces;
+                compiledBook = book;
+                compiledRegions = tuning.regions();
+            }
+
+            var graph = graph(normalized, book);
 
             if (!graph.equals(compiledGraph)) {
                 var prepared = TerrainCompilation.compile(registries, tuning, protectCaveEntrances);
@@ -199,10 +206,27 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
                 compiledGraph = graph;
             }
 
-            return new Resolved(tuning, compilation);
+            return new Resolved(tuning, compilation, compiledSurfaces);
         }
         catch (IOException | RuntimeException exception) {
             throw new IllegalArgumentException("Invalid authoring definitions: " + exception.getMessage(), exception);
+        }
+    }
+
+    private void validateBrushes(List<Brush> brushes, List<Brush> original) {
+
+        for (var brush : brushes) {
+            if (BrushRegistry.get(brush.type()) == null && brush.custom() == null) {
+                throw new IllegalArgumentException("Unknown decoration brush " + brush.type());
+            }
+
+            if (brush.custom() != null) {
+                brush.custom().validate(registries);
+            }
+
+            if (!original.contains(brush)) {
+                validateBrush(brush);
+            }
         }
     }
 
@@ -211,9 +235,34 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         validateShape(brush.settings(), brush.normalizedSettings(), "brush/" + brush.id());
     }
 
+    private void validateOverrides(SurfaceBook book, RegionalBook regions) {
+
+        if (book.variants() == null) {
+            return;
+        }
+
+        for (String biome : book.variants().keySet()) {
+            for (var variant : regions.variants(biome)) {
+                var override = book.variants(biome).get(variant.id());
+                if (override == null) {
+                    continue;
+                }
+
+                for (var entry : override.settings().entrySet()) {
+                    if (entry.getValue().active()) {
+                        String key = entry.getKey();
+                        String path = "surface/ground/variants/" + biome + "/" + variant.id() + "/";
+                        validateReferences(entry.getValue().value(), null, path + key.replace('.', '/'),
+                            key.substring(key.lastIndexOf('.') + 1));
+                    }
+                }
+            }
+        }
+    }
+
     private void validateReferences(JsonElement value, JsonElement previous, String path, String field) {
 
-        if (value.equals(previous)) {
+        if (value.equals(previous) || path.equals("surface/ground/variants")) {
             return;
         }
 
@@ -221,7 +270,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
             boolean biomeMap = Set.of("surface/ground/biomes",
                     "surface/ground/base", "surface/ground/features", "surface/ground/steppedSnow",
                     "surface/ground/initialSnow", "surface/ground/water/overrides",
-                    "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes")
+                    "surface/ground/water/policies", "surface/ground/water/bedOverrides", "decoration/biomes",
+                    "regions/biomes")
                 .contains(path);
             for (var entry : value.getAsJsonObject().entrySet()) {
                 var old = previous != null && previous.isJsonObject()
@@ -252,7 +302,8 @@ public final class AuthoringDefinitions implements DefinitionResolver.Normalizer
         }
         else if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
             && (Set.of("block", "top", "filler", "woodBlock", "foliageBlock", "materials", "ground").contains(field)
-            || (field.equals("blocks") && path.startsWith("surface/ground/initialSnow/"))
+            || (field.equals("blocks") && (path.startsWith("surface/ground/initialSnow/")
+            || path.endsWith("/initialSnow/blocks")))
             || path.endsWith("/treatment/rock/base"))) {
             String id = value.getAsString();
             if (id.isEmpty()) {

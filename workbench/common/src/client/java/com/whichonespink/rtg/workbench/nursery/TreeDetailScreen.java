@@ -39,6 +39,9 @@ import com.whichonespink.rtg.decoration.feature.tree.helper.TreePalette;
 import com.whichonespink.rtg.decoration.feature.tree.settings.RootedTreeSettings;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.workbench.WorkbenchClient;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 import com.whichonespink.rtg.workbench.world.WorkbenchWorldAccess;
 import com.whichonespink.rtg.workbench.world.WorldRegeneration;
@@ -129,7 +132,8 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
             }
             catch (RuntimeException exception) {
                 screen.invalid.add(control);
-                screen.status = "Check " + control.label + " (" + screen.model.minimum(control) + " to " + screen.model.maximum(control) + ").";
+                screen.status = "Check " + control.label + " (" + screen.model.minimum(
+                    control) + " to " + screen.model.maximum(control) + ").";
             }
         }
     }
@@ -176,14 +180,16 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
 
         scroll.configure(width - 9, 32, Math.max(1, bottom - 32), Math.max(1, bottom - 32), y);
         position();
-        previewButton = addRenderableWidget(Button.builder(Component.literal("Preview"), this::preview)
-            .bounds(panelX, height - 48, panelWidth, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Back"), this::back).bounds(10, height - 26, 70, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Reset view"), this::resetView)
-            .bounds(86, height - 26, 90, 20).build());
+        previewButton = addRenderableWidget(
+            new WorkbenchButton(Component.literal("Preview"), this::preview, panelX, height - 48, panelWidth, 20));
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal("Back"), this::back, 10, height - 26, 70, 20));
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal("Reset view"), this::resetView, 86, height - 26, 90, 20));
         if (apply != null) {
-            applyButton = addRenderableWidget(Button.builder(Component.literal("Use these settings"), this::use)
-                .bounds(panelX, height - 26, panelWidth, 20).build());
+            applyButton = addRenderableWidget(
+                new WorkbenchButton(Component.literal("Use these settings"), this::use, panelX, height - 26, panelWidth,
+                    20));
         }
 
         if (capture == null && preparation == null && prepared == null) {
@@ -196,9 +202,11 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
         TreeType materialTree = model.variant().generator();
         if (!materialTree.nativeFeature()) {
             row("Palette: " + model.variant().palette(), this::openPalette);
-            row((materialTree.mushroom() ? "Stem: " : "Wood: ") + materialLabel(model.variant().woodBlock()), this::openWood);
+            row((materialTree.mushroom() ? "Stem: " : "Wood: ") + materialLabel(model.variant().woodBlock()),
+                this::openWood);
             if (materialTree.hasFoliage()) {
-                row((materialTree.mushroom() ? "Cap: " : "Leaves: ") + materialLabel(model.variant().foliageBlock()), this::openFoliage);
+                row((materialTree.mushroom() ? "Cap: " : "Leaves: ") + materialLabel(model.variant().foliageBlock()),
+                    this::openFoliage);
                 String part = materialTree.mushroom() ? "Cap: " : "Leaves: ";
                 row(part + (model.variant().leaves() ? "ON" : "OFF"), this::leaves);
             }
@@ -475,7 +483,7 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
 
         labels.add(new Label(label, y));
         y += 12;
-        var box = new EditBox(font, panelX, 32 + y, panelWidth - 8, 20, Component.literal(label));
+        var box = new WorkbenchField(font, panelX, 32 + y, panelWidth - 8, 20, Component.literal(label));
         box.setMaxLength(100);
         box.setValue(value);
         box.setResponder(changed);
@@ -486,7 +494,8 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
 
     private Button row(String label, Button.OnPress action) {
 
-        var button = Button.builder(Component.literal(label), action).bounds(panelX, 32 + y, panelWidth - 8, 20).build();
+        var button = new WorkbenchButton(Component.literal(label), action, panelX, 32 + y, panelWidth - 8,
+            20);
         button.setTooltip(Tooltip.create(Component.literal(label)));
         controls.add(new Placed(addRenderableWidget(button), y));
         y += 26;
@@ -573,7 +582,9 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
             release();
             models = minecraft.getModelManager().getBlockStateModelSet();
             capturedVariant = model.variant();
-            capture = server.submit(new Capture(server.overworld(), minecraft.player.blockPosition(), capturedVariant, capturedSampleSize, seed));
+            capture = server.submit(
+                new Capture(server.overworld(), minecraft.player.blockPosition(), capturedVariant, capturedSampleSize,
+                    seed));
             status = "Capturing specimen...";
             rebuildWidgets();
         }
@@ -818,8 +829,8 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
-        g.text(font, TreeNames.label(model.variant().generator()), 10, 12, 0xFFFFFFFF, false);
+        g.fill(0, 0, width, height, 0xFF141818);
+        WorkbenchText.heading(g, font, TreeNames.label(model.variant().generator()), 10, 12, panelX - 20, 0xFFB8DB85);
         int side = Math.max(1, Math.min(panelX - 16, height - 126));
         int x = (panelX - side) / 2;
         if (texture && !closed) {
@@ -828,11 +839,11 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
 
         int statusY = height - 60;
         int hintY = height - 88;
-        for (var line : font.split(Component.literal("Drag: rotate | right drag: pan | wheel: zoom"), panelX - 20)) {
-            g.text(font, line, 10, hintY, 0xFFB5C0AF, false);
+        for (var line : font.split(WorkbenchText.label("Drag: rotate | right drag: pan | wheel: zoom"), panelX - 20)) {
+            g.text(font, line, 10, hintY, 0xFFBBC6C3, false);
             hintY += 10;
         }
-        for (var line : font.split(Component.literal(footerMessage()), Math.max(20, panelX - 20))) {
+        for (var line : font.split(WorkbenchText.label(footerMessage()), Math.max(20, panelX - 20))) {
             g.text(font, line, 10, statusY, 0xFFFFFFFF, false);
             statusY += 10;
             if (statusY > height - 30) {
@@ -842,7 +853,8 @@ public final class TreeDetailScreen extends PinkScreen implements WorkbenchPanel
 
         g.enableScissor(panelX, 32, width, bottom);
         for (Label label : labels) {
-            g.text(font, label.text(), panelX, 32 + label.row() - scroll.value(), 0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.label(label.text()), panelX, 32 + label.row() - scroll.value(), 0xFFBBC6C3,
+                false);
         }
 
         g.disableScissor();

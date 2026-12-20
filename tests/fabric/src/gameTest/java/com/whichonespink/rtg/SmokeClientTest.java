@@ -56,6 +56,8 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class SmokeClientTest implements FabricClientGameTest {
 
+    private int expectedWater;
+
     public void runTest(ClientGameTestContext context) {
 
         String baselineOutput = System.getProperty("rtg.baseline.output");
@@ -128,6 +130,11 @@ public final class SmokeClientTest implements FabricClientGameTest {
                 require(addons.equals(source.addonCreation()), "Selected addon controls reach the world");
                 require(source.authoring().world().climateBreadth() == 1.25,
                     "Creation controls reach compiled authoring");
+                var water = source.authoring().colours().resolve("minecraft:plains", BiomeColourSettings.Field.WATER,
+                    BiomeColourSettings.STANDARD_WATER);
+                require(water.rgb() != null && water.rgb() != BiomeColourSettings.STANDARD_WATER,
+                    "The test world must supply a distinct Plains water colour");
+                expectedWater = water.rgb();
                 GenerationPolicyTest.run(server);
                 ExposurePolicyTest.run(server);
                 CustomDecorationTest.run(server);
@@ -136,7 +143,7 @@ public final class SmokeClientTest implements FabricClientGameTest {
                 require(chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, 8, 8) > w.getMinY(), "RTG produces solid terrain");
                 w.setBlock(marker, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3);
             });
-            context.runOnClient(SmokeClientTest::checkPalette);
+            context.runOnClient(this::checkPalette);
             ClientHooksTest.run(context);
             GenerationUiTest.run(context);
             context.runOnClient(ColourNetworkingTest::connected);
@@ -279,12 +286,12 @@ public final class SmokeClientTest implements FabricClientGameTest {
         Minecraft.getInstance().setScreenAndShow(null);
     }
 
-    private static void checkPalette(Minecraft client) {
+    private void checkPalette(Minecraft client) {
 
         var plains = client.getConnection().registryAccess().lookupOrThrow(Registries.BIOME)
             .getOrThrow(Biomes.PLAINS).value();
         int inherited = plains.getWaterColor();
-        require((inherited & 0xffffff) == 0x13234A, "Server authored water reaches client");
+        require((inherited & 0xffffff) == expectedWater, "Server authored water reaches client");
         require((BiomeColours.baseEffects(plains).waterColor() & 0xffffff) == 0x3F76E4,
             "Native biome effects remain available");
         writePalette("{global:{water:'#123456',grass_variation:{enabled:true,colour:'#abcdef',"

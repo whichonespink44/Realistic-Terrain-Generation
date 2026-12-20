@@ -20,6 +20,7 @@ import com.whichonespink.rtg.surface.TerrainConditions;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Mode;
 import com.whichonespink.rtg.surface.TerrestrialSurface.Target;
 import com.whichonespink.rtg.surface.water.WaterSurfaces;
+import com.whichonespink.rtg.workbench.editor.RegionalPatchScale;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 import com.whichonespink.rtg.workbench.editor.WorkbenchScreen;
 
@@ -45,12 +46,13 @@ public final class SurfaceEditor {
     private int basePicker;
     private String baseSearch = "";
     private final MixTerrainEditor terrainEditor;
+    private final SurfaceTarget target;
+    private final VariantSurfaceEditor variants;
     private final TerrestrialEditor terrestrial;
     private static final int PRIMARY = -1;
     private static final int ADD_MATERIAL = -2;
     private int paletteIndex = PRIMARY;
     private boolean rockMix;
-    private boolean copyMix;
     private int surfaceRule = -1;
     private boolean surfaceMaterials, surfaceGroundPicker;
     private String surfaceSearch = "";
@@ -60,16 +62,18 @@ public final class SurfaceEditor {
         this.session = session;
         this.view = view;
         terrainEditor = new MixTerrainEditor(view, this::currentTerrain, this::saveTerrain);
-        terrestrial = new TerrestrialEditor(session, view, this::currentRule, this::replaceMix);
-        biomeSurfaces = new BiomeSurfaceEditor(session, view);
+        target = new SurfaceTarget(session, view);
+        variants = new VariantSurfaceEditor(target, session, view);
+        terrestrial = new TerrestrialEditor(target, variants, view, this::currentRule, this::replaceMix);
+        biomeSurfaces = new BiomeSurfaceEditor(target, variants, view);
         cliffPalettes = new CliffPaletteEditor(session, view);
     }
 
     public void resetNavigation() {
 
+        variants.reset();
         terrainEditor.reset();
         paletteIndex = PRIMARY;
-        copyMix = false;
         biomeSurfaces.reset();
         terrestrial.reset();
         rockMix = false;
@@ -90,7 +94,8 @@ public final class SurfaceEditor {
 
     public String ruleRoute() {
 
-        return terrestrial.route() + "/" + rockMix + "/" + surfaceRule + "/" + copyMix + "/" + surfaceMaterials + "/" + surfaceGroundPicker + "/" + paletteIndex
+        return variants.route() + "/" + terrestrial.route() + "/" + rockMix + "/" + surfaceRule
+            + "/" + surfaceMaterials + "/" + surfaceGroundPicker + "/" + paletteIndex
             + "/" + editingCliffs + "/" + cliffPalettes.route() + "/" + biomeSurfaces.route();
     }
 
@@ -107,6 +112,7 @@ public final class SurfaceEditor {
             return;
         }
 
+        new RegionalPatchScale(session, view, null).build();
         view.heading("Inland water surfaces");
         view.row("River beds", () -> {
             waterEditor = 1;
@@ -166,7 +172,12 @@ public final class SurfaceEditor {
     private void noiseControls(SurfaceBook.Rule rule) {
 
         view.row("Selection: " + rule.selection(), this::cycleSelection);
-        view.note("Cutoffs are noise values. A detail strength of zero disables detail.");
+        String coverage = switch (rule.selection()) {
+            case BELOW -> "Raise the low cutoff for more coverage.";
+            case ABOVE -> "Lower the high cutoff for more coverage.";
+            case OUTSIDE -> "Move the cutoffs closer together for more coverage, further apart for less.";
+        };
+        view.note(coverage);
         noiseSlider(0, "Broad scale", rule.scale(), 4, 256, 12);
         noiseSlider(1, "Detail scale", rule.detailScale(), 2, 64, 8);
         noiseSlider(2, "Detail strength", rule.detailStrength(), 0, 1, 0);
@@ -208,14 +219,21 @@ public final class SurfaceEditor {
         }
 
         var slider = new Slider();
-        view.number(label, value, min, max, "Below uses the low cutoff. Above uses the high cutoff. Outside uses both.",
-            slider::set, slider::format, slider::reset);
+        String help = switch (index) {
+            case 0 -> "Increase for larger patches. Decrease for smaller, more frequent patches.";
+            case 1 -> "Increase for broader detail along patch edges. This has no effect at zero detail strength.";
+            case 2 -> "Increase to break up smooth patches. Set to zero to remove fine detail.";
+            case 3 -> "Raise this to cover more eligible ground. Lower it for less coverage.";
+            case 4 -> "Lower this to cover more eligible ground. Raise it for less coverage.";
+            default -> throw new IllegalArgumentException("Unknown mix slider " + index);
+        };
+        view.number(label, value, min, max, help, slider::set, slider::format, slider::reset);
     }
 
     private List<SurfaceBook.Rule> currentMixes() {
 
         String key = BiomeIds.canonical(view.selectedBiome());
-        return rockMix ? terrestrial.rocks(key) : session.draft().surface().ground().rules(key);
+        return rockMix ? terrestrial.rocks(key) : target.book().rules(key);
     }
 
     private SurfaceBook.Rule currentRule() {
@@ -255,42 +273,8 @@ public final class SurfaceEditor {
         list.add(index, rule.duplicate());
         surfaceRules(list);
         surfaceRule = index;
-        copyMix = false;
         terrainEditor.reset();
         view.rebuildEditor();
-    }
-
-    private void toggleMixCopy() {
-
-        copyMix = !copyMix;
-        view.rebuildEditor();
-    }
-
-    private void mixSources(String destination) {
-
-        view.row("< Surface", this::toggleMixCopy);
-        view.note("Choose a mix to append an independent copy to " + WorkbenchScreen.name(destination) + ".");
-        var book = session.draft().surface().ground();
-        var sources = new ArrayList<>(rockMix ? book.features().keySet() : book.biomes().keySet());
-        Collections.sort(sources);
-        for (String source : sources) {
-            if (source.equals(destination)) {
-                continue;
-            }
-
-            int index = 0;
-            for (var mix : rockMix ? terrestrial.rocks(source) : book.rules(source)) {
-                String label = WorkbenchScreen.name(source) + " / " + (++index) + ". " + mix.block();
-                view.row(label, new Runnable() {
-
-                    @Override
-                    public void run() {
-
-                        insertMix(mix, currentMixes().size());
-                    }
-                });
-            }
-        }
     }
 
     private void surfaceRules(List<SurfaceBook.Rule> rules) {
@@ -300,9 +284,7 @@ public final class SurfaceEditor {
             return;
         }
 
-        session.edit(session.draft().withSurface(session.draft().surface().ground(
-            session.draft().surface().ground().with(BiomeIds.canonical(view.selectedBiome()),
-                rules))));
+        target.save(target.book().with(BiomeIds.canonical(view.selectedBiome()), rules));
     }
 
     private void surfaceChange(UnaryOperator<SurfaceBook.Rule> change) {
@@ -314,9 +296,8 @@ public final class SurfaceEditor {
 
     private void baseSurfaceChange(String key, UnaryOperator<SurfaceBook.Base> change) {
 
-        var ground = session.draft().surface().ground();
-        session.edit(session.draft().withSurface(
-            session.draft().surface().ground(ground.base(key, change.apply(ground.base(key))))));
+        var ground = target.book();
+        target.save(ground.base(key, change.apply(ground.base(key))));
     }
 
     private void baseSurfacePicker(String key) {
@@ -530,9 +511,35 @@ public final class SurfaceEditor {
         }
     }
 
+    public String inspector() {
+
+        if (surfaceRule < 0 || surfaceRule >= currentMixes().size()) {
+            return "";
+        }
+
+        return (rockMix ? "rock/" : "top/") + currentRule().id();
+    }
+
+    public void restoreInspector(String value) {
+
+        if (value.startsWith("rock/") || value.startsWith("top/")) {
+            rockMix = value.startsWith("rock/");
+            String id = value.substring(value.indexOf('/') + 1);
+            var mixes = currentMixes();
+            for (int i = 0; i < mixes.size(); i++) {
+                if (mixes.get(i).id().equals(id)) {
+                    surfaceRule = i;
+                    return;
+                }
+            }
+
+            rockMix = false;
+        }
+    }
+
     public void buildBiome() {
 
-        if (terrestrial.buildPage() || biomeSurfaces.buildPage()) {
+        if (variants.buildPage() || terrestrial.buildPage() || biomeSurfaces.buildPage()) {
             return;
         }
 
@@ -543,11 +550,6 @@ public final class SurfaceEditor {
 
         String key = BiomeIds.canonical(view.selectedBiome());
         var rules = currentMixes();
-        if (copyMix) {
-            mixSources(key);
-            return;
-        }
-
         if (basePicker != 0) {
             baseSurfacePicker(key);
             return;
@@ -584,11 +586,23 @@ public final class SurfaceEditor {
                 return;
             }
 
+            List<SurfaceEditorView.MixItem> entries = new ArrayList<>();
+            for (int i = 0; i < rules.size(); i++) {
+                var mix = rules.get(i);
+                entries.add(new SurfaceEditorView.MixItem(i + 1, mix.block(), mix.enabled()));
+            }
+
+            view.mixInspector(rockMix ? "Rock mixes" : "Surface mixes", entries, surfaceRule, this::inspectMix);
             view.row("< Surface", () -> {
                 terrainEditor.reset();
                 surfaceRule = -1;
                 view.rebuildEditor();
             });
+            if (variants.inherited(mixField(rockMix))) {
+                new InheritedMixInspector(view).show(rule, rockMix);
+                return;
+            }
+
             view.row(rule.enabled() ? "Rule: ON" : "Rule: OFF", () -> {
                 surfaceChange(v -> v.enabled(!v.enabled()));
                 view.rebuildEditor();
@@ -640,6 +654,18 @@ public final class SurfaceEditor {
             return;
         }
 
+        if (!variants.header()) {
+            var inherited = terrestrial.current();
+            if (inherited.mode() != Mode.INHERIT) {
+                mixList(false);
+                if (inherited.rock().enabled()) {
+                    mixList(true);
+                }
+            }
+
+            return;
+        }
+
         terrestrial.header();
         var treatment = terrestrial.current();
         if (treatment.mode() == Mode.REPLACE) {
@@ -662,8 +688,33 @@ public final class SurfaceEditor {
         }
 
         terrestrial.initialSnowControls();
-        view.heading("Stepped snow");
+        if (target.regional()) {
+            return;
+        }
+
         boolean snowEnabled = session.draft().surface().ground().steppedSnow(key);
+        if (view.group("Stepped snow", snowEnabled ? "On" : "Off")) {
+            steppedSnow(key, snowEnabled);
+        }
+
+        String policy = water().mode(key, true).label() + " / " + water().mode(key, false).label();
+        if (view.group("Water surface policy", policy)) {
+            waterPolicies(key);
+        }
+
+        boolean beds = water().bedOverrides().containsKey(key);
+        if (view.group("River beds", beds ? "Custom" : "Global defaults")) {
+            riverBeds(key);
+        }
+
+        boolean banks = water().overrides().containsKey(key);
+        if (view.group("River banks", banks ? "Custom" : "Global defaults")) {
+            riverBanks(key);
+        }
+    }
+
+    private void steppedSnow(String key, boolean snowEnabled) {
+
         view.row("Stepped snow: " + (snowEnabled ? "ON" : "OFF"), () -> {
             session.edit(session.draft().withSurface(
                 session.draft().surface().ground(session.draft().surface().ground().steppedSnow(key, !snowEnabled))));
@@ -672,13 +723,19 @@ public final class SurfaceEditor {
         view.note(
             "Restores exposed soil to snow and smooths snow caps. Leaves rock and ice exposed. "
                 + "Initial snowfall is controlled separately.");
-        view.heading("Water surface policy");
+    }
+
+    private void waterPolicies(String key) {
+
         waterPolicy(key, true);
         waterPolicy(key, false);
         view.note(
             "Automatic follows biome preservation tags and treatment switches. Paint overrides preservation tags and enables the treatment; normal water/terrain safety checks still apply.");
         view.note("Bed and bank palettes can independently inherit or be customised below.");
-        view.heading("River beds");
+    }
+
+    private void riverBeds(String key) {
+
         if (water().bedOverrides().containsKey(key)) {
             view.row("Configure river beds", () -> {
                 waterEditor = 4;
@@ -698,7 +755,10 @@ public final class SurfaceEditor {
             });
         }
 
-        view.heading("River banks");
+    }
+
+    private void riverBanks(String key) {
+
         if (session.draft().surface().ground().water().overrides().containsKey(key)) {
             view.row("Configure river banks", () -> {
                 waterEditor = 3;
@@ -722,19 +782,25 @@ public final class SurfaceEditor {
 
     private void baseControls(String key) {
 
-        view.heading("Base surface");
-        var base = session.draft().surface().ground().base(key);
+        var base = target.book().base(key);
+        if (!view.group("Base surface", base.top().isEmpty() ? "Inherited top" : base.top())) {
+            return;
+        }
+
+        variants.scalar("base.top");
         view.row("Top block: " + (base.top().isEmpty() ? "Inherit" : base.top()), () -> {
             basePicker = 1;
             baseSearch = "";
             view.rebuildEditor();
         });
+        variants.scalar("base.filler");
         view.row("Filler block: " + (base.filler().isEmpty() ? "Inherit" : base.filler()), () -> {
             basePicker = 2;
             baseSearch = "";
             view.rebuildEditor();
         });
         if (!base.filler().isEmpty()) {
+            variants.scalar("base.depth");
             if (base.depth() < 0) {
                 view.row("Filler depth: Inherit", () -> {
                     baseSurfaceChange(key, v -> v.depth(3));
@@ -766,28 +832,53 @@ public final class SurfaceEditor {
             "Inherit uses the supplied native rule. Water treatments remain separate.");
     }
 
+    private void inspectMix(int index) {
+
+        view.remember();
+        new MixActions(rockMix, index).open();
+    }
+
+    private static String mixField(boolean rock) {
+
+        return rock ? "features.treatment.rock.mixes" : "mixes";
+    }
+
     private void mixList(boolean rockMix) {
 
         String key = BiomeIds.canonical(view.selectedBiome());
-        var rules = rockMix ? terrestrial.rocks(key) : session.draft().surface().ground().rules(key);
-        view.heading(rockMix ? "Rock mixes" : "Surface mixes");
-        var actions = new MixActions(rockMix, -1);
-        view.row(rockMix ? "Add rock mix" : "Add surface mix", actions::add);
-
-        if (rules.size() < 32) {
-            view.row("Copy mix from another biome...", actions::copy);
+        var rules = rockMix ? terrestrial.rocks(key) : target.book().rules(key);
+        int enabled = 0;
+        for (var rule : rules) {
+            if (rule.enabled()) {
+                enabled++;
+            }
         }
 
-        view.note("First matching rule wins.");
+        String summary = enabled + " of " + rules.size() + " enabled";
+        if (!view.group(rockMix ? "Rock mixes" : "Surface mixes", summary)) {
+            return;
+        }
+
+        String field = mixField(rockMix);
+        boolean editable = variants.editable(field, rockMix ? "rock mixes" : "surface mixes");
+        if (editable) {
+            var actions = new MixActions(rockMix, -1);
+            view.row(rockMix ? "Add rock mix" : "Add surface mix", actions::add);
+            if (rules.size() < 32) {
+                view.row("Copy mix from another biome...", actions::copy);
+            }
+
+            view.note("First matching rule wins.");
+        }
+
         for (int i = 0; i < rules.size(); i++) {
-            int index = i;
-            var r = rules.get(i);
-            view.row((i + 1) + ". " + (r.enabled() ? "[ON] " : "[OFF] ") + r.block(),
-                new MixActions(rockMix, index)::open);
+            var rule = rules.get(i);
+            var item = new SurfaceEditorView.MixItem(i + 1, rule.block(), rule.enabled());
+            view.mixRow(item, !editable, new MixActions(rockMix, i)::open);
         }
 
         if (rules.isEmpty()) {
-            view.note("No mixes. The base material is retained.");
+            view.note(editable ? "No mixes. The base material is retained." : "No inherited mixes.");
         }
     }
 
@@ -811,7 +902,7 @@ public final class SurfaceEditor {
         void copy() {
 
             rockMix = rock;
-            toggleMixCopy();
+            terrestrial.copyMix(rock);
         }
 
         void open() {
@@ -971,7 +1062,7 @@ public final class SurfaceEditor {
                 view.rebuildEditor();
             });
             view.number("Material " + (i + 1) + " weight", current.weights().get(i), 0, 100,
-                "Relative noise-band weight; zero disables this material. Actual area shares vary.",
+                "Raise this weight to favour this material over the others. Zero removes it. Coverage varies.",
                 v -> waterChange(t -> t.weight(slot, (int) Math.round(v))), v -> Integer.toString((int) Math.round(v)),
                 () -> waterChange(t -> {
                     int weight = 10;

@@ -77,7 +77,7 @@ public final class NativeFeaturePolicyTest {
                                 }
 
                                 var recipe = new BiomeRecipe(vanilla, all, overrides, List.of());
-                                var frame = frame(world, new RecipeBook(1, Map.of(BIOME, recipe)), feature, stage);
+                                var frame = frame(world, new RecipeBook(4, Map.of(BIOME, recipe)), feature, stage);
                                 ChunkDecorationContext.CURRENT.set(frame);
                                 boolean eligibleStage = stage == 2 || stage == 9;
                                 boolean restored = feature.equals("minecraft:sulfur_spring")
@@ -108,7 +108,7 @@ public final class NativeFeaturePolicyTest {
             }
 
             var deny = new BiomeRecipe(true, true, Map.of(BASELINE, false), List.of());
-            var book = new RecipeBook(1, Map.of(BIOME, deny));
+            var book = new RecipeBook(4, Map.of(BIOME, deny));
             ChunkDecorationContext.CURRENT.remove();
             check(test, world, true, 0, "No context bypasses suppression without sampling the biome");
             ChunkDecorationContext.CURRENT.set(frame(world, book, null, 9));
@@ -149,12 +149,12 @@ public final class NativeFeaturePolicyTest {
                     for (boolean bulk : List.of(false, true)) {
                         var recipe = new BiomeRecipe(bulk, bulk, Map.of(), List.of());
                         ChunkDecorationContext.CURRENT.set(frame(world,
-                            new RecipeBook(1, Map.of(biome, recipe)), feature, 4));
+                            new RecipeBook(4, Map.of(biome, recipe)), feature, 4));
                         check(test, world, true, 1, "Existing bulk settings retain " + feature);
                         for (boolean enabled : List.of(false, true)) {
                             var selected = recipe.toggle(feature, enabled).mode(!bulk, !bulk);
                             ChunkDecorationContext.CURRENT.set(frame(world,
-                                new RecipeBook(1, Map.of(biome, selected)), feature, 4));
+                                new RecipeBook(4, Map.of(biome, selected)), feature, 4));
                             check(test, world, enabled, 1, "Individual surface formation toggle " + feature);
                             test.assertTrue(selected.allows("minecraft:plains", feature, 4),
                                 "Formation control is limited to the audited biome");
@@ -165,7 +165,7 @@ public final class NativeFeaturePolicyTest {
 
             var denied = new BiomeRecipe(true, true, Map.of("other:formation", false), List.of());
             ChunkDecorationContext.CURRENT.set(frame(world,
-                new RecipeBook(1, Map.of("minecraft:deep_frozen_ocean", denied)), "other:formation", 4));
+                new RecipeBook(4, Map.of("minecraft:deep_frozen_ocean", denied)), "other:formation", 4));
             check(test, world, true, 0, "Unknown surface structures bypass without biome sampling");
         }
         finally {
@@ -229,7 +229,7 @@ public final class NativeFeaturePolicyTest {
         try {
             for (boolean allow : new boolean[]{false, true}) {
                 var recipe = new BiomeRecipe(false, false, Map.of("other:boundary_feature", allow), List.of());
-                var frame = new ChunkDecorationContext(new RecipeBook(1, Map.of(biome, recipe)), region,
+                var frame = new ChunkDecorationContext(new RecipeBook(4, Map.of(biome, recipe)), region,
                     centre.getPos().getWorldPosition());
                 frame.feature = "other:boundary_feature";
                 frame.stage = 9;

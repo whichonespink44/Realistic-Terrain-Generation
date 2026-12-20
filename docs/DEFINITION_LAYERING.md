@@ -40,15 +40,16 @@ preferences have their own client and server precedence, described in [configura
 | `rtg:placement` | Named placement documents, such as `rtg:woodland_hosts` | Biome selection rules, conditions and candidates. Referenced biomes must already be registered. |
 | `rtg:terrain` | `rtg:settings` | Elevation, factor, jaggedness, hills, coast, terrain/profile controls and simplex settings. World creation values aren't part of this document. |
 | `rtg:surface` | `rtg:settings` | Terrestrial treatments under `ground`, water treatments, coastal cliffs, ocean floors, underground rivers and snowfall. |
+| `rtg:regions` | `rtg:settings` | Ordered regional biome variants with stable IDs, names and assignment weights. |
 | `rtg:decoration` | `rtg:settings` | Biome recipes containing native feature controls and ordered brushes or regional variants. |
 | `rtg:colours` | `rtg:settings` | Authored biome colour defaults and grass variation. |
 | `rtg:markers` | `rtg:settings` | Material and footprint settings for azalea, Trail Ruins and sulfur spring markers. |
 | `rtg:native_features` | `rtg:settings` | Native feature attachments to existing biomes. |
 
-The six `rtg:settings` documents are required. Removing one fails validation. Individual fields and
+The seven `rtg:settings` documents are required. Removing one fails validation. Individual fields and
 entries can be edited where their domain permits it. Adding a new type name doesn't create a new domain.
 
-Terrain, surface, decoration, colour, marker and attachment definitions currently target the RTG
+Terrain, surface, region, decoration, colour, marker and attachment definitions currently target the RTG
 Overworld. Other RTG biome sources can receive placement definitions without those authoring domains.
 
 ## Default definition reference
@@ -124,11 +125,12 @@ when navigating a nonempty path.
 Object members use their literal names. Array entries use `@` followed by the entry's stable string ID.
 Numeric array positions aren't supported.
 
-For example, `/biomes/minecraft:forest/variants/@rtg:default/brushes/@rtg_example:rock_pile/settings/height`
-selects the rock pile height in the Original Forest variant. To change it, use `replace` with a numeric value.
+For example, `/biomes/minecraft:forest/brushes/@rtg_example:rock_pile/settings/height`
+selects the rock pile height in Forest's base recipe. To change it, use `replace` with a numeric value.
 A patch to the brush's `settings` object could instead supply `{ "height": 3 }`.
-Recipes with explicit variants require the variant ID in the path; legacy recipes still use
-`/biomes/<biome>/brushes/@<brush>` directly.
+A base brush at `/biomes/<biome>/brushes/@<brush>` affects every inheriting variant.
+To edit a saved override, use `/biomes/<biome>/variants/@<variant>/brushes/@<brush>`.
+Only overrides with `inherit` set to false control generation.
 
 Path segments use JSON Pointer escaping:
 
@@ -276,6 +278,73 @@ packs that demonstrate adding, replacing and removing the same brush across mult
 It demonstrates world-scoped definition contributions, optional creation controls, saved opt-in choices,
 and data-pack precedence. The addon and pack are built separately from RTG.
 
+
+## Regional surfaces
+
+Use the [regional list](reference/definitions/regions/settings.json) to find the ID for a named
+variant. A surface override belongs to that ID within one biome. It has no effect on the biome's
+location, its assignment weights or its [decoration recipe](DECORATION_API.md#regional-recipe-format).
+
+### Change one material
+
+The [regional surface pack](../examples/packs/regional-surface) changes Young Woodland's rooted
+dirt patches to coarse dirt. It keeps the patch outline and leaves Elderwood alone. Enable the
+pack before creating an RTG world and look for newly generated Forest in both regions.
+
+The edit targets `rtg:surface` / `rtg:settings`. Follow the path through the
+[surface reference](reference/definitions/surface/settings.json).
+
+1. Find `/ground/variants/minecraft:forest/rtg:young_woodland`. Both IDs are object keys.
+2. Open `settings/mixes/value`. The variant owns this entire ordered list.
+3. Select `@rtg:young_woodland~1rooted_dirt/block`. The escaped slash belongs to the rule ID.
+   Replacing the block leaves the ID unchanged so later packs can still target the rule.
+
+This example needs the existing rule. If another pack removed it, the transaction fails.
+To customise an inheriting variant, add an override to the biome's map first. For instance,
+the following value at `/ground/variants/minecraft:forest/rtg:elderwood` explicitly turns off
+surface mixes in Elderwood while preserving its other inherited settings.
+
+```json
+{
+  "settings": {
+    "mixes": { "active": true, "value": [] }
+  }
+}
+```
+
+### Inheritance and blending
+
+Missing settings follow the biome base. Keys such as `base.depth` are literal names with dots.
+Set a choice's `active` to false to keep its saved value while following the base. Set
+`inherit` to true on the variant override to pause all choices together. Lists replace the
+whole inherited list, so later base edits only reach variants that still inherit that list.
+Stepped snow and general water policies stay with the biome. Following the biome base
+is separate from the [terrestrial mode](#terrestrial-surface-modes). A variant can inherit
+a base that uses Extend or Replace.
+
+RTG resolves choices when it loads definitions. It groups identical treatments and skips
+regional selection when there is only one effective treatment. Where treatments differ, one
+ground column uses a consistent treatment through its top and filler. In a transition zone,
+nearby columns tend to make the same choice.
+
+For larger patches within those zones, increase `/ground/patchScale/blocks`. The default is
+32 blocks. The accepted range is 1 to 1024. For example, add the following object at
+`/ground/patchScale` when absent to make Forest patches smaller while keeping the global default.
+
+```json
+{ "blocks": 32, "biomes": { "minecraft:forest": 16 } }
+```
+
+Patch scale is independent of [region size and blending](CONFIGURATION.md#regional-biomes).
+Beach and Stony Shore use a separate coastal transition based on proximity to the other shore.
+
+### Updating older alpha packs
+
+Move variant identities, names and weights into `rtg:regions` / `rtg:settings`. Keep the base
+brush list in `rtg:decoration` and store only independent recipes or saved overrides under
+its biome's `variants` list. Check each biome's current IDs before replacing references to
+`rtg:default`. Forest uses `rtg:elderwood` for its original variant. A display name change
+preserves the ID. An ID change can move regions and decorations. RTG does not convert old packs.
 
 ## Terrestrial rock and snow
 

@@ -79,7 +79,7 @@ public final class DefaultsPromotion {
         Set<String> fields = new TreeSet<>(comparable.keySet());
         fields.addAll(current.keySet());
         for (String field : fields) {
-            if (Set.of("decorations", "surface", "colours").contains(field)) {
+            if (Set.of("decorations", "regions", "surface", "colours").contains(field)) {
                 continue;
             }
 
@@ -87,6 +87,7 @@ public final class DefaultsPromotion {
             group(groups, group, List.of(field));
         }
 
+        biomePaths(groups, comparable, current, List.of("regions", "biomes"), "regions");
         biomePaths(groups, comparable, current, List.of("decorations", "biomes"), "decorations");
         remainder(groups, comparable, current, List.of("decorations"), Set.of("biomes"), "global/decorations");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "biomes"), "surfaces");
@@ -94,8 +95,9 @@ public final class DefaultsPromotion {
         biomePaths(groups, comparable, current, List.of("surface", "ground", "features"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "steppedSnow"), "surfaces");
         biomePaths(groups, comparable, current, List.of("surface", "ground", "initialSnow"), "surfaces");
+        biomePaths(groups, comparable, current, List.of("surface", "ground", "variants"), "surfaces");
         remainder(groups, comparable, current, List.of("surface", "ground"),
-            Set.of("biomes", "base", "features", "steppedSnow", "initialSnow"), "global/surfaces");
+            Set.of("biomes", "base", "features", "steppedSnow", "initialSnow", "variants"), "global/surfaces");
         remainder(groups, comparable, current, List.of("surface"), Set.of("ground"),
             "global/surfaces");
         biomePaths(groups, comparable, current, List.of("colours", "biomes"), "colours");
@@ -562,6 +564,10 @@ public final class DefaultsPromotion {
         String key = path.getLast();
         if (value.isJsonNull()) {
             parent.remove(key);
+            if (parent.size() == 0 && path.size() == 4 && path.get(0).equals("surface")
+                && path.get(1).equals("ground") && path.get(2).equals("variants")) {
+                root.getAsJsonObject("surface").getAsJsonObject("ground").remove("variants");
+            }
         }
         else {
             parent.add(key, value.deepCopy());

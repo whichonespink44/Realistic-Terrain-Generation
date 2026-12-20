@@ -16,13 +16,13 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchEditorsTest;
 import com.whichonespink.rtg.workbench.editor.colour.ColourEditorTest;
 import com.whichonespink.rtg.workbench.editor.decoration.NativeDecorationEditorsTest;
 import com.whichonespink.rtg.workbench.editor.decoration.RecipeEditorTest;
-import com.whichonespink.rtg.workbench.map.DecorationMapOverlayTest;
+import com.whichonespink.rtg.workbench.map.RegionalMapOverlayTest;
 import com.whichonespink.rtg.workbench.nursery.TreePresetLibraryTest;
 import com.whichonespink.rtg.workbench.settings.WorkbenchSettingsMirrorTest;
 
 /**
  * Runs the standalone Workbench checks and verifies biome climate overrides.
- *
+ * <p>
  * No client or test world is required.
  */
 public final class WorkbenchClimateTest {
@@ -63,8 +63,8 @@ public final class WorkbenchClimateTest {
         try {
             report.start("Biome climate fixtures");
             check(BiomeClimateOverrides.TEMPERATE_UPLANDS.equals(List.of(
-                "windswept_hills", "windswept_gravelly_hills", "windswept_forest",
-                "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "stony_shore")),
+                    "windswept_hills", "windswept_gravelly_hills", "windswept_forest",
+                    "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "stony_shore")),
                 "Only temperate uplands receive the runtime adjustment");
             check(BiomeClimateOverrides.TEMPERATE_TEMPERATURE == .5, "Upland temperature");
             report.passed();
@@ -107,7 +107,7 @@ public final class WorkbenchClimateTest {
             report.passed();
 
             report.start("Regional scouting overlay");
-            DecorationMapOverlayTest.run();
+            RegionalMapOverlayTest.run();
             report.passed();
 
             report.start("Inherited decoration editors");

@@ -17,6 +17,8 @@ import com.whichonespink.pinklib.client.gui.PinkScreen;
 import com.whichonespink.rtg.Rtg;
 import com.whichonespink.rtg.decoration.feature.tree.TreeNames;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 import com.whichonespink.rtg.workbench.world.WorkbenchWorldAccess;
 import com.whichonespink.rtg.workbench.world.WorldRegeneration;
@@ -56,12 +58,14 @@ public final class TreeCaptureScreen extends PinkScreen implements WorkbenchPane
         closed = false;
         int y = 40;
         for (TreeType tree : SAMPLES) {
-            Button button = Button.builder(Component.literal(TreeNames.label(tree)), this::choose).bounds(8, y, 240, 20).build();
+            Button button = new WorkbenchButton(Component.literal(TreeNames.label(tree)), this::choose, 8, y, 240,
+                20);
             addRenderableWidget(button);
             y += 24;
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Back"), this::back).bounds(8, height - 28, 100, 20).build());
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal("Back"), this::back, 8, height - 28, 100, 20));
     }
 
     private void back(Button button) {
@@ -162,9 +166,9 @@ public final class TreeCaptureScreen extends PinkScreen implements WorkbenchPane
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 
-        graphics.fill(0, 0, width, height, 0xFF202720);
-        graphics.text(font, title, 8, 12, 0xFFFFFFFF, false);
-        graphics.text(font, status, 8, height - 45, 0xFFB5C0AF, false);
+        graphics.fill(0, 0, width, height, 0xFF141818);
+        WorkbenchText.heading(graphics, font, title, 8, 12, width - 16, 0xFFB8DB85);
+        graphics.text(font, WorkbenchText.label(status), 8, height - 45, 0xFFBBC6C3, false);
         if (texture != null) {
             int side = Math.max(1, Math.min(width - 270, height - 90));
             graphics.blit(TEXTURE, 260, 36, 260 + side, 36 + side, 0, 1, 0, 1);

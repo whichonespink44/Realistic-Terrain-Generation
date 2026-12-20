@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.workbench.editor.surface;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.surface.SurfaceMaterial;
 import com.whichonespink.rtg.workbench.editor.WorkbenchEditorView;
 import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
@@ -21,6 +23,35 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchSection;
  * by the loaded data. SurfaceEditor owns the editing rules and updates the shared draft.</p>
  */
 public interface SurfaceEditorView extends WorkbenchEditorView {
+
+    default void origin(String source, String action, Runnable toggle) {
+
+        note(source);
+        if (toggle != null) {
+            row(action, toggle);
+        }
+    }
+
+    record MixItem(int number, String block, boolean enabled) {
+
+        public String label() {
+
+            var material = BuiltInRegistries.BLOCK.getValue(Identifier.parse(block));
+            return number + ". " + material.getName().getString() + (enabled ? "" : " (off)");
+        }
+    }
+
+    default void mixRow(MixItem item, boolean inherited, Runnable open) {
+
+        row(item.label(), open);
+    }
+
+    default void mixInspector(String title, List<MixItem> entries, int selected, Consumer<Integer> choose) {
+
+        heading(title);
+    }
+
+    void surfaceTargets(List<RegionVariant> variants, String current, boolean regional, Consumer<String> select);
 
     default void material(Identifier id, Runnable action) {
 

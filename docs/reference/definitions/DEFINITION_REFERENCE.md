@@ -53,6 +53,7 @@ Use the [definition layering guide](../../DEFINITION_LAYERING.md) to write parti
 | `rtg:placement` | `rtg:wetland_variant_support` | [JSON](placement/wetland_variant_support.json) |
 | `rtg:placement` | `rtg:woodland_enclave` | [JSON](placement/woodland_enclave.json) |
 | `rtg:placement` | `rtg:woodland_hosts` | [JSON](placement/woodland_hosts.json) |
+| `rtg:regions` | `rtg:settings` | [JSON](regions/settings.json) |
 | `rtg:surface` | `rtg:settings` | [JSON](surface/settings.json) |
 | `rtg:terrain` | `rtg:settings` | [JSON](terrain/settings.json) |
 

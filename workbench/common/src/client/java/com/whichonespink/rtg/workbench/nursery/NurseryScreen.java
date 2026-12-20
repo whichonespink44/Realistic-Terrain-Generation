@@ -6,9 +6,7 @@ import java.util.Locale;
 import java.util.function.DoubleConsumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -20,6 +18,11 @@ import com.whichonespink.rtg.decoration.feature.tree.TreeNames;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
 import com.whichonespink.rtg.decoration.feature.tree.helper.TreePalette;
 import com.whichonespink.rtg.workbench.WorkbenchClient;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
+import com.whichonespink.rtg.workbench.editor.WorkbenchSlider;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
+import com.whichonespink.rtg.workbench.ui.SelectorButton;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 import com.whichonespink.rtg.workbench.world.WorldRegeneration;
 
@@ -92,7 +95,8 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 seed = server.overworld().getSeed();
                 draft = NurseryStore.read(seed);
                 if (TreeNursery.current != null) {
-                    selected = Math.clamp((int) Math.round((minecraft.player.getX() - 8) / TreeNursery.current.settings().effectiveSpacing()), 0, 19);
+                    selected = Math.clamp((int) Math.round(
+                        (minecraft.player.getX() - 8) / TreeNursery.current.settings().effectiveSpacing()), 0, 19);
                 }
             }
             catch (Exception e) {
@@ -109,12 +113,10 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
         bodyTop = top + 52;
         bottom = height - 76;
         y = 0;
-        button(TreeNames.label(draft.tree()) + " v", left + 8, top + 24, w - 16, () -> {
-            picker = !picker;
-            palettePicker = false;
-            scroll.setValue(0);
-            rebuildWidgets();
-        });
+        var selector = new SelectorButton(Component.literal(TreeNames.label(draft.tree())), left + 8,
+            top + 24, w - 16, this::toggleTreePicker);
+        selector.expanded(picker);
+        addRenderableWidget(selector);
         if (picker) {
             for (var tree : TreeType.values()) {
                 row(TreeNames.label(tree), () -> {
@@ -133,7 +135,8 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
             });
             for (var palette : TreePalette.forTree(draft.tree())) {
                 row(palette.label(), () -> {
-                    edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), palette.id(), draft.leavesEnabled(), draft.slender()));
+                    edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(),
+                        draft.spacing(), draft.sampleSeed(), palette.id(), draft.leavesEnabled(), draft.slender()));
                     palettePicker = false;
                     scroll.setValue(0);
                     rebuildWidgets();
@@ -148,7 +151,8 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
             }
 
             if (draft.tree().ceiba()) {
-                text("Ceiba height = branch-start elevation; crowns extend above it. Trunk proportion controls root spread.");
+                text(
+                    "Ceiba height = branch-start elevation; crowns extend above it. Trunk proportion controls root spread.");
             }
 
             if (draft.tree() == TreeType.COCOS_NUCIFERA) {
@@ -156,14 +160,25 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
             }
 
             if (draft.tree() != TreeType.SALIX_MYRTILLOIDES && !draft.tree().nativeFeature()) {
-                number("Minimum height", draft.minHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), (int) v, Math.max((int) v, draft.maxHeight()), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
-                number("Maximum height", draft.maxHeight(), draft.tree().mushroom() ? 3 : 7, draft.tree().mushroom() ? 16 : 48, v -> edit(new NurserySettings(draft.tree(), Math.min((int) v, draft.minHeight()), (int) v, draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
+                number("Minimum height", draft.minHeight(), draft.tree().mushroom() ? 3 : 7,
+                    draft.tree().mushroom() ? 16 : 48, v -> edit(
+                        new NurserySettings(draft.tree(), (int) v, Math.max((int) v, draft.maxHeight()),
+                            draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(),
+                            draft.leavesEnabled(), draft.slender())), false);
+                number("Maximum height", draft.maxHeight(), draft.tree().mushroom() ? 3 : 7,
+                    draft.tree().mushroom() ? 16 : 48, v -> edit(
+                        new NurserySettings(draft.tree(), Math.min((int) v, draft.minHeight()), (int) v,
+                            draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(),
+                            draft.leavesEnabled(), draft.slender())), false);
                 if (!draft.tree().mushroom()) {
-                    number("Clear trunk proportion", draft.trunkShare(), .2, draft.tree().maxTrunkShare(), v -> edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), v, draft.spacing(), draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), true);
+                    number("Clear trunk proportion", draft.trunkShare(), .2, draft.tree().maxTrunkShare(), v -> edit(
+                        new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), v, draft.spacing(),
+                            draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), true);
                 }
             }
             else if (draft.tree() == TreeType.SALIX_MYRTILLOIDES) {
-                text("Legacy fixed-size willow: 13-block trunk, six branches and hanging foliage. Water supplied automatically.");
+                text(
+                    "Legacy fixed-size willow: 13-block trunk, six branches and hanging foliage. Water supplied automatically.");
             }
 
             if (draft.tree() == TreeType.RHIZOPHORA_MUCRONATA) {
@@ -178,10 +193,12 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 text("Legacy size input: actual mountain pine height is roughly 2-4 times this value.");
             }
 
-            row((draft.tree().mushroom() ? "Cap: " : "Leaves: ") + (draft.leavesEnabled() ? "Enabled" : "Disabled"), () -> {
-                edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), draft.spacing(), draft.sampleSeed(), draft.palette(), !draft.leavesEnabled(), draft.slender()));
-                rebuildWidgets();
-            });
+            row((draft.tree().mushroom() ? "Cap: " : "Leaves: ") + (draft.leavesEnabled() ? "Enabled" : "Disabled"),
+                () -> {
+                    edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(),
+                        draft.spacing(), draft.sampleSeed(), draft.palette(), !draft.leavesEnabled(), draft.slender()));
+                    rebuildWidgets();
+                });
             if (draft.tree().slenderOptions()) {
                 number("Foliage amount (1 = original)", draft.slender().foliageAmount(), 0, 2,
                     v -> edit(draft.slender(draft.slender().foliageAmount(v))), true);
@@ -195,7 +212,9 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 }
             }
 
-            number("Specimen spacing", draft.spacing(), 32, 128, v -> edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), (int) v, draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
+            number("Specimen spacing", draft.spacing(), 32, 128, v -> edit(
+                new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), (int) v,
+                    draft.sampleSeed(), draft.palette(), draft.leavesEnabled(), draft.slender())), false);
             text("Effective spacing: " + draft.effectiveSpacing() + " blocks (includes canopy clearance)");
             row("Material palette: " + draft.palette(), () -> {
                 palettePicker = true;
@@ -203,23 +222,27 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 rebuildWidgets();
             });
             text("Sample seed (world seed also contributes)");
-            var input = place(new EditBox(font, left + 8, bodyTop + y, w - 108, 20, Component.literal("Sample seed")), y);
+            var input = place(
+                new WorkbenchField(font, left + 8, bodyTop + y, w - 108, 20, Component.literal("Sample seed")),
+                y);
             input.setMaxLength(20);
             input.setValue(Long.toString(draft.sampleSeed()));
-            place(Button.builder(Component.literal("Set seed"), b -> {
+            place(new WorkbenchButton(Component.literal("Set seed"), b -> {
                 try {
                     long value = Long.parseLong(input.getValue());
-                    edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), draft.spacing(), value, draft.palette(), draft.leavesEnabled(), draft.slender()));
+                    edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(),
+                        draft.spacing(), value, draft.palette(), draft.leavesEnabled(), draft.slender()));
                     error = "";
                     rebuildWidgets();
                 }
                 catch (NumberFormatException e) {
                     error = "Enter a whole-number seed.";
                 }
-            }).bounds(left + w - 94, bodyTop + y, 78, 20).build(), y);
+            }, left + w - 94, bodyTop + y, 78, 20), y);
             y += 26;
             row("New sample set", () -> {
-                edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(), draft.spacing(), draft.sampleSeed() + 1, draft.palette(), draft.leavesEnabled(), draft.slender()));
+                edit(new NurserySettings(draft.tree(), draft.minHeight(), draft.maxHeight(), draft.trunkShare(),
+                    draft.spacing(), draft.sampleSeed() + 1, draft.palette(), draft.leavesEnabled(), draft.slender()));
                 rebuildWidgets();
             });
             row("Restore this generator's defaults", () -> {
@@ -231,7 +254,8 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
                 text("Applied: " + TreeNames.label(report.settings().tree()));
                 for (var specimen : report.specimens()) {
                     int slot = specimen.number() - 1;
-                    row("#" + specimen.number() + " | height " + specimen.height() + " | " + (specimen.success() ? "Generated" : specimen.reason()), () -> view(slot));
+                    row("#" + specimen.number() + " | height " + specimen.height() + " | " + (specimen.success() ? "Generated" : specimen.reason()),
+                        () -> view(slot));
                 }
             }
         }
@@ -268,10 +292,12 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
         });
     }
 
-    private void number(String title, double value, double min, double max, DoubleConsumer consumer, boolean fractional) {
+    private void number(String title, double value, double min, double max, DoubleConsumer consumer,
+                        boolean fractional) {
 
         text(title);
-        place(new AbstractSliderButton(left + 8, bodyTop + y, w - 24, 20, Component.empty(), (value - min) / (max - min)) {
+        place(new WorkbenchSlider(left + 8, bodyTop + y, w - 24, 20, Component.empty(),
+            (value - min) / (max - min)) {
             {
                 updateMessage();
             }
@@ -284,7 +310,8 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
 
             protected void updateMessage() {
 
-                setMessage(Component.literal(fractional ? String.format(Locale.ROOT, "%.2f", amount()) : Integer.toString((int) amount())));
+                setMessage(Component.literal(
+                    fractional ? String.format(Locale.ROOT, "%.2f", amount()) : Integer.toString((int) amount())));
             }
 
             protected void applyValue() {
@@ -298,7 +325,7 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
 
     private void text(String value) {
 
-        for (var line : font.split(Component.literal(value), w - 30)) {
+        for (var line : font.split(WorkbenchText.label(value), w - 30)) {
             var s = new StringBuilder();
             line.accept((i, style, c) -> {
                 s.appendCodePoint(c);
@@ -313,13 +340,23 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
 
     private void row(String value, Runnable run) {
 
-        place(Button.builder(Component.literal(value), b -> run.run()).bounds(left + 8, bodyTop + y, w - 24, 20).build(), y);
+        place(
+            new WorkbenchButton(Component.literal(value), b -> run.run(), left + 8, bodyTop + y, w - 24, 20),
+            y);
         y += 24;
+    }
+
+    private void toggleTreePicker() {
+
+        picker = !picker;
+        palettePicker = false;
+        scroll.setValue(0);
+        rebuildWidgets();
     }
 
     private void button(String value, int x, int yy, int ww, Runnable run) {
 
-        addRenderableWidget(Button.builder(Component.literal(value), b -> run.run()).bounds(x, yy, ww, 20).build());
+        addRenderableWidget(new WorkbenchButton(Component.literal(value), b -> run.run(), x, yy, ww, 20));
     }
 
     private <T extends AbstractWidget> T place(T widget, int yy) {
@@ -407,12 +444,13 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float dt) {
 
-        g.fill(left, top, left + w, height - 6, 0xFF202720);
+        g.fill(left, top, left + w, height - 6, 0xFF141818);
         g.outline(left, top, w, height - 12, 0xFF535F4E);
-        g.text(font, "RTG Tree Nursery", left + 8, top + 8, 0xFFEFF2E7, false);
+        WorkbenchText.heading(g, font, "RTG Tree Nursery", left + 8, top + 8, w - 16, 0xFFB8DB85);
         g.enableScissor(left + 7, bodyTop, left + w - 8, bottom);
         for (var text : labels) {
-            g.text(font, text.value, left + 8, bodyTop + text.row - scroll.value(), 0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.label(text.value), left + 8, bodyTop + text.row - scroll.value(), 0xFFBBC6C3,
+                false);
         }
 
         g.disableScissor();
@@ -427,7 +465,7 @@ public final class NurseryScreen extends PinkScreen implements WorkbenchPanel {
             }
         }
 
-        g.text(font, font.plainSubstrByWidth(state, w - 16), left + 8, height - 74, 0xFFB5C0AF, false);
+        g.text(font, WorkbenchText.fit(font, state, w - 16), left + 8, height - 74, 0xFFBBC6C3, false);
         super.extractRenderState(g, mx, my, dt);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "transactions": [
+    {
+      "id": "rtg_example:woodland_surface",
+      "edits": [
+        {
+          "action": "replace",
+          "type": "rtg:surface",
+          "definition": "rtg:settings",
+          "path": "/ground/variants/minecraft:forest/rtg:young_woodland/settings/mixes/value/@rtg:young_woodland~1rooted_dirt/block",
+          "value": "minecraft:coarse_dirt"
+        }
+      ]
+    }
+  ]
+}

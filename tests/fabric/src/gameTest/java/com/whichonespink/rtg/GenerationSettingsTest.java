@@ -9,11 +9,11 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import com.whichonespink.rtg.biome.colour.BiomeColourSettings;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
@@ -33,13 +33,14 @@ public final class GenerationSettingsTest {
     public void renamedSettings(GameTestHelper test) throws Exception {
 
         Gson json = new Gson();
-        test.assertTrue(!BuiltInRegistries.FEATURE.containsKey(Identifier.fromNamespaceAndPath("rtg", "forest_experiment")),
+        test.assertTrue(
+            !BuiltInRegistries.FEATURE.containsKey(Identifier.fromNamespaceAndPath("rtg", "forest_experiment")),
             "Retired forest feature is no longer registered");
         var defaults = GenerationSettings.completePreset();
         for (var preset : new GenerationSettings[]{defaults, defaults.withElevation(.1).withFactor(1.2)}) {
             JsonObject saved = json.toJsonTree(preset).getAsJsonObject();
             test.assertTrue(saved.keySet().equals(Set.of("elevation", "factor", "coast", "profile",
-                "colours", "simplex", "decorations", "world", "surface")), "Serialized terrain field names");
+                "colours", "simplex", "decorations", "regions", "world", "surface")), "Serialized terrain field names");
             JsonObject coast = saved.getAsJsonObject("coast");
             coast.addProperty("oceanFloor", 18);
             coast.addProperty("shelfHeight", 49);

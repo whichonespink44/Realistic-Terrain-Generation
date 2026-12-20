@@ -9,10 +9,10 @@ package com.whichonespink.rtg.workbench.editor;
 public enum WorkbenchSection {
 
     WORLD("World"), BIOME_MAP("Biome Map"), TERRAIN("Terrain"), SIMPLEX("OpenSimplex"), MOUNTAINS(
-        "Surface defaults"), GLOBAL_COLOURS("Colour defaults"), TREE_NURSERY("Tree Nursery"), PLACEMENT(
-        "Biome setup"), SURFACE(
+        "Surface defaults"), GLOBAL_COLOURS("Colour defaults"), TREE_NURSERY("Tree Nursery"), REGIONS(
+        "Regional variants"), SURFACE(
         "Surface"), COLOURS("Biome colours"),
-    DECORATIONS("Recipe"), INHERITED("Inherited"), DEPOSITS("Ores / deposits"), TREES("Trees"), FLORA(
+    DECORATIONS("Decorations"), INHERITED("Inherited"), DEPOSITS("Ores / deposits"), TREES("Trees"), FLORA(
         "Flora"), FAUNA("Fauna"), OTHER("Other decorations"),
     TOOLS("Tools"), WAYPOINTS("Waypoints");
     final String label;

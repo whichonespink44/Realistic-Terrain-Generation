@@ -11,13 +11,15 @@ import com.whichonespink.rtg.surface.SnowLineSettings;
 
 final class SnowCoverEditor {
 
+    private final VariantSurfaceEditor variants;
     private final SurfaceEditorView view;
     private final Supplier<Snow> read;
     private final Consumer<Snow> save;
     private final MixTerrainEditor terrain;
 
-    SnowCoverEditor(SurfaceEditorView view, Supplier<Snow> read, Consumer<Snow> save) {
+    SnowCoverEditor(VariantSurfaceEditor variants, SurfaceEditorView view, Supplier<Snow> read, Consumer<Snow> save) {
 
+        this.variants = variants;
         this.view = view;
         this.read = read;
         this.save = save;
@@ -44,12 +46,14 @@ final class SnowCoverEditor {
         Snow s = read.get();
         var line = s.line();
         view.heading("Snow cover");
+        variants.scalar("features.treatment.snow.line.enabled");
         view.row("Snow cover: " + (line.enabled() ? "ON" : "OFF"), this::toggle);
         if (!line.enabled()) {
             return;
         }
 
         view.note("Snow blocks take priority over cover, rock and strata. Stepped snow and snow layers are separate.");
+        variants.scalar("features.treatment.snow.climate");
         view.row("Snowline: " + (s.climate() ? "Climate-driven" : "Fixed"), this::mode);
         if (s.climate()) {
             slider(Field.COLD, "Cold snowline", -64, 512, "Absolute Y in cold regions.");
@@ -58,6 +62,7 @@ final class SnowCoverEditor {
             slider(Field.UPPER, "Warm temperature", -2, 2, "Use the warm snowline at or above this temperature.");
         }
         else {
+            variants.scalar("features.treatment.snow.relative");
             view.row("Height: " + (s.relative() ? "Relative to sea level" : "Absolute Y"), this::reference);
             slider(Field.HEIGHT, "Snowline", -4096, 4096, "Lowest eligible height before edge variation.");
         }
@@ -70,7 +75,13 @@ final class SnowCoverEditor {
             slider(Field.SCALE, "Slope variation scale", 2, 256, "Scale of the variation in blocks.");
         }
 
-        terrain.build();
+        if (variants.editable("features.treatment.snow.terrain", "snow terrain conditions")) {
+            terrain.build();
+        }
+        else {
+            view.note("Inherited distribution / " + s.terrain().distribution());
+        }
+
         if (s.terrain().distribution() != Distribution.TERRAIN) {
             slider(Field.COVERAGE, "Coverage (%)", 0, 100, "Approximate coverage of eligible ground.");
             if (s.coverage() > 0 && s.coverage() < 1) {
@@ -112,6 +123,7 @@ final class SnowCoverEditor {
 
     private void slider(Field field, String title, double min, double max, String help) {
 
+        variants.scalar("features.treatment.snow." + field.key());
         var control = new Slider(field);
         view.number(title, field.value(read.get()), min, max, help, control::change, control::format, control::reset);
     }
@@ -119,6 +131,26 @@ final class SnowCoverEditor {
     private enum Field {
 
         COLD, WARM, LOWER, UPPER, HEIGHT, EDGE, DEPTH, MAXIMUM, VARIATION, SCALE, COVERAGE, PATCH, DETAIL, STRENGTH;
+
+        String key() {
+
+            return switch (this) {
+                case COLD -> "line.coldSnowline";
+                case WARM -> "line.warmSnowline";
+                case LOWER -> "line.coldTemperature";
+                case UPPER -> "line.warmTemperature";
+                case EDGE -> "line.edgeVariation";
+                case DEPTH -> "line.depth";
+                case MAXIMUM -> "line.maximumSlope";
+                case HEIGHT -> "height";
+                case VARIATION -> "variation";
+                case SCALE -> "scale";
+                case COVERAGE -> "coverage";
+                case PATCH -> "patchScale";
+                case DETAIL -> "detailScale";
+                case STRENGTH -> "detailStrength";
+            };
+        }
 
         double value(Snow s) {
 

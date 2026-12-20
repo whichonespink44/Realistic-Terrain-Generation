@@ -13,6 +13,7 @@ import com.whichonespink.rtg.decoration.custom.CustomDecorationRegistry;
 import com.whichonespink.rtg.decoration.feature.iceberg.Icebergs;
 import com.whichonespink.rtg.decoration.recipe.RecipeRegistry;
 import com.whichonespink.rtg.generation.GenerationRuntime;
+import com.whichonespink.rtg.region.RegionalRegistry;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 
 /**
@@ -39,6 +40,7 @@ public final class Rtg {
         TerraBlenderSurfaces.register();
         GenerationRuntime.register();
         Icebergs.register();
+        RegionalRegistry.register();
         RecipeRegistry.register();
         SurfaceRuntime.register();
         GrassColourRuntime.register();

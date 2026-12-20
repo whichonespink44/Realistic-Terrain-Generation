@@ -23,11 +23,11 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
                                CreationSettings worldCreation, BiomeExclusions biomeExclusions,
                                FeaturePolicies featurePolicies, StructurePolicies structures,
                                ExposurePolicies exposure, boolean protectSurfaceFromRavines,
-                               DecorationRegionSettings regionalDecoration) {
+                               RegionalSettings regionalBiomes) {
 
     public WorldgenSettings {
 
-        regionalDecoration = regionalDecoration == null ? DecorationRegionSettings.defaults() : regionalDecoration;
+        regionalBiomes = regionalBiomes == null ? RegionalSettings.defaults() : regionalBiomes;
     }
 
     public WorldgenSettings(boolean tree, boolean marker, CreationSettings creation, BiomeExclusions exclusions,
@@ -35,7 +35,7 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
                             boolean ravines) {
 
         this(tree, marker, creation, exclusions, features, structures, exposure, ravines,
-            DecorationRegionSettings.defaults());
+            RegionalSettings.defaults());
     }
 
     public WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAzaleaMarker,
@@ -61,7 +61,7 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
                 river_spacing: 1.0,
                 underground_rivers: true,
             },
-            regional_decoration: {
+            regional_biomes: {
                 size: 1.0,
                 blending: 0.2,
                 biomes: {},
@@ -216,11 +216,11 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
             "Apply RTG iceberg snow suppression during generation. Weather and player-placed snow are unaffected.");
         help.put("features.suppress_vanilla_icebergs",
             "Suppress native icebergs and blue ice. False can generate native icebergs alongside RTG iceberg brushes.");
-        help.put("regional_decoration.size",
+        help.put("regional_biomes.size",
             "Decoration region size relative to biome region size: 0.125 to 16, default 1.0.");
-        help.put("regional_decoration.blending",
+        help.put("regional_biomes.blending",
             "Boundary blending proportion: 0 to 0.4, default 0.2. Pure region cores are retained.");
-        help.put("regional_decoration.biomes",
+        help.put("regional_biomes.biomes",
             "Optional biome ID objects containing size and/or blending. Omitted values inherit the global setting.");
         return help;
     }
@@ -242,7 +242,7 @@ public record WorldgenSettings(boolean suppressAzaleaTreeGen, boolean suppressAz
             BiomeExclusions.read(values.section("biome_exclusions")), FeaturePolicies.read(features),
             StructurePolicies.read(values.section("structures")), ExposurePolicies.read(features),
             features.bool("protect_surface_from_ravines", true),
-            DecorationRegionSettings.read(values.section("regional_decoration")));
+            RegionalSettings.read(values.section("regional_biomes")));
         return values.result(settings);
     }
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 import com.whichonespink.rtg.config.WorldGenerationPolicies;
 import com.whichonespink.rtg.generation.GenerationIdentity;
+import com.whichonespink.rtg.surface.RegionalPainter;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 
 /**
@@ -52,6 +53,17 @@ public class InitialSnowMixin {
         }
 
         var book = SurfaceRuntime.book(context.level(), context.chunkGenerator());
+        var painter = book.variants() == null ? null : RegionalPainter.forWorld(context.level());
+        if (painter != null) {
+            var below = level.getBiome(pos.below()).unwrapKey().orElse(null);
+            if (below != null) {
+                var selected = painter.select(below.identifier().toString(), pos.getX(), pos.getZ());
+                if (selected != null) {
+                    return selected.treatment().initialSnow().allowsLayer(ground);
+                }
+            }
+        }
+
         return book.initialSnow(key.identifier().toString()).allowsLayer(ground);
     }
 }

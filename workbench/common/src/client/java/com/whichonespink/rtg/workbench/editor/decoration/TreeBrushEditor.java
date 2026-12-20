@@ -191,7 +191,8 @@ final class TreeBrushEditor {
                     treeMaterialPicker = 0;
                     view.rebuildEditor();
                 });
-                var search = view.textInput("Search blocks", treeMaterialSearch, 128, "Search name or mod:block_id", value -> treeMaterialSearch = value);
+                var search = view.textInput("Search blocks", treeMaterialSearch, 128, "Search name or mod:block_id",
+                    value -> treeMaterialSearch = value);
                 view.row("Search blocks", view::rebuildEditor);
                 String query = treeMaterialSearch.trim().toLowerCase(Locale.ROOT);
                 view.note(
@@ -238,7 +239,7 @@ final class TreeBrushEditor {
                 return;
             }
 
-            view.row("< Tree variants", () -> {
+            view.inspectionLink("< Tree variants", () -> {
                 view.remember();
                 treeVariant = -1;
                 view.rebuildEditor();
@@ -260,12 +261,13 @@ final class TreeBrushEditor {
                     view.rebuildEditor();
                 });
                 if (tree.hasFoliage()) {
-                    view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()), () -> {
-                        view.remember();
-                        treeMaterialPicker = 2;
-                        treeMaterialSearch = "";
-                        view.rebuildEditor();
-                    });
+                    view.row("Leaves block: " + (v.foliageBlock() == null ? "Palette default" : v.foliageBlock()),
+                        () -> {
+                            view.remember();
+                            treeMaterialPicker = 2;
+                            treeMaterialSearch = "";
+                            view.rebuildEditor();
+                        });
                 }
             }
 
@@ -290,11 +292,13 @@ final class TreeBrushEditor {
                 view.number("Minimum size", v.minHeight(), minimumSize, maximumSize,
                     "Generator size input; some crowns extend beyond this height.",
                     value -> treeVariant(old -> old.minHeight(value)), value -> "" + (int) Math.round(value),
-                    () -> treeVariant(old -> old.minHeight(tree.rootedOptions() && old.roots() != null ? 5 : tree.min)));
+                    () -> treeVariant(
+                        old -> old.minHeight(tree.rootedOptions() && old.roots() != null ? 5 : tree.min)));
                 view.number("Maximum size", v.maxHeight(), minimumSize, maximumSize,
                     "Tree is never cut off to enforce this input.", value -> treeVariant(old -> old.maxHeight(value)),
                     value -> "" + (int) Math.round(value),
-                    () -> treeVariant(old -> old.maxHeight(tree.rootedOptions() && old.roots() != null ? 8 : tree.max)));
+                    () -> treeVariant(
+                        old -> old.maxHeight(tree.rootedOptions() && old.roots() != null ? 8 : tree.max)));
                 if (!tree.mushroom() && (!tree.rootedOptions() || v.roots() == null)) {
                     view.number("Trunk proportion", v.trunkShare(), .2, tree.maxTrunkShare(),
                         "Same shape control as the Nursery. Rooted designs use this for root spread.",
@@ -324,7 +328,8 @@ final class TreeBrushEditor {
             if (tree.slenderOptions()) {
                 var defaults = BetulaPubescensSettings.defaults();
                 birchNumber("Foliage amount", BetulaPubescensSettings::foliageAmount, v.slender().foliageAmount(),
-                    2, defaults.foliageAmount(), "Multiplier: 1 preserves the original foliage; 0 removes leaves.", true);
+                    2, defaults.foliageAmount(), "Multiplier: 1 preserves the original foliage; 0 removes leaves.",
+                    true);
                 birchNumber("Taper length", BetulaPubescensSettings::taperLength, v.slender().taperLength(),
                     8, defaults.taperLength(),
                     "Sparse fringe below the crown, in blocks; clear walking space is retained.", false);
@@ -344,7 +349,8 @@ final class TreeBrushEditor {
             }
 
             if (tree.ceiba() || tree == TreeType.RHIZOPHORA_MUCRONATA) {
-                view.note("Size controls branch-start elevation; crowns extend above it. Trunk proportion controls roots.");
+                view.note(
+                    "Size controls branch-start elevation; crowns extend above it. Trunk proportion controls roots.");
             }
 
             if (tree == TreeType.PINUS_MONTICOLA) {
@@ -396,7 +402,7 @@ final class TreeBrushEditor {
         for (int i = 0; i < settings.variants().size(); i++) {
             int index = i;
             var v = settings.variants().get(i);
-            view.row((i + 1) + ". " + TreeNames.label(v.generator()), () -> {
+            view.inspectionLink((i + 1) + ". " + TreeNames.label(v.generator()), () -> {
                 view.remember();
                 treeVariant = index;
                 view.rebuildEditor();
@@ -424,12 +430,14 @@ final class TreeBrushEditor {
             "Horizontal clearance from nearby low wood/root blocks. Cliffs and occupied ground can reject an attempt.",
             value -> {
                 var q = brush();
-                brush(q.withSettings(new TreeBrushSettings((int) Math.round(value), q.settings(TreeBrushSettings.class).variants())));
+                brush(q.withSettings(
+                    new TreeBrushSettings((int) Math.round(value), q.settings(TreeBrushSettings.class).variants())));
             }, value -> "" + (int) Math.round(value), () -> {
                 var q = brush();
                 brush(q.withSettings(new TreeBrushSettings(4, q.settings(TreeBrushSettings.class).variants())));
             });
-        view.number("Patch scale", b.patchScale(), 8, 512, "OpenSimplex2S scale in blocks, not an exact patch diameter.",
+        view.number("Patch scale", b.patchScale(), 8, 512,
+            "OpenSimplex2S scale in blocks, not an exact patch diameter.",
             value -> {
                 var q = brush();
                 brush(q.distribution(new BrushDistribution(q.attempts(), value, q.patchStrength())));

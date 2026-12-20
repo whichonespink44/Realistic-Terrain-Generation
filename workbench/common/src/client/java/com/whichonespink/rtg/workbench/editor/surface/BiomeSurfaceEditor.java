@@ -16,14 +16,14 @@ import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Heights;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Layer;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings.Strata;
 import com.whichonespink.rtg.surface.BiomeSurfaceSettings;
-import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
 
 /**
  * Edits biome cover and beds without duplicating the normal top, filler or mix palette.
  */
 public final class BiomeSurfaceEditor {
 
-    private final WorkbenchEditingSession session;
+    private final SurfaceTarget target;
+    private final VariantSurfaceEditor variants;
     private final SurfaceEditorView view;
     private boolean editingStrata;
     private String pending;
@@ -31,9 +31,10 @@ public final class BiomeSurfaceEditor {
     private int picking = -1;
     private String search = "";
 
-    public BiomeSurfaceEditor(WorkbenchEditingSession session, SurfaceEditorView view) {
+    BiomeSurfaceEditor(SurfaceTarget target, VariantSurfaceEditor variants, SurfaceEditorView view) {
 
-        this.session = session;
+        this.target = target;
+        this.variants = variants;
         this.view = view;
     }
 
@@ -58,25 +59,27 @@ public final class BiomeSurfaceEditor {
 
     private BiomeSurfaceSettings current() {
 
-        return session.draft().surface().ground().features(biome());
+        return target.book().features(biome());
     }
 
     private void save(BiomeSurfaceSettings value) {
 
-        var surface = session.draft().surface();
-        session.edit(session.draft().withSurface(surface.ground(surface.ground().features(biome(), value))));
+        target.save(target.book().features(biome(), value));
     }
 
     public void build() {
 
         var features = current();
         view.heading("Slope cover");
+        variants.scalar("features.cover.enabled");
         view.row("Slope cover: " + (features.cover().enabled() ? "ON" : "OFF"), this::toggleCover);
         if (features.cover().enabled()) {
+            variants.scalar("features.cover.threshold");
             var threshold = new NumberControl(0);
             view.number("Top / filler slope threshold (degrees)", features.cover().angular().threshold(), 0, 90,
                 "At or above this angle the normal top, filler and surface mixes stop, exposing stone or strata.",
                 threshold::change, BiomeSurfaceEditor::decimal, threshold::reset);
+            variants.scalar("features.cover.variation");
             var variation = new NumberControl(1);
             view.number("Slope edge variation (degrees)", features.cover().angular().variation(), 0, 90,
                 "Zero gives a strict cutoff. Higher values soften the edge with small variations.",
@@ -87,6 +90,12 @@ public final class BiomeSurfaceEditor {
         }
 
         view.heading("Strata");
+        if (!variants.editable("features.strata", "strata")) {
+            view.note("Inherited strata / " + (features.strata().enabled() ? "On" : "Off")
+                + " / " + features.strata().layers().size() + " layers");
+            return;
+        }
+
         view.row("Strata: " + (features.strata().enabled() ? "ON" : "OFF"), this::toggleStrata);
         if (features.strata().enabled()) {
             view.row("Configure strata layers and height", this::openStrata);
@@ -200,10 +209,22 @@ public final class BiomeSurfaceEditor {
 
         var range = new HeightControls(strata);
         var heights = range.current();
+        if (!strata) {
+            variants.scalar("features.cover.heights.relativeToSea");
+        }
+
         view.row("Height mode: " + (heights.relativeToSea() ? "Relative to sea level" : "Absolute Y"), range::toggle);
+        if (!strata) {
+            variants.scalar("features.cover.heights.minimum");
+        }
+
         view.number("Minimum height", heights.minimum(), -4096, 4096,
             "Inclusive lower boundary, in the selected height mode.", range::minimum,
             BiomeSurfaceEditor::integer, range::resetMinimum);
+        if (!strata) {
+            variants.scalar("features.cover.heights.maximum");
+        }
+
         view.number("Maximum height", heights.maximum(), -4096, 4096,
             "Inclusive upper boundary. 4096 is above the supported world ceiling.", range::maximum,
             BiomeSurfaceEditor::integer, range::resetMaximum);
@@ -233,7 +254,7 @@ public final class BiomeSurfaceEditor {
         view.row("Search", view::rebuildEditor);
         String query = search.toLowerCase(Locale.ROOT);
         if (copying) {
-            var keys = new TreeSet<>(session.draft().surface().ground().features().keySet());
+            var keys = new TreeSet<>(target.book().features().keySet());
             for (String key : keys) {
                 if (!key.equals(biome()) && key.toLowerCase(Locale.ROOT).contains(query)) {
                     view.row(key, new CopyChoice(key, this));
@@ -428,7 +449,7 @@ public final class BiomeSurfaceEditor {
 
     private void confirmCopy() {
 
-        save(current().strata(session.draft().surface().ground().features(pending).strata()));
+        save(current().strata(target.book().features(pending).strata()));
         closePicker();
     }
 

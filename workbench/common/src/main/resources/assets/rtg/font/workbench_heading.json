@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "rtg:cal_sans_heading.ttf",
+      "shift": [
+        0,
+        1
+      ],
+      "size": 12,
+      "oversample": 2
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

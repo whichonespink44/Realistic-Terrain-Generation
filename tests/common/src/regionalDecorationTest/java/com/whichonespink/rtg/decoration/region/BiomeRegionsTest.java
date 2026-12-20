@@ -12,11 +12,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+
 import javax.imageio.ImageIO;
 
+import com.whichonespink.rtg.region.BiomeRegions;
+import com.whichonespink.rtg.region.RegionGeometry;
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.test.CheckReport;
 
-public final class DecorationRegionsTest {
+public final class BiomeRegionsTest {
 
     private static final long SEED = 4229393607241102979L;
     private static final List<RegionVariant> TWO = List.of(new RegionVariant("rtg:tall", 70),
@@ -25,7 +29,7 @@ public final class DecorationRegionsTest {
     public static void main(String[] args) throws Exception {
 
         Path output = Path.of(args[0]);
-        var report = new CheckReport("Regional decoration", output.resolve("index.html"),
+        var report = new CheckReport("Regional biome", output.resolve("index.html"),
             output.resolve("TEST-regions.xml"), List.of("Validation", "Distribution and independent patterns",
             "Pure cores", "Bounded neighbour search", "Continuity and coordinate scaling",
             "Boundary crossings and junctions", "Concurrent repeatability", "Two and ten variant diagnostics",
@@ -34,6 +38,7 @@ public final class DecorationRegionsTest {
         try {
             report.start("Validation");
             validation();
+            RegionalSurfacesTest.verify();
             report.passed();
             report.start("Distribution and independent patterns");
             distribution();
@@ -80,10 +85,10 @@ public final class DecorationRegionsTest {
         }
     }
 
-    private static DecorationRegions field(long seed, String biome, double size, double blending,
-                                           List<RegionVariant> variants) {
+    private static BiomeRegions field(long seed, String biome, double size, double blending,
+                                      List<RegionVariant> variants) {
 
-        return new DecorationRegions(seed, biome, new RegionGeometry(size, blending), variants);
+        return new BiomeRegions(seed, biome, new RegionGeometry(size, blending), variants);
     }
 
     private static void validation() {
@@ -190,9 +195,9 @@ public final class DecorationRegionsTest {
         for (int i = 0; i < 1500; i++) {
             double x = (random.nextDouble() - 0.5) * 60000;
             double z = (random.nextDouble() - 0.5) * 60000;
-            var sites = new ArrayList<DecorationRegions.Site>();
+            var sites = new ArrayList<BiomeRegions.Site>();
             double nearest = Double.POSITIVE_INFINITY;
-            DecorationRegions.Site chosen = null;
+            BiomeRegions.Site chosen = null;
             int cx = (int) Math.floor(x / 1024);
             int cz = (int) Math.floor(z / 1024);
             for (int dx = -5; dx <= 5; dx++) {
@@ -306,7 +311,7 @@ public final class DecorationRegionsTest {
 
         var field = field(SEED, "minecraft:forest", 1024, 0.4, ten());
         var work = new SampleTask(field);
-        List<DecorationRegions.Sample> expected = work.call();
+        List<BiomeRegions.Sample> expected = work.call();
         try (var pool = Executors.newFixedThreadPool(4)) {
             var tasks = new ArrayList<SampleTask>();
             for (int i = 0; i < 8; i++) {
@@ -378,12 +383,12 @@ public final class DecorationRegionsTest {
         }
     }
 
-    private record SampleTask(DecorationRegions field) implements Callable<List<DecorationRegions.Sample>> {
+    private record SampleTask(BiomeRegions field) implements Callable<List<BiomeRegions.Sample>> {
 
         @Override
-        public List<DecorationRegions.Sample> call() {
+        public List<BiomeRegions.Sample> call() {
 
-            var result = new ArrayList<DecorationRegions.Sample>();
+            var result = new ArrayList<BiomeRegions.Sample>();
             for (int i = 0; i < 1000; i++) {
                 result.add(field.sample(i * -173.25, i * 219.75));
             }

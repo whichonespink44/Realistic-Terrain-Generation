@@ -5,35 +5,32 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-import com.whichonespink.rtg.config.DecorationRegionSettings;
-import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
-import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
-import com.whichonespink.rtg.decoration.region.DecorationRegions;
-import com.whichonespink.rtg.decoration.region.RegionVariant;
+import com.whichonespink.rtg.config.RegionalSettings;
+import com.whichonespink.rtg.region.BiomeRegions;
+import com.whichonespink.rtg.region.RegionVariant;
 
-public final class DecorationMapOverlayTest {
+public final class RegionalMapOverlayTest {
 
     public static void run() {
 
-        var variants = new ArrayList<DecorationVariant>();
+        checkLegend();
         var identities = new ArrayList<RegionVariant>();
         for (int i = 0; i < 10; i++) {
-            variants.add(new DecorationVariant("rtg:v" + i, "Style " + i, i + 1, List.of()));
-            identities.add(variants.getLast().region());
+            identities.add(new RegionVariant("rtg:v" + i, "Style " + i, i + 1));
         }
 
-        var settings = new DecorationRegionSettings(.5, .4,
-            Map.of("minecraft:forest", new DecorationRegionSettings.Override(2.0, null)));
-        var recipe = BiomeRecipe.empty().variants(variants);
-        var overlay = new DecorationMapOverlay(42, "minecraft:forest", recipe, settings, 1.5);
+        var settings = new RegionalSettings(.5, .4,
+            Map.of("minecraft:forest", new RegionalSettings.Override(2.0, null)));
+        var recipe = List.copyOf(identities);
+        var overlay = new RegionalMapOverlay(42, "minecraft:forest", recipe, settings, 1.5);
         check(overlay.matches("forest") && overlay.matches("minecraft:forest") && !overlay.matches("birch_forest"),
             "Map aliases select the canonical generation biome only");
-        var alias = new DecorationMapOverlay(42, "forest", recipe, settings, 1.5);
+        var alias = new RegionalMapOverlay(42, "forest", recipe, settings, 1.5);
         check(alias.sample(100, 200).equals(overlay.sample(100, 200)), "Alias uses the same region seed and overrides");
-        var runtime = new DecorationRegions(42, "minecraft:forest", settings.geometry("minecraft:forest", 1.5),
+        var runtime = new BiomeRegions(42, "minecraft:forest", settings.geometry("minecraft:forest", 1.5),
             identities);
         var colours = new HashSet<Integer>();
-        for (var variant : variants) {
+        for (var variant : identities) {
             colours.add(overlay.colour(variant.id()));
         }
 
@@ -68,9 +65,24 @@ public final class DecorationMapOverlayTest {
 
         check(mixed > 0, "Fixture includes mixed areas");
         var snapshot = overlay.sample(100, 200);
-        var edited = recipe.variants(List.of(new DecorationVariant("rtg:replacement", "Replacement", 1, List.of())));
-        new DecorationMapOverlay(42, "minecraft:forest", edited, settings, 1.5);
+        var edited = List.of(new RegionVariant("rtg:replacement", "Replacement", 1));
+        new RegionalMapOverlay(42, "minecraft:forest", edited, settings, 1.5);
         check(overlay.sample(100, 200).equals(snapshot), "Separate drafts cannot mutate an existing overlay");
+    }
+
+    private static void checkLegend() {
+
+        var compact = RegionLegendLayout.fit(84, 175);
+        check(compact.compact() && compact.rows() == 2 && compact.pages(2) == 1,
+            "Both Forest entries fit above the compact map footer");
+        check(compact.pages(5) == 3, "Partial last page remains reachable");
+        var wide = RegionLegendLayout.fit(84, 415);
+        check(!wide.compact() && wide.heading(), "Roomy maps keep the help and IDs");
+        for (int space = 60; space <= 700; space++) {
+            var layout = RegionLegendLayout.fit(84, 84 + space);
+            check(layout.rows() > 0 && layout.firstY() + layout.rows() * layout.pitch() <= 84 + space,
+                "Variant legend fits above footer at height " + space);
+        }
     }
 
     private static void check(boolean value, String message) {

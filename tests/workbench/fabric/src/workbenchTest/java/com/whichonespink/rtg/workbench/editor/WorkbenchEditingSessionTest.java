@@ -36,7 +36,7 @@ public final class WorkbenchEditingSessionTest {
     private static void sections() {
 
         List<String> names = List.of("WORLD", "BIOME_MAP", "TERRAIN", "SIMPLEX", "MOUNTAINS", "GLOBAL_COLOURS",
-            "TREE_NURSERY", "PLACEMENT", "SURFACE", "COLOURS", "DECORATIONS", "INHERITED",
+            "TREE_NURSERY", "REGIONS", "SURFACE", "COLOURS", "DECORATIONS", "INHERITED",
             "DEPOSITS", "TREES", "FLORA", "FAUNA",
             "OTHER", "TOOLS", "WAYPOINTS");
         check(Arrays.stream(WorkbenchSection.values()).map(Enum::name).toList().equals(names),

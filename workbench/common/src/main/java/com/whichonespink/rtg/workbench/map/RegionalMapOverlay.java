@@ -6,36 +6,29 @@ import java.util.List;
 import java.util.Locale;
 
 import com.whichonespink.rtg.biome.BiomeIds;
-import com.whichonespink.rtg.config.DecorationRegionSettings;
-import com.whichonespink.rtg.decoration.recipe.BiomeRecipe;
-import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
-import com.whichonespink.rtg.decoration.region.DecorationRegions;
-import com.whichonespink.rtg.decoration.region.RegionVariant;
+import com.whichonespink.rtg.config.RegionalSettings;
+import com.whichonespink.rtg.region.BiomeRegions;
+import com.whichonespink.rtg.region.RegionVariant;
 
 /**
  * A bounded selected-biome view of the generation sampler, independent of editor drafts.
  */
-public final class DecorationMapOverlay {
+public final class RegionalMapOverlay {
 
-    private final DecorationRegions regions;
+    private final BiomeRegions regions;
     private final String biome;
-    private final List<DecorationVariant> variants;
+    private final List<RegionVariant> variants;
     private static final int[] COLOURS = {0xFF56B4E9, 0xFFE69F00, 0xFF009E73, 0xFFCC79A7,
         0xFFF0E442, 0xFFD55E00, 0xFF0072B2, 0xFFB8E186, 0xFFDD8C3C, 0xFFBEAED4};
 
-    public DecorationMapOverlay(long seed, String biome, BiomeRecipe recipe, DecorationRegionSettings settings,
-                                double biomeSize) {
+    public RegionalMapOverlay(long seed, String biome, List<RegionVariant> definitions, RegionalSettings settings,
+                              double biomeSize) {
 
         this.biome = BiomeIds.canonical(biome);
-        var sorted = new ArrayList<>(recipe.variants());
-        sorted.sort(Comparator.comparing(DecorationVariant::id));
+        var sorted = new ArrayList<>(definitions);
+        sorted.sort(Comparator.comparing(RegionVariant::id));
         variants = List.copyOf(sorted);
-        var identities = new ArrayList<RegionVariant>();
-        for (var variant : variants) {
-            identities.add(variant.region());
-        }
-
-        regions = new DecorationRegions(seed, this.biome, settings.geometry(this.biome, biomeSize), identities);
+        regions = new BiomeRegions(seed, this.biome, settings.geometry(this.biome, biomeSize), variants);
     }
 
     public boolean matches(String id) {
@@ -43,7 +36,7 @@ public final class DecorationMapOverlay {
         return biome.equals(BiomeIds.canonical(id));
     }
 
-    public List<DecorationVariant> variants() {
+    public List<RegionVariant> variants() {
 
         return variants;
     }
@@ -59,7 +52,7 @@ public final class DecorationMapOverlay {
         return 0xFF777777;
     }
 
-    public DecorationRegions.Sample sample(int x, int z) {
+    public BiomeRegions.Sample sample(int x, int z) {
 
         return regions.sample(x, z);
     }

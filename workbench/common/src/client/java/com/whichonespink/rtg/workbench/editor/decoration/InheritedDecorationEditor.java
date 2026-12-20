@@ -1,5 +1,6 @@
 package com.whichonespink.rtg.workbench.editor.decoration;
 
+import java.util.Locale;
 import java.util.TreeMap;
 
 import com.whichonespink.rtg.biome.BiomeIds;
@@ -16,7 +17,19 @@ import com.whichonespink.rtg.workbench.editor.WorkbenchEditingSession;
  */
 public final class InheritedDecorationEditor {
 
+    private String query = "";
     private final WorkbenchEditingSession session;
+
+    private void filter(String value) {
+
+        query = value;
+    }
+
+    private boolean matches(String id) {
+
+        return id.contains(query.strip().toLowerCase(Locale.ROOT).replace(' ', '_'));
+    }
+
     private final NativeDecorationEditorView view;
 
     public InheritedDecorationEditor(WorkbenchEditingSession session, NativeDecorationEditorView view) {
@@ -59,11 +72,16 @@ public final class InheritedDecorationEditor {
             recipe(recipe().mode(false, true));
             view.rebuildEditor();
         });
+        view.filter(query, "Filter features by name or mod ID", this::filter);
         var structures = BiomeRecipe.surfaceStructures(biomeKey());
         if (!structures.isEmpty()) {
             view.heading("Surface formations");
             view.note("Independent on/off controls. The bulk decoration buttons above leave these unchanged.");
             for (String id : structures) {
+                if (!matches(id)) {
+                    continue;
+                }
+
                 boolean on = recipe().allows(biomeKey(), id, 4);
                 view.row((on ? "[ON] " : "[OFF] ") + id, new Runnable() {
 
@@ -84,7 +102,8 @@ public final class InheritedDecorationEditor {
         for (int step : new int[]{2, 9}) {
             for (var feature : liveFeatures) {
                 String id = feature.id();
-                if (feature.stage() == step && id != null && (step == 9 || VanillaDecorationBaseline.contains(biomeKey(), id))) {
+                if (feature.stage() == step && id != null && (step == 9 || VanillaDecorationBaseline.contains(
+                    biomeKey(), id))) {
                     features.put(id, step);
                 }
             }
@@ -98,6 +117,10 @@ public final class InheritedDecorationEditor {
 
         for (var e : features.entrySet()) {
             String id = e.getKey();
+            if (!matches(id)) {
+                continue;
+            }
+
             boolean on = recipe().allows(biomeKey(), id, e.getValue());
             view.row((on ? "[ON] " : "[OFF] ") + id, () -> {
                 recipe(recipe().toggle(id, !on));

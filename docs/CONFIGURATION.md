@@ -101,10 +101,13 @@ For a normal configuration option:
 
 Keep defaults and validation aligned across the loader, editor metadata and runtime consumers. Generated config help is the detailed setting reference, so avoid maintaining a second exhaustive catalogue of values in this guide.
 
-## Regional decoration
+## Regional biomes
 
-Open **Regional decoration** in the generation settings for new-world defaults or Current World.
-The controls change distribution, not the contents or relative weights of authored variants.
+Open **Regional biomes** in the generation settings for new-world defaults or Current World.
+Surface treatments and decoration recipes use the same regional distribution. Increasing region
+size gives each variant more room. Increasing blending gives neighbouring variants more room to
+mix near a boundary. Neither changes the recipe or its assignment weight. The size of individual
+ground patches is a separate [pack setting](DEFINITION_LAYERING.md#regional-surfaces).
 Current-world editing retains the normal owner/operator permissions and review/save flow.
 
 - **Region size:** multiplier from 0.125 to 16, default 1. Larger values produce broader territories.
@@ -115,12 +118,12 @@ Current-world editing retains the normal owner/operator permissions and review/s
 - **Biome overrides:** size and blending inherit independently from the global values. Removing an
   override restores inheritance. A biome without multiple eligible variants has nothing to blend.
 
-For file configuration, use `regional_decoration` in `config/rtg/worldgen.json5` for future-world
+For file configuration, use `regional_biomes` in `config/rtg/worldgen.json5` for future-world
 defaults, or `<world>/rtg/generation.json5` for an existing world's saved policies:
 
 ```json
 {
-  "regional_decoration": {
+  "regional_biomes": {
     "size": 1.0,
     "blending": 0.2,
     "biomes": {
@@ -133,5 +136,6 @@ defaults, or `<world>/rtg/generation.json5` for an existing world's saved polici
 
 Merge this section into the appropriate existing document; do not replace its other settings.
 Saved current-world changes take effect after reopening/restarting, and only newly generated chunks
-receive the new decorations. Existing vegetation is not rewritten. Changing region geometry, weights
-or variant identities can change future assignments; use disposable worlds for authoring comparisons.
+receive the new surfaces and decorations. Existing ground and vegetation stay in place.
+Changing region geometry, weights or IDs can move future assignments. Use a disposable world
+to compare changes.

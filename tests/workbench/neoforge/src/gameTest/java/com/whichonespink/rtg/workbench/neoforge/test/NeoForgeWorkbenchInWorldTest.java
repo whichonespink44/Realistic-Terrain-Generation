@@ -16,8 +16,12 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -45,6 +49,7 @@ import com.whichonespink.rtg.workbench.nursery.TreeThumbnailCache;
 import com.whichonespink.rtg.workbench.preview.TerrainPreviewScreen;
 import com.whichonespink.rtg.workbench.settings.GenerationSettingsStore;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
+import com.whichonespink.rtg.workbench.waypoint.WaypointScreen;
 import com.whichonespink.rtg.workbench.waypoint.Waypoints;
 import com.whichonespink.rtg.workbench.world.WorldRegeneration;
 import com.whichonespink.rtgtest.workbench.ForestSurfaceCheck;
@@ -156,10 +161,149 @@ public final class NeoForgeWorkbenchInWorldTest {
                 var session = (WorkbenchEditingSession) field(screen, "session");
                 check(session.readable(), "Authoring draft readable: " + session.error());
                 TreePickerWorkflowTest.run(client, screen, session);
+                checkBlockIcons();
                 expected = session.draft();
+                screen.select(WorkbenchSection.SURFACE);
+                next(40);
+            }
+            else if (stage == 40 && ticks - entered > 24) {
+                Screenshot.grab(client.gameDirectory, "workbench-surface.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                var selector = (Button) field(screen, "biomeButton");
+                clickBiomeControl(selector.getX() + 5, selector.getY() + 5);
+                Object dropdown = field(screen, "dropdown");
+                check(dropdown != null, "Biome selector opens in place");
+                var search = (EditBox) field(dropdown, "search");
+                search.setValue("minecraft:forest");
+                next(41);
+            }
+            else if (stage == 41 && ticks - entered > 6) {
+                Screenshot.grab(client.gameDirectory, "workbench-dropdown.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                var selector = (Button) field(screen, "biomeButton");
+                clickBiomeControl(selector.getX() + 10, selector.getBottom() + 35);
+                check(field(screen, "dropdown") == null && screen.selectedBiome().equals("forest"),
+                    "Filtered selection returns to the editor");
+                check(screen.section() == WorkbenchSection.SURFACE, "Biome selection preserves the editor section");
+                checkSurfaceTargets();
+                if (screen.width >= 1000 && screen.height >= 550) {
+                    clickTarget("Surface mixes");
+                    clickTarget("Surface mixes / 1 of 1 enabled");
+                    clickTarget("1. Podzol");
+                    check((boolean) field(screen, "sidePanel"), "Mix list beside the inspector");
+                    next(42);
+                }
+                else {
+                    next(4);
+                }
+            }
+            else if (stage == 42 && ticks - entered > 15) {
+                Screenshot.grab(client.gameDirectory, "workbench-mix.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                clickTarget("< Surface");
+                check(((WorkbenchEditingSession) field(screen, "session")).draft().equals(expected),
+                    "Inspecting surface mixes leaves the draft unchanged");
+                var session = (WorkbenchEditingSession) field(screen, "session");
+                clickTarget(session.selectedVariant("minecraft:forest").name());
+                next(43);
+            }
+            else if (stage == 43 && ticks - entered > 15) {
+                Screenshot.grab(client.gameDirectory, "workbench-inheritance.png",
+                    client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                clickTarget("Inspect 1. Podzol");
+                next(44);
+            }
+            else if (stage == 44 && ticks - entered > 15) {
+                Screenshot.grab(client.gameDirectory, "workbench-inherited-mix.png",
+                    client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                for (var child : screen.children()) {
+                    if (child instanceof Button button) {
+                        String label = button.getMessage().getString();
+                        check(
+                            !label.startsWith("Rule:") && !label.startsWith("Material:") && !label.equals("Remove rule")
+                                && !label.equals("Duplicate mix"), "Inherited mixes have no editing actions");
+                    }
+                }
+
+                clickTarget("< Surface");
+                clickTarget("Biome base");
+                check(((WorkbenchEditingSession) field(screen, "session")).draft().equals(expected),
+                    "Inherited inspection creates no overrides and leaves the base unchanged");
+                screen.select(WorkbenchSection.DECORATIONS);
+                var session = (WorkbenchEditingSession) field(screen, "session");
+                clickTarget(session.selectedVariant("minecraft:forest").name());
+                next(45);
+            }
+            else if (stage == 45 && ticks - entered > 10) {
+                Screenshot.grab(client.gameDirectory, "workbench-brushes.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                for (var child : screen.children()) {
+                    if (child instanceof Button button && button.getMessage().getString().startsWith("1. ")) {
+                        clickTarget(button.getMessage().getString());
+                        break;
+                    }
+                }
+
+                clickTarget("Inspect brush");
+                next(48);
+            }
+            else if (stage == 48 && ticks - entered > 10) {
+                Screenshot.grab(client.gameDirectory, "workbench-brush-detail.png",
+                    client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                boolean inspected = false;
+                for (var child : screen.children()) {
+                    if (child instanceof EditBox input && input.getMessage().getString().equals("Brush name")) {
+                        check(!input.active, "Inherited brush name is read only");
+                        inspected = true;
+                    }
+                }
+
+                check(inspected, "Inherited brush detail opened");
+                clickTarget("< Recipe");
+                var session = (WorkbenchEditingSession) field(screen, "session");
+                check(session.draft().equals(expected), "Inspection leaves the draft untouched");
+                clickTarget("Override entire recipe");
+                check(!session.draft().equals(expected), "Override creates a pending edit");
+                clickTarget("Biome base");
+                check((int) field(screen, "nav") > 0, "Navigation remains visible");
+                clickTarget("Review");
+                next(46);
+            }
+            else if (stage == 46 && ticks - entered > 10) {
+                Screenshot.grab(client.gameDirectory, "workbench-review.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                boolean visited = false;
+                for (var child : screen.children()) {
+                    if (child instanceof Button button && button.visible && button.getX() > (int) field(screen, "nav")
+                        && button.getMessage().getString().equals("Decorations")) {
+                        clickBiomeControl(button.getX() + 5, button.getY() + 5);
+                        visited = true;
+                        break;
+                    }
+                }
+
+                var session = (WorkbenchEditingSession) field(screen, "session");
+                check(visited && screen.section() == WorkbenchSection.DECORATIONS
+                    && session.surfaceVariant("minecraft:forest"), "Review returns to the changed Forest variant");
+                session.edit(expected);
+                session.surfaceVariant("minecraft:forest", false);
+                screen.select(WorkbenchSection.REGIONS);
+                next(47);
+            }
+            else if (stage == 47 && ticks - entered > 10) {
+                Screenshot.grab(client.gameDirectory, "workbench-variants.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
                 next(4);
             }
             else if (stage == 4 && ticks - entered > 5) {
+                if (section == 1) {
+                    Screenshot.grab(client.gameDirectory, "workbench-world.png", client.gameRenderer.mainRenderTarget(),
+                        1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                }
+
                 if (section < WorkbenchSection.values().length) {
                     screen.select(WorkbenchSection.values()[section++]);
                     check(((WorkbenchEditingSession) field(screen, "session")).error().isEmpty(),
@@ -180,6 +324,8 @@ public final class NeoForgeWorkbenchInWorldTest {
                     return;
                 }
 
+                Screenshot.grab(client.gameDirectory, "workbench-map.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
                 client.gui.screen().onClose();
                 screen.openTerrainPreview();
                 next(6);
@@ -192,6 +338,8 @@ public final class NeoForgeWorkbenchInWorldTest {
                     return;
                 }
 
+                Screenshot.grab(client.gameDirectory, "workbench-terrain.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
                 client.gui.screen().onClose();
                 client.gui.setScreen(null);
                 waypoints = Waypoints.read(client);
@@ -205,6 +353,14 @@ public final class NeoForgeWorkbenchInWorldTest {
             }
             else if (stage == 8 && waypoints.isDone()) {
                 check(waypoints.join().book().waypoints().size() == 1, "Waypoint saved");
+                client.gui.setScreen(new WaypointScreen(null));
+                next(49);
+            }
+            else if (stage == 49 && ticks - entered > 25) {
+                check(client.gui.screen() instanceof WaypointScreen, "Waypoint manager stays open");
+                Screenshot.grab(client.gameDirectory, "workbench-waypoints.png", client.gameRenderer.mainRenderTarget(),
+                    1, NeoForgeWorkbenchInWorldTest::catalogueScreenshot);
+                client.gui.screen().onClose();
                 waypoints = Waypoints.teleport(client, waypoint);
                 next(9);
             }
@@ -318,7 +474,8 @@ public final class NeoForgeWorkbenchInWorldTest {
             else if (stage == 21 && nurseryCheck.isDone()) {
                 check(nurseryCheck.join(), "First nursery join enables creative flight and visited marker");
                 client.gui.setScreen(null);
-                treeCapture = client.getSingleplayerServer().submit(new TreeCaptureTest(client.getSingleplayerServer()));
+                treeCapture = client.getSingleplayerServer().submit(
+                    new TreeCaptureTest(client.getSingleplayerServer()));
                 next(27);
             }
             else if (stage == 27 && treeCapture.isDone()) {
@@ -353,10 +510,12 @@ public final class NeoForgeWorkbenchInWorldTest {
                 var image = TreeThumbnailCache.image(first.tree());
                 client.gui.screen().onClose();
                 client.gui.setScreen(new TreeCatalogueScreen(null));
-                check(image.equals(TreeThumbnailCache.image(first.tree())), "Reopening catalogue retains cached images");
+                check(image.equals(TreeThumbnailCache.image(first.tree())),
+                    "Reopening catalogue retains cached images");
                 TreeThumbnailCache.invalidate(client);
                 check(TreeThumbnailCache.image(first.tree()) == null, "Invalidation releases thumbnails");
-                client.gui.setScreen(new TreeDetailScreen(null, TreeBrushSettings.Variant.defaults(first.tree()), null));
+                client.gui.setScreen(
+                    new TreeDetailScreen(null, TreeBrushSettings.Variant.defaults(first.tree()), null));
                 next(31);
             }
             else if (stage == 31 && client.gui.screen() instanceof TreeDetailScreen detail && detail.previewReady()) {
@@ -395,7 +554,8 @@ public final class NeoForgeWorkbenchInWorldTest {
                 boolean ready = true;
                 for (var entry : TreePresetLibrary.forGame(client.gameDirectory.toPath()).entries()) {
                     var preset = entry.preset();
-                    ready &= TreeThumbnailCache.image(new TreeThumbnailCache.Key(preset.variant(), preset.seed())) != null;
+                    ready &= TreeThumbnailCache.image(
+                        new TreeThumbnailCache.Key(preset.variant(), preset.seed())) != null;
                 }
 
                 if (ready) {
@@ -494,6 +654,38 @@ public final class NeoForgeWorkbenchInWorldTest {
         System.out.println("WORKBENCH INWORLD stage=" + value);
     }
 
+    private void checkSurfaceTargets() throws Exception {
+
+        var session = (WorkbenchEditingSession) field(screen, "session");
+        var draft = session.draft();
+        String key = "minecraft:forest";
+        String name = session.selectedVariant(key).name();
+        clickTarget(name);
+        check(session.surfaceVariant(key), "Variant tab opens the independent surface target");
+        clickTarget("Biome base");
+        check(!session.surfaceVariant(key), "Base tab restores the shared surface target");
+        check(session.draft().equals(draft), "Switching surface targets preserves the draft");
+    }
+
+    private void clickTarget(String name) {
+
+        for (var child : screen.children()) {
+            if (child instanceof Button button && button.visible && button.getMessage().getString().equals(name)) {
+                clickBiomeControl(button.getX() + 5, button.getY() + 5);
+                return;
+            }
+        }
+
+        throw new AssertionError("Missing surface target " + name);
+    }
+
+    private void clickBiomeControl(int x, int y) {
+
+        var event = new MouseButtonEvent(x, y, new MouseButtonInfo(0, 0));
+        screen.mouseClicked(event, false);
+        screen.mouseReleased(event);
+    }
+
     private static void catalogueScreenshot(Component message) {
 
         System.out.println("CATALOGUE SCREENSHOT " + message.getString());
@@ -519,6 +711,23 @@ public final class NeoForgeWorkbenchInWorldTest {
 
         client.level.disconnect(Component.literal("Workbench acceptance"));
         client.disconnectWithSavingScreen();
+    }
+
+    private void checkBlockIcons() throws Exception {
+
+        Method choice = WorkbenchScreen.class.getDeclaredMethod("choiceButton", String.class, Runnable.class);
+        choice.setAccessible(true);
+        check(blockIcon(choice, "andesite").is(Items.ANDESITE), "Normal block icon");
+        check(blockIcon(choice, "attached_melon_stem").is(Items.MELON_SEEDS), "Attached melon stem icon");
+        check(blockIcon(choice, "attached_pumpkin_stem").is(Items.PUMPKIN_SEEDS), "Attached pumpkin stem icon");
+        check(blockIcon(choice, "cave_air").isEmpty(), "Itemless blocks keep the icon column");
+    }
+
+    private ItemStack blockIcon(Method choice, String name) throws Exception {
+
+        Runnable action = screen::onClose;
+        Object button = choice.invoke(screen, "Block / minecraft:" + name, action);
+        return (ItemStack) field(button, "icon");
     }
 
     private static void title() {

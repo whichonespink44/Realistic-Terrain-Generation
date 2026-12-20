@@ -24,9 +24,9 @@ import com.whichonespink.rtg.client.gui.AdminScreen;
 import com.whichonespink.rtg.client.gui.AdminTheme;
 import com.whichonespink.rtg.config.ConfigSetting;
 import com.whichonespink.rtg.config.ConfigSettings;
-import com.whichonespink.rtg.config.DecorationRegionSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
 import com.whichonespink.rtg.config.GenerationPreset;
+import com.whichonespink.rtg.config.RegionalSettings;
 import com.whichonespink.rtg.config.network.ClientGenerationNetworking;
 import com.whichonespink.rtg.config.network.GenerationProtocol;
 
@@ -181,7 +181,7 @@ public final class GenerationPolicyScreen extends AdminScreen implements ConfigP
                 }
             }
 
-            boolean regionalChanged = !original.regionalDecoration().equals(draft.regionalDecoration());
+            boolean regionalChanged = !original.regionalBiomes().equals(draft.regionalBiomes());
             if (!reviewing || regionalChanged) {
                 var regional = action(Component.translatable("rtg.regional.title"), this::regional,
                     left, reviewing ? 58 : 108, body);
@@ -237,20 +237,20 @@ public final class GenerationPolicyScreen extends AdminScreen implements ConfigP
 
         if (reviewing) {
             var text = Component.translatable("rtg.regional.title").append("\n")
-                .append(original.regionalDecoration().toJson().toString()).append("\n -> \n")
-                .append(draft.regionalDecoration().toJson().toString());
+                .append(original.regionalBiomes().toJson().toString()).append("\n -> \n")
+                .append(draft.regionalBiomes().toJson().toString());
             minecraft.setScreenAndShow(new ConfigDetailsScreen(this, text));
         }
         else {
-            minecraft.setScreenAndShow(new RegionalDecorationScreen(this, draft.regionalDecoration(),
+            minecraft.setScreenAndShow(new RegionalBiomeScreen(this, draft.regionalBiomes(),
                 editable ? this::regionalChanged : null));
         }
     }
 
-    private void regionalChanged(DecorationRegionSettings settings) {
+    private void regionalChanged(RegionalSettings settings) {
 
         JsonObject values = draft.toJson();
-        values.add("regional_decoration", settings.toJson());
+        values.add("regional_biomes", settings.toJson());
         setDraft(values);
     }
 

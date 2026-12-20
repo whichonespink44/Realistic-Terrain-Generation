@@ -7,13 +7,15 @@ import java.util.function.Consumer;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import com.whichonespink.pinklib.client.gui.PinkScreen;
 import com.whichonespink.rtg.Rtg;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.settings.WorkbenchPreferences;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 
@@ -47,7 +49,7 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
     private Button button(String text, int x, int y, int w, Runnable action) {
 
         var b = addRenderableWidget(
-            Button.builder(Component.literal(text), v -> action.run()).bounds(x, y, w, 20).build());
+            new WorkbenchButton(Component.literal(text), v -> action.run(), x, y, w, 20));
         b.active = !busy;
         return b;
     }
@@ -158,13 +160,14 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
-        g.text(font, "Waypoints | saved by seed, outside world saves", 8, 38, 0xFFEFF2E7, false);
+        g.fill(0, 0, width, height, 0xFF141818);
+        WorkbenchText.heading(g, font, "Waypoints / Saved by seed", 8, 38, width - 16, 0xFFB8DB85);
         if (state != null) {
             var list = state.book().waypoints();
             int first = page * pageSize();
             if (list.isEmpty()) {
-                g.text(font, "Set waypoint saves your current position and facing.", 8, 67, 0xFFB5C0AF, false);
+                g.text(font, WorkbenchText.label("Set waypoint saves your current position and facing."), 8, 67,
+                    0xFFBBC6C3, false);
             }
 
             for (int i = first; i < Math.min(list.size(), first + pageSize()); i++) {
@@ -172,19 +175,19 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
                 int y = 64 + (i - first) * ROW_HEIGHT;
 
                 // Full-width bands associate the action buttons with their bookmark.
-                g.fill(4, y - 4, width - 4, y + ROW_HEIGHT - 6, (i & 1) == 0 ? 0xFF303B30 : 0xFF252D25);
-                g.text(font, font.plainSubstrByWidth(w.name(), width - 170), 8, y, 0xFFEFF2E7, false);
+                g.fill(4, y - 4, width - 4, y + ROW_HEIGHT - 6, (i & 1) == 0 ? 0xFF2A3130 : 0xFF1E2323);
+                g.text(font, WorkbenchText.fit(font, w.name(), width - 170), 8, y, 0xFFF1F4EF, false);
                 String detail = String.format(Locale.ROOT, "%.1f, %.1f, %.1f | yaw %.1f / pitch %.1f", w.x(),
                     w.y(), w.z(), w.yaw(), w.pitch());
-                g.text(font, font.plainSubstrByWidth(detail, width - 16), 8, y + 20, 0xFFB5C0AF, false);
+                g.text(font, WorkbenchText.fit(font, detail, width - 16), 8, y + 20, 0xFFBBC6C3, false);
             }
 
-            g.text(font, "Page " + (page + 1) + " / " + Math.max(1,
-                    (list.size() + pageSize() - 1) / pageSize()) + " | " + list.size() + " waypoints", 84, height - 24,
-                0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.label("Page " + (page + 1) + " / " + Math.max(1,
+                    (list.size() + pageSize() - 1) / pageSize()) + " | " + list.size() + " waypoints"), 84, height - 24,
+                0xFFBBC6C3, false);
         }
 
-        g.text(font, font.plainSubstrByWidth(status, width - 16), 8, height - 46, 0xFFFFCD91, false);
+        g.text(font, WorkbenchText.fit(font, status, width - 16), 8, height - 46, 0xFFFFCD91, false);
         super.extractRenderState(g, mx, my, delta);
     }
 
@@ -209,7 +212,7 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
         private Button button(String name, int x, int y, int w, Runnable action) {
 
             var b = addRenderableWidget(
-                Button.builder(Component.literal(name), v -> action.run()).bounds(x, y, w, 20).build());
+                new WorkbenchButton(Component.literal(name), v -> action.run(), x, y, w, 20));
             b.active = !busy;
             return b;
         }
@@ -241,7 +244,7 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
                 int x = i == 0 ? 58 : ((i - 1) % 3) * (width / 3) + 46;
                 int y = i == 0 ? 55 : 92 + ((i - 1) / 3) * 37;
                 int w = i == 0 ? width - 70 : width / 3 - 58;
-                var box = addRenderableWidget(new EditBox(font, x, y, w, 20, Component.literal(labels[i])));
+                var box = addRenderableWidget(new WorkbenchField(font, x, y, w, 20, Component.literal(labels[i])));
                 box.setMaxLength(i == 0 ? 64 : 25);
                 box.setValue(text[i]);
                 final int index = i;
@@ -278,14 +281,15 @@ public final class WaypointScreen extends PinkScreen implements WorkbenchPanel {
         @Override
         public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-            g.fill(0, 0, width, height, 0xFF202720);
-            g.text(font, "Edit waypoint | " + value.dimension(), 8, 37, 0xFFEFF2E7, false);
-            g.text(font, "Name", 8, 61, 0xFFEFF2E7, false);
+            g.fill(0, 0, width, height, 0xFF141818);
+            g.text(font, WorkbenchText.label("Edit waypoint | " + value.dimension()), 8, 37, 0xFFF1F4EF, false);
+            g.text(font, WorkbenchText.label("Name"), 8, 61, 0xFFF1F4EF, false);
             for (int i = 1; i < 6; i++) {
-                g.text(font, labels[i], 8 + ((i - 1) % 3) * (width / 3), 98 + ((i - 1) / 3) * 37, 0xFFEFF2E7, false);
+                g.text(font, WorkbenchText.label(labels[i]), 8 + ((i - 1) % 3) * (width / 3), 98 + ((i - 1) / 3) * 37,
+                    0xFFF1F4EF, false);
             }
 
-            g.text(font, font.plainSubstrByWidth(error, width - 16), 8, height - 46, 0xFFFF8585, false);
+            g.text(font, WorkbenchText.fit(font, error, width - 16), 8, height - 46, 0xFFFF8585, false);
             super.extractRenderState(g, mx, my, delta);
         }
     }

@@ -7,11 +7,12 @@ import java.util.Locale;
 import com.google.gson.JsonElement;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import com.whichonespink.pinklib.client.gui.PinkScreen;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 
 /**
@@ -35,14 +36,14 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
     @Override
     protected void init() {
 
-        addRenderableWidget(Button.builder(Component.literal("Back"), b -> onClose()).bounds(8, 8, 60, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Refresh"), b -> refresh()).bounds(76, 8, 76, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+        addRenderableWidget(new WorkbenchButton(Component.literal("Back"), b -> onClose(), 8, 8, 60, 20));
+        addRenderableWidget(new WorkbenchButton(Component.literal("Refresh"), b -> refresh(), 76, 8, 76, 20));
+        addRenderableWidget(new WorkbenchButton(Component.literal("<"), b -> {
             page = Math.max(0, page - 1);
-        }).bounds(8, height - 28, 30, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+        }, 8, height - 28, 30, 20));
+        addRenderableWidget(new WorkbenchButton(Component.literal(">"), b -> {
             page = Math.min((lines.size() - 1) / perPage(), page + 1);
-        }).bounds(44, height - 28, 30, 20).build());
+        }, 44, height - 28, 30, 20));
         if (!started) {
             started = true;
             refresh();
@@ -73,14 +74,17 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
             var at = data.getAsJsonArray("terrain_samples").get(0).getAsJsonObject();
             list.add("APPLIED WORLD (not the unsaved preview)");
             list.add("Seed: " + data.get("seed").getAsString());
-            list.add("Column: " + at.get("x") + ", " + at.get("z") + " | Base top: Y " + at.get("base_surface_top_face_y"));
+            list.add(
+                "Column: " + at.get("x") + ", " + at.get("z") + " | Base top: Y " + at.get("base_surface_top_face_y"));
             list.add("Predicted surface biome: " + at.get("predicted_surface_biome").getAsString());
             if (data.has("loaded_column_observation")) {
                 flatten(list, "Observed", data.get("loaded_column_observation"));
             }
 
             if (at.has("dominant_profile")) {
-                list.add((at.has("selected_terrain_family") ? "Selected terrain family: " : "Dominant profile: ") + at.get("dominant_profile").getAsString());
+                list.add(
+                    (at.has("selected_terrain_family") ? "Selected terrain family: " : "Dominant profile: ") + at.get(
+                        "dominant_profile").getAsString());
             }
 
             if (at.has("selection_reason")) {
@@ -96,7 +100,8 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
             }
 
             if (at.has("forest_woodland_signal")) {
-                list.add("Forest woodland signal: " + String.format(Locale.ROOT, "%.4f", at.get("forest_woodland_signal").getAsDouble()) + " (wooded above -0.10)");
+                list.add("Forest woodland signal: " + String.format(Locale.ROOT, "%.4f",
+                    at.get("forest_woodland_signal").getAsDouble()) + " (wooded above -0.10)");
             }
 
             if (at.has("profile_weights_kind")) {
@@ -118,7 +123,8 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
     private static void flatten(List<String> lines, String prefix, JsonElement value) {
 
         for (var e : value.getAsJsonObject().entrySet()) {
-            String v = e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber() ? String.format(Locale.ROOT, "%.5f", e.getValue().getAsDouble()) : e.getValue().getAsString();
+            String v = e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber() ? String.format(
+                Locale.ROOT, "%.5f", e.getValue().getAsDouble()) : e.getValue().getAsString();
             lines.add(prefix + " / " + e.getKey() + ": " + v);
         }
     }
@@ -126,13 +132,16 @@ public final class WorldReadoutScreen extends PinkScreen implements WorkbenchPan
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
+        g.fill(0, 0, width, height, 0xFF141818);
         int first = page * perPage();
         for (int i = first; i < Math.min(lines.size(), first + perPage()); i++) {
-            g.text(font, font.plainSubstrByWidth(lines.get(i), width - 20), 10, 42 + (i - first) * 13, 0xFFEFF2E7, false);
+            g.text(font, WorkbenchText.fit(font, lines.get(i), width - 20), 10, 42 + (i - first) * 13, 0xFFF1F4EF,
+                false);
         }
 
-        g.text(font, "Page " + (page + 1) + " / " + ((lines.size() - 1) / perPage() + 1), 84, height - 22, 0xFFB5C0AF, false);
+        g.text(font, WorkbenchText.label("Page " + (page + 1) + " / " + ((lines.size() - 1) / perPage() + 1)), 84,
+            height - 22, 0xFFBBC6C3,
+            false);
         super.extractRenderState(g, mx, my, delta);
     }
 }

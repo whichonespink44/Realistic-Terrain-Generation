@@ -5,6 +5,7 @@ import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
+import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -20,6 +21,7 @@ import com.whichonespink.rtg.definition.DefinitionResolver;
 import com.whichonespink.rtg.definition.DefinitionSnapshot;
 import com.whichonespink.rtg.generation.noise.ResolvedNoiseSettings;
 import com.whichonespink.rtg.generation.settings.WorldSettingsSnapshot;
+import com.whichonespink.rtg.surface.SurfaceOverride;
 import com.whichonespink.rtg.surface.SurfaceRuntime;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
@@ -37,6 +39,10 @@ public final class AuthoringLoadingTest {
             var level = server.overworld();
             var generator = (NoiseBasedChunkGenerator) level.getChunkSource().getGenerator();
             var source = (RtgBiomeSource) generator.getBiomeSource();
+            var copy = (RtgBiomeSource) RtgBiomeSource.select(source,
+                Holder.direct(generator.generatorSettings().value()));
+            require(source.regionalSurfaces() != null && copy.regionalSurfaces() == source.regionalSurfaces(),
+                "Preview generators retain bound surface plans");
             var tuning = source.authoring();
             require(tuning == WorldSettingsSnapshot.applied(server), "Live consumers read the resolved snapshot");
             require(tuning.surface().ground().features().get("minecraft:badlands").cover().threshold() == 45,
@@ -62,7 +68,11 @@ public final class AuthoringLoadingTest {
             var adapter = new AuthoringDefinitions(tuning, server.registryAccess(), false,
                 source.generationPolicies().features().protectSurfaceFromCarvers());
             var baseline = new DefinitionSnapshot(adapter.documents());
-            var baselineCompilation = adapter.resolve(baseline).compilation();
+            var original = adapter.resolve(baseline);
+            var baselineCompilation = original.compilation();
+            require(adapter.resolve(baseline).surfaces() == original.surfaces(),
+                "Unchanged definitions reuse their regional surface plans");
+            regionalOverrides(adapter, original);
             require(adapter.resolve(baseline).compilation() == baselineCompilation,
                 "Unchanged authoring reuses its resolved terrain graph");
             var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
@@ -104,6 +114,35 @@ public final class AuthoringLoadingTest {
         catch (Exception exception) {
             throw new AssertionError("Authoring runtime check failed", exception);
         }
+    }
+
+    private static void regionalOverrides(AuthoringDefinitions adapter, AuthoringDefinitions.Resolved original) {
+
+        String biome = "minecraft:forest";
+        String id = "rtg:elderwood";
+        var originalPlan = original.surfaces().plan(biome);
+        var inherited = originalPlan.variant(id).treatment();
+        var neighbour = originalPlan.variant("rtg:young_woodland").treatment();
+        require(!inherited.base().top().equals("minecraft:rooted_dirt"), "Fixture needs a distinct override");
+
+        var surface = new DefinitionKey("rtg:surface", "rtg:settings");
+        var resolver = new DefinitionResolver(adapter.documents(), List.of(adapter));
+        var origin = new DefinitionResolver.Origin(DefinitionResolver.Tier.PACK, 0, "test:regional");
+        var custom = SurfaceOverride.empty().with("base.top", "minecraft:rooted_dirt");
+        String target = "/ground/variants/" + biome + "/" + id;
+        require(resolver.apply(origin, "test:surface", List.of(new DefinitionEdit(DefinitionEdit.Action.ADD,
+            surface, target, RecipeBook.GSON.toJsonTree(custom), null))), "Regional surface overrides accepted");
+        String path = target + "/settings/base.top/value";
+        require(!resolver.apply(origin, "test:invalid", List.of(new DefinitionEdit(DefinitionEdit.Action.REPLACE,
+            surface, path, new JsonPrimitive("test:missing_rock"), null))), "Unknown regional block rejected");
+
+        var applied = adapter.resolve(resolver.freeze().definitions());
+        var plan = applied.surfaces().plan(biome);
+        require(plan.needsSampling() && plan.variant(id).treatment().base().top().equals("minecraft:rooted_dirt"),
+            "Valid surface override retained after rejected edit");
+        require(original.surfaces().plan(biome).variant(id).treatment().equals(inherited), "Original plan unchanged");
+        require(plan.variant("rtg:young_woodland").treatment().equals(neighbour), "Sibling override preserved");
+        require(applied.compilation() == original.compilation(), "Regional edits preserved the biome base graph");
     }
 
     private static void require(boolean condition, String message) {

@@ -17,8 +17,8 @@ import com.google.gson.JsonPrimitive;
 import com.whichonespink.rtg.config.ColourSettings;
 import com.whichonespink.rtg.config.ConfigSetting;
 import com.whichonespink.rtg.config.ConfigSettings;
-import com.whichonespink.rtg.config.DecorationRegionSettings;
 import com.whichonespink.rtg.config.GenerationPolicies;
+import com.whichonespink.rtg.config.RegionalSettings;
 import com.whichonespink.rtg.config.file.ConfigFileSnapshot;
 import com.whichonespink.rtg.config.json5.Json5Document;
 
@@ -82,19 +82,19 @@ public final class ConfigEditingSession {
         }
     }
 
-    public DecorationRegionSettings regionalDecoration() throws IOException {
+    public RegionalSettings regionalBiomes() throws IOException {
 
-        return generation().regionalDecoration();
+        return generation().regionalBiomes();
     }
 
-    public void regionalDecoration(DecorationRegionSettings settings) {
+    public void regionalBiomes(RegionalSettings settings) {
 
         if (!generationEditable) {
             throw new IllegalStateException("Generation defaults are not editable");
         }
 
         for (var entry : settings.toJson().entrySet()) {
-            drafts.get("worldgen").set(List.of("regional_decoration", entry.getKey()), entry.getValue());
+            drafts.get("worldgen").set(List.of("regional_biomes", entry.getKey()), entry.getValue());
         }
     }
 
@@ -241,7 +241,7 @@ public final class ConfigEditingSession {
         }
 
         if (section.equals("generation")) {
-            regionalDecoration(DecorationRegionSettings.defaults());
+            regionalBiomes(RegionalSettings.defaults());
             drafts.get("worldgen").setBiomeSet(EXCLUDED, new JsonArray());
             drafts.get("worldgen").set(FALLBACK, new JsonPrimitive("minecraft:plains"));
         }
@@ -537,8 +537,8 @@ public final class ConfigEditingSession {
     private static List<String> specialPath(String id) {
 
         for (String field : List.of("size", "blending", "biomes")) {
-            if (id.equals("worldgen.regional_decoration." + field)) {
-                return List.of("regional_decoration", field);
+            if (id.equals("worldgen.regional_biomes." + field)) {
+                return List.of("regional_biomes", field);
             }
         }
 

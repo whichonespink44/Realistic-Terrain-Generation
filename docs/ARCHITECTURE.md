@@ -27,7 +27,8 @@ The main generation responsibilities are split across these packages, all under 
 | Package | Responsibility |
 | --- | --- |
 | `terrain` | Builds and compiles terrain density expressions, supplies geographic signals and samples terrain. |
-| `biome` | Selects biomes, resolves registered biome holders and applies biome climate behaviour. Placement rules and regional selection live under `biome.placement`. |
+| `biome` | Selects biomes, resolves registered biome holders and applies biome climate behaviour. Placement rules live under `biome.placement`. |
+| `region` | Shares variant identities, weights and regional sampling between decoration and surface generation. |
 | `surface` | Chooses and applies surface materials, including rock, snow, shading, coasts and water beds. |
 | `decoration` | Coordinates biome recipes and executes brushes and feature generators. |
 | `generation` | Connects RTG to Minecraft's generation lifecycle, applied world settings, protection rules and shared generation optimisations. |

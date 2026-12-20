@@ -9,6 +9,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
@@ -26,7 +27,73 @@ import com.whichonespink.rtg.surface.water.WaterSurfaces;
 public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
                           Map<String, Boolean> steppedSnow,
                           Map<String, BiomeSurfaceSettings> features,
-                          Map<String, InitialSnow> initialSnow) implements FeatureConfiguration {
+                          Map<String, InitialSnow> initialSnow,
+                          Map<String, Map<String, SurfaceOverride>> variants,
+                          PatchScale patchScale) implements FeatureConfiguration {
+
+    public record PatchScale(double blocks, Map<String, Double> biomes) {
+
+        public PatchScale {
+
+            validate(blocks);
+            biomes = biomes == null ? Map.of() : Map.copyOf(biomes);
+            for (var entry : biomes.entrySet()) {
+                Identifier.parse(entry.getKey());
+                validate(entry.getValue());
+            }
+        }
+
+        private static void validate(double value) {
+
+            if (!Double.isFinite(value) || value < 1 || value > 1024) {
+                throw new IllegalArgumentException("Regional surface patch scale must be between 1 and 1024 blocks");
+            }
+        }
+    }
+
+    public double patchScale(String biome) {
+
+        return patchScale == null ? 32 : patchScale.biomes().getOrDefault(biome, patchScale.blocks());
+    }
+
+
+    public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base,
+                       Map<String, Boolean> steppedSnow, Map<String, BiomeSurfaceSettings> features,
+                       Map<String, InitialSnow> initialSnow) {
+
+        this(biomes, water, base, steppedSnow, features, initialSnow, null, null);
+    }
+
+    public Map<String, SurfaceOverride> variants(String biome) {
+
+        return variants == null ? Map.of() : variants.getOrDefault(biome, Map.of());
+    }
+
+    public SurfaceBook variant(String biome, String id, SurfaceOverride value) {
+
+        var all = new TreeMap<String, Map<String, SurfaceOverride>>();
+        if (variants != null) {
+            all.putAll(variants);
+        }
+
+        var entries = new TreeMap<>(variants(biome));
+        if (value == null || value.isEmpty()) {
+            entries.remove(id);
+        }
+        else {
+            entries.put(id, value);
+        }
+
+        if (entries.isEmpty()) {
+            all.remove(biome);
+        }
+        else {
+            all.put(biome, entries);
+        }
+
+        return new SurfaceBook(biomes, water, base, steppedSnow, features, initialSnow, all, patchScale);
+    }
+
 
     public static final Codec<SurfaceBook> CODEC = Codec.PASSTHROUGH.xmap(
         d -> RecipeBook.GSON.fromJson(d.convert(JsonOps.INSTANCE).getValue(), SurfaceBook.class),
@@ -53,7 +120,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var copy = new TreeMap<>(initialSnow);
         copy.put(biome, value);
-        return new SurfaceBook(biomes, water, base, steppedSnow, features, copy);
+        return new SurfaceBook(biomes, water, base, steppedSnow, features, copy, variants, patchScale);
     }
 
     public BiomeSurfaceSettings features(String biome) {
@@ -65,7 +132,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var copy = new TreeMap<>(features);
         copy.put(biome, value);
-        return new SurfaceBook(biomes, water, base, steppedSnow, copy, initialSnow);
+        return new SurfaceBook(biomes, water, base, steppedSnow, copy, initialSnow, variants, patchScale);
     }
 
     public SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, Map<String, Base> base) {
@@ -85,31 +152,49 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
     public SurfaceBook {
 
+        // Omit the optional section in books that have never customised a variant.
+        if (variants == null || variants.isEmpty()) {
+            variants = null;
+        }
+        else {
+            var saved = new TreeMap<String, Map<String, SurfaceOverride>>();
+            for (var entry : variants.entrySet()) {
+                Identifier.parse(entry.getKey());
+                for (String id : entry.getValue().keySet()) {
+                    Identifier.parse(id);
+                }
+
+                saved.put(entry.getKey(), Map.copyOf(entry.getValue()));
+            }
+
+            variants = Map.copyOf(saved);
+        }
+
         initialSnow = initialSnow == null ? Map.of() : Map.copyOf(initialSnow);
         for (String key : initialSnow.keySet()) {
-            net.minecraft.resources.Identifier.parse(key);
+            Identifier.parse(key);
         }
 
         features = features == null ? Map.of() : Map.copyOf(features);
         for (String key : features.keySet()) {
-            net.minecraft.resources.Identifier.parse(key);
+            Identifier.parse(key);
         }
 
         steppedSnow = steppedSnow == null ? Map.of() : Map.copyOf(steppedSnow);
         for (String k : steppedSnow.keySet()) {
-            net.minecraft.resources.Identifier.parse(k);
+            Identifier.parse(k);
         }
 
         base = base == null ? Map.of() : Map.copyOf(base);
         for (String k : base.keySet()) {
-            net.minecraft.resources.Identifier.parse(k);
+            Identifier.parse(k);
         }
 
         water = water == null ? WaterSurfaces.disabled() : water;
         var copy = new TreeMap<String, List<Rule>>();
         if (biomes != null) {
             biomes.forEach((k, v) -> {
-                net.minecraft.resources.Identifier.parse(k);
+                Identifier.parse(k);
                 if (v.size() > 32) {
                     throw new IllegalArgumentException("Too many surface rules");
                 }
@@ -153,12 +238,12 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(biomes);
         m.put(biome, rules);
-        return new SurfaceBook(m, water, base, steppedSnow, features, initialSnow);
+        return new SurfaceBook(m, water, base, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public SurfaceBook water(WaterSurfaces v) {
 
-        return new SurfaceBook(biomes, v, base, steppedSnow, features, initialSnow);
+        return new SurfaceBook(biomes, v, base, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public Base base(String biome) {
@@ -176,7 +261,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             m.put(biome, value);
         }
 
-        return new SurfaceBook(biomes, water, m, steppedSnow, features, initialSnow);
+        return new SurfaceBook(biomes, water, m, steppedSnow, features, initialSnow, variants, patchScale);
     }
 
     public boolean steppedSnow(String biome) {
@@ -188,7 +273,7 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
 
         var m = new TreeMap<>(steppedSnow);
         m.put(biome, enabled);
-        return new SurfaceBook(biomes, water, base, m, features, initialSnow);
+        return new SurfaceBook(biomes, water, base, m, features, initialSnow, variants, patchScale);
     }
 
     public record Base(String top, String filler, int depth, Boolean mixesOnly) {
@@ -213,11 +298,11 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
             top = top == null ? "" : top;
             filler = filler == null ? "" : filler;
             if (!top.isEmpty()) {
-                net.minecraft.resources.Identifier.parse(top);
+                Identifier.parse(top);
             }
 
             if (!filler.isEmpty()) {
-                net.minecraft.resources.Identifier.parse(filler);
+                Identifier.parse(filler);
             }
 
             if (depth < -1 || depth > 16) {
@@ -321,10 +406,10 @@ public record SurfaceBook(Map<String, List<Rule>> biomes, WaterSurfaces water, M
                 throw new IllegalArgumentException("Invalid surface rule");
             }
 
-            net.minecraft.resources.Identifier.parse(block);
+            Identifier.parse(block);
             ground = ground == null ? List.of() : List.copyOf(ground);
             for (String g : ground) {
-                net.minecraft.resources.Identifier.parse(g);
+                Identifier.parse(g);
             }
 
             if (ground.size() > 32 || !Double.isFinite(scale) || scale < 4 || scale > 256 || !Double.isFinite(

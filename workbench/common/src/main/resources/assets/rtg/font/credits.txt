@@ -1,0 +1,1 @@
+RTG Workbench Text and RTG Workbench Heading are static instances derived from Cal Sans by the Cal Sans Project Authors. See cal_sans_license.txt for the SIL Open Font License.

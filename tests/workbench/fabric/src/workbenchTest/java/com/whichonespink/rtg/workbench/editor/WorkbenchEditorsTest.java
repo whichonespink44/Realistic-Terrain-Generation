@@ -19,7 +19,9 @@ import net.minecraft.server.Bootstrap;
 import com.whichonespink.rtg.config.TerrainPreparation;
 import com.whichonespink.rtg.generation.TerrainPreparationRuntime;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
+import com.whichonespink.rtg.region.RegionVariant;
 import com.whichonespink.rtg.surface.InitialSnow;
+import com.whichonespink.rtg.surface.RegionalSurfaces.Treatment;
 import com.whichonespink.rtg.surface.SurfaceBook;
 import com.whichonespink.rtg.surface.water.CoastalCliffPalettes;
 import com.whichonespink.rtg.surface.water.CoastalCliffStyle;
@@ -42,12 +44,66 @@ public final class WorkbenchEditorsTest {
 
     public static void run() throws IOException {
 
+        layout();
+        copySelection();
+        var original = GenerationSettings.completePreset();
+        check(WorkbenchChanges.between(original, original).isEmpty(), "Clean draft has no review entries");
+        var changed = original.withCoast(original.coast().withCliffs(new GenerationSettings.CliffHeights(56, 60)));
+        check(WorkbenchChanges.between(original, changed).contains(new WorkbenchChanges("", WorkbenchSection.TERRAIN)),
+            "Review links to terrain");
         world();
         terrain();
         cliffPalettes();
         underground();
         profiles();
         surface();
+        variantSurface();
+        beachSurface();
+    }
+
+    private static void copySelection() {
+
+        var view = new View();
+        var names = List.of("Grass", "Podzol", "Moss");
+        var selection = new CopySelection(view, names.size(), true);
+        check(!selection.preview(names, 30, 32), "Appending too many mixes disables confirmation");
+        view.rows.get("Select none").run();
+        view.clear();
+        check(!selection.preview(names, 30, 32), "Empty selection disables confirmation");
+        view.rows.get("[ ] 3. Moss").run();
+        view.rows.get("[ ] 1. Grass").run();
+        view.clear();
+        check(selection.preview(names, 30, 32), "Appending up to the limit is allowed");
+        check(selection.collect(names).equals(List.of("Grass", "Moss")), "Selection preserves source order");
+        view.rows.get("Mode: Append").run();
+        view.rows.get("Select all").run();
+        view.clear();
+        check(!selection.append() && selection.preview(names, 32, 32), "Replacement ignores the old list size");
+    }
+
+    private static void layout() {
+
+        for (int width : new int[]{320, 432, 559, 560, 854, 1280, 1920}) {
+            var stretched = WorkbenchLayout.measure(width, true, 10000, 10000);
+            check(stretched.navigation() >= 105 && stretched.editor() >= 168,
+                "Saved widths keep navigation and the editor visible after GUI scale changes");
+
+            for (boolean decorations : new boolean[]{false, true}) {
+                var layout = WorkbenchLayout.measure(width, decorations);
+                int used = layout.navigation() + 30 + layout.editor();
+                if (layout.actions() > 0) {
+                    used += layout.actions() + 20;
+                }
+
+                if (used != width || layout.editor() < 160 || (!decorations && layout.actions() > 0)) {
+                    throw new AssertionError("Invalid Workbench panel widths at " + width);
+                }
+
+                if (layout.biomeWidth() + 140 > width) {
+                    throw new AssertionError("Biome selector overlaps the title at " + width);
+                }
+            }
+        }
     }
 
     private static WorkbenchEditingSession session() {
@@ -99,7 +155,8 @@ public final class WorkbenchEditorsTest {
         WorldEditor editor = new WorldEditor(session, view, config);
         var initial = session.draft();
         var active = TerrainPreparationRuntime.active();
-        selectPreparation(view, editor, config, "Aggressive", "Standard - original behaviour", TerrainPreparation.STANDARD);
+        selectPreparation(view, editor, config, "Aggressive", "Standard - original behaviour",
+            TerrainPreparation.STANDARD);
         selectPreparation(view, editor, config, "Standard", "Optimised - release after carving",
             TerrainPreparation.OPTIMISED);
         selectPreparation(view, editor, config, "Optimised", "Aggressive - also delay preparation",
@@ -140,7 +197,8 @@ public final class WorkbenchEditorsTest {
                 && session.draft().world().biome().equals("forest"),
             "Selecting a biome updates settings and closes picker");
         check(view.rebuilds > 0, "Editor requests screen rebuilds");
-        check(session.applied().equals(GenerationSettings.completePreset()), "World edits leave applied settings unchanged");
+        check(session.applied().equals(GenerationSettings.completePreset()),
+            "World edits leave applied settings unchanged");
     }
 
     private static void terrain() {
@@ -354,6 +412,126 @@ public final class WorkbenchEditorsTest {
             view.rows.get("< All terrain profiles").run();
             check(editor.selectedFamily() == null && view.remembers == 2, "Return remembers the profile route");
         }
+    }
+
+    private static void beachSurface() {
+
+        var session = session();
+        var view = new View();
+        view.biome = "beach";
+        view.section = WorkbenchSection.SURFACE;
+        String biome = "minecraft:beach";
+        var original = session.draft();
+        var selected = session.selectedVariant(biome);
+        var editor = new SurfaceEditor(session, view);
+        click(view, editor, selected.name());
+        var base = Treatment.from(original.surface().ground(), biome);
+        for (int i = 0; i < 2; i++) {
+            view.clear();
+            editor.buildBiome();
+            if (view.rows.containsKey("Mode: Replace (cycle)")) {
+                break;
+            }
+
+            if (view.rows.containsKey("Mode: Inherit (cycle)")) {
+                click(view, editor, "Mode: Inherit (cycle)");
+            }
+            else {
+                click(view, editor, "Mode: Extend (cycle)");
+            }
+        }
+
+        view.clear();
+        editor.buildBiome();
+        view.numbers.get("Underwater reach").change.accept(3);
+        click(view, editor, "Override strata");
+        click(view, editor, "Inherit strata");
+        click(view, editor, "Override all mixes");
+        click(view, editor, "Inherit surface mixes");
+        var result = session.draft();
+        var book = result.surface().ground();
+        var saved = book.variants(biome).get(selected.id());
+        check(saved.resolve(base).features().treatment().shallows().reach() == 3
+            && !saved.settings().get("features.strata").active()
+            && !saved.settings().get("mixes").active(), "Beach keeps dormant collections and independent reach");
+        check(base.equals(Treatment.from(book, biome)) && result.decorations().equals(original.decorations())
+            && result.regions().equals(original.regions()), "Beach surface edits leave other definitions alone");
+    }
+
+    private static void variantSurface() {
+
+        var session = session();
+        var view = new View();
+        view.biome = "forest";
+        view.section = WorkbenchSection.SURFACE;
+        String biome = "minecraft:forest";
+        var selected = session.selectedVariant(biome);
+        String id = selected.id();
+        var editor = new SurfaceEditor(session, view);
+        var beforeVariantEdit = session.draft();
+        var base = Treatment.from(session.draft().surface().ground(), biome);
+        click(view, editor, selected.name());
+        click(view, editor, "Mode: Inherit (cycle)");
+        click(view, editor, "Inherit Terrestrial mode");
+        click(view, editor, "Restore Terrestrial mode");
+        click(view, editor, "Override all mixes");
+        click(view, editor, "Add surface mix");
+        editor.resetNavigation();
+        click(view, editor, "Inherit surface mixes");
+        check(!view.rows.containsKey("Stepped snow: OFF"), "Variant excludes biome-wide controls");
+        click(view, editor, "Inherit entire surface");
+        check(!view.rows.containsKey("Add surface mix"), "Inherited mixes are read-only");
+        var saved = session.draft().surface().ground().variants(biome).get(id);
+        check(saved.paused() && saved.resolve(base).equals(base) && saved.settings().size() == 2,
+            "Master switch suspends selected overrides without capturing other settings");
+        click(view, editor, "Biome base");
+        click(view, editor, "Placement: Vanilla (cycle)");
+        click(view, editor, selected.name());
+        click(view, editor, "Customise surface");
+        click(view, editor, "Restore surface mixes");
+        var book = session.draft().surface().ground();
+        var changed = Treatment.from(book, biome);
+        var own = book.variants(biome).get(id).resolve(changed);
+        check(changed.mixes().equals(base.mixes()) && own.mixes().size() == base.mixes().size() + 1
+                && own.initialSnow().mode() == InitialSnow.Mode.DISABLED,
+            "Restored collection stays independent while inherited values follow base edits");
+        var review = WorkbenchChanges.between(beforeVariantEdit, session.draft());
+        check(review.size() == 2 && review.contains(new WorkbenchChanges("forest", WorkbenchSection.SURFACE))
+                && review.contains(new WorkbenchChanges("forest", WorkbenchSection.SURFACE, id)),
+            "Review links separately to the biome base and its variant");
+        var snapshot = session.draft();
+        click(view, editor, "Biome base");
+        click(view, editor, "Copy surface or section...");
+        click(view, editor, "Whole terrestrial surface");
+        click(view, editor, biome + " / " + selected.name());
+        click(view, editor, "< Cancel");
+        check(session.draft().equals(snapshot), "Variant copy can be cancelled");
+        click(view, editor, "Copy surface or section...");
+        click(view, editor, "Whole terrestrial surface");
+        click(view, editor, biome + " / " + selected.name());
+        click(view, editor, "Confirm replacement");
+        var copied = Treatment.from(session.draft().surface().ground(), biome);
+        check(copied.mixes().size() == own.mixes().size()
+                && !copied.mixes().getLast().id().equals(own.mixes().getLast().id())
+                && copied.initialSnow().equals(changed.initialSnow()),
+            "Custom copy uses fresh mixes and keeps unrelated fields");
+        session.edit(snapshot);
+        click(view, editor, selected.name());
+        click(view, editor, "Manage overrides");
+        click(view, editor, "Own / Terrestrial mode / EXTEND");
+        click(view, editor, "Inherit from base");
+        click(view, editor, "Restore override");
+        click(view, editor, "Clear override");
+        click(view, editor, "Cancel");
+        click(view, editor, "< All settings");
+        click(view, editor, "Reset all from base");
+        click(view, editor, "Confirm reset");
+        var reset = session.draft().surface().ground().variants(biome).get(id);
+        check(reset.settings().size() == 2 && reset.resolve(changed).equals(changed),
+            "Reset keeps the selected overrides");
+        click(view, editor, "Clear all overrides");
+        click(view, editor, "Confirm clear");
+        check(session.draft().surface().ground().variants(biome).isEmpty(), "Clear removes stored settings");
     }
 
     private static void surface() {
@@ -684,6 +862,25 @@ public final class WorkbenchEditorsTest {
         public void note(String text) {
 
             notes.add(text);
+        }
+
+        private record TargetAction(Consumer<String> select, String id) implements Runnable {
+
+            @Override
+            public void run() {
+
+                select.accept(id);
+            }
+        }
+
+        @Override
+        public void surfaceTargets(List<RegionVariant> variants, String current, boolean regional,
+                                   Consumer<String> select) {
+
+            rows.put("Biome base", new TargetAction(select, ""));
+            for (var variant : variants) {
+                rows.put(variant.name(), new TargetAction(select, variant.id()));
+            }
         }
 
         @Override

@@ -29,6 +29,10 @@ import com.whichonespink.rtg.decoration.recipe.DecorationVariant;
 import com.whichonespink.rtg.decoration.recipe.RecipeBook;
 import com.whichonespink.rtg.generation.GenerationSeed;
 import com.whichonespink.rtg.noise.OpenSimplex2S;
+import com.whichonespink.rtg.region.BiomeRegions;
+import com.whichonespink.rtg.region.RegionGeometry;
+import com.whichonespink.rtg.region.RegionVariant;
+import com.whichonespink.rtg.region.RegionalBook;
 
 final class RegionalExecutionTest implements InvocationHandler {
 
@@ -111,10 +115,21 @@ final class RegionalExecutionTest implements InvocationHandler {
 
             check(actual.equals(expected), "Legacy anchor and shape random stream changed");
             actual.clear();
-            var explicit = recipe.variants(List.of(new DecorationVariant("rtg:off", "Off", 0, List.of()),
-                new DecorationVariant("rtg:only", "Only", 1, List.of(brush))));
-            RegionalRecipeExecutor.execute(frame, BIOME, explicit);
+            var explicit = recipe.variants(List.of(new DecorationVariant("rtg:off", List.of()),
+                new DecorationVariant("rtg:only", List.of(brush))));
+            var regions = RegionalBook.empty().with(BIOME, List.of(new RegionVariant("rtg:off", 0),
+                new RegionVariant("rtg:only", 1)));
+            var single = new ChunkDecorationContext(RecipeBook.empty(), world, origin,
+                GenerationPolicies.gameplayFriendly(), regions);
+            RegionalRecipeExecutor.execute(single, BIOME, explicit);
             check(actual.equals(expected), "Single eligible variant must retain legacy path");
+            actual.clear();
+            var shared = regions.with(BIOME, List.of(new RegionVariant("rtg:a", 1), new RegionVariant("rtg:b", 1)));
+            var inherited = new ChunkDecorationContext(RecipeBook.empty(), world, origin,
+                GenerationPolicies.gameplayFriendly(), shared);
+            var dormant = recipe.save(new DecorationVariant("rtg:a", true, List.of()));
+            RegionalRecipeExecutor.execute(inherited, BIOME, dormant);
+            check(actual.equals(expected), "Shared base runs once with unchanged random draws");
         }
 
         PLACED.remove();
@@ -123,7 +138,7 @@ final class RegionalExecutionTest implements InvocationHandler {
     static void thinning() {
 
         WorldGenLevel world = world();
-        var regions = new DecorationRegions(SEED, BIOME, new RegionGeometry(256, .4), List.of(
+        var regions = new BiomeRegions(SEED, BIOME, new RegionGeometry(256, .4), List.of(
             new RegionVariant("rtg:a", 1), new RegionVariant("rtg:b", 1)));
         var a = new RegionalPlacement(regions, SEED, BIOME, "rtg:a", "same-brush");
         var b = new RegionalPlacement(regions, SEED, BIOME, "rtg:b", "same-brush");
@@ -189,7 +204,7 @@ final class RegionalExecutionTest implements InvocationHandler {
             identities.add(new RegionVariant("rtg:v" + i, 1));
         }
 
-        var regions = new DecorationRegions(SEED, BIOME, new RegionGeometry(64, .4), identities);
+        var regions = new BiomeRegions(SEED, BIOME, new RegionGeometry(64, .4), identities);
         var random = new Random(501);
         for (int i = 0; i < 150; i++) {
             double x = random.nextInt(20000) - 10000;

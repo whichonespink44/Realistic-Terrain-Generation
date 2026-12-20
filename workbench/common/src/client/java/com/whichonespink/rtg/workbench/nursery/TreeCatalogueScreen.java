@@ -20,6 +20,10 @@ import com.whichonespink.rtg.decoration.feature.tree.TreeNames;
 import com.whichonespink.rtg.decoration.feature.tree.TreeType;
 import com.whichonespink.rtg.decoration.feature.tree.settings.TreeBrushSettings;
 import com.whichonespink.rtg.workbench.WorkbenchClient;
+import com.whichonespink.rtg.workbench.editor.WorkbenchButton;
+import com.whichonespink.rtg.workbench.editor.WorkbenchField;
+import com.whichonespink.rtg.workbench.editor.WorkbenchText;
+import com.whichonespink.rtg.workbench.ui.SelectorButton;
 import com.whichonespink.rtg.workbench.ui.WorkbenchPanel;
 
 /**
@@ -37,7 +41,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
     private boolean accepted;
     private boolean savedPresets, filterOpen;
     private String libraryError = "";
-    private Button filterButton, catalogueOption, presetsOption;
+    private SelectorButton filterButton;
+    private Button catalogueOption, presetsOption;
     private static final int TOP = 86;
 
     private record Item(String name, String subtitle, TreeBrushSettings.Variant variant, long seed,
@@ -90,7 +95,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
         this(parent, null, null, null);
     }
 
-    public TreeCatalogueScreen(Screen parent, TreeBrushSettings.Variant selected, Predicate<TreeBrushSettings.Variant> selection, Runnable cancel) {
+    public TreeCatalogueScreen(Screen parent, TreeBrushSettings.Variant selected,
+                               Predicate<TreeBrushSettings.Variant> selection, Runnable cancel) {
 
         super(Component.literal("Tree Nursery"), parent);
         this.selected = selected;
@@ -109,30 +115,34 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
         cardWidth = (contentWidth - 24) / 3;
         cardHeight = Math.max(80, Math.min(190, height - 140));
         bottom = height - 36;
-        EditBox search = new EditBox(font, left, 56, contentWidth - 110, 20, Component.literal("Search trees"));
+        EditBox search = new WorkbenchField(font, left, 56, contentWidth - 110, 20, Component.literal("Search trees"));
         search.setHint(Component.literal("Search trees or preset names"));
         search.setValue(query);
         search.setResponder(this::search);
         addRenderableWidget(search);
-        addRenderableWidget(Button.builder(Component.literal("Retry previews"), this::retry)
-            .bounds(left + contentWidth - 104, 56, 104, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(selection == null ? "Back" : "Cancel"), this::back)
-            .bounds(width / 2 - 60, height - 26, 120, 20).build());
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal("Retry previews"), this::retry, left + contentWidth - 104, 56, 104,
+                20));
+        addRenderableWidget(
+            new WorkbenchButton(Component.literal(selection == null ? "Back" : "Cancel"), this::back, width / 2 - 60,
+                height - 26, 120, 20));
         populate();
-        filterButton = addRenderableWidget(Button.builder(Component.literal(savedPresets ? "Saved presets v" : "Catalogue v"),
-            this::toggleFilter).bounds(left, 30, 160, 20).build());
-        catalogueOption = addRenderableWidget(Button.builder(Component.literal("Catalogue"), this::showCatalogue)
-            .bounds(left, 50, 160, 20).build());
-        presetsOption = addRenderableWidget(Button.builder(Component.literal("Saved presets"), this::showPresets)
-            .bounds(left, 70, 160, 20).build());
+        filterButton = addRenderableWidget(
+            new SelectorButton(Component.literal(savedPresets ? "Saved presets" : "Catalogue"),
+                left, 30, 160, this::toggleFilter));
+        catalogueOption = addRenderableWidget(
+            new WorkbenchButton(Component.literal("Catalogue"), this::showCatalogue, left, 50, 160, 20));
+        presetsOption = addRenderableWidget(
+            new WorkbenchButton(Component.literal("Saved presets"), this::showPresets, left, 70, 160, 20));
         filterOpen = false;
         catalogueOption.visible = false;
         presetsOption.visible = false;
     }
 
-    private void toggleFilter(Button button) {
+    private void toggleFilter() {
 
         filterOpen = !filterOpen;
+        filterButton.expanded(filterOpen);
         catalogueOption.visible = filterOpen;
         presetsOption.visible = filterOpen;
     }
@@ -168,7 +178,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
         }
 
         try {
-            for (TreePresetLibrary.Entry entry : TreePresetLibrary.forGame(minecraft.gameDirectory.toPath()).entries()) {
+            for (TreePresetLibrary.Entry entry : TreePresetLibrary.forGame(
+                minecraft.gameDirectory.toPath()).entries()) {
                 var preset = entry.preset();
                 String name = preset == null ? entry.filename() : preset.name();
                 String subtitle = preset == null ? "Invalid preset" : TreeNames.label(preset.variant().generator());
@@ -210,8 +221,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
             button.setTooltip(Tooltip.create(Component.literal(entry.label())));
             button.active = entry.error() == null;
             addRenderableWidget(button);
-            Button inspect = Button.builder(Component.literal("Inspect"), this::inspect)
-                .bounds(button.getX() + 5, 0, cardWidth - 10, 18).build();
+            Button inspect = new WorkbenchButton(Component.literal("Inspect"), this::inspect, button.getX() + 5, 0,
+                cardWidth - 10, 18);
             inspect.active = entry.error() == null;
             addRenderableWidget(inspect);
             cards.add(new Card(entry, button, inspect, row));
@@ -273,7 +284,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
         for (Card card : cards) {
             if ((card.inspect() == button || card.button() == button) && card.entry().error() == null) {
                 Predicate<TreeBrushSettings.Variant> use = selection == null ? null : this::acceptDetails;
-                minecraft.gui.setScreen(new TreeDetailScreen(this, card.entry().variant(), use, card.entry().preset(), card.entry().seed()));
+                minecraft.gui.setScreen(new TreeDetailScreen(this, card.entry().variant(), use, card.entry().preset(),
+                    card.entry().seed()));
                 return;
             }
         }
@@ -350,7 +362,7 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
                 return true;
             }
 
-            toggleFilter(filterButton);
+            toggleFilter();
             return true;
         }
 
@@ -399,8 +411,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 
-        g.fill(0, 0, width, height, 0xFF202720);
-        g.centeredText(font, "Tree Nursery", width / 2, 12, 0xFFFFFFFF);
+        g.fill(0, 0, width, height, 0xFF141818);
+        g.centeredText(font, WorkbenchText.label("Tree Nursery"), width / 2, 12, 0xFFB8DB85);
         g.enableScissor(left, TOP, width - left, bottom);
         for (Card card : cards) {
             Button button = card.button();
@@ -424,11 +436,13 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
                 g.blit(texture, tx, y + 3, tx + side, y + 3 + side, 0, 1, 0, 1);
             }
             else {
-                g.text(font, card.entry().error() == null ? "Preview pending" : "Unavailable", x + 5, y + side / 2, 0xFFA9B49E, false);
+                g.text(font, WorkbenchText.label(card.entry().error() == null ? "Preview pending" : "Unavailable"),
+                    x + 5, y + side / 2,
+                    0xFFA9B49E, false);
             }
 
             int textY = y + cardHeight - 60;
-            for (var line : font.split(Component.literal(card.entry().name()), cardWidth - 10)) {
+            for (var line : font.split(WorkbenchText.label(card.entry().name()), cardWidth - 10)) {
                 g.text(font, line, x + 5, textY, 0xFFFFFFFF, false);
                 textY += 10;
                 if (textY >= y + cardHeight - 40) {
@@ -436,8 +450,8 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
                 }
             }
 
-            g.text(font, font.plainSubstrByWidth(card.entry().subtitle(), cardWidth - 10),
-                x + 5, y + cardHeight - 37, 0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.fit(font, card.entry().subtitle(), cardWidth - 10),
+                x + 5, y + cardHeight - 37, 0xFFBBC6C3, false);
             if (mx >= x && mx < x + cardWidth && my >= y && my < y + cardHeight) {
                 String detail = card.entry().error();
                 if (detail == null) {
@@ -454,7 +468,7 @@ public final class TreeCatalogueScreen extends PinkScreen implements WorkbenchPa
             if (message.isEmpty()) {
                 message = savedPresets ? "No saved presets. Inspect a tree to save one." : "No matching trees.";
             }
-            g.text(font, font.plainSubstrByWidth(message, width - 2 * left), left, TOP + 10, 0xFFB5C0AF, false);
+            g.text(font, WorkbenchText.fit(font, message, width - 2 * left), left, TOP + 10, 0xFFBBC6C3, false);
         }
 
         scroll.render(g, mx, my);

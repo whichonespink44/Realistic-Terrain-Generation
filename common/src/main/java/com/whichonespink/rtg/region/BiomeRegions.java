@@ -1,6 +1,7 @@
-package com.whichonespink.rtg.decoration.region;
+package com.whichonespink.rtg.region;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,7 +12,7 @@ import java.util.Set;
 /**
  * Independent per-biome territories with weighted owners and continuous, core-preserving mixtures.
  */
-public final class DecorationRegions {
+public final class BiomeRegions {
 
     public static final int MAX_VARIANTS = 64;
     private static final long X_SALT = 0x9e3779b97f4a7c15L;
@@ -23,7 +24,7 @@ public final class DecorationRegions {
     private final List<RegionVariant> variants;
     private final double totalWeight;
 
-    public DecorationRegions(long worldSeed, String biome, RegionGeometry geometry, List<RegionVariant> variants) {
+    public BiomeRegions(long worldSeed, String biome, RegionGeometry geometry, List<RegionVariant> variants) {
 
         if (biome == null || !biome.matches("[a-z0-9_.-]+:[a-z0-9/._-]+") || geometry == null) {
             throw new IllegalArgumentException("A biome ID and region geometry are required");
@@ -74,7 +75,7 @@ public final class DecorationRegions {
             position(cellZ, key ^ POSITION_SALT) * geometry.size(), owner(key));
     }
 
-    public Sample sample(double blockX, double blockZ) {
+    private int nearest(double blockX, double blockZ, double[] distances, long[] keys) {
 
         if (!Double.isFinite(blockX) || !Double.isFinite(blockZ)
             || Math.abs(blockX) > 30_000_000 || Math.abs(blockZ) > 30_000_000) {
@@ -85,8 +86,6 @@ public final class DecorationRegions {
         double z = blockZ / geometry.size();
         int cellX = (int) Math.floor(x);
         int cellZ = (int) Math.floor(z);
-        double[] distances = new double[25];
-        long[] keys = new long[25];
         double nearest = Double.POSITIVE_INFINITY;
         int nearestIndex = 0;
         int index = 0;
@@ -108,6 +107,75 @@ public final class DecorationRegions {
             }
         }
 
+        return nearestIndex;
+    }
+
+    private static double influence(double gap) {
+
+        return 1 - gap * gap * (3 - 2 * gap);
+    }
+
+    /**
+     * Worker-local buffers shared across queries, with no retained positions or worlds.
+     */
+    public static final class Scratch {
+
+        private final double[] distances = new double[25];
+        private final long[] keys = new long[25];
+        private final double[] weights = new double[MAX_VARIANTS];
+
+        public double weight(int group) {
+
+            return weights[group];
+        }
+    }
+
+    /**
+     * Returns the sole contributing group, or -1 when weighted selection is required.
+     */
+    public int accumulate(int x, int z, Map<String, Integer> indices, Scratch scratch) {
+
+        int closest = nearest(x, z, scratch.distances, scratch.keys);
+        int first = indices.get(owner(scratch.keys[closest]));
+        if (geometry.blending() == 0 || variants.size() == 1) {
+            return first;
+        }
+
+        double nearest = scratch.distances[closest];
+        int single = first;
+        double total = 0;
+        Arrays.fill(scratch.weights, 0, indices.size(), 0);
+        for (int i = 0; i < scratch.distances.length; i++) {
+            double gap = (scratch.distances[i] - nearest) / geometry.blending();
+            if (gap >= 1) {
+                continue;
+            }
+
+            int group = indices.get(owner(scratch.keys[i]));
+            if (group != first) {
+                single = -1;
+            }
+
+            double contribution = influence(gap);
+            scratch.weights[group] += contribution;
+            total += contribution;
+        }
+
+        if (single < 0) {
+            for (int i = 0; i < indices.size(); i++) {
+                scratch.weights[i] /= total;
+            }
+        }
+
+        return single;
+    }
+
+    public Sample sample(double blockX, double blockZ) {
+
+        double[] distances = new double[25];
+        long[] keys = new long[25];
+        int nearestIndex = nearest(blockX, blockZ, distances, keys);
+        double nearest = distances[nearestIndex];
         String owner = owner(keys[nearestIndex]);
         if (geometry.blending() == 0 || variants.size() == 1) {
             return new Sample(keys[nearestIndex], owner, Map.of(owner, 1.0));
@@ -121,7 +189,7 @@ public final class DecorationRegions {
                 continue;
             }
 
-            double contribution = 1 - gap * gap * (3 - 2 * gap);
+            double contribution = influence(gap);
             String variant = owner(keys[i]);
             weights.put(variant, weights.getOrDefault(variant, 0.0) + contribution);
             total += contribution;

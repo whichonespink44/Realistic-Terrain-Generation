@@ -1,16 +1,20 @@
 package com.whichonespink.rtg.decoration.recipe;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.gson.Gson;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+
+import com.whichonespink.rtg.region.RegionalBook;
 
 /**
  * Stores the versioned collection of biome decoration recipes used during generation.
@@ -30,22 +34,19 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
 
     public RecipeBook {
 
-        if (version != 1 && version != 2) {
+        if (version != 4) {
             throw new IllegalArgumentException("Unsupported decoration schema: " + version);
         }
 
         biomes = biomes == null ? Map.of() : Map.copyOf(biomes);
         for (var id : biomes.keySet()) {
             Identifier.parse(id);
-            if (version == 1 && biomes.get(id).hasExplicitVariants()) {
-                throw new IllegalArgumentException("Explicit decoration variants require schema 2");
-            }
         }
     }
 
     public static RecipeBook empty() {
 
-        return new RecipeBook(1, Map.of());
+        return new RecipeBook(4, Map.of());
     }
 
     // Missing biomes share an immutable default instead of allocating on every lookup.
@@ -56,11 +57,36 @@ public record RecipeBook(int version, Map<String, BiomeRecipe> biomes) implement
         return biomes.getOrDefault(biome, EMPTY_RECIPE);
     }
 
+    // Check after all regional and decoration contributions have been merged.
+    public List<String> orphanedVariants(RegionalBook regions) {
+
+        var problems = new ArrayList<String>();
+        for (var entry : new TreeMap<>(biomes).entrySet()) {
+            if (entry.getValue().variants().isEmpty()) {
+                continue;
+            }
+
+            String biome = entry.getKey();
+            var known = new HashSet<String>();
+            for (var variant : regions.variants(biome)) {
+                known.add(variant.id());
+            }
+
+            for (var variant : entry.getValue().variants()) {
+                if (!known.contains(variant.id())) {
+                    problems.add("rtg:decoration " + biome + " references missing rtg:regions variant " + variant.id());
+                }
+            }
+        }
+
+        return List.copyOf(problems);
+    }
+
     public RecipeBook with(String biome, BiomeRecipe recipe) {
 
         var m = new TreeMap<>(biomes);
         m.put(biome, recipe);
-        return new RecipeBook(recipe.hasExplicitVariants() ? 2 : version, m);
+        return new RecipeBook(version, m);
     }
 
 }
