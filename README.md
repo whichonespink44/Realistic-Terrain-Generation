@@ -14,15 +14,19 @@ Playing an older Minecraft version? See [Legacy RTG](#legacy-rtg) for **1.7.10, 
 
 **8.0.0-beta.1** is the first beta build for Minecraft 26.2. For testing, create a new world with the RTG preset.
 
-Back up any worlds you want to keep before updating. Existing chunks keep their terrain, surfaces and vegetation. Newly generated chunks can look different, particularly along the edges of areas explored in Alpha.
+**Coming from Alpha?** Back up your world and `config/rtg` before updating. Replace the old RTG
+JAR in your `mods` folder and check the [requirements](#requirements). If you want to keep playing
+an Alpha world, try Beta on a copy first. RTG leaves existing chunks in place. Newly generated
+terrain, surfaces and vegetation may form visible boundaries at the edges of explored areas.
 
 Forest and Windswept Hills now have regional ground treatments. For example, Young Woodland
 can have patches of rooted dirt while Elderwood retains the podzol patches from Forest. Both are still
 Minecraft Forest. [Regional biome settings](docs/CONFIGURATION.md#regional-biomes) control how
 large these areas are and how widely they blend.
 
-Pack authors upgrading from earlier alphas should [review the new definition paths](docs/DEFINITION_LAYERING.md#regional-surfaces)
-before loading a world. Older variant IDs and embedded region definitions have no automatic migration.
+**Using a custom pack?** Check its [regional definitions and variant IDs](docs/DEFINITION_LAYERING.md#updating-older-alpha-packs)
+and [rock settings](docs/DEFINITION_LAYERING.md#terrestrial-rock-and-snow) before loading the world.
+RTG does not convert the old pack format automatically.
 
 ## Updating a world
 
@@ -36,15 +40,16 @@ See [RTG versioning and world compatibility](docs/VERSIONING.md) for examples an
 
 Use **Minecraft 26.2** and **Java 25**. Choose one loader and install the corresponding RTG and PinkLib builds.
 
-| Loader | Recommended Beta test setup |
-| --- | --- |
-| Fabric | Fabric Loader 0.19.3 or newer, Fabric API for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and Fabric. |
-| NeoForge | NeoForge 26.2.0.90 or newer for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and NeoForge. |
-| Forge | Forge 26.2-65.1.3 or newer for Minecraft 26.2, and PinkLib 0.3.2 for Minecraft 26.2 and Forge. |
+All three loaders require **PinkLib 0.3.2 or newer** as a separate download. Fabric also requires
+**Fabric API** for Minecraft 26.2. We tested Beta 1 with PinkLib 0.3.2 on each loader.
 
-PinkLib is a separate required download on all three loaders. Fabric API is required only on Fabric. Don't install multiple RTG loader builds in the same instance.
+| Loader | Minimum loader version | Tested with Beta 1 |
+| --- | --- | --- |
+| Fabric | 0.19.3 | 0.20.1 with Fabric API 0.161.0+26.2 |
+| NeoForge | 26.2.0.90 | 26.2.0.95 |
+| Forge | 65.1.3 (65.x) | 65.1.6 |
 
-Choose the JAR for your loader.
+Install only the JAR for your loader. Files ending in `-sources.jar` are for developers.
 
 ```text
 RTG-26.2-8.0.0-beta.1-fabric.jar
@@ -60,7 +65,10 @@ Modern Forge builds target Minecraft 26.2. The older Forge releases are listed u
 2. Put the matching RTG and PinkLib JARs in your instance's `mods` folder.
 3. On Fabric, also install Fabric API.
 4. Launch Minecraft and create a new world.
-5. Select **RTG** in the World Type selector. Use **World Settings** to adjust the available world-creation settings before creating it.
+5. On the **World** tab, check that **World Type** is set to **RTG**. Choose **RTG Settings** to open **World Settings**, adjust the preset or layout, then select **Done**.
+
+Forge may show an experimental settings warning when creating or reopening a world. If prompted
+when reopening a save, choose **Create Backup and Load** to keep a backup.
 
 RTG includes its terrain, biome and decoration settings. No authoring tools or additional world-generation packs are needed to use the supplied world preset.
 
@@ -78,7 +86,7 @@ Start the server once to create RTG's config files. To adjust its generation def
 
 ### Generation presets and saved worlds
 
-In **World Settings** during world creation, choose **Gameplay-friendly** (the default) or **Director's Cut**. Both use RTG terrain. Gameplay-friendly restores azalea trees, exposed sulfur springs, normal Trail Ruins, ruined portals and cave entrances. Director's Cut keeps the more restrictive surface treatment. Layout, biome colours and addon settings are separate from these presets.
+In **World Settings** during world creation, choose **Gameplay-friendly** (the default) or **Director's Cut**. Both use RTG terrain. Gameplay-friendly restores azalea trees, exposed sulfur springs, normal Trail Ruins, ruined portals and cave entrances. Director's Cut keeps the more restrictive surface treatment. Switching presets preserves world layout, regional biome size and blending, per-biome overrides, biome colours and addon settings.
 
 Use `/rtg config` to edit **New World Defaults** or **Current World**. Current-world changes require reopening the world or restarting the server and affect newly generated chunks only. Individual edits can produce a **Custom** preset. Reset returns that section to the shipped Gameplay-friendly values.
 

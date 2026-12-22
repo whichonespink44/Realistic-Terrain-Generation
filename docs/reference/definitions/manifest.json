@@ -181,7 +181,7 @@
     "common/src/main/java/com/whichonespink/rtg/config/ExposurePolicies.java": "9f2bb0fc7508f29db0c98171cbaeeb066ab54f03a014eac7279f52f597b2ccd4",
     "common/src/main/java/com/whichonespink/rtg/config/FeaturePolicies.java": "0666c69a6ffd36c6573facd5fa857fbce6ab5d76c3129e06cd64b3177442c3d3",
     "common/src/main/java/com/whichonespink/rtg/config/GenerationPolicies.java": "fba29d28a75560b01dbc62390a7df0de26c6f88a1c3c441fd615316e6009d7d5",
-    "common/src/main/java/com/whichonespink/rtg/config/GenerationPreset.java": "bb46666179cf85dda4d467761b713cd290e93cb21e58b6919c9c40f060014c66",
+    "common/src/main/java/com/whichonespink/rtg/config/GenerationPreset.java": "6fc4e642930003414b36134bbc8ce4b8364a726504ea4af00e47e58fc3a3592a",
     "common/src/main/java/com/whichonespink/rtg/config/RegionalSettings.java": "9307fd08ce058ad52c03ae9bb92b8f87f445a9a6819b4bf2c6ba1882aa07dc56",
     "common/src/main/java/com/whichonespink/rtg/config/SettingsLoad.java": "7264eef491f4f07674d84665634f133836406a969268b7ca44caf6782517f531",
     "common/src/main/java/com/whichonespink/rtg/config/StructurePolicies.java": "b7559d80f9097eb3868afc5cf4ce3fe06ed39850ef045f2c585e95e8bf6bb5f4",
