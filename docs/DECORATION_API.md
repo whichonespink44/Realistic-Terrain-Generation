@@ -4,7 +4,7 @@ This guide is for addon authors and contributors extending RTG's decoration syst
 lives in `com.whichonespink.rtg.api.decoration` and is included in RTG. There's no separate API artifact
 or extra library dependency for this API. RTG's normal dependencies, including PinkLib, still apply.
 Compile against the RTG and Minecraft versions you're targeting. Internal classes aren't supported API,
-and API compatibility isn't guaranteed between alpha releases. This API doesn't provide custom terrain hooks.
+and API compatibility isn't guaranteed between Alpha and Beta builds. This API doesn't provide custom terrain hooks.
 
 ## Choosing an integration route
 

@@ -23,6 +23,6 @@ side="BOTH"
 [[dependencies.rtg]]
 modId="pinklib"
 mandatory=true
-versionRange="[0.3.0,)"
+versionRange="[0.3.2,)"
 side="BOTH"
 

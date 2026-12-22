@@ -8,6 +8,9 @@ They don't change saved authoring settings and aren't intended to change generat
 placement, surfaces or decorations. Report any observed generation difference as well as timing results.
 RTG doesn't automatically start a profiling recording just because it's installed.
 
+For a suspected biome mod conflict, start with the [terrain preparation modes](CONFIGURATION.md#terrain-preparation).
+Record the active mode before trying any diagnostic JVM switches.
+
 ## Reproducing a performance problem
 
 Start with a concrete symptom: slow generation, delayed chunks, low frame rate, server tick delays or

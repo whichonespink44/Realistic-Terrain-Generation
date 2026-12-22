@@ -236,7 +236,7 @@ runtime ground-rule edits aren't themselves inputs to terrain graph compilation.
 
 The public API provides settings contributions, not a custom terrain algorithm hook. Internal resolver
 and compiler classes aren't supported addon API. Compile against the RTG and Minecraft versions you're
-targeting. Compatibility isn't guaranteed between alpha releases.
+targeting. Compatibility isn't guaranteed between Alpha and Beta builds.
 
 ## Marker reference and related examples
 

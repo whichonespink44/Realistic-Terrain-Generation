@@ -9,6 +9,7 @@ RTG resolves the loader's configuration directory and stores its JSON5 files und
 | File | Responsibility | Application |
 | --- | --- | --- |
 | `worldgen.json5` | World-creation defaults, biome exclusions and generation policies. | Loaded at startup. Creation defaults seed new worlds, while generation policies govern subsequent generation. |
+| `performance.json5` | Terrain preparation for all local RTG worlds. | Read when opening a single-player world or starting a dedicated server. |
 | `client.json5` | Client rendering and diagnostic preferences. | Loaded by client code. General changes require a client restart. |
 | `biome-colours.json5` | Colour preferences, interpreted according to client or dedicated-server ownership. | Local preferences can reload in game. Dedicated-server changes require a restart and reach clients on connection. |
 
@@ -40,7 +41,7 @@ Use the editing and file abstractions when changing configuration UI. Writing di
 
 ## Generation policies
 
-`GenerationPolicies` stores concrete generation restrictions; `GenerationPreset` derives Gameplay-friendly, Director's Cut or Custom from those values. Presets exclude world layout, colours, biome exclusions and addon settings. Global `worldgen.json5` values initialise a missing world file; explicit creation-screen choices take precedence for new worlds.
+`GenerationPolicies` stores concrete generation restrictions; `GenerationPreset` derives Gameplay-friendly, Director's Cut or Custom from those values. Switching presets preserves regional size, blending and per-biome overrides. Editing those settings alone keeps the selected preset. Presets also exclude world layout, colours, biome exclusions and addon settings. Global `worldgen.json5` values initialise a missing world file; explicit creation-screen choices take precedence for new worlds.
 
 `WorldGenerationFile` owns `<world>/rtg/generation.json5`. Startup binds an immutable snapshot to `RtgBiomeSource` before compiling terrain. Saving changes the next-startup file, never the active snapshot or its cached density graph. Recovery copies are retained under the world's `rtg/tmp` directory. Malformed files are reported without being overwritten.
 
@@ -100,6 +101,23 @@ For a normal configuration option:
 6. Check invalid input, missing values, preservation of unrelated content and the relevant save or reload path. Validate both loaders when lifecycle, platform or networking behaviour is involved.
 
 Keep defaults and validation aligned across the loader, editor metadata and runtime consumers. Generated config help is the detailed setting reference, so avoid maintaining a second exhaustive catalogue of values in this guide.
+
+## Terrain preparation
+
+Leave `config/rtg/performance.json5` at its default for normal play. If another mod changes
+biome generation and you cannot see its changes, try `optimised` first. If the issue persists,
+try `standard`. Change only the value of `terrain_preparation`.
+
+| Value | Effect |
+| --- | --- |
+| `aggressive` | Default. Delays chunk preparation where terrain blending is absent. This can bypass hooks into vanilla biome generation. Releases cached terrain calculations after carving. |
+| `optimised` | Keeps the usual biome generation path and releases cached terrain calculations after carving. |
+| `standard` | Keeps the usual biome generation path and cache lifetime. |
+
+Close and reopen the world after editing. On a dedicated server, edit the server's file
+and restart the server. Check the startup log for `RTG terrain preparation`. Compare fresh
+chunks at the same coordinates in separate test worlds with the same seed and settings.
+Switching modes leaves existing chunks alone.
 
 ## Regional biomes
 

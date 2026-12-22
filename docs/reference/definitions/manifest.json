@@ -1,6 +1,6 @@
 {
   "files": {
-    "DEFINITION_REFERENCE.md": "b1ae1828422046bc8dced79432d0c7568dcb340a203630581fc0ab4940b197a3",
+    "DEFINITION_REFERENCE.md": "0ad2c3dd66052906d1c5744c83e196d8eb3bf3a1bd11023a0767dc25034ee6f6",
     "colours/settings.json": "6d90e92be62b3668c95e175e378c41d67c5cbcbe848b348d972ffbf4eea69d38",
     "decoration/settings.json": "fb3f3bfe157e3ffa5685da1dbbb4bd04cd85295c75d2c7135c8d551b9fb5231a",
     "integrations/biomesoplenty/placement/beach_hosts.json": "c93d64e0ed1ae3170050932b3030797cb19a162db661f2144d8bd78879557fa9",
@@ -181,7 +181,7 @@
     "common/src/main/java/com/whichonespink/rtg/config/ExposurePolicies.java": "9f2bb0fc7508f29db0c98171cbaeeb066ab54f03a014eac7279f52f597b2ccd4",
     "common/src/main/java/com/whichonespink/rtg/config/FeaturePolicies.java": "0666c69a6ffd36c6573facd5fa857fbce6ab5d76c3129e06cd64b3177442c3d3",
     "common/src/main/java/com/whichonespink/rtg/config/GenerationPolicies.java": "fba29d28a75560b01dbc62390a7df0de26c6f88a1c3c441fd615316e6009d7d5",
-    "common/src/main/java/com/whichonespink/rtg/config/GenerationPreset.java": "bb46666179cf85dda4d467761b713cd290e93cb21e58b6919c9c40f060014c66",
+    "common/src/main/java/com/whichonespink/rtg/config/GenerationPreset.java": "6fc4e642930003414b36134bbc8ce4b8364a726504ea4af00e47e58fc3a3592a",
     "common/src/main/java/com/whichonespink/rtg/config/RegionalSettings.java": "9307fd08ce058ad52c03ae9bb92b8f87f445a9a6819b4bf2c6ba1882aa07dc56",
     "common/src/main/java/com/whichonespink/rtg/config/SettingsLoad.java": "7264eef491f4f07674d84665634f133836406a969268b7ca44caf6782517f531",
     "common/src/main/java/com/whichonespink/rtg/config/StructurePolicies.java": "b7559d80f9097eb3868afc5cf4ce3fe06ed39850ef045f2c585e95e8bf6bb5f4",
@@ -695,6 +695,6 @@
     "tools/definition-reference/src/main/resources/META-INF/services/com.whichonespink.rtg.platform.ContributorDiscovery": "68f84d48799cd289dfe6b779bc9804632ef16579060a7ff9281c9ba63a46da27"
   },
   "minecraftVersion": "26.2",
-  "rtgVersion": "8.0.0-alpha.3",
+  "rtgVersion": "8.0.0-beta.1",
   "scope": "shipped defaults and explicit RTG BOP placement contribution"
 }
