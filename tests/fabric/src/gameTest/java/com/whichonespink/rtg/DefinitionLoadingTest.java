@@ -54,7 +54,7 @@ public final class DefinitionLoadingTest {
             "Preview sampler retains world definitions");
         try {
             source.bindPlacement(PlacementDefinitions.baseline(),
-                server.registryAccess().lookupOrThrow(Registries.BIOME));
+                server.registryAccess().lookupOrThrow(Registries.BIOME), 1234);
             throw new AssertionError("Running rules were replaced");
         }
         catch (IllegalStateException expected) {

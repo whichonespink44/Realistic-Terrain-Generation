@@ -44,7 +44,7 @@ public final class BiolithBridgeTest {
         var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
         var sampler = RandomState.create(compiled.settings(), compiled.noises(), test.getLevel().getSeed()).sampler();
         var source = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        source.bindPlacement(PlacementDefinitions.baseline(), registry);
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
         var base = new BiomePlacement();
         var seen = new HashSet<String>();
         int changed = 0;
@@ -57,9 +57,9 @@ public final class BiolithBridgeTest {
         }
 
         var excluded = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        excluded.bindPlacement(PlacementDefinitions.baseline().withExclusions(excludedIds, "minecraft:plains"), registry);
+        excluded.bindPlacement(PlacementDefinitions.baseline().withExclusions(excludedIds, "minecraft:plains"), registry, 1234);
         var forced = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        forced.bindPlacement(PlacementDefinitions.baseline(), registry);
+        forced.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
         forced.applyWorldSettings(new WorldLayoutSettings(true, "forest"));
         for (int x = -4096; x <= 4096; x += 128) {
             for (int z = -4096; z <= 4096; z += 128) {

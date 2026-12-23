@@ -25,6 +25,7 @@
       "com.whichonespink.rtg.decoration.helper.UndergroundRiverFacesTest",
       "com.whichonespink.rtg.decoration.helper.RiverTunnelLightingTest",
       "com.whichonespink.rtg.surface.CoastalCliffSurfaceTest",
+      "com.whichonespink.rtg.surface.biome.ScrollCachedBlendedJitteredBiomeSamplerTest",
       "com.whichonespink.rtg.surface.BiomeSurfaceTest",
       "com.whichonespink.rtg.surface.biome.SurfaceBiomeLookupTest",
       "com.whichonespink.rtg.surface.rule.SurfaceSequenceTest",

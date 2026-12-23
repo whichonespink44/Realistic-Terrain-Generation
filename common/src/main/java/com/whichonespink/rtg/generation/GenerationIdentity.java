@@ -3,6 +3,9 @@ package com.whichonespink.rtg.generation;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -16,15 +19,29 @@ public final class GenerationIdentity {
 
     public static boolean rtg(Holder<NoiseGeneratorSettings> settings) {
 
-        var key = settings.unwrapKey().orElse(null);
-
-        return key != null && TERRAIN.equals(key.identifier());
+        return settings.is(TERRAIN);
     }
 
     public static boolean rtg(ChunkGenerator generator) {
 
         return generator instanceof NoiseBasedChunkGenerator noiseGenerator && rtg(
             noiseGenerator.generatorSettings());
+    }
+
+    public static boolean rtg(BiomeManager.NoiseBiomeSource noiseBiomeSource) {
+        return switch(noiseBiomeSource) {
+            case WorldGenRegion worldGenRegion -> switch (worldGenRegion.getChunkSource()) {
+                case ServerChunkCache serverChunkCache -> rtg(serverChunkCache);
+                default -> false;
+            };
+            // case ServerLevel serverLevel ->
+            // case ClientLevel ->
+            default -> false;
+        };
+    }
+
+    public static boolean rtg(ServerChunkCache serverChunkCache) {
+        return rtg(serverChunkCache.getGenerator());
     }
 
     public static boolean bundled(ChunkGenerator generator) {

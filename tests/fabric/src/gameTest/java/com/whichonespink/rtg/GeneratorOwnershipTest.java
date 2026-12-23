@@ -5,6 +5,8 @@ import java.util.List;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
+import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
+
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.minecraft.core.BlockPos;
@@ -162,6 +164,7 @@ public final class GeneratorOwnershipTest {
             "Preview with direct noise settings uses RTG placement");
 
         var live = new RtgBiomeSource(original, holder, biomes);
+        live.bindPlacement(PlacementDefinitions.baseline(), access.lookupOrThrow(Registries.BIOME), 1234);
         live.applyWorldSettings(new WorldLayoutSettings(true, "forest"));
         var tuning = GenerationSettings.completePreset().withWorld(new WorldLayoutSettings(true, "desert"));
         var forced = new TerrainSampler(access, live, 42L, tuning);

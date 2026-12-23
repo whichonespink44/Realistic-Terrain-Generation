@@ -10,6 +10,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
+import com.whichonespink.rtg.surface.biome.BiomeJitterHelper;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -18,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -177,6 +180,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
     private volatile RegionalPainter regionalPainter;
     private RegionalSettings regionalSettings;
     private MarkerDefinitions.Settings markers = MarkerDefinitions.defaults();
+    private long biomeManagerSeed;
 
     public MarkerDefinitions.Settings markers() {
 
@@ -258,7 +262,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
      * Binds placement definitions once before level construction. Pack reloads can't replace the
      * rules on an already bound source.
      */
-    public synchronized void bindPlacement(PlacementDefinitions definitions, HolderGetter<Biome> registry) {
+    public synchronized void bindPlacement(PlacementDefinitions definitions, HolderGetter<Biome> registry, long worldSeed) {
 
         if (definitionsBound) {
             throw new IllegalStateException("RTG placement definitions are already bound to this source");
@@ -268,6 +272,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         this.placement = new BiomePlacement(definitions, null);
         bindBiomes(registry);
         definitionsBound = true;
+        this.biomeManagerSeed = BiomeManager.obfuscateSeed(worldSeed);
     }
 
     public BiomeChoice choice(Climate.Sampler sampler, int x, int y, int z) {
@@ -522,8 +527,7 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         return completeBiomes().possible();
     }
 
-    @Override
-    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+    private Holder<Biome> getBlockNoiseBiome(int bx, int by, int bz, Climate.Sampler sampler) {
 
         var forced = forcedBiome;
         if (forced != null) {
@@ -535,13 +539,23 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
             return forced;
         }
 
-        int bx = QuartPos.toBlock(x), bz = QuartPos.toBlock(z);
-        var choice = choice(sampler, bx, QuartPos.toBlock(y), bz);
+        var choice = choice(sampler, bx, by, bz);
         var biome = completeBiomes().biomes().get(choice.biome());
         if (biome == null) {
             throw new IllegalStateException("Unbound RTG placement output " + choice.biome());
         }
 
         return biome;
+    }
+
+    @Override
+    public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
+
+        if (!definitionsBound) {
+            throw new IllegalStateException("Seed has not been bound at world startup");
+        }
+
+        return BiomeJitterHelper.sampleJittered(qx, qy, qz, biomeManagerSeed,
+            (bx, by, bz) -> getBlockNoiseBiome(bx, by, bz, sampler));
     }
 }

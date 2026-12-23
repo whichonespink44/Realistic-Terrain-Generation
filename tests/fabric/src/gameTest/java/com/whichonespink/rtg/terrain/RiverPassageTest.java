@@ -113,6 +113,7 @@ public final class RiverPassageTest {
         var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         var source = new RtgBiomeSource(test.getLevel().getChunkSource().getGenerator().getBiomeSource(),
             Holder.direct(compiled.settings()), registry);
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
         var zoom = new BiomeManager(new SampledBiomes(source, sampler), BiomeManager.obfuscateSeed(seed));
         int[][] mouths = { { -1403, -1609 }, { -1329, -1833 }, { -1327, -1843 }, { -1322, -1852 },
             { -4142, -3691 }, { -3899, -3674 }, { 277, -1242 }, { 180, -1987 } };
@@ -275,6 +276,7 @@ public final class RiverPassageTest {
                         var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
                         var source = new RtgBiomeSource(generator.getBiomeSource(), Holder.direct(compiled.settings()),
                             registry);
+                        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
                         var holder = source.getNoiseBiome(x >> 2, 16, z >> 2, sampler);
                         test.assertTrue(holder.unwrapKey().orElseThrow().identifier().getPath().contains("river"),
                             "Quart biome source resolves tunnel freshwater");
@@ -284,7 +286,7 @@ public final class RiverPassageTest {
                         var excluded = new RtgBiomeSource(generator.getBiomeSource(),
                             Holder.direct(compiled.settings()), registry);
                         excluded.bindPlacement(PlacementDefinitions.baseline()
-                            .withExclusions(Set.of("river", "frozen_river"), "plains"), registry);
+                            .withExclusions(Set.of("river", "frozen_river"), "plains"), registry, 1234);
                         test.assertTrue(excluded.getNoiseBiome(x >> 2, 16, z >> 2, sampler).unwrapKey().orElseThrow()
                             .identifier().getPath().equals("plains"), "Excluded freshwater uses configured fallback");
                         for (int temperature : new int[] { -1, 1 }) {

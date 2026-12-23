@@ -54,7 +54,7 @@ public final class ResolvedBiomesTest {
         var source = new RtgBiomeSource(fallback, settings);
         test.assertTrue(source.possibleBiomes().equals(fallback.possibleBiomes()),
             "Early possible biomes use the fallback without reading unbound settings");
-        source.bindPlacement(PlacementDefinitions.baseline(), registry);
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
         var ordered = source.possibleBiomes();
         test.assertTrue(ordered.contains(plains) && ordered.contains(extra),
             "Binding replaces the early fallback collection and retains extra fallback biomes");
@@ -126,7 +126,7 @@ public final class ResolvedBiomesTest {
             "Registry rebinding preserves exact biome iteration order");
         test.assertTrue(source.possibleBiomes() != ordered, "Registry rebinding rebuilds the resolved collection");
         try {
-            source.bindPlacement(PlacementDefinitions.baseline(), registry);
+            source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
             throw new AssertionError("Bound placement rules must reject replacement");
         }
         catch (IllegalStateException expected) {
@@ -135,7 +135,7 @@ public final class ResolvedBiomesTest {
 
         var otherRegistry = new Lookup(registry, false);
         var other = new RtgBiomeSource(fallback, settings);
-        other.bindPlacement(PlacementDefinitions.baseline(), otherRegistry);
+        other.bindPlacement(PlacementDefinitions.baseline(), otherRegistry, 1234);
         test.assertTrue(lookup(other).get("plains") == otherRegistry.plains,
             "Each world resolves against its own biome holders");
         test.assertTrue(lookup(source).get("plains") == plains, "Binding another world cannot change the first");
@@ -143,7 +143,7 @@ public final class ResolvedBiomesTest {
         test.assertTrue(lookup(other).get("plains") == plains, "Rebinding replaces old holder aliases");
         var missing = new RtgBiomeSource(new FixedBiomeSource(plains), settings);
         try {
-            missing.bindPlacement(PlacementDefinitions.baseline(), new Lookup(registry, true));
+            missing.bindPlacement(PlacementDefinitions.baseline(), new Lookup(registry, true), 1234);
             throw new AssertionError("Missing required biome must fail binding");
         }
         catch (IllegalArgumentException expected) {

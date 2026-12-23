@@ -7,15 +7,16 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "FarBiomeLookupFixMixin",
+    "SurfaceBiomeConditionMixin",
+    "SurfaceBiomeLookupMixin",
+    "SurfaceGradientAccessor",
+    "SurfaceGradientPreparationMixin",
+    "SurfaceRandomFactoryAccessor",
     "SurfaceSequenceAccessor",
     "SurfaceSequencePreparationMixin",
     "SurfaceSequenceScopeMixin",
-    "SurfaceBiomeConditionMixin",
     "SurfaceTestAccessor",
-    "SurfaceTestPreparationMixin",
-    "SurfaceBiomeLookupMixin",
-    "SurfaceGradientAccessor",
-    "SurfaceRandomFactoryAccessor",
-    "SurfaceGradientPreparationMixin"
+    "SurfaceTestPreparationMixin"
   ]
 }

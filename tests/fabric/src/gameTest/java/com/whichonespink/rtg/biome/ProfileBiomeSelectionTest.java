@@ -28,7 +28,7 @@ final class ProfileBiomeSelectionTest {
         var selected = RtgBiomeSource.select(fallback, settings);
         test.assertTrue(selected instanceof RtgBiomeSource, "Bundled terrain selects the RTG biome source");
         var source = (RtgBiomeSource) selected;
-        source.bindPlacement(PlacementDefinitions.baseline(), registry);
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
 
         var noises = level.registryAccess().lookupOrThrow(Registries.NOISE);
         long seed = 1234567L;

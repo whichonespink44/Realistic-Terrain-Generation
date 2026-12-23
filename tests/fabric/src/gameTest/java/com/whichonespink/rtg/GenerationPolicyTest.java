@@ -57,7 +57,7 @@ public final class GenerationPolicyTest {
         // Exercise both native and modded cave catalogues with every cave excluded.
         rules.definition("cave_lush_hosts", PlacementCatalogue.class).select(context);
         var filtered = new RtgBiomeSource(source, generator.generatorSettings(), registry);
-        filtered.bindPlacement(rules, registry);
+        filtered.bindPlacement(rules, registry, 1234);
         var sampler = world.getChunkSource().randomState().sampler();
         var caveIds = new HashSet<String>(Set.of("minecraft:deep_dark", "minecraft:lush_caves",
             "minecraft:dripstone_caves", "minecraft:sulfur_caves"));
@@ -67,7 +67,7 @@ public final class GenerationPolicyTest {
         }
 
         var noCaves = new RtgBiomeSource(source, generator.generatorSettings(), registry);
-        noCaves.bindPlacement(new BiomeExclusions(caveIds, "minecraft:plains").apply(baseline, registry), registry);
+        noCaves.bindPlacement(new BiomeExclusions(caveIds, "minecraft:plains").apply(baseline, registry), registry, 1234);
         int caves = 0;
         for (int x = -2048; x <= 2048; x += 256) {
             for (int z = -2048; z <= 2048; z += 256) {

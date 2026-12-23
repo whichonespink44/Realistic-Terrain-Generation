@@ -25,11 +25,13 @@ import com.whichonespink.rtg.surface.SurfaceRuntime;
  */
 public final class Rtg {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("rtg");
+    public static final String NAMESPACE = "rtg";
+
+    public static final Logger LOGGER = LoggerFactory.getLogger(NAMESPACE);
 
     public static Identifier id(String path) {
 
-        return Identifier.fromNamespaceAndPath("rtg", path);
+        return Identifier.fromNamespaceAndPath(NAMESPACE, path);
     }
 
     public static void initialize() {
