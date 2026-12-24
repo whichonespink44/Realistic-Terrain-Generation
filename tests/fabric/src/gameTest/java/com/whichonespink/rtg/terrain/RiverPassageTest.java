@@ -141,9 +141,16 @@ public final class RiverPassageTest {
                     test.assertTrue(river, "Mouth water lost at " + x + "," + y + "," + z + ": " + name);
                 }
 
-                // The fixture includes a dry hillside and the bottom edge of a snowy bank.
-                boolean expectedRiver = x != -4142 && !(x == -1327 && y == 61);
-                test.assertTrue(river == expectedRiver, "Mouth snapshot at " + x + "," + y + "," + z + ": " + name);
+                String expectedBiome = switch (x) {
+                    case -1403 -> y == 61 ? "dripstone_caves" : "frozen_river";
+                    case -1329, -1322 -> "frozen_river";
+                    case -1327 -> "snowy_taiga";
+                    case -4142, 277 -> "windswept_hills";
+                    case -3899, 180 -> "river";
+                    default -> throw new IllegalStateException("Missing river mouth snapshot for " + x);
+                };
+                test.assertTrue(name.equals(expectedBiome),
+                    "Mouth snapshot at " + x + "," + y + "," + z + ": expected " + expectedBiome + ", got " + name);
             }
 
             if (wet) {
