@@ -106,18 +106,23 @@ public final class WaterSurfacePainter {
         }
 
         return paint(world, origin, settings, (x, z) -> {
-            String visible = world.getBiome(new BlockPos(x, 128, z)).unwrapKey().map(
-                k -> k.identifier().toString()).orElse("");
             if (source instanceof SurfaceGeography geography) {
-                if (!geography.forcedSurfaceBiome() && river(visible)) {
-                    return true;
+                boolean land = nonMarine(natural.get(x, z));
+                if (land || geography.forcedSurfaceBiome()) {
+                    return land;
                 }
 
-                return nonMarine(natural.get(x, z));
+                return river(visibleBiome(world, x, z));
             }
 
-            return nonMarine(visible);
+            return nonMarine(visibleBiome(world, x, z));
         }, source instanceof SurfaceGeography geography && geography.forcedSurfaceBiome(), shallows);
+    }
+
+    private static String visibleBiome(WorldGenLevel world, int x, int z) {
+
+        var key = world.getBiome(new BlockPos(x, 128, z)).unwrapKey();
+        return key.isPresent() ? key.get().identifier().toString() : "";
     }
 
     /**
