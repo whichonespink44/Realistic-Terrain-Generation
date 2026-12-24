@@ -5,6 +5,7 @@ import java.util.Arrays;
 
 import org.joml.Vector3f;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.Mth;
@@ -508,6 +509,9 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
         public static final ThreadLocal<Multi> CURRENT = ThreadLocal.withInitial(Multi::new);
 
         private final Context context = new Context();
+        private final long[] uniformKeys = new long[8 * 8 * 32];
+        @SuppressWarnings("unchecked")
+        private final Holder<Biome>[] uniform = (Holder<Biome>[]) new Holder<?>[uniformKeys.length];
         private int lastIndex = 0;
 
         private ScrollCachedBlendedJitteredBiomeSampler[] instances
@@ -528,6 +532,7 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
                     instance.invalidate();
                 }
 
+                Arrays.fill(uniform, null);
                 lastIndex = 0;
             }
 
@@ -543,6 +548,12 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
             float xDeltaQuart = (xBlock - (xQuartBase << QuartPos.BITS)) * (1.0f / QuartPos.SIZE);
             float yDeltaQuart = (yBlock - (yQuartBase << QuartPos.BITS)) * (1.0f / QuartPos.SIZE);
             float zDeltaQuart = (zBlock - (zQuartBase << QuartPos.BITS)) * (1.0f / QuartPos.SIZE);
+
+            int slot = (xQuartBase & 7) | ((zQuartBase & 7) << 3) | ((yQuartBase & 31) << 6);
+            long key = BlockPos.asLong(xQuartBase, yQuartBase, zQuartBase);
+            if (uniform[slot] != null && uniformKeys[slot] == key) {
+                return uniform[slot];
+            }
 
             int iInstance = lastIndex;
             ScrollCachedBlendedJitteredBiomeSampler instance;
@@ -571,8 +582,16 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
             }
 
             lastIndex = iInstance;
-            return instance.sample(xQuartBase, yQuartBase, zQuartBase, xDeltaQuart, yDeltaQuart, zDeltaQuart,
+            Holder<Biome> answer = instance.sample(xQuartBase, yQuartBase, zQuartBase, xDeltaQuart, yDeltaQuart, zDeltaQuart,
                 biomeZoomSeed, noiseBiomeSource);
+
+            // A uniform neighbourhood has the same winner throughout this cell.
+            if (instance.knownSingleBiome != null) {
+                uniform[slot] = answer;
+                uniformKeys[slot] = key;
+            }
+
+            return answer;
         }
 
     }
