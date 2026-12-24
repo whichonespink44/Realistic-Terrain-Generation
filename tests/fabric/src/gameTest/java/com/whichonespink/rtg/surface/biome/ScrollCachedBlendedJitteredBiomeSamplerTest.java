@@ -102,11 +102,11 @@ public class ScrollCachedBlendedJitteredBiomeSamplerTest {
         @Override
         public Holder<Biome> getNoiseBiome(int x, int y, int z) {
 
-            if (x < -2 || (x == 0 && z == 0 && y == -1)) {
+            if (x < -2 || (x == 0 && z == 0 && y == 0)) {
                 return BIOME_A;
             }
 
-            if (x > 2 || (x == 0 && z == 0 && y == 0)) {
+            if (x > 2 || (x == 0 && z == 0 && y == 1)) {
                 return BIOME_B;
             }
 
@@ -128,7 +128,7 @@ public class ScrollCachedBlendedJitteredBiomeSamplerTest {
         }
 
         for (int y = 194; y >= 2; y -= 64) {
-            for (long seed : new long[]{TEST_ZOOM_SEED, 575809L, -17L}) {
+            for (long seed : new long[]{TEST_ZOOM_SEED, 3564542L, -17L}) {
                 var fresh = new ScrollCachedBlendedJitteredBiomeSampler();
                 var expected = fresh.sample(2, y, 2, seed, palette);
                 test.assertTrue(multi.sample(2, y, 2, seed, palette) == expected, "Multi context switch");
@@ -138,11 +138,49 @@ public class ScrollCachedBlendedJitteredBiomeSamplerTest {
 
         for (int start : new int[]{-14, 18}) {
             var cache = new ScrollCachedBlendedJitteredBiomeSampler.Multi();
-            cache.sample(start, 2, 2, 575809L, palette);
-            test.assertTrue(cache.sample(2, 2, 2, 575809L, palette) == BIOME_A,
+            cache.sample(start, 2, 2, 3564542L, palette);
+            test.assertTrue(cache.sample(2, 2, 2, 3564542L, palette) == BIOME_A,
                 "Equal weights use spatial order from " + start);
         }
 
+        test.succeed();
+    }
+
+    @GameTest
+    public void columnSites(GameTestHelper test) {
+
+        var reference = new Vector3f();
+        var sample = new Vector3f();
+        BiomeJitterHelper.getJitter(TEST_ZOOM_SEED, -7, 0, 11, reference);
+        boolean verticalChanged = false;
+        for (int y = -16; y < 80; y++) {
+            BiomeJitterHelper.getJitter(TEST_ZOOM_SEED, -7, y, 11, sample);
+            test.assertTrue(sample.x == reference.x && sample.z == reference.z, "Column changed at " + y);
+            verticalChanged |= sample.y != reference.y;
+        }
+
+        test.assertTrue(verticalChanged, "Vertical jitter should vary");
+        test.succeed();
+    }
+
+    private record Uniform(Holder<Biome> biome) implements NoiseBiomeSource {
+
+        @Override
+        public Holder<Biome> getNoiseBiome(int x, int y, int z) {
+
+            return biome;
+        }
+    }
+
+    @GameTest
+    public void uniformSourceChange(GameTestHelper test) {
+
+        var cache = new ScrollCachedBlendedJitteredBiomeSampler.Multi();
+        var first = new Uniform(BIOME_A);
+        var second = new Uniform(BIOME_B);
+        test.assertTrue(cache.sample(2, 2, 2, TEST_ZOOM_SEED, first) == BIOME_A, "Initial cell");
+        test.assertTrue(cache.sample(5, 5, 5, TEST_ZOOM_SEED, first) == BIOME_A, "Same cell");
+        test.assertTrue(cache.sample(5, 5, 5, TEST_ZOOM_SEED, second) == BIOME_B, "Stale uniform result");
         test.succeed();
     }
 

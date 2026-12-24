@@ -30,17 +30,14 @@ public class BiomeJitterHelper {
         return (int) Math.floor(BLOCK_XYZ_OFFSET + QuartPos.SIZE * getAxisJitter(hash));
     }
 
+    // Share horizontal sites across heights so terrain samples can be reused within a column.
     public static <T> T sampleJittered(int quartX, int quartY, int quartZ, long seed, BlockCoordinateSampler<T> source) {
 
-        long hash = LinearCongruentialGenerator.next(seed, quartX);
-        hash = LinearCongruentialGenerator.next(hash, quartY);
-        hash = LinearCongruentialGenerator.next(hash, quartZ);
-        hash = LinearCongruentialGenerator.next(hash, quartX);
-        hash = LinearCongruentialGenerator.next(hash, quartY);
-        hash = LinearCongruentialGenerator.next(hash, quartZ);
+        long hash = siteHash(seed, quartX, 0, quartZ);
+        long vertical = LinearCongruentialGenerator.next(siteHash(seed, quartX, quartY, quartZ), seed);
         int jz = blockOffset(hash);
         hash = LinearCongruentialGenerator.next(hash, seed);
-        int jy = blockOffset(hash);
+        int jy = blockOffset(vertical);
         hash = LinearCongruentialGenerator.next(hash, seed);
         int jx = blockOffset(hash);
         return source.sample(QuartPos.toBlock(quartX) + jx, QuartPos.toBlock(quartY) + jy, QuartPos.toBlock(quartZ) + jz);
@@ -48,18 +45,25 @@ public class BiomeJitterHelper {
 
     public static Vector3f getJitter(long seed, int quartX, int quartY, int quartZ, Vector3f jitter) {
 
+        long hash = siteHash(seed, quartX, 0, quartZ);
+        long vertical = LinearCongruentialGenerator.next(siteHash(seed, quartX, quartY, quartZ), seed);
+        double jz = getAxisJitter(hash);
+        hash = LinearCongruentialGenerator.next(hash, seed);
+        double jy = getAxisJitter(vertical);
+        hash = LinearCongruentialGenerator.next(hash, seed);
+        double jx = getAxisJitter(hash);
+        return jitter.set(jx, jy, jz);
+    }
+
+    private static long siteHash(long seed, int quartX, int quartY, int quartZ) {
+
         long hash = LinearCongruentialGenerator.next(seed, quartX);
         hash = LinearCongruentialGenerator.next(hash, quartY);
         hash = LinearCongruentialGenerator.next(hash, quartZ);
         hash = LinearCongruentialGenerator.next(hash, quartX);
         hash = LinearCongruentialGenerator.next(hash, quartY);
         hash = LinearCongruentialGenerator.next(hash, quartZ);
-        double jz = getAxisJitter(hash);
-        hash = LinearCongruentialGenerator.next(hash, seed);
-        double jy = getAxisJitter(hash);
-        hash = LinearCongruentialGenerator.next(hash, seed);
-        double jx = getAxisJitter(hash);
-        return jitter.set(jx, jy, jz);
+        return hash;
     }
 
     @FunctionalInterface
