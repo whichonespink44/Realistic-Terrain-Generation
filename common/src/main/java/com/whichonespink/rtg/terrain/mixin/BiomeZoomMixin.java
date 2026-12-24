@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 import com.whichonespink.rtg.generation.GenerationIdentity;
 import com.whichonespink.rtg.surface.biome.RegionBiomeSamples;
@@ -32,8 +33,9 @@ public abstract class BiomeZoomMixin {
 
         if (source instanceof WorldGenRegion region && region.getChunkSource() instanceof ServerChunkCache cache
             && GenerationIdentity.rtg(cache.getGenerator())) {
-            var step = ((RegionStepAccessor) region).rtg$generatingStep();
-            rtg$samples = new RegionBiomeSamples(region, step.directDependencies());
+            var access = (RegionStepAccessor) region;
+            var dependencies = access.rtg$generatingStep().directDependencies();
+            rtg$samples = new RegionBiomeSamples(region, dependencies, access.rtg$center() instanceof LevelChunk);
             rtg$zoomSeed = seed;
         }
     }

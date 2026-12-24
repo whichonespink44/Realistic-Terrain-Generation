@@ -11,7 +11,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 /**
  * Only read stored biomes where this generation step guarantees them.
  */
-public record RegionBiomeSamples(WorldGenRegion region, ChunkDependencies dependencies)
+public record RegionBiomeSamples(WorldGenRegion region, ChunkDependencies dependencies, boolean liveCenter)
     implements BiomeManager.NoiseBiomeSource {
 
     @Override

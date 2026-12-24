@@ -41,7 +41,7 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
     private int xIndexScrolledBase, yIndexScrolledBase, zIndexScrolledBase;
 
     public Holder<Biome> sample(int xBlock, int yBlock, int zBlock, long biomeZoomSeed,
-        BiomeManager.NoiseBiomeSource noiseBiomeSource) {
+                                BiomeManager.NoiseBiomeSource noiseBiomeSource) {
 
         if (context.changed(noiseBiomeSource, biomeZoomSeed)) {
             invalidate();
@@ -68,7 +68,7 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
     }
 
     private Holder<Biome> sample(int xQuartBase, int yQuartBase, int zQuartBase, float xDeltaQuart,
-        float yDeltaQuart, float zDeltaQuart, long biomeZoomSeed, BiomeManager.NoiseBiomeSource noiseBiomeSource) {
+                                 float yDeltaQuart, float zDeltaQuart, long biomeZoomSeed, BiomeManager.NoiseBiomeSource noiseBiomeSource) {
 
         int xQuartBaseDelta = xQuartBase - xQuartBaseCurrent;
         int yQuartBaseDelta = yQuartBase - yQuartBaseCurrent;
@@ -200,6 +200,12 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
 
         private boolean changed(BiomeManager.NoiseBiomeSource current, long zoomSeed) {
 
+            // A live chunk can have its biomes replaced without changing the region or seed.
+            if (current instanceof RegionBiomeSamples samples && samples.liveCenter()) {
+                source = null;
+                return true;
+            }
+
             if (source != null && source.refersTo(current) && seed == zoomSeed) {
                 return false;
             }
@@ -211,7 +217,7 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
     }
 
     private void scrollUpdateData(int xQuartBase, int yQuartBase, int zQuartBase, int xQuartBaseDelta,
-        int yQuartBaseDelta, int zQuartBaseDelta, long biomeZoomSeed, BiomeManager.NoiseBiomeSource noiseBiomeSource) {
+                                  int yQuartBaseDelta, int zQuartBaseDelta, long biomeZoomSeed, BiomeManager.NoiseBiomeSource noiseBiomeSource) {
 
         // Relative to new <x,y,z>QuartCenterOffsetIntoData and <x,y,z>QuartBase
         final int xIndexStartRelativeForY = -SAMPLE_RADIUS;
@@ -287,8 +293,8 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
     }
 
     private void fillRegion(int xIndexStart, int yIndexStart, int zIndexStart, int xCount, int yCount, int zCount,
-        int xQuartStart, int yQuartStart, int zQuartStart, long biomeZoomSeed,
-        BiomeManager.NoiseBiomeSource noiseBiomeSource, boolean unmarkOldBiomes) {
+                            int xQuartStart, int yQuartStart, int zQuartStart, long biomeZoomSeed,
+                            BiomeManager.NoiseBiomeSource noiseBiomeSource, boolean unmarkOldBiomes) {
 
         Vector3f quartJitter = new Vector3f();
 
@@ -515,7 +521,7 @@ public class ScrollCachedBlendedJitteredBiomeSampler {
         }
 
         public Holder<Biome> sample(int xBlock, int yBlock, int zBlock, long biomeZoomSeed,
-            BiomeManager.NoiseBiomeSource noiseBiomeSource) {
+                                    BiomeManager.NoiseBiomeSource noiseBiomeSource) {
 
             if (context.changed(noiseBiomeSource, biomeZoomSeed)) {
                 for (var instance : instances) {
