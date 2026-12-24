@@ -10,8 +10,6 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 
-import com.whichonespink.rtg.surface.biome.BiomeJitterHelper;
-
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -41,6 +39,7 @@ import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.surface.RegionalPainter;
 import com.whichonespink.rtg.surface.RegionalSurfaces;
+import com.whichonespink.rtg.surface.biome.BiomeJitterHelper;
 import com.whichonespink.rtg.terrain.ProfileSignals;
 import com.whichonespink.rtg.terrain.TerrainMasks;
 import com.whichonespink.rtg.terrain.TerrainSignals;
@@ -271,8 +270,8 @@ public final class RtgBiomeSource extends BiomeSource implements com.whichonespi
         this.definitions = Objects.requireNonNull(definitions);
         this.placement = new BiomePlacement(definitions, null);
         bindBiomes(registry);
-        definitionsBound = true;
         this.biomeManagerSeed = BiomeManager.obfuscateSeed(worldSeed);
+        definitionsBound = true;
     }
 
     public BiomeChoice choice(Climate.Sampler sampler, int x, int y, int z) {

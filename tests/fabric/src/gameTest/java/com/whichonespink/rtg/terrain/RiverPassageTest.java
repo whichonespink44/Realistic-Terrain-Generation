@@ -27,16 +27,18 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import com.whichonespink.rtg.biome.RtgBiomeSource;
 import com.whichonespink.rtg.biome.placement.BiomePlacement;
 import com.whichonespink.rtg.biome.placement.definition.PlacementDefinitions;
-import com.whichonespink.rtg.biome.RtgBiomeSource;
-import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.RiverPassageQueries;
+import com.whichonespink.rtg.generation.noise.RiverRouting;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
+import com.whichonespink.rtg.surface.biome.ScrollCachedBlendedJitteredBiomeSampler;
 import com.whichonespink.rtg.terrain.noise.CellularRiverDensity;
 import com.whichonespink.rtg.terrain.noise.RiverPassageDensity;
 import com.whichonespink.rtg.terrain.sampling.TerrainQueryCache;
+import com.whichonespink.rtg.terrain.sampling.TerrainSampler;
 
 /**
  * Checks passage clearance, vertical limits and native column sampling beneath high terrain.
@@ -113,18 +115,39 @@ public final class RiverPassageTest {
         var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         var source = new RtgBiomeSource(test.getLevel().getChunkSource().getGenerator().getBiomeSource(),
             Holder.direct(compiled.settings()), registry);
-        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
-        var zoom = new BiomeManager(new SampledBiomes(source, sampler), BiomeManager.obfuscateSeed(seed));
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, seed);
+        var samples = new SampledBiomes(source, sampler);
+        long zoomSeed = BiomeManager.obfuscateSeed(seed);
+        var zoom = new ScrollCachedBlendedJitteredBiomeSampler.Multi();
         int[][] mouths = { { -1403, -1609 }, { -1329, -1833 }, { -1327, -1843 }, { -1322, -1852 },
             { -4142, -3691 }, { -3899, -3674 }, { 277, -1242 }, { 180, -1987 } };
+        var generator = new NoiseBasedChunkGenerator(source, Holder.direct(compiled.settings()));
+        var preview = new TerrainSampler(test.getLevel().registryAccess(), source, seed, tuning);
+        int wetColumns = 0;
         for (int[] mouth : mouths) {
             int x = mouth[0];
             int z = mouth[1];
+            var column = generator.getBaseColumn(x, z, test.getLevel(), random);
+            boolean wet = false;
+            var expected = samples.getNoiseBiome(x >> 2, 16, z >> 2).unwrapKey().orElseThrow();
+            test.assertTrue(preview.biome(x, 64, z).equals(expected.identifier().toString()),
+                "Preview uses the same seeded source at " + x + "," + z);
             for (int y = 61; y <= 65; y++) {
-                var actual = zoom.getBiome(new BlockPos(x, y, z));
+                var actual = zoom.sample(x, y, z, zoomSeed, samples);
                 String name = actual.unwrapKey().orElseThrow().identifier().getPath();
-                test.assertTrue(name.equals("river") || name.equals("frozen_river"),
-                    "Mouth zoom keeps freshwater at " + x + "," + y + "," + z + ": " + name);
+                boolean river = name.equals("river") || name.equals("frozen_river");
+                if (column.getBlock(y).is(Blocks.WATER) && RiverPassageQueries.freshwater(sampler, x, y, z, 63)) {
+                    wet = true;
+                    test.assertTrue(river, "Mouth water lost at " + x + "," + y + "," + z + ": " + name);
+                }
+
+                // The fixture includes a dry hillside and the bottom edge of a snowy bank.
+                boolean expectedRiver = x != -4142 && !(x == -1327 && y == 61);
+                test.assertTrue(river == expectedRiver, "Mouth snapshot at " + x + "," + y + "," + z + ": " + name);
+            }
+
+            if (wet) {
+                wetColumns++;
             }
 
             if (TerrainQueryCache.height(sampler, x, z) <= 85) {
@@ -136,6 +159,7 @@ public final class RiverPassageTest {
                 "Above-passage samples cannot receive tunnel ownership");
         }
 
+        test.assertTrue(wetColumns >= 3, "The fixture must exercise at least three submerged columns");
         test.succeed();
     }
 
@@ -276,7 +300,7 @@ public final class RiverPassageTest {
                         var registry = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
                         var source = new RtgBiomeSource(generator.getBiomeSource(), Holder.direct(compiled.settings()),
                             registry);
-                        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
+                        source.bindPlacement(PlacementDefinitions.baseline(), registry, seed);
                         var holder = source.getNoiseBiome(x >> 2, 16, z >> 2, sampler);
                         test.assertTrue(holder.unwrapKey().orElseThrow().identifier().getPath().contains("river"),
                             "Quart biome source resolves tunnel freshwater");
@@ -286,7 +310,7 @@ public final class RiverPassageTest {
                         var excluded = new RtgBiomeSource(generator.getBiomeSource(),
                             Holder.direct(compiled.settings()), registry);
                         excluded.bindPlacement(PlacementDefinitions.baseline()
-                            .withExclusions(Set.of("river", "frozen_river"), "plains"), registry, 1234);
+                            .withExclusions(Set.of("river", "frozen_river"), "plains"), registry, seed);
                         test.assertTrue(excluded.getNoiseBiome(x >> 2, 16, z >> 2, sampler).unwrapKey().orElseThrow()
                             .identifier().getPath().equals("plains"), "Excluded freshwater uses configured fallback");
                         for (int temperature : new int[] { -1, 1 }) {

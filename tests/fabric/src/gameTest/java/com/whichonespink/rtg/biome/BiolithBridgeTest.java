@@ -2,11 +2,13 @@ package com.whichonespink.rtg.biome;
 
 import java.util.HashSet;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -19,6 +21,7 @@ import com.whichonespink.rtg.compat.biolith.BiolithBiomes;
 import com.whichonespink.rtg.generation.settings.GenerationSettings;
 import com.whichonespink.rtg.generation.settings.WorldLayoutSettings;
 import com.whichonespink.rtg.platform.RtgPlatform;
+import com.whichonespink.rtg.surface.biome.BiomeJitterHelper;
 import com.whichonespink.rtg.terrain.TerrainCompilation;
 
 /**
@@ -42,9 +45,11 @@ public final class BiolithBridgeTest {
 
         test.assertTrue(BiolithBiomes.ready(), "Biolith has initialized its world state");
         var compiled = TerrainCompilation.compile(test.getLevel().registryAccess(), GenerationSettings.completePreset());
-        var sampler = RandomState.create(compiled.settings(), compiled.noises(), test.getLevel().getSeed()).sampler();
+        long seed = test.getLevel().getSeed();
+        long zoomSeed = BiomeManager.obfuscateSeed(seed);
+        var sampler = RandomState.create(compiled.settings(), compiled.noises(), seed).sampler();
         var source = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        source.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
+        source.bindPlacement(PlacementDefinitions.baseline(), registry, seed);
         var base = new BiomePlacement();
         var seen = new HashSet<String>();
         int changed = 0;
@@ -57,13 +62,14 @@ public final class BiolithBridgeTest {
         }
 
         var excluded = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        excluded.bindPlacement(PlacementDefinitions.baseline().withExclusions(excludedIds, "minecraft:plains"), registry, 1234);
+        excluded.bindPlacement(PlacementDefinitions.baseline().withExclusions(excludedIds, "minecraft:plains"), registry, seed);
         var forced = new RtgBiomeSource(new FixedBiomeSource(forest), Holder.direct(compiled.settings()));
-        forced.bindPlacement(PlacementDefinitions.baseline(), registry, 1234);
+        forced.bindPlacement(PlacementDefinitions.baseline(), registry, seed);
         forced.applyWorldSettings(new WorldLayoutSettings(true, "forest"));
         for (int x = -4096; x <= 4096; x += 128) {
             for (int z = -4096; z <= 4096; z += 128) {
-                var original = base.choose(sampler, x, 128, z);
+                var site = BiomeJitterHelper.sampleJittered(x >> 2, 32, z >> 2, zoomSeed, BlockPos::new);
+                var original = base.choose(sampler, site.getX(), site.getY(), site.getZ());
                 String id = original.biome();
                 if (!id.contains(":")) {
                     id = "minecraft:" + id;
@@ -74,10 +80,12 @@ public final class BiolithBridgeTest {
                 var actual = source.getNoiseBiome(x >> 2, 32, z >> 2, sampler);
                 test.assertTrue(actual == expected, "RTG retains Biolith's replacement decision");
                 String selected = actual.unwrapKey().orElseThrow().identifier().toString();
-                test.assertTrue(source.naturalSurfaceBiome(x, z, sampler).equals(selected),
-                    "Natural surface queries agree with stored biomes");
+                var surface = BiomeIds.canonical(source.choice(sampler, x, 128, z).biome());
+                test.assertTrue(source.naturalSurfaceBiome(x, z, sampler).equals(surface),
+                    "Natural surface queries retain the grid placement");
                 test.assertTrue(source.possibleBiomes().contains(actual), "Replacement belongs to possible biome set");
-                test.assertTrue(source.choice(sampler, x, 128, z).family().equals(original.family()),
+                var choice = source.choice(sampler, site.getX(), site.getY(), site.getZ());
+                test.assertTrue(choice.family().equals(original.family()),
                     "Replacement retains RTG terrain family");
                 test.assertTrue(forced.getNoiseBiome(x >> 2, 32, z >> 2, sampler) == forest,
                     "An explicitly forced biome is not replaced");

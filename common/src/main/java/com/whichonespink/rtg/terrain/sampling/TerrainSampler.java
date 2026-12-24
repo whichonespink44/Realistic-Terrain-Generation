@@ -85,7 +85,7 @@ public final class TerrainSampler {
         this.provider = compiled.provider();
         var settings = compiled.settings();
         var holder = Holder.direct(settings);
-        var source = previewSource(registries, biomes, holder);
+        var source = previewSource(registries, biomes, holder, seed);
         source.applyWorldSettings(tuning.world());
         generator = new NoiseBasedChunkGenerator(source, holder);
         random = RandomState.create(settings, compiled.noises(), seed);
@@ -100,19 +100,19 @@ public final class TerrainSampler {
 
         provider = registries;
         var holder = Holder.direct(settings);
-        generator = new NoiseBasedChunkGenerator(previewSource(registries, biomes, holder), holder);
+        generator = new NoiseBasedChunkGenerator(previewSource(registries, biomes, holder, seed), holder);
         random = RandomState.create(settings, registries.lookupOrThrow(Registries.NOISE), seed);
         simplex = findSimplex(random);
         dune = findDune(random);
     }
 
     private static RtgBiomeSource previewSource(RegistryAccess registries, BiomeSource biomes,
-                                                 Holder<NoiseGeneratorSettings> settings) {
+                                                 Holder<NoiseGeneratorSettings> settings, long seed) {
 
         var registry = registries.lookupOrThrow(Registries.BIOME);
         TerraBlenderSurfaces.apply(settings.value(), registry);
         var source = new RtgBiomeSource(biomes, settings);
-        source.bindBiomes(registry);
+        source.bindPlacement(source.placementDefinitions(), registry, seed);
 
         return source;
     }
