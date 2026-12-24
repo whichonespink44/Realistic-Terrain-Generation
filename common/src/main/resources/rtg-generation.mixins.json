@@ -6,6 +6,8 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "OpenSimplexSeedMixin"
+    "BiomeZoomMixin",
+    "OpenSimplexSeedMixin",
+    "RegionStepAccessor"
   ]
 }
